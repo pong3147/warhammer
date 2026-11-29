@@ -8,10 +8,10 @@
 
 ## 0. 새 세션 착수 브리핑 · 기준선 스냅샷 · 실측 KPI 목표
 
-### 0.1 Stage 24 마감 기준선 스냅샷
-* **코퍼스 규모:** `WORLDS=23`, `ORIGINS=11`, `TRAITS=12`, `CAREERS=91 (+child)`, `CHAPTERS=9`, `CHARACTERS=28 (100% 커버)`, `TIMELINE=29`, `EVENTS=808 (역사 포함 837)`, `CHRONICLES=970`, `GLOSSARY=48`, `TAG_LABELS=228`, `WORLD_TAG_LABELS=49`, 장수기 동적 작전 `16종`, Vitest `30/30`.
-* **모듈 용량 현황:** 엔진 10모듈(`maxEngine=65.7KB`, `createEngine.js=1,666줄`), 코어 15파일(`maxCore=67.1KB`), 사건 64파일(`maxEv=87.0KB`, `chaos_ranks.js=89.1KB` 95KB 근접 주의), 연대기 24파일(`maxCh=45.0KB`), **`scripts/qa.mjs=141.3KB/2,710줄`**, **`tests/game-a11y.test.tsx=91.2KB/1,967줄`**.
-* **자동 QA 기준선:** `node scripts/qa.mjs --deep` 7대 게이트 0오류, `node scripts/audit-health.mjs` 200생애 0크래시·0소프트락 (`maxSave=943.0KB / 2,048KB`, `maxAdultQuietQ=25(renegade_marine@57)`, `avgLogChars=75.8`).
+### 0.1 최신 기준선 스냅샷 (Stage 25 완료 · `554dad1` 기준)
+* **코퍼스 규모:** `WORLDS=23`, `ORIGINS=11`, `TRAITS=12`, `CAREERS=91 (+child)`, `CHAPTERS=9`, `CHARACTERS=28 (100% 커버)`, `TIMELINE=29`, `EVENTS=808 (역사 포함 837)`, `CHRONICLES=970`, `GLOSSARY=48`, `TAG_LABELS=228`, `WORLD_TAG_LABELS=49`, 장수기 동적 작전 `16종`, **Vitest `32/32 PASS`**.
+* **모듈 용량 현황:** 엔진 10모듈(`maxEngine=66.6KB`, **`createEngine.js=1,684줄 / 66.6KB`** 경고 `1,950줄` 근접 주의), 코어 15파일(`maxCore=67.2KB`), 사건 64파일(`maxEv=87.0KB`, `chaos_ranks.js=89.1KB` 95KB 근접 주의), 연대기 24파일(`maxCh=45.0KB`), **`scripts/qa.mjs=152.7KB / 2,907줄`**, **`tests/game-a11y.test.tsx=106.9KB / 2,305줄`**.
+* **자동 QA 기준선:** `npm run verify && npm run qa:deep && npm run coverage` 7대 게이트 + Gate 8 0오류·0경고, `audit-health.mjs` (`seed=1081425964`) 200생애 0크래시·0소프트락 (`maxSave=984.7KB / 2,048KB`, `maxAdultQuietQ=25(assassin_operative@99)`, `avgLogChars=77.0`, `nearLimit=0`), 독립 3인 읽기 전용 감사 전원 `PASS`.
 
 ### 0.2 400생애 · 8아키타입 정량 실측 지표 및 트랙별 개선 목표 (KPI)
 
@@ -26,22 +26,22 @@
 | 인연(`bond_*`) 획득 생애당 후속 인연 사건 평균 | **0.38건** / **0.24건** | **B (Stage 26)** | **1.0건 이상** (인연 회수 가중치 부스트 + 13종 상태 전이) |
 | 사망 트리거 `event_wounds_or_corr` 단일 고정 사인 | **78.5%** / **82.0%** (노환사 1.5~2.0%) | **B (Stage 26)** | 사건 맥락 동적 사인 100% + 노화 `0.78` 정렬 + 임종 전조 |
 | 부고 등급 상위 4종 편중 (400생애 합산) | **62.5%** | **B (Stage 26)** | **40% 이하** (일반 제국 8직군 전용 부고 + 우선순위 재정렬) |
-| P0 결함 (접근성·드레드노트·고증·진영 모순) | **8건** (P1 17건 별도) | **A (Stage 25)** | **P0 0건 · P1 0건** + 상시 회귀 단언 고정 |
-| 성인 최대 무사건 공백 (`maxAdultQuietQ`) | **25분기** (`renegade_marine@57`) | **C (Stage 27)** | **16분기 이하** (`audit-health.mjs` 하드 게이트 승격) |
+| P0 결함 (접근성·드레드노트·고증·진영 모순) | **0건 달성** (Stage 25 완료 · 기존 P0 8/P1 17 전량 해소) | **A (Stage 25 · 완료)** | **P0 0건 · P1 0건** + 상시 회귀 단언 고정 (`[완료]`) |
+| 성인 최대 무사건 공백 (`maxAdultQuietQ`) | **25분기** (`assassin_operative@99` / `renegade_marine@57` / 조기 `daemon_prince`) | **C (Stage 27)** | **16분기 이하** (`audit-health.mjs` 하드 게이트 승격) |
 
 ### 0.3 전체 실행 로드맵 개요 (반드시 A -> B -> C 순차 진행)
 
-| 단계 | 트랙명 | 난이도 | 핵심 목적 | 권장 세션 단위 |
-| --- | --- | :---: | --- | --- |
-| **Stage 25** | **트랙 A: 긴급 무결성 · 접근성 · 고증 · 문체 핫픽스** | `L3` | P0 8건 + P1 17건 + P2 고증/문체 결함 전량 해소, 공용 조사 헬퍼(`josa`) 정착 | 1세션 |
-| **Stage 26** | **트랙 B: 인생 연대기 연계성 · 정서적 여운 구조 대수술** | `L4` | 사건 문맥 보존, 서사 기억/반복 감쇠, 모순 연대기 패치, 정체성·인연 13종 통합, 죽음의 품격, 다층 부고·영혼의 전당 기억 영구 보존 | 1~2세션 (`B-1~B-2` / `B-3~B-5`) |
-| **Stage 27** | **트랙 C: QA·테스트 분할 · 상시 게이트 승격 & 콘텐츠 공백 보강** | `L3` | `qa.mjs`/`game-a11y.test.tsx` 분할, 신규 5대 상시 게이트 승격, 공허·Tier 2~4 중견·23~45세·M41 초중반·비전투 일상 +60사건/+58연대기 보강 | 1~2세션 (`C-1` / `C-2~C-3`) |
+| 단계 | 트랙명 | 난이도 | 상태 | 핵심 목적 | 권장 세션 단위 |
+| --- | --- | :---: | :---: | --- | --- |
+| **Stage 25** | **트랙 A: 긴급 무결성 · 접근성 · 고증 · 문체 핫픽스** | `L3` | `[완료]` | P0 8건 + P1 17건 + 연계 P2 고증/문체 전량 해소, 공용 조사 헬퍼(`josa`) 정착 ([완료 아카이브](./archive/ROADMAP_STAGE25.md)) | 완료 (`554dad1`) |
+| **Stage 26** | **트랙 B: 인생 연대기 연계성 · 정서적 여운 구조 대수술** | `L4` | `[예정]` | 사건 문맥 보존, 서사 기억/반복 감쇠(`narrativeMemory.js` 분리), 모순 연대기 패치, 정체성·`met_*` 버킷 합류·인연 13종 통합, 죽음의 품격, 다층 부고·영혼의 전당 기억 보존 + Stage 25 이관 P2 2건 흡수 | 1~2세션 (`B-1~B-2` / `B-3~B-5`) |
+| **Stage 27** | **트랙 C: QA·테스트 분할 · 상시 게이트 승격 & 콘텐츠 공백 보강** | `L3` | `[예정]` | `qa.mjs`/`game-a11y.test.tsx` 분할, 신규 5대 상시 게이트 승격, 공허·Tier 2~4 중견·`daemon_prince`/100세+ 암살자·비테라 쿠스토데스·23~45세·M41 초중반·비전투 일상 +60사건/+58연대기 보강 | 1~2세션 (`C-1` / `C-2~C-3`) |
 
 ---
 
-## 1. 트랙 A (`Stage 25`) — 긴급 무결성 · 접근성 · 고증 · 문체 핫픽스
+## 1. 트랙 A (`Stage 25`) — 긴급 무결성 · 접근성 · 고증 · 문체 핫픽스 `[완료 · 554dad1]`
 
-> **목표:** 현재 코드베이스에 실재하는 명백한 `P0` 8건과 `P1` 17건(및 연계 `P2` 고증·문체 결함)을 엔진 아키텍처 대변경 전에 완전히 봉합해, 트랙 B의 안전한 베이스라인을 구축한다.
+> **완료 기록:** 본 장의 `P0` 8건 및 `P1` 17건(및 연계 `P2` 고증·문체 결함)은 커밋 `554dad1`에서 100% 해소·검증·3인 감사 `PASS` 마감되었으며 상세 완료 내역은 [`docs/archive/ROADMAP_STAGE25.md`](./archive/ROADMAP_STAGE25.md)에 아카이브되었다. 아래 명세는 이력 대조용으로 보존한다.
 
 ### 1.1 치명적 결함 (`P0` 8건 — 전원 필수 해소)
 
@@ -229,6 +229,7 @@
 
 > **목표:** 본 프로젝트를 "에피소드 카드 RNG 셔플"에서 **"탄생부터 죽음, 부고, 영혼의 전당까지 한 인간의 인과·인연·성취·상실이 하나로 관통하는 전기(Biography)"**로 격상시킨다.
 > **실행 순서:** `B-1`(문맥·UI) -> `B-2`(기억·반복·모순 패치) -> `B-3`(정체성·가상 태그·인연 13종) -> `B-4`(죽음의 품격) -> `B-5`(다층 부고·영혼의 전당 보존) 순으로 코어 직렬 확정 후 데이터 패치를 병렬 진행한다.
+> **엔진 모듈 용량 분산 규약 (Stage 25 Red-Team 인계 · 필수 준수):** `src/engine/createEngine.js`가 이미 `1,684줄 / 66.6KB`(경고선 `1,950줄`, 하드 상한 `2,200줄`)이므로, (1) `B-4`의 동적 긴급 분기 `dyn_corruption_brink` · `dyn_twilight_bedside`는 `src/engine/endings.js`에 배치하고, (2) `B-2`/`B-3`의 서사 기억·반복 감쇠·`supersedeTags`·성향 길항·인연 헬퍼는 신규 무순환 모듈 `src/engine/narrativeMemory.js`로 분리해 `scripts/qa.mjs`(Gate 2) 및 `scripts/qa/distGate.mjs`(Gate 8, 11모듈 격리)에 동시 등록한다.
 
 ### 2.1 `[B-1]` 사건 문맥 100% 보존 & 전기(Biography) 완독 경험 완성
 
@@ -336,11 +337,12 @@
   * 한 축이 `+d` (`d >= 4`) 상승할 때 대립 성향이 40 이상이면 완만 감쇠 적용(예: `ruthless +8` 시 `humane > 40`이면 `humane -3`, `humane +8` 시 `ruthless > 40`이면 `ruthless -3`).
   * 카오스 전향(`tree === "chaos"` 진입) 시 `humane`과 `dogmatic`을 현재값의 50% 감쇠(`Math.floor(v * 0.5)`)해 "코른 카오스 챔피언 = 자비의 성자" 모순을 원천 차단한다.
   * `state.lastAlignKey`를 기록해 동점(예: 자비 100 / 교조 100)일 때 가장 최근에 강화된 축을 우세 성향으로 판정(단 3축 모두 10 미만일 때만 `neutral`).
-* **가상 태그 합류(`Virtual Tag Hydration`)로 `met_*` 분리 (`reqEvaluator.js`, `createEngine.js`, `stateLifecycle.js`):**
+* **가상 태그 합류(`Virtual Tag Hydration`)로 `met_*` 분리 (`reqEvaluator.js`, `createEngine.js`, `stateLifecycle.js`, `endings.js`):**
   * `reqEvaluator.js:110` `makeReqContext` 및 `checkReq`에서 `state.metCharacters`의 각 `cid`를 `tagSet.add("met_" + cid)`로 자동 합류한다.
+  * **[Stage 25 Red-Team 필수 주의 — 버킷 누락 차단]:** `reqEvaluator.js`의 `getEventBuckets` · `getChronicleBuckets`도 현재 `state.tags`만 순회해 `byTag` 버킷을 조회하므로, 반드시 `state.metCharacters`의 각 `cid`에 대해 `byTag.get("met_" + cid)` 버킷을 함께 합산한다. 또한 `endings.js`의 직접 조우(`directMet`) 산출이 `state.tags`의 `met_*`에 의존하지 않고 `state.metCharacters`를 기준으로 조회하도록 동시 전환한다(미반영 시 네임드 후속 사건·연대기 및 직접 조우 에필로그가 실플레이에서 0%로 증발).
   * `createEngine.js:594-601` `applyOutcome`에서 `t.startsWith("met_")`이면 `state.metCharacters`에만 등록하고 `state.tags`에는 추가하지 않는다.
   * `stateLifecycle.js` `migrateState`에서 구세이브의 `state.tags` 내 `met_*` 항목을 `state.metCharacters`로 무손실 이관 후 `state.tags`에서 제거한다.
-  * 결과: 기존 808사건/970연대기의 `allTags: ["met_*"]` 조건을 1줄도 깨뜨리지 않으면서 `state.tags`와 영혼의 전당에서 `met_*` 영문 raw ID와 슬롯 낭비를 100% 제거한다.
+  * 결과: 기존 808사건/970연대기의 `allTags: ["met_*"]` 조건과 버킷 조회를 1줄도 깨뜨리지 않으면서 `state.tags`와 영혼의 전당에서 `met_*` 영문 raw ID와 슬롯 낭비를 100% 제거한다.
 * **구 5종 + 신 8종 인연 13종 상태 전이 & 경과 연수 가드 (`lifecycle_elder.js`, `bonds_s21_6.js`, `tags.js`, `createEngine.js`):**
   * 신규 태그 2종을 `src/data/core/tags.js`에 등록: `bond_mentor_legacy`("스승의 유훈"), `bond_rival_resolved`("숙명의 결말").
   * `ev_s3_bond_comrade_fate`: 사망/실종 3개 분기에 `removeTags: ["bond_comrade"]`, `addTags: ["bond_fallen_comrade"]` 추가.
@@ -364,22 +366,22 @@
 4. `createEngine.js:1136` 환경 위험 로그가 1~4세 유아에게도 `"직무 위험 속에"`를 출력하며 생애당 평균 2.4회(장수 7~8회) 토씨 하나 안 틀리고 반복된다.
 
 #### 수정 명세
-* **승리·생존 산문 직후 즉사 엇박자 해소 (`createEngine.js:726-743`):**
+* **승리·생존 산문 직후 즉사 엇박자 해소 (`createEngine.js:726-743`, `endings.js`):**
   * `applyOutcome`에서 `outcome` 적용 결과 `wounds <= 0`으로 사망이 확정될 때:
     * `outcome.text` 뒤에 전이 문장 `"그러나 누적된 치명상과 탈진은 끝내 육신의 한계를 넘고 말았다."`를 붙여 로그를 기록하고,
     * `eventContext.eventTitle`과 `world.name`을 활용한 동적 사인(`${world.name}에서 '${eventContext.eventTitle}'의 사투 끝에 치명상을 입고 순직`)을 생성한다.
   * `corruption >= 100` 도달 시(비면역자):
-    * 생애 1회성 긴급 분기 `dyn_corruption_brink`(**오염 95~100 임계 저항 사건**: 극난이도 `[의지 판정 diff: -20]`으로 육신 붕괴를 1회 저지하고 오염 88로 복귀 vs 심연에 굴복해 스폰화/추방)를 `ev_dreadnought_choice` 패턴으로 우선 발동하고, 이미 소진 후 재돌파 시에는 `"그러나 그 찰나, 억제되지 않은 워프의 탁류가 혈관을 찢고 육신을 뒤틀었다."` 전이 문장을 남긴 뒤 `finalizeDeath`를 호출한다.
+    * 생애 1회성 긴급 분기 `dyn_corruption_brink`(생성기는 `src/engine/endings.js`에 배치; **오염 95~100 임계 저항 사건**: 극난이도 `[의지 판정 diff: -20]`으로 육신 붕괴를 1회 저지하고 오염 88로 복귀 vs 심연에 굴복해 스폰화/추방)를 `ev_dreadnought_choice` 패턴으로 우선 발동하고, 이미 소진 후 재돌파 시에는 `"그러나 그 찰나, 억제되지 않은 워프의 탁류가 혈관을 찢고 육신을 뒤틀었다."` 전이 문장을 남긴 뒤 `finalizeDeath`를 호출한다.
 * **노화 임계 통일 · 치명 원인 추적 · 환경 위험 변주 (`createEngine.js:1104-1181`):**
   * 새해 정산 중 피해를 준 원인(`lastVitalCause = "aging" | "forbidden" | "env_hazard"`)을 추적한다.
   * 노환 사인 판정 기준을 노화 피해 개시선과 동일한 `age >= lifeExpNow * 0.78`로 정렬하고, `lastVitalCause === "aging"`이면 직전 환경 위험 없이도 정확히 노환 사인을 출력한다(`lastVitalCause === "forbidden"`이면 `"금단의 지식을 탐닉하다 쇠약해져 생을 마감"`).
   * `createEngine.js:1136` 환경 위험 문구를 연령(`age < 6` 유아기 열병/기후, `age < 14` 아동기 사고/매연), 거주 공간(`habitat === "void"` 선내 감압/방사선 누출), `socialTier === "apex"`(과로·암살 기도·독기 후유증)별로 최소 6종 변주 테이블로 분기한다.
-* **임종 전조 1회성 사건 (`dyn_twilight_bedside`):**
+* **임종 전조 1회성 사건 (`dyn_twilight_bedside`, 생성기는 `src/engine/endings.js`에 배치):**
   * 필멸자(비초인·비카오스 스폰)가 `age >= lifeExpNow * 0.78` 노화 구간에서 체력이 `wounds <= 25`로 내려갔을 때 생애 1회 자동 발동하는 **"황혼의 병상 — 마지막 숨결의 정리"** 분기를 추가한다(선택지: `지금 평온히 눈을 감고 유언을 남긴다[명예 영면]` / `마지막 기력을 짜내 현역의 자리를 끝까지 지킨다[생명력 +12, 의지 +3]`). 이로써 노년 사망의 품격과 여운을 대폭 끌어올린다.
 
 ---
 
-### 2.5 `[B-5]` 다층 전기 부고 · 에필로그 & 영혼의 전당 기억 영구 보존
+### 2.5 `[B-5]` 다층 전기 부고 · 에필로그 & 영혼의 전당 기억 영구 보존 (+ Stage 25 이관 P2 고증 편입)
 
 #### 현재 찐빠와 증빙
 1. 부고 등급 상위 4종이 62.5%를 독점한다: `living_miracle`(`endings.js:509`)이 총독·추기경 등 최고위 직책보다 먼저 평가되어 고유 부고를 덮어쓰고(게다가 명예 퇴임에도 `"그대의 순교"` 출력), 일반 제국 핵심 8직군(밀리타룸·커미사르·소로리타스·에클레시아키·해군·아르비테스·행정·사이커)에 전용 부고가 없다.
@@ -391,6 +393,9 @@
   * `living_miracle` 분기(`509행`)를 최고위 직책(`governor`, `inquisition`, `astartes`, `rogue_trader`, `mechanicus`, `navis_navigator`, `imperial_knight`, `officio_assassinorum`) 아래로 내리고, `deathCause`에 `"퇴임"`/`"영면"` 포함 시 `"순교"` 대신 `"헌신과 행적"`으로 분기한다.
   * 일반 제국 주요 8개 트리 전용 부고 신설(Tier 3+ 기준): **아스트라 밀리타룸(연대 지휘관/장군)**, **커미사리아트(커미사르/총커미사르)**, **아뎁타 소로리타스(전투 수녀/캐노네스)**, **에클레시아키(고해사/성역 추기경)**, **임페리얼 네이비(함장/제독)**, **아뎁투스 아르비테스(판관/마셜)**, **아드미니스트라툼(감사관/국장)**, **생션드/프리마리스 사이커**.
   * `IMPERIAL SAINT-CLASS ARCHIVE`(`707행`) 문턱을 `score >= 210`으로 상향해 직군별 고유 부고가 우선 노출되도록 한다.
+* **Stage 25 Lore Auditor 이관 P2 고증 2건 동시 편입 (`src/engine/stateLifecycle.js`, `src/engine/endings.js`):**
+  * `src/engine/stateLifecycle.js`: `schola_progenium` · `planetary_noble` · `rogue_trader_scion` 출신의 무작위 자질 풀에서도 `abhuman_ogryn` · `abhuman_ratling`을 배제해(`krieg`/`terra_high_blood`/`knight_house`와 일관화) 고증 정합성을 완성한다.
+  * `src/engine/endings.js`: (1) 항법사 명예 마감(`~201행`)에서 임페리움 니힐루스(`isImperialNihilus`) 체류 시 아스트로노미칸의 빛이 차단된 정사에 맞춰 분기 문구 적용, (2) 챕터 마스터 부고(`~515행`)의 `"천 명의 죽음의 천사"`를 비코덱스 챕터(블랙 템플러 등)와 충돌하지 않는 중립 표현(예: `"수많은 죽음의 천사들"` / `"챕터의 전투 형제들"`)으로 교정한다.
 * **다층 전기 에필로그 (`buildObituaryEpilogue` 4문장 상한 · 220~280자):**
   1. **출신 -> 최종 궤적 대비 (1문장):** 예) 하층민 -> 챕터 마스터/로드 심문관 입지전, 귀족 의절 -> 자수성가, 또는 **카오스 스폰·배교자도 과거 제국 직책(예: 로드 이단심문관/행성 총독)에서의 타락 낙차를 비극적 1문장으로 회고**!
   2. **핵심 인연 추모 (1문장):** 구 5종(`bond_heir/family/comrade/mentor/rival`) + 신 8종(`bond_battle_brother`, `bond_guard_comrade`, `bond_fallen_comrade`, `bond_oath_fulfilled`, `bond_ordo_partner`, `bond_void_companion`, `bond_childhood_friend`, `bond_heretic_pact`) + `bond_mentor_legacy` **전원 통합** (상실 인연은 애도 문구로, 생존 인연은 추모 문구로 모순 없이 분기; 고령 120세+ 필멸자 장례식에서 20대 필멸자 전우가 살아 있는 모순 방지 -> `"오래전 떠난 벗들의 유품과 함께"`).
@@ -401,9 +406,10 @@
   * `HallEntry`에 `highlights?: LogEntry[]` (최대 35건: 탄생·전직·역사·인연·명예 마감·사망 로그 압축 보존) 추가. `saveToHall`에서 `QuotaExceededError` 발생 시 최근 15명만 `highlights`를 유지하고 구 영혼의 `highlights`만 자동 경량화하는 안전 폴백을 구현한다.
   * `HallOfSoulsApp.tsx`: 각 영혼 카드에 `grade.verdict` 첫 문장을 추모 비문으로 상시 노출하고, `<details>` 내부에 `핵심 생애 연대기 보기`(장 구분 없이 간결 리스트)와 `생애 요약 복사` 버튼을 추가한다.
   * `ObituaryModal.tsx`: `평결` 아래 `핵심 전환점 요약`(탄생·정점 직책·대표 인연/역사 최대 3줄)과 보유 후천 특성·인연 목록을 간결히 표시하고, `전체 인생 기록서 읽기` 버튼 클릭 시 `핵심 전기` 필터로 바로 열릴 수 있게 연결한다.
+* **`[후순위 보류 — Stage 26/27 여유 시 반영]`:** `careerRules.js`/`travel.js`의 보조 `!disowned_noble` 2중 방어 및 사망 직후 `#btn-step` 방어 피드백은 정상 플로우에 영향이 없으므로 트랙 B/C 여유 시점에 선택적으로 정리한다.
 
 ### 2.6 트랙 B 완료 기준 (Definition of Done)
-* `npm run verify && npm run qa:deep` 0오류·0경고 + `SAVE_VERSION = 4 -> 5` 구세이브 마이그레이션 왕복 테스트 PASS.
+* `npm run verify && npm run qa:deep` 0오류·0경고 + `SAVE_VERSION = 4 -> 5` 구세이브 마이그레이션 왕복 테스트 PASS + `createEngine.js < 1,950줄` 및 신규 `narrativeMemory.js` Gate 2/8 격리 PASS + `met_*` 가상 태그 버킷 조회 회귀 테스트 PASS.
 * 400생애 KPI 재측정 스크립트로 목표치 전량 검증: 문맥 누락 `0%`, 반복률 `<= 20%`, 전직 직후 직군 적중률 `>= 55%`, 영혼의 전당 태그 절단 `0%` & `met_*` raw ID `0건`, 유령 인연 `0건`, 부고 상위 4종 편중 `<= 40%`.
 * `iv_lore_auditor` + `iv_prose_a11y_critic` + `iv_redteam_reviewer` 3인 독립 감사 `PASS` -> `PROJECT_GUIDE.md` Stage 26 `[완료]` 갱신 및 `docs/archive/ROADMAP_STAGE26.md` 이관.
 
@@ -416,8 +422,8 @@
 ### 3.1 `[C-1]` QA·테스트 단일 파일 분할 & 신규 5대 상시 게이트 승격
 
 * **파일 분할 정비:**
-  * `scripts/qa.mjs` (`141.3KB / 2,710줄`)에서 Stage 17~26 회귀 테스트 블록을 `scripts/qa/regressionGate.mjs`로 분리해 `scripts/qa.mjs`를 `110KB / 2,200줄` 이하로 복원한다.
-  * `tests/game-a11y.test.tsx` (`91.2KB / 1,967줄`)을 도메인별 3개 스위트로 분할한다: `tests/a11y-core.test.tsx` (포커스·모달·SR·코덱스/사전), `tests/game-mechanics.test.tsx` (엔진·계층·성년 결단·트랙 A/B 회귀), `tests/chronicle-hall.test.tsx` (기록서 완독·영혼의 전당·백업/복원).
+  * `scripts/qa.mjs` (`152.7KB / 2,907줄`)에서 Stage 17~26 회귀 테스트 블록을 `scripts/qa/regressionGate.mjs`로 분리해 `scripts/qa.mjs`를 `110KB / 2,200줄` 이하로 복원한다.
+  * `tests/game-a11y.test.tsx` (`106.9KB / 2,305줄`)을 도메인별 3개 스위트로 분할한다: `tests/a11y-core.test.tsx` (포커스·모달·SR·코덱스/사전), `tests/game-mechanics.test.tsx` (엔진·계층·성년 결단·트랙 A/B 회귀), `tests/chronicle-hall.test.tsx` (기록서 완독·영혼의 전당·백업/복원).
   * `src/components/game/types.ts`에 `RollMeta` · 상태 요약 · `ContextualOptions` 공용 인터페이스를 정밀화해 `RecentChronicleList.tsx` · `FullChronicleView.tsx` · `ObituaryModal.tsx`까지 컴파일 타임 계약을 확장한다.
 * **신규 5대 상시 회귀 게이트 승격 (이번 감리 재발 원천 봉쇄):**
   1. `tests/a11y-core.test.tsx`: 부고 모달 닫기 포커스(`#recent-chronicle-heading`), `FocusGrid` AccName 분리, 코덱스/사전 고유 외부 링크명 단언.
@@ -426,13 +432,16 @@
   4. `scripts/qa/careerGate.mjs` Gate 7E: `DATA.TIMELINE`의 `forceCareer` 및 `createEngine.js:699-703`의 `onJoin.addTags` 자동 병합 경로까지 포함해 폐쇄 서약·강등 누수를 정적 차단한다.
   5. `scripts/qa.mjs` Gate 3: 동적 생성기 및 데이터 전수 스캔에 `이(가)`, `은(는)`, `(으)로`, `승인 승인`, `시련] 시련`, 미치환 `{bond_...}` 잔존 0건 패턴을 추가한다.
 
-### 3.2 `[C-2]` 콘텐츠 공백 보강 1차 팩 (실플레이 최우선 공백 — `+32사건 / +30연대기`)
+### 3.2 `[C-2]` 콘텐츠 공백 보강 1차 팩 (실플레이 최우선 공백 — `+32사건 / +30연대기` + 장수기 공백 보완)
 
-`iv_coverage_planner` Top 1~3 공백 직격 패키지 (신규 파일은 모두 `110KB / 70KB` 상한 여유 확보, `imperialis-vita-orchestrator` 규약에 따라 `grimdark` 전용 연대기 트랙 동반 배치):
+`iv_coverage_planner` Top 1~3 공백 직격 패키지 + Stage 25 Red-Team 도출 무사건 공백(`maxAdultQuietQ <= 16` 하드 게이트 직결) 보강 (신규 파일은 모두 `110KB / 70KB` 상한 여유 확보, `imperialis-vita-orchestrator` 규약에 따라 `grimdark` 전용 연대기 트랙 동반 배치):
 
-1. **Tier 2~4 빈번 경유 중견 7직군 + `renegade_marine` 중장년 공백 해소 (`+14사건 / +14연대기`):**
+1. **Tier 2~4 빈번 경유 중견 7직군 + `renegade_marine` · 조기 승천 `daemon_prince` · 100세+ `assassin_operative`/비테라 `custodes` 공백 해소 (`+14사건 / +14연대기` + 장수기 작전 보강):**
    * 신규 파일: `src/data/events/careers/mid_ranks_s27.js` (+14건), `src/data/chronicles/mid_ranks_s27.js` (+14건, `grimdark` 전용 4건 포함).
    * 대상 직군: `rt_seneschal`(3사건 — Stage 24 주력 출발점 보강), `guild_artisan`(2), `guild_magnate`(2), `underhive_boss`(2), `inquisition_interrogator`(2), `primaris_psyker`(1), `skitarii_marshal`(1), **`renegade_marine` 50~99세 전용**(1사건 + 3연대기 — 실측 `maxAdultQuietQ=25` 해소).
+   * **Stage 25 Red-Team 편입 — `maxAdultQuietQ <= 16` 특수 구간 봉합 (`centenarianOps.js` · `mid_ranks_s27.js`):**
+     * 조기 승천 `daemon_prince`(최소 32세 승천 후 100세 이전 장기간 무사건 공백)용 전용 워프 패권/신격 음모 작전·사건 보강(또는 `centenarianOps.js` 카오스 불멸자 연령 조건 정밀화).
+     * 100세+ `assassin_operative`(실측 `maxAdultQuietQ=25@99`) 및 비테라(외지 파견) `custodes`를 커버하는 장수기 동적 작전(`centenarianOps.js` 조건 확장 또는 2종 추가)을 함께 정비해 `maxAdultQuietQ <= 18` 하드 게이트를 전 아키타입에서 안정 통과시킨다.
    * 기존 버그 동시 정리: `src/data/chronicles/careers.js:164-202` (`ch_job_admin_1`, `ch_job_mechanicus_1~2`)의 `maxCareerTier: 4`와 `tier: 5` 직군(`admin_departmento_head`, `planetary_governor`, `archmagos`) 데드 매칭 3건 해소.
 2. **공허(`habitat: "void"`) 초점·성향·생애주기 환류 팩 (`+10사건 / +8연대기`):**
    * 배경: Stage 24 `excludeHabitats: ["void"]` 격리의 역작용으로 공허 체류 캐릭터는 1·2막 초점 4종(`survival`/`faith`/`politics`/`forbidden`)이 0건이고 자비 성향 사건 7건이 전원 봉쇄되었다.
@@ -471,9 +480,9 @@
    * [`AGENTS.md`](../AGENTS.md) + 본 문서(`docs/PLAN_STAGE25_27_OVERHAUL.md`) + [`PROJECT_GUIDE.md`](../PROJECT_GUIDE.md) 확인.
    * 환경에 `node_modules`가 없으면 `npm ci` 실행 후 `npm run verify`로 베이스라인 점검.
 2. **트랙별 분할 진행 권장:**
-   * **세션 1:** 트랙 A (`Stage 25`) 완료 -> 3인 감사 `PASS` -> 커밋/푸시.
-   * **세션 2~3:** 트랙 B (`Stage 26`, 필요 시 `B-1~B-2` / `B-3~B-5` 2단계) 완료 -> 400생애 KPI 재측정 + 3인 감사 `PASS` -> 커밋/푸시.
-   * **세션 4~5:** 트랙 C (`Stage 27`, 필요 시 `C-1` / `C-2~C-3` 2단계) 완료 -> 3인 감사 `PASS` -> 커밋/푸시.
+   * **세션 1 `[완료 · 554dad1]`:** 트랙 A (`Stage 25`) 완료 -> 3인 감사 `PASS` -> 커밋/푸시 및 [`docs/archive/ROADMAP_STAGE25.md`](./archive/ROADMAP_STAGE25.md) 이관 완료.
+   * **세션 2~3 `[차기 착수]`:** 트랙 B (`Stage 26`, 필요 시 `B-1~B-2` / `B-3~B-5` 2단계) 완료 -> 400생애 KPI 재측정 + 3인 감사 `PASS` -> 커밋/푸시.
+   * **세션 4~5 `[예정]`:** 트랙 C (`Stage 27`, 필요 시 `C-1` / `C-2~C-3` 2단계) 완료 -> 3인 감사 `PASS` -> 커밋/푸시.
 3. **공유 파일 단독 소유권 (`imperialis-vita-orchestrator` 안전장치 1):**
    * `src/engine/*.js`, `src/data/core/**/*.js`, `src/data/glossary.js`, `src/components/**`, `src/lib/**`, `src/styles/global.css`, `scripts/**`, `tests/**`, `PROJECT_GUIDE.md`는 메인 오케스트레이터 1명만 단독 수정한다.
    * 병렬 작성 서브에이전트(`iv_data_writer`)에게는 트랙 B의 모순 연대기 패치 파일 및 트랙 C의 신규 `events/**`·`chronicles/**` 파일만 겹치지 않게 배타 할당한다.
