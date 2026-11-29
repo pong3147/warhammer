@@ -497,7 +497,13 @@ export const TIMELINE_M41_EARLY = [
     choices: [
       {
         label: "[민첩 판정] 이브람 건트의 수송선에 몸을 싣고 '타니스 퍼스트 앤드 온리'에 합류한다",
-        req: { minAge: 14, excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"] },
+        req: {
+          minAge: 14,
+          maxCareerTier: 2,
+          excludeTrees: ["navis_navigator", "mechanicus", "sororitas", "imperial_knight", "psyker", "astartes", "grey_knights", "custodes", "officio_assassinorum", "living_saint", "chaos"],
+          excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
+          excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"]
+        },
         check: { stat: "Ag", diff: 5 },
         success: {
           text: "불타는 숲을 뚫고 마지막 수송선에 올라탔다! 고향은 잿더미가 되었으나 그대는 '건트의 유령들'의 일원이 되어 사바트 성전으로 떠난다.",

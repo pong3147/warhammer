@@ -223,6 +223,11 @@ const forbiddenTerms = [
   /오크\s*노브/g,
   /메가노브/g,
   /(?<![가-힣])노브(?=(?:가|를|는|와|의|들|[\s.,!?]))/g,
+  /오피시오\s*어쌔시노룸/g,
+  /나흐문트/g,
+  /뮤니토룸/g,
+  /어스쉐이커/g,
+  /날나무/g,
   /\[(친교|사교|영향|근접)\s*판정\]/g
 ];
 const forbiddenSymbols = /[★↗←✓↑↓]/g;
@@ -2312,13 +2317,206 @@ for (const ev of DATA.EVENTS) {
           }
         }
       }
+
+      // Stage 25 (Track A): P0/P1 integrity, lore, josa, dreadnought req, nihilus override, and guard regressions
+      // 1) A-P0-3: ev_dreadnought_choice must evaluate dreadEv.req (block renegade_marine/chaos_lord/daemon_prince/astartes_scout; allow loyalist power_armor astartes)
+      for (const blockedCase of [
+        { careerId: "renegade_marine", tags: ["astartes", "power_armor", "heretic", "renegade_marine"] },
+        { careerId: "chaos_lord", tags: ["astartes", "power_armor", "heretic", "chaos_lord"] },
+        { careerId: "daemon_prince", tags: ["astartes", "heretic", "daemon_prince"] },
+        { careerId: "astartes_scout", tags: ["astartes"] }
+      ]) {
+        const dSt = Engine.createCharacter({ mode: "custom", worldId: "macragge", originId: "militarum_family", traitId: "geneseed_compatible", eraId: "armageddon", gender: "male" });
+        dSt.age = 45;
+        dSt.careerId = blockedCase.careerId;
+        dSt.tags = [...blockedCase.tags];
+        dSt.wounds = 20;
+        dSt.pendingEvent = null;
+        Engine.advanceQuarter(dSt);
+        if (dSt.pendingEvent && dSt.pendingEvent.id === "ev_dreadnought_choice") {
+          fail(4, `Stage 25 [A-P0-3] ev_dreadnought_choice bypassed req for ${blockedCase.careerId}`);
+        }
+      }
+      {
+        const loyalAst = Engine.createCharacter({ mode: "custom", worldId: "macragge", originId: "militarum_family", traitId: "geneseed_compatible", eraId: "armageddon", gender: "male" });
+        loyalAst.age = 80;
+        loyalAst.careerId = "astartes_brother";
+        loyalAst.tags = ["astartes", "power_armor"];
+        loyalAst.wounds = 20;
+        loyalAst.pendingEvent = null;
+        Engine.advanceQuarter(loyalAst);
+        if (!loyalAst.pendingEvent || loyalAst.pendingEvent.id !== "ev_dreadnought_choice") {
+          fail(4, `Stage 25 [A-P0-3] loyalist power_armor astartes at wounds=20 failed to trigger ev_dreadnought_choice`);
+        }
+      }
+
+      // 2) A-P0-4: Natural death cause must branch by faction (no "황제의 품으로 영면" for chaos/daemon_prince; Omnissiah for mechanicus)
+      for (const fCase of [
+        { careerId: "chaos_lord", tags: ["heretic", "chaos_lord"], expectSub: "워프의 어둠", forbidSub: "황제의 품" },
+        { careerId: "daemon_prince", tags: ["heretic", "daemon_prince"], expectSub: "워프 심연으로 추방", forbidSub: "황제의 품" },
+        { careerId: "tech_priest", tags: ["mechanicus"], expectSub: "옴니시아의 품", forbidSub: "황제의 품" }
+      ]) {
+        const nd = Engine.createCharacter({ mode: "custom", worldId: "necromunda", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
+        nd.careerId = fCase.careerId;
+        nd.tags = [...fCase.tags];
+        nd.age = Math.ceil(Engine.computeLifeExpectancy(nd) * 0.95);
+        nd.wounds = 0;
+        Engine.advanceQuarter(nd);
+        if (!nd.deathCause || !nd.deathCause.includes(fCase.expectSub) || nd.deathCause.includes(fCase.forbidSub)) {
+          fail(4, `Stage 25 [A-P0-4] natural death mismatch for ${fCase.careerId}: "${nd.deathCause}"`);
+        }
+      }
+
+      // 3) A-P0-5: Pre-Great-Rift (900.M41) chaos heretic honorable ending must reference Eye of Terror, not Great Rift
+      {
+        const preRiftHeretic = Engine.createCharacter({ mode: "custom", worldId: "necromunda", originId: "imperial_citizen", traitId: "none", eraId: "badab", gender: "male" });
+        preRiftHeretic.year = 900;
+        preRiftHeretic.age = 110;
+        preRiftHeretic.globalFlags.greatRiftOpened = false;
+        preRiftHeretic.careerId = "chaos_champion";
+        preRiftHeretic.tags = ["heretic", "chaos_aligned"];
+        const chkPre = Engine.canRetireHonorably(preRiftHeretic);
+        const evPre = Engine.createHonorableEndingEvent(preRiftHeretic);
+        const preJoined = `${chkPre.name} ${chkPre.desc} ${evPre.title} ${evPre.text} ${evPre.choices[0].label} ${evPre.choices[0].effect.instantDeath}`;
+        if (!chkPre.ok || !preJoined.includes("공포의 눈") || preJoined.includes("대균열")) {
+          fail(4, `Stage 25 [A-P0-5] pre-Rift 900.M41 chaos ending leaked Great Rift or missed Eye of Terror: "${preJoined}"`);
+        }
+        preRiftHeretic.year = 1005;
+        preRiftHeretic.globalFlags.greatRiftOpened = true;
+        const evPost = Engine.createHonorableEndingEvent(preRiftHeretic);
+        if (!evPost.text.includes("대균열")) {
+          fail(4, `Stage 25 [A-P0-5] post-Rift 1005.M42 chaos ending should reference Great Rift`);
+        }
+      }
+
+      // 4) A-P0-6: Geller field anomaly honors transhuman/apex dignity & corruption immunity
+      {
+        const custWarp = Engine.createCharacter({ mode: "custom", worldId: "terra", originId: "terra_high_blood", traitId: "none", eraId: "indomitus", gender: "male" });
+        custWarp.age = 60;
+        custWarp.careerId = "adeptus_custodes";
+        custWarp.tags = ["custodes", "transhuman"];
+        const gellerEv = Engine.createWarpAnomalyTransitEvent(custWarp, Engine.getWorld("macragge"), "geller");
+        if (
+          !gellerEv ||
+          gellerEv.choices[2].label.includes("눈을 감고 기도") ||
+          gellerEv.choices[1].success.text.includes("함장이 그대를 함선의 은인으로") ||
+          gellerEv.choices[0].fail.text.includes("오염의 흔적") ||
+          gellerEv.choices[0].fail.corruption !== 0 ||
+          gellerEv.choices[2].effect.corruption !== 0
+        ) {
+          fail(4, `Stage 25 [A-P0-6] Geller field anomaly failed Custodes dignity/immunity guard`);
+        }
+      }
+
+      // 5) A-P1-6: josa() particle rules + no 이(가) / 승인 승인 / (으)로 in birth & travel logs
+      {
+        const josaCases = [
+          ["카디아", "이/가", "가"],
+          ["화성", "이/가", "이"],
+          ["바알", "으로/로", "로"],
+          ["화성", "으로/로", "으로"],
+          ["카디아", "으로/로", "로"],
+          ["오펠리아 VII", "이/가", "이"],
+          ["오펠리아 VII", "으로/로", "로"],
+          ["[로드 심문관]", "은/는", "은"],
+          ["챕터 마스터", "은/는", "는"],
+          ["자유", "와/과", "와"],
+          ["영광", "와/과", "과"]
+        ];
+        for (const [w, pair, exp] of josaCases) {
+          if (Engine.josa(w, pair) !== exp) {
+            fail(4, `Stage 25 [A-P1-6] josa("${w}", "${pair}") expected "${exp}", got "${Engine.josa(w, pair)}"`);
+          }
+        }
+        const bTerra = Engine.createCharacter({ mode: "custom", worldId: "terra", originId: "schola_progenium", traitId: "none", eraId: "armageddon", gender: "female", customName: "셀레스틴" });
+        const bText = bTerra.logs[0]?.text || "";
+        if (bText.includes("이(가)") || bText.includes("((") || !bText.includes("셀레스틴이")) {
+          fail(4, `Stage 25 [A-P1-6] birth log formatting error: "${bText}"`);
+        }
+        const tSt = Engine.createCharacter({ mode: "custom", worldId: "terra", originId: "planetary_noble", traitId: "none", eraId: "armageddon", gender: "male" });
+        tSt.age = 28;
+        tSt.careerId = "imperial_navy";
+        tSt.stats.Inf = 70;
+        Math.random = () => 0.01;
+        const tRes = Engine.performAction(tSt, "travel", "mars");
+        if (!tRes.ok || !tRes.msg || tRes.msg.includes("승인 승인") || tRes.msg.includes("(으)로")) {
+          fail(4, `Stage 25 [A-P1-6/P1-1] travel log/msg formatting error: "${tRes && tRes.msg}"`);
+        }
+      }
+
+      // 6) A-P1-7: Fenris is Imperium Sanctus and Valhalla is Imperium Nihilus post-Great-Rift
+      {
+        const fenPost = Engine.createCharacter({ mode: "custom", worldId: "fenris", originId: "imperial_citizen", traitId: "none", eraId: "indomitus", gender: "male" });
+        fenPost.year = 1005;
+        fenPost.globalFlags.greatRiftOpened = true;
+        Engine.migrateState(fenPost);
+        if (fenPost.tags.includes("imperial_nihilus")) {
+          fail(4, `Stage 25 [A-P1-7] Fenris must remain Imperium Sanctus post-Rift (sanctusOverride)`);
+        }
+        const valPost = Engine.createCharacter({ mode: "custom", worldId: "valhalla", originId: "imperial_citizen", traitId: "none", eraId: "indomitus", gender: "male" });
+        valPost.year = 1005;
+        valPost.globalFlags.greatRiftOpened = true;
+        Engine.migrateState(valPost);
+        if (!valPost.tags.includes("imperial_nihilus")) {
+          fail(4, `Stage 25 [A-P1-7] Valhalla must be Imperium Nihilus post-Rift (nihilusOverride)`);
+        }
+      }
+
+      // 7) A-P1-11: Krieg / terra_high_blood / knight_house never roll abhuman traits randomly
+      {
+        Math.random = origRandom;
+        for (const cfg of [
+          { mode: "custom", worldId: "krieg", originId: "militarum_family", traitId: "random", eraId: "armageddon", gender: "male" },
+          { mode: "custom", worldId: "terra", originId: "terra_high_blood", traitId: "random", eraId: "armageddon", gender: "male" },
+          { mode: "custom", worldId: "generic_knight", originId: "knight_house", traitId: "random", eraId: "armageddon", gender: "male" }
+        ]) {
+          for (let k = 0; k < 80; k++) {
+            const c = Engine.createCharacter(cfg);
+            if (c.traitId === "abhuman_ogryn" || c.traitId === "abhuman_ratling") {
+              fail(4, `Stage 25 [A-P1-11] ${cfg.worldId}/${cfg.originId} randomly rolled forbidden abhuman trait "${c.traitId}"`);
+              break;
+            }
+          }
+        }
+        Math.random = () => 0.5;
+      }
+
+      // 8) A-P1-12, A-P1-14, A-P1-15: tl_tanith_fall closed-vow guard, Tier 4+ chaos_cultist manual demotion block, disowned_noble privilege block
+      {
+        const tlTanith = DATA.TIMELINE.find((t) => t.id === "tl_tanith_fall");
+        for (const blockedCareerId of ["skitarii", "nav_apprentice", "sororitas_novitiate", "knight_squire", "astartes_brother", "planetary_governor"]) {
+          const ts = Engine.createCharacter({ mode: "custom", worldId: "tanith", originId: "imperial_citizen", traitId: "none", eraId: "sabbat", gender: "female" });
+          ts.age = 20;
+          ts.careerId = blockedCareerId;
+          if (Engine.checkReq(ts, tlTanith.choices[0].req)) {
+            fail(4, `Stage 25 [A-P1-12] tl_tanith_fall choice 0 allowed forceCareer astra_militarum for ${blockedCareerId}`);
+          }
+        }
+        const govSt = Engine.createCharacter({ mode: "custom", worldId: "terra", originId: "planetary_noble", traitId: "none", eraId: "armageddon", gender: "male" });
+        govSt.age = 45;
+        govSt.careerId = "planetary_governor";
+        if (Engine.isManualCareerAllowed(govSt, Engine.getCareer("chaos_cultist"))) {
+          fail(4, `Stage 25 [A-P1-14] Tier 5 planetary_governor should not manually demote to chaos_cultist`);
+        }
+        const disPriv = Engine.createCharacter({ mode: "custom", worldId: "necromunda", originId: "planetary_noble", traitId: "none", eraId: "armageddon", gender: "male" });
+        disPriv.age = 55;
+        disPriv.careerId = "menial_worker";
+        disPriv.stats.Inf = 55;
+        disPriv.tags = ["noble", "disowned_noble"];
+        if (Engine.canAccessWorld(disPriv, "terra").allowed) {
+          fail(4, `Stage 25 [A-P1-15] disowned_noble leaked Terra noble access`);
+        }
+        if (Engine.performAction(disPriv, "rejuvenat").ok || Engine.performAction(disPriv, "augmetics").ok) {
+          fail(4, `Stage 25 [A-P1-15] disowned_noble leaked noble rejuvenat/augmetics privilege`);
+        }
+      }
     } finally {
       Math.random = origRandom;
     }
   }
 }
 
-console.log(`[Gate 4] Integrity, ${DATA.CAREERS.filter((c) => c.selectable).length}-career metadata, alignment schema, tag production, describeReq, dynamic offers, migration, honorable ending & Stage 17-24 guards verified.`);
+console.log(`[Gate 4] Integrity, ${DATA.CAREERS.filter((c) => c.selectable).length}-career metadata, alignment schema, tag production, describeReq, dynamic offers, migration, honorable ending & Stage 17-25 guards verified.`);
 
 // ============================================================================
 // Gate 4P: 대표 페르소나 신분·생활권·신체 정합성 & 최소 풀 하한(>= 8) 검증 (모듈 위임)
@@ -2474,7 +2672,7 @@ for (const foc of focuses) {
       if (st.globalFlags.greatRiftOpened) {
         const w = Engine.getWorld(st.worldId);
         const seg = DATA.SEGMENTA[st.segmentum];
-        const expected = Boolean(w.nihilusOverride || (seg && seg.nihilusAfterRift));
+        const expected = w.sanctusOverride ? false : Boolean(w.nihilusOverride || (seg && seg.nihilusAfterRift));
         if (st.tags.includes("imperial_nihilus") !== expected) nihilusMismatch++;
       }
       if (st.age >= 19 && st.careerId === "child") {

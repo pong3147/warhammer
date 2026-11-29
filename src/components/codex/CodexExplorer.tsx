@@ -253,8 +253,9 @@ export default function CodexExplorer({ section }: Props) {
                       href={lexicanumUrl(w.en)}
                       target="_blank"
                       rel="noopener noreferrer"
+                      aria-label={`${w.name} — Lexicanum 대조 (새 탭)`}
                     >
-                      Lexicanum 대조 (새 창)
+                      Lexicanum 대조 (새 탭)
                     </a>
                   </div>
                 </article>
@@ -315,8 +316,9 @@ export default function CodexExplorer({ section }: Props) {
                             href={lexicanumUrl(c.en)}
                             target="_blank"
                             rel="noopener noreferrer"
+                            aria-label={`${c.name} — Lexicanum 대조 (새 탭)`}
                           >
-                            Lexicanum 대조 (새 창)
+                            Lexicanum 대조 (새 탭)
                           </a>
                         </div>
                       </article>
@@ -377,8 +379,9 @@ export default function CodexExplorer({ section }: Props) {
                       href={lexicanumUrl(ch.en)}
                       target="_blank"
                       rel="noopener noreferrer"
+                      aria-label={`${ch.name} — Lexicanum 대조 (새 탭)`}
                     >
-                      Lexicanum 대조 (새 창)
+                      Lexicanum 대조 (새 탭)
                     </a>
                   </div>
                 </article>
@@ -416,8 +419,9 @@ export default function CodexExplorer({ section }: Props) {
                     href={lexicanumUrl(t.en)}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`${t.title} — Lexicanum 대조 (새 탭)`}
                   >
-                    Lexicanum 대조 (새 창)
+                    Lexicanum 대조 (새 탭)
                   </a>
                 </div>
               </article>
@@ -458,8 +462,9 @@ export default function CodexExplorer({ section }: Props) {
                     href={lexicanumUrl(c.en)}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`${c.name} — Lexicanum 대조 (새 탭)`}
                   >
-                    Lexicanum 대조 (새 창)
+                    Lexicanum 대조 (새 탭)
                   </a>
                 </div>
               </article>

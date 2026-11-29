@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { lexicanumUrl, withBase } from "../../lib/links";
 
 export interface GlossaryCategory {
@@ -30,7 +30,7 @@ export default function GlossaryExplorer({ categories, terms }: Props) {
   const [query, setQuery] = useState("");
   const [selectedCat, setSelectedCat] = useState<string>("all");
   const [liveMsg, setLiveMsg] = useState("");
-  const [pendingJumpId, setPendingJumpId] = useState<string | null>(null);
+  const [pendingJump, setPendingJump] = useState<{ id: string; isInitial: boolean } | null>(null);
   const announceSeqRef = useRef(0);
   const didMountRef = useRef(false);
   const queryTimerRef = useRef<number | null>(null);
@@ -101,11 +101,44 @@ export default function GlossaryExplorer({ categories, terms }: Props) {
     if (h instanceof HTMLElement) h.focus();
   };
 
+  const requestHashFocus = useCallback(
+    (rawHash: string, isInitial: boolean) => {
+      let hash = (rawHash || "").replace(/^#/, "");
+      if (!hash) return;
+      try {
+        hash = decodeURIComponent(hash);
+      } catch {
+        // keep raw hash if malformed
+      }
+      if (!termById.has(hash)) return;
+      setSelectedCat("all");
+      setQuery("");
+      setPendingJump({ id: hash, isInitial });
+    },
+    [termById]
+  );
+
+  // URL 해시 직접 진입(/glossary/#warp) 및 hashchange 시 대상 용어 <h3>로 포커스 이동
   useEffect(() => {
-    if (!pendingJumpId) return;
-    focusTermCard(pendingJumpId);
-    setPendingJumpId(null);
-  }, [pendingJumpId, selectedCat, query]);
+    if (typeof window === "undefined") return;
+    requestHashFocus(window.location.hash, true);
+    const onHashChange = () => requestHashFocus(window.location.hash, false);
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, [requestHashFocus]);
+
+  useEffect(() => {
+    if (!pendingJump || typeof document === "undefined") return;
+    const el = document.getElementById(pendingJump.id);
+    if (!el) return;
+    const active = document.activeElement;
+    const allowFocus =
+      !pendingJump.isInitial || active === null || active === document.body;
+    if (allowFocus) {
+      focusTermCard(pendingJump.id);
+    }
+    setPendingJump(null);
+  }, [pendingJump, selectedCat, query]);
 
   const handleJumpToTerm = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
     e.preventDefault();
@@ -115,7 +148,7 @@ export default function GlossaryExplorer({ categories, terms }: Props) {
     if (selectedCat !== "all" || query.trim()) {
       setSelectedCat("all");
       setQuery("");
-      setPendingJumpId(targetId);
+      setPendingJump({ id: targetId, isInitial: false });
     } else {
       focusTermCard(targetId);
     }
@@ -251,8 +284,9 @@ export default function GlossaryExplorer({ categories, terms }: Props) {
                         href={lexicanumUrl(item.en)}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={`${item.term} — Lexicanum 대조 (새 탭)`}
                       >
-                        Lexicanum 대조 (새 창)
+                        Lexicanum 대조 (새 탭)
                       </a>
                     </div>
                   </article>

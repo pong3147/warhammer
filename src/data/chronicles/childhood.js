@@ -221,7 +221,7 @@ export default [
     badge: "타니스 숲 유년기",
     priority: 3,
     req: { minAge: 5, maxAge: 13, anyWorlds: ["tanith"] },
-    text: "안개 낀 날나무 숲의 좁은 오솔길에서 길 잃지 않고 집을 찾아오는 놀이를 하며 자랐다. 이 감각은 평생 몸에 배었다.",
+    text: "안개 낀 날우드 숲의 좁은 오솔길에서 길 잃지 않고 집을 찾아오는 놀이를 하며 자랐다. 이 감각은 평생 몸에 배었다.",
     effect: { stats: { Ag: 1, BS: 1 } }
   },
   {

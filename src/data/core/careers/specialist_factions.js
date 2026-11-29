@@ -1,7 +1,7 @@
 // 직군 계급도 — 나비스 노빌리테 · 오피시오 아사시노룸 · 임페리얼 나이트 · 살아 있는 성인 (13종)
 export const CAREERS_SPECIALIST_FACTIONS = [
   // =========================================================================
-  // 18. 나비스 노빌리테 (제국 항법사 가문) 트리 (4종 · 11번째 하이 로드 포함)
+  // 18. 나비스 노빌리테 (제국 항법사 가문) 트리 (4종 · 상임 하이 로드 포함)
   // =========================================================================
   {
     id: "nav_apprentice",
@@ -111,13 +111,13 @@ export const CAREERS_SPECIALIST_FACTIONS = [
     trialCheck: { stat: "WP", diff: -42, title: "테라 항법사 지구 파테르노바 궁정 알현과 특사 인준", failDeathChance: 0.22 },
     onJoin: { stats: { Inf: 12, WP: 8, Int: 6 }, addTags: ["high_lord_terra", "paternoval_envoy", "hero_of_imperium"] },
     offerTitle: "테라 파테르노바 궁정 칙명 — 파테르노발 특사(하이 로드) 취임",
-    offerPitch: "은하 모든 항법사 가문의 시조 파테르노바가 그대를 지목했다. 테라 원로원에서 인류제국의 모든 성간 항로를 대변하는 열한 번째 하이 로드 의석에 오르겠는가?",
+    offerPitch: "은하 모든 항법사 가문의 시조 파테르노바가 그대를 지목했다. 세나토룸 임페리알리스에서 인류제국의 모든 성간 항로를 대변하는 하이 로드 상임 의석에 오르겠는가?",
     desc: "파테르노바를 대리해 세나토룸 임페리알리스 의석에 앉는 테라의 하이 로드. 그대의 서명 하나로 성역 전체의 워프 항해가 열리거나 닫힌다.",
     source: "Lexicanum: Paternoval Envoy / High Lords of Terra"
   },
 
   // =========================================================================
-  // 19. 오피시오 아사시노룸 (제국 암살청) 트리 (3종 + 4대 템플 · 12번째 하이 로드)
+  // 19. 오피시오 아사시노룸 (제국 암살청) 트리 (3종 + 4대 템플 · 상임 하이 로드)
   // =========================================================================
   {
     id: "assassin_initiate",
@@ -214,7 +214,7 @@ export const CAREERS_SPECIALIST_FACTIONS = [
     trialCheck: { stat: "Int", diff: -42, title: "테라 암살청 밀실 숙청과 원로원 암투", failDeathChance: 0.24 },
     onJoin: { stats: { Inf: 12, Int: 8, WP: 6 }, align: { ruthless: 8 }, addTags: ["high_lord_terra", "grand_master_assassins", "hero_of_imperium"] },
     offerTitle: "그림자 의석의 계승 — 그랜드 마스터 오브 어쌔신(하이 로드) 취임",
-    offerPitch: "전임 총수가 남긴 암호 열쇠가 그대의 손에 쥐어졌다. 모든 암살 템플의 출격 승인권을 쥐고 세나토룸 임페리알리스 열두 번째 의석에 앉을 총수가 되겠는가?",
+    offerPitch: "전임 총수가 남긴 암호 열쇠가 그대의 손에 쥐어졌다. 모든 암살 템플의 출격 승인권을 쥐고 세나토룸 임페리알리스의 하이 로드 상임 의석에 앉을 총수가 되겠는가?",
     desc: "오피시오 아사시노룸 전 템플을 통솔하는 그림자의 하이 로드. 제국의 다른 하이 로드들조차 그대의 침묵 어린 시선을 가장 두려워한다.",
     source: "Lexicanum: Grand Master of Assassins / Watchers of the Throne"
   },

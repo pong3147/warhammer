@@ -188,8 +188,8 @@ export const CAREERS_TRANSHUMAN = [
     selectable: true,
     onJoin: { stats: { Inf: 20, WS: 6, WP: 8, Fel: 8 }, woundsBonus: 25, addTags: ["chapter_master", "hero_of_imperium"] },
     offerTitle: "요새 수도원 만장일치 추대 — 챕터 마스터 즉위",
-    offerPitch: "수백 년의 혈전과 영웅적 지휘 끝에, 전 중대장들과 수석 채플린, 수석 라이브러리안이 그대 앞에 무릎을 꿇고 챕터 마스터의 왕관과 성유물 무구를 바쳤다.",
-    desc: "1,000명의 초인 전사, 배틀 바지 함대, 그리고 요새 수도원 모성 전체를 통치하는 아스타르테스의 정점. 제국의 하이 로드조차 함부로 명령할 수 없는 살아 있는 전설이다.",
+    offerPitch: "수백 년의 혈전과 영웅적 지휘 끝에, 챕터의 전 지휘관들과 수석 채플린, 원로단이 그대 앞에 무릎을 꿇고 챕터 마스터의 왕관과 성유물 무구를 바쳤다.",
+    desc: "수천 년 전통의 초인 전사단과 배틀 바지 함대, 챕터의 요새를 통솔하는 아스타르테스의 정점. 제국의 하이 로드조차 함부로 명령할 수 없는 살아 있는 전설이다.",
     source: "Lexicanum: Chapter Master / Codex: Space Marines"
   },
 
@@ -438,7 +438,7 @@ export const CAREERS_TRANSHUMAN = [
     onJoin: { stats: { Inf: 18, Int: 8, WP: 8, WS: 6 }, woundsBonus: 30, addTags: ["high_lord_terra", "captain_general", "hero_of_imperium"] },
     offerTitle: "황금 옥좌 앞의 절대 위임 — 캡틴-제너럴 취임",
     offerPitch: "초대 캡틴-제너럴 콘스탄틴 발도르와 역대 수호자들의 계보를 이어, 만 명의 쿠스토데스와 황궁의 열쇠, 그리고 테라 하이 로드의 수석 의석을 맡을 캡틴-제너럴로 그대가 지명되었다.",
-    desc: "황제 폐하의 옥좌를 직접 대변하는 아뎁투스 쿠스토데스의 총사령관이자 테라의 하이 로드. 오직 황제와 프라이마크 외에는 그 누구의 명령도 받지 않는다.",
+    desc: "황제 폐하의 옥좌를 직접 대변하는 아뎁투스 쿠스토데스의 총사령관이자 테라의 하이 로드. 오직 황제 외에는 프라이마크와 하이 로드를 포함한 그 누구의 명령도 받지 않는다.",
     source: "Lexicanum: Captain-General / Codex: Adeptus Custodes"
   }
 

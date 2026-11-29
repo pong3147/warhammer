@@ -518,6 +518,77 @@ export function getWorldShortTag(world) {
   return world.worldClass.split(" (")[0];
 }
 
+const ROMAN_TRAIL_RE = /(?:^|[\s·\-(.\[])(XII|XI|IX|X|VIII|VII|VI|IV|V|III|II|I)$/;
+const ROMAN_DIGIT_MAP = {
+  I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10, XI: 11, XII: 12
+};
+
+function analyzeTrailingSound(word) {
+  const cleaned = String(word || "")
+    .trim()
+    .replace(/[\s\]\)'"”’>」』》〉】}.,!?;:]+$/g, "");
+  if (!cleaned) return { has: false, isRieul: false };
+
+  const romanMatch = cleaned.match(ROMAN_TRAIL_RE);
+  if (romanMatch) {
+    const num = ROMAN_DIGIT_MAP[romanMatch[1]];
+    const d = num % 10;
+    return {
+      has: d === 0 || d === 1 || d === 3 || d === 6 || d === 7 || d === 8,
+      isRieul: d === 1 || d === 7 || d === 8
+    };
+  }
+
+  const last = cleaned[cleaned.length - 1];
+  const code = last.charCodeAt(0);
+  if (code >= 0xac00 && code <= 0xd7a3) {
+    const jong = (code - 0xac00) % 28;
+    return { has: jong !== 0, isRieul: jong === 8 };
+  }
+  if (last >= "0" && last <= "9") {
+    return {
+      has: /[013678]/.test(last),
+      isRieul: /[178]/.test(last)
+    };
+  }
+  if (/[A-Za-z]/.test(last)) {
+    if (/(?:ng|ck)$/i.test(cleaned)) {
+      return { has: true, isRieul: false };
+    }
+    const lower = last.toLowerCase();
+    return {
+      has: /[lmn]/.test(lower),
+      isRieul: lower === "l"
+    };
+  }
+  return { has: false, isRieul: false };
+}
+
+export function hasBatchim(word) {
+  return analyzeTrailingSound(word).has;
+}
+
+export function josa(word, pair = "이/가") {
+  const { has, isRieul } = analyzeTrailingSound(word);
+  switch (pair) {
+    case "이/가":
+      return has ? "이" : "가";
+    case "은/는":
+      return has ? "은" : "는";
+    case "을/를":
+      return has ? "을" : "를";
+    case "으로/로":
+      return has && !isRieul ? "으로" : "로";
+    case "와/과":
+      return has ? "과" : "와";
+    default: {
+      const parts = String(pair).split("/");
+      if (parts.length === 2) return has ? parts[0] : parts[1];
+      return "";
+    }
+  }
+}
+
 export function createCoreFormatters(DATA) {
   const TAG_LABELS = (DATA && DATA.TAG_LABELS) || {};
   const WORLD_TAG_LABELS = (DATA && DATA.WORLD_TAG_LABELS) || {};
@@ -771,6 +842,8 @@ export function createCoreFormatters(DATA) {
     formatImperialYear,
     formatImperialDate,
     getWorldShortTag,
+    hasBatchim,
+    josa,
     normalizeAlignment,
     getAlignmentInfo,
     describeReq

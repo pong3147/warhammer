@@ -5,7 +5,7 @@ const TRANSHUMAN_OPS = [
   {
     id: "dyn_cent_warp_patrol",
     title: "장수기 작전 — 워프 폭풍 경계 순찰",
-    isEligible: (ctx) => ctx.isTranshuman && !ctx.isTerraOrMars,
+    isEligible: (ctx) => ctx.isTranshuman && !ctx.isTerraOrMars && !ctx.isLivingSaint && !ctx.isCustodes,
     build: (state, ctx) => ({
       text: `${state.age}세의 백전 노장으로서 ${ctx.worldName} 외곽 성계의 워프 균열 경계선을 순찰하던 중, 정체불명의 이단 조난 신호가 포착되었다.`,
       choices: [
@@ -162,7 +162,7 @@ const TRANSHUMAN_OPS = [
   {
     id: "dyn_cent_ordo_joint",
     title: "장수기 작전 — 기밀 합동 토벌 지원",
-    isEligible: (ctx) => ctx.isTranshuman && !ctx.isCustodes,
+    isEligible: (ctx) => ctx.isTranshuman && !ctx.isCustodes && !ctx.isLivingSaint && !ctx.isDreadnought,
     build: (state, ctx) => ({
       text: `제국 고위 이단심문관으로부터 ${ctx.worldName} 권역의 은밀한 합동 토벌 요청이 도착했다. ${state.age}세의 베테랑만이 감당할 수 있는 기밀 작전이다.`,
       choices: [
@@ -198,7 +198,7 @@ const TRANSHUMAN_OPS = [
   {
     id: "dyn_cent_blood_games",
     title: "장수기 임무 — 황궁의 혈전 유희(블러드 게임)",
-    isEligible: (ctx) => ctx.isCustodes,
+    isEligible: (ctx) => ctx.isCustodes && ctx.isTerra,
     build: (state) => ({
       text: `${state.age}세에 이른 만 명의 수호자로서 황궁의 방어 취약점을 검증하는 극비 훈련 '혈전 유희'에 임했다. 가상 침투자가 외곽 성벽의 맹점을 노리고 황금 옥좌를 향해 잠입을 시도하고 있다.`,
       choices: [
@@ -345,7 +345,9 @@ const MORTAL_ELDER_OPS = [
       !ctx.isChaos &&
       !ctx.isFeral &&
       !ctx.isKrieg &&
-      !ctx.isOgryn,
+      !ctx.isOgryn &&
+      !ctx.isAssassin &&
+      ctx.careerTier >= 2,
     build: (state) => ({
       text: `세월이 ${state.age}년에 달하자, 젊은 서기들은 읽지도 못하는 고대 하이 고딕 암호와 낡은 코지테이터 테이프들이 그대의 책상 위로 모인다.`,
       choices: [
@@ -690,6 +692,7 @@ export function createDynamicCentenarianEvent(state, reqCtx, helpers) {
     isCustodes,
     isLivingSaint,
     isTranshuman,
+    isTerra: state.worldId === "terra",
     isTerraOrMars: state.worldId === "terra" || state.worldId === "mars",
     careerTier: career.tier || 1,
     isOgryn: tagSet.has("ogryn"),

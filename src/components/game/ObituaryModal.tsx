@@ -44,8 +44,15 @@ export default function ObituaryModal({
       return;
     }
 
-    lastFocusedRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const isValidFocusTarget = (el: Element | null): el is HTMLElement =>
+      el instanceof HTMLElement &&
+      el !== document.body &&
+      el !== document.documentElement &&
+      !el.hasAttribute("disabled");
+
+    lastFocusedRef.current = isValidFocusTarget(document.activeElement)
+      ? document.activeElement
+      : null;
     for (const el of bgTargets) el.setAttribute("inert", "");
     titleRef.current?.focus();
 
@@ -86,7 +93,12 @@ export default function ObituaryModal({
       document.removeEventListener("keydown", onKeyDown);
       for (const el of bgTargets) el.removeAttribute("inert");
       const prev = lastFocusedRef.current;
-      if (prev && document.contains(prev) && !modalRef.current?.contains(prev)) {
+      if (
+        prev &&
+        isValidFocusTarget(prev) &&
+        document.contains(prev) &&
+        !modalRef.current?.contains(prev)
+      ) {
         prev.focus();
       } else {
         const fallback =

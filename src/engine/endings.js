@@ -4,6 +4,7 @@ import {
   formatImperialDate,
   formatImperialYear,
   getAlignmentInfo,
+  josa,
   resolveFactionEndingKey
 } from "./formatters.js";
 
@@ -34,6 +35,8 @@ export function createEndingsModule(deps) {
       return { ok: false, reason: "아직 생애를 마감할 고령이나 최고위 정점에 이르지 않았다." };
     }
 
+    const isRift = Boolean(state.globalFlags && state.globalFlags.greatRiftOpened);
+    const warpAbyss = isRift ? "대균열 심연" : "공포의 눈 심연";
     const factionKey = resolveFactionEndingKey(state, career);
     switch (factionKey) {
       case "daemon_prince":
@@ -46,8 +49,8 @@ export function createEndingsModule(deps) {
       case "chaos_heretic":
         return {
           ok: true,
-          name: "공포의 눈 최후 약탈 원정 (생애 마감)",
-          desc: "남은 워밴드를 이끌고 대균열 심연으로 마지막 항해에 나서 배교의 연대기를 완결한다.",
+          name: isRift ? "대균열 최후 약탈 원정 (생애 마감)" : "공포의 눈 최후 약탈 원정 (생애 마감)",
+          desc: `남은 워밴드를 이끌고 ${warpAbyss}으로 마지막 항해에 나서 배교의 연대기를 완결한다.`,
           btnLabel: "최후의 결단 열기"
         };
       case "living_saint":
@@ -121,11 +124,14 @@ export function createEndingsModule(deps) {
     const career = getCareer(state.careerId);
     const titleStr = getCareerDisplayTitle(state, career);
     const world = getWorld(state.worldId);
+    const isRift = Boolean(state.globalFlags && state.globalFlags.greatRiftOpened);
+    const warpAbyss = isRift ? "대균열 심연" : "공포의 눈 심연";
+    const warpStorm = isRift ? "대균열의 가장 깊은 폭풍 속" : "공포의 눈 가장 깊은 폭풍 속";
     const factionKey = resolveFactionEndingKey(state, career);
     let title = "생애의 갈무리 — 명예로운 퇴임의 시간";
-    let text = `어느덧 ${state.age}세에 이른 [${titleStr}]로서 수십 년에 걸친 제국의 풍파를 버텨 냈다. 지금 직책을 내려놓고 후대에 기록을 남길 것인지, 아니면 끝까지 현역으로 싸울 것인지 스스로 결정할 때다.`;
+    let text = `어느덧 ${state.age}세에 이른 [${titleStr}]${josa(titleStr, "으로/로")}서 수십 년에 걸친 제국의 풍파를 버텨 냈다. 지금 직책을 내려놓고 후대에 기록을 남길 것인지, 아니면 끝까지 현역으로 싸울 것인지 스스로 결정할 때다.`;
     let retireLabel = "후계자에게 직책을 물려주고 명예롭게 생애를 마감한다 (영혼의 전당 등재)";
-    let retireText = `긴 세월의 소임을 마친 [${titleStr}]은(는) 모든 인장과 기록을 정돈한 뒤 조용히 눈을 감았다. 그대의 생애는 제국 영혼의 전당에 영구히 등재되었다.`;
+    let retireText = `긴 세월의 소임을 마친 [${titleStr}]${josa(titleStr, "은/는")} 모든 인장과 기록을 정돈한 뒤 조용히 눈을 감았다. 그대의 생애는 제국 영혼의 전당에 영구히 등재되었다.`;
     let retireCause = `향년 ${state.age}세, ${world.name}에서 긴 소임을 완수하고 명예로운 퇴임 끝에 황제의 품으로 영면`;
 
     switch (factionKey) {
@@ -137,19 +143,23 @@ export function createEndingsModule(deps) {
         retireCause = `향년 ${state.age}세, 물질 우주의 연대기를 마치고 워프 심연의 위대한 게임으로 영구 승천`;
         break;
       case "chaos_heretic":
-        title = "생애의 갈무리 — 공포의 눈 최후 원정";
-        text = `${state.age}세에 이른 배교자 [${titleStr}]은(는) 이미 은하에 지워지지 않을 피의 흔적을 남겼다. 워밴드의 기함을 몰아 대균열의 가장 깊은 폭풍 속으로 최후의 약탈 원정을 떠나 연대기를 마감할 수 있다.`;
-        retireLabel = "대균열 심연으로 최후의 약탈 원정을 떠난다 (영혼의 전당 등재)";
+        title = isRift ? "생애의 갈무리 — 대균열 최후 원정" : "생애의 갈무리 — 공포의 눈 최후 원정";
+        text = `${state.age}세에 이른 배교자 [${titleStr}]${josa(titleStr, "은/는")} 이미 은하에 지워지지 않을 피의 흔적을 남겼다. 워밴드의 기함을 몰아 ${warpStorm}으로 최후의 약탈 원정을 떠나 연대기를 마감할 수 있다.`;
+        retireLabel = `${warpAbyss}으로 최후의 약탈 원정을 떠난다 (영혼의 전당 등재)`;
         retireText = "붉은 워프의 폭풍 속으로 사라진 그대의 기함은 훗날 제국 함대의 공포스러운 전설로만 전해졌다.";
-        retireCause = `향년 ${state.age}세, 대균열 심연으로 최후의 배신자 원정을 떠나 행방불명`;
+        retireCause = `향년 ${state.age}세, ${warpAbyss}으로 최후의 배신자 원정을 떠나 행방불명`;
         break;
-      case "living_saint":
+      case "living_saint": {
+        const saintLight = (state.tags || []).includes("imperial_nihilus")
+          ? "암흑을 가르는 황제의 황금빛 성광이"
+          : "아스트로노미칸의 따스한 빛기둥이";
         title = "생애의 갈무리 — 황금 성광으로의 승화";
-        text = `${state.age}세의 세월 동안 어둠 속 전장을 밝혀 온 [${titleStr}] 위로 아스트로노미칸의 따스한 빛기둥이 내려앉았다. 지금 이 순간 필멸의 형상을 내려놓고 황제의 곁으로 돌아가, 언젠가 인류가 가장 절망할 때 다시 강림할 약속으로 남을 수 있다.`;
+        text = `${state.age}세의 세월 동안 어둠 속 전장을 밝혀 온 [${titleStr}] 위로 ${saintLight} 내려앉았다. 지금 이 순간 필멸의 형상을 내려놓고 황제의 곁으로 돌아가, 언젠가 인류가 가장 절망할 때 다시 강림할 약속으로 남을 수 있다.`;
         retireLabel = "찬란한 황금 성광 속으로 승화해 황제의 곁으로 돌아간다 (영혼의 전당 등재)";
         retireText = "황금빛 깃털과 향기만 남긴 채 그대의 형상이 빛 속으로 녹아들었다. 모든 성당의 종이 저절로 울려 퍼졌다.";
         retireCause = `향년 ${state.age}세, ${world.name} 전선 위에 황금 성광을 남기고 황제의 곁으로 영구 승화`;
         break;
+      }
       case "custodes":
         title = "생애의 갈무리 — 황제의 눈으로 물러나다";
         text = `${state.age}세에 이른 쿠스토데스로서 반사 속도가 단 0.01초 무뎌졌음을 스스로 깨달았다. 만 명의 수호자 전통에 따라 황금 갑주와 가디언 스피어를 무기고에 반납하고, 제국 변방의 위협을 감시하는 '황제의 눈'으로 은퇴할 수 있다.`;
@@ -228,7 +238,7 @@ export function createEndingsModule(deps) {
           }
         }
       ],
-      source: "Imperium Vita Chronicle / Eyes of the Emperor & Chapter Lore"
+      source: "Imperialis Vita Chronicle / Eyes of the Emperor & Chapter Lore"
     };
   }
 
@@ -324,7 +334,7 @@ export function createEndingsModule(deps) {
     const isSecretGuardian = tags.includes("grey_knight") || tags.includes("custodes") || tags.includes("sister_of_silence") || tags.includes("assassin");
     if (alignInfo.dominant === "humane") {
       if (isSecretGuardian) {
-        lines.push("이름조차 세상에 남길 수 없는 비밀의 사명 속에서도, 필멸의 생명을 아끼던 그대의 조용한 절제는 동료 형제들의 기억 속에 남았다.");
+        lines.push("이름조차 세상에 남길 수 없는 비밀의 사명 속에서도, 필멸의 생명을 아끼던 그대의 조용한 절제는 동료들의 기억 속에 남았다.");
       } else if (state.faith >= 60) {
         lines.push("황제의 자비로운 손길을 몸소 증명한 그대의 선행은 하층 구역의 등불 같은 전설로 구전되었다.");
       } else {

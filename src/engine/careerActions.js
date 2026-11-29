@@ -1,6 +1,7 @@
 // 직군 고유 자율 행동 · 리주버냇 · 기계교 의체 · 정화 고행 · 행동 실행 모듈
 import {
   clamp,
+  josa,
   normalizeAlignment
 } from "./formatters.js";
 
@@ -32,7 +33,10 @@ export function createCareerActionsModule(deps) {
     if (state.rejuvenatCount >= 3) return { ok: false, reason: "세포 한계에 도달해 더 이상 리주버냇 시술을 받을 수 없다." };
     if (state.age < 50) return { ok: false, reason: "50세 이후부터 수명 연장 시술이 가능하다." };
     const career = getCareer(state.careerId);
-    const hasStatus = career.tier >= 3 || state.tags.includes("noble") || state.stats.Inf >= 58;
+    const hasStatus =
+      career.tier >= 3 ||
+      (state.tags.includes("noble") && !state.tags.includes("disowned_noble")) ||
+      state.stats.Inf >= 58;
     if (!hasStatus || state.stats.Inf < 50) {
       return { ok: false, reason: "리주버냇은 고위 계급(Tier 3+)·귀족 및 권위 50+ 이상의 막대한 재력이 필요하다." };
     }
@@ -66,7 +70,7 @@ export function createCareerActionsModule(deps) {
       return { ok: false, reason: "이전 의체 시술 후 10년이 지나야 추가 개조할 수 있다." };
     }
     const isHighRank = career.tier >= 3 && state.stats.Inf >= 42;
-    const isRichNoble = state.tags.includes("noble") && state.stats.Inf >= 55;
+    const isRichNoble = state.tags.includes("noble") && !state.tags.includes("disowned_noble") && state.stats.Inf >= 55;
     const isInjuredVet = career.tier >= 2 && state.wounds <= 68 && state.stats.Inf >= 38;
     if (!isHighRank && !isRichNoble && !isInjuredVet) {
       return { ok: false, reason: "기계교 소속이 아니라면 고위 계급(Tier 3+, 권위 42+), 부유한 귀족(권위 55+), 또는 부상 재활 여건이 필요하다." };
@@ -105,7 +109,7 @@ export function createCareerActionsModule(deps) {
         desc: "권위 +4, 지성 +3, 백병 +2, 의지 +2 (재사용 4년)",
         btnLabel: "챕터 평의회 주재",
         toastMsg: `${chapPrefix}챕터 전쟁 평의회를 주재했다.`,
-        logText: `${chapPrefix}10개 중대장과 수석 채플린을 소집해 성역 방어 전략과 배틀 바지 출격령을 하달했다.${cry}`,
+        logText: `${chapPrefix}전 지휘관들과 수석 채플린을 소집해 성역 방어 전략과 배틀 바지 출격령을 하달했다.${cry}`,
         effects: { stats: { Inf: 4, Int: 3, WS: 2, WP: 2 } }
       };
     }
@@ -321,13 +325,16 @@ export function createCareerActionsModule(deps) {
       };
     }
     if (ag === "navigator") {
+      const isNihilus = (state.tags || []).includes("imperial_nihilus");
       return {
         id: "career_action",
-        name: "아스트로노미칸 성도 측량 · 제3의 눈 조율",
+        name: isNihilus ? "암흑 제국 단거리 워프 측량 · 제3의 눈 조율" : "아스트로노미칸 성도 측량 · 제3의 눈 조율",
         desc: "의지 +3, 지성 +3, 권위 +2, 오염 -4 (재사용 4년)",
         btnLabel: "워프 성도 측량",
-        toastMsg: "아스트로노미칸 등불과 워프 조류를 측량했다.",
-        logText: "항법탑의 황동 천구의 앞에서 제3의 눈을 열어 격동하는 워프 조류의 안전한 항로를 새로 기록했다.",
+        toastMsg: isNihilus ? "암흑 제국의 워프 조류를 측량했다." : "아스트로노미칸 등불과 워프 조류를 측량했다.",
+        logText: isNihilus
+          ? "아스트로노미칸이 닿지 않는 암흑 제국의 격동 속에서 제3의 눈을 열어 안전한 단거리 워프 항로를 새로 기록했다."
+          : "항법탑의 황동 천구의 앞에서 제3의 눈을 열어 격동하는 워프 조류의 안전한 항로를 새로 기록했다.",
         effects: { stats: { WP: 3, Int: 3, Inf: 2 }, corruption: -4 }
       };
     }
@@ -404,7 +411,7 @@ export function createCareerActionsModule(deps) {
       return {
         id: "career_action",
         name: "배신자 워밴드 약탈 · 투기장 결투",
-        desc: "백병 +4, 강인 +2, 권위 +2, 오염 +5, 암흑 +4 (재사용 4년)",
+        desc: "백병 +4, 강인 +2, 권위 +2, 오염 +5, 신앙 -5, 암흑 +4 (재사용 4년)",
         btnLabel: "워밴드 약탈 출격",
         toastMsg: "배신자 워밴드 투기장 결투와 약탈을 마쳤다.",
         logText: "전함 투기장에서 도전자들을 제압하고 제국 보급 수송선을 습격해 탄약과 노예를 확보했다.",
@@ -490,11 +497,12 @@ export function createCareerActionsModule(deps) {
         eff.wounds ? { wounds: appliedWounds } : null,
         eff.corruption ? { corruption: appliedCorr } : null
       );
+      const deltaStr = formatDeltaText(effForDelta);
       addLog(state, act.logText, "success", null, {
         badge: "직군 고유 행동",
-        deltaText: formatDeltaText(effForDelta)
+        deltaText: deltaStr
       });
-      return { ok: true, msg: act.toastMsg };
+      return { ok: true, msg: `${act.toastMsg}${deltaStr ? " 변화: " + deltaStr : ""}` };
     }
 
     if (actionId === "rejuvenat") {
@@ -517,11 +525,12 @@ export function createCareerActionsModule(deps) {
       const deltaParts = [`기대수명 +55년`, `생명력 +30`, `권위 -${chk.infCost}`];
       if (tGain > 0) deltaParts.push(`강인 +${tGain}`);
       if (healed.length) deltaParts.push(...healed);
+      const deltaText = deltaParts.join(" · ");
       addLog(state, `막대한 재력과 인맥을 동원해 리주버냇 수명 연장 시술(${state.rejuvenatCount}/3회)을 받았다.`, "success", null, {
         badge: "수명 연장",
-        deltaText: deltaParts.join(" · ")
+        deltaText
       });
-      return { ok: true };
+      return { ok: true, msg: `리주버냇 수명 연장 시술(${state.rejuvenatCount}/3회)을 완료했다. 변화: ${deltaText}` };
     }
 
     if (actionId === "augmetics") {
@@ -547,19 +556,20 @@ export function createCareerActionsModule(deps) {
           healed.push(`특성 치유: ${label}`);
         }
       }
-      const deltaParts = [];
+      const deltaParts = ["최대 생명력 +10", "생명력 +15", "기대수명 +18년"];
       if (tGain > 0) deltaParts.push(`강인 +${tGain}`);
       if (wsGain > 0) deltaParts.push(`백병 +${wsGain}`);
       if (intGain > 0) deltaParts.push(`지성 +${intGain}`);
       if (felDelta < 0) deltaParts.push(`교섭 ${felDelta}`);
       if (chk.infCost) deltaParts.push(`권위 -${chk.infCost}`);
       if (healed.length) deltaParts.push(...healed);
+      const deltaText = deltaParts.join(" · ");
       const via = chk.isMech ? "기계교 성소의 교리 의례로" : "막대한 비용과 계급 특권을 들여";
       addLog(state, `${via} 생체 의체 개조(${state.augmeticsCount}/3단계)를 시술받았다.`, "success", null, {
         badge: "의체 개조",
-        deltaText: deltaParts.join(" · ") || "기대수명 +18년"
+        deltaText
       });
-      return { ok: true };
+      return { ok: true, msg: `생체 의체 개조(${state.augmeticsCount}/3단계)를 마쳤다. 변화: ${deltaText}` };
     }
 
     if (actionId === "penance") {
@@ -592,11 +602,12 @@ export function createCareerActionsModule(deps) {
       const logMsg = corrDiff < 0
         ? "성당에서 혹독한 고행과 참회 기도를 올려 워프 오염을 정화했다."
         : `성당에서 혹독한 고행과 참회 기도를 올려 ${healedNames.join("·")}의 상흔을 씻어냈다.`;
+      const deltaText = deltaParts.join(" · ");
       addLog(state, logMsg, "event", null, {
         badge: "정화 고행",
-        deltaText: deltaParts.join(" · ")
+        deltaText
       });
-      return { ok: true };
+      return { ok: true, msg: `${logMsg} 변화: ${deltaText}` };
     }
 
     if (actionId === "travel") {
@@ -642,15 +653,33 @@ export function createCareerActionsModule(deps) {
 
       syncImperialNihilus(state);
 
-      const modeText = evalRes.autoApprove ? "자율 지휘권으로" : `(${evalRes.authority} 승인)을 받아`;
+      const authClean = String(evalRes.authority || "상급 기관 승인")
+        .replace(/\s*\([^)]*\)/g, "")
+        .trim();
+      let modeText;
+      if (evalRes.autoApprove) {
+        modeText = "자율 지휘권으로";
+      } else if (/(승인|허가)$/.test(authClean)) {
+        modeText = `${authClean}${josa(authClean, "을/를")} 받아`;
+      } else if (/(도약|편승|통행|탑승)$/.test(authClean)) {
+        modeText = `${authClean}${josa(authClean, "으로/로")}`;
+      } else {
+        const authWithApproval = `${authClean} 승인`;
+        modeText = `${authWithApproval}${josa(authWithApproval, "을/를")} 받아`;
+      }
+      const segName = (DATA.SEGMENTA[state.segmentum] && DATA.SEGMENTA[state.segmentum].name) || state.segmentum;
+      const transitPhrase = authClean.includes("워프") ? "" : " 워프 항해를 거쳐";
+      const isHereticTransit = /(약탈선|밀항선)/.test(authClean);
+      const moveVerb = isHereticTransit ? "이동했다" : "파견·이동했다";
+      const travelLogText = `${modeText}${transitPhrase} ${segName}의 ${target.name}에 ${moveVerb}.`;
       addLog(
         state,
-        `${modeText} 워프 항해를 거쳐 [${target.name}](${DATA.SEGMENTA[state.segmentum].name})(으)로 파견·이동했다.`,
+        travelLogText,
         "career",
         evalRes.autoApprove ? null : state.lastRoll,
         { badge: "성간 이동" }
       );
-      return { ok: true, target, autoApprove: evalRes.autoApprove };
+      return { ok: true, target, autoApprove: evalRes.autoApprove, msg: travelLogText };
     }
 
     if (actionId === "retire_honorable") {

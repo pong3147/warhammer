@@ -209,6 +209,7 @@ export const WORLDS = [
     en: "Fenris",
     named: true,
     segmentum: "obscurus",
+    sanctusOverride: true,
     worldClass: "데스 월드 · 챕터 모성 (Death / Astartes)",
     classCode: "δτ-Class",
     population: "약 340만",
@@ -281,6 +282,7 @@ export const WORLDS = [
     en: "Valhalla",
     named: true,
     segmentum: "ultima",
+    nihilusOverride: true,
     worldClass: "빙하 하이브 월드 (Ice World)",
     classCode: "η-Class",
     population: "약 120억",
@@ -321,7 +323,7 @@ export const WORLDS = [
     tags: ["forest", "tanith", "sabbat"],
     guardRegiment: "타니스 퍼스트 앤드 온리 (Tanith First and Only)",
     astartesChapter: null,
-    desc: "스스로 이동하는 거대한 날나무 숲으로 뒤덮인 안개의 행성. 주민들은 천부적인 길잡이이자 정찰병이지만, 비극적인 운명이 그림자처럼 드리워져 있다.",
+    desc: "스스로 이동하는 거대한 날우드 숲으로 뒤덮인 안개의 행성. 주민들은 천부적인 길잡이이자 정찰병이지만, 비극적인 운명이 그림자처럼 드리워져 있다.",
     source: "Lexicanum: Tanith / Gaunt's Ghosts: First and Only"
   },
   {

@@ -61,7 +61,7 @@ export function loadActiveState(engine: any): any | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     const migrated = engine.migrateState(parsed);
-    if (!migrated || !migrated.alive || !migrated.name) return null;
+    if (!migrated || !migrated.alive || typeof migrated.name !== "string" || migrated.name.trim().length === 0) return null;
     return migrated;
   } catch {
     return null;

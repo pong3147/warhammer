@@ -425,6 +425,7 @@ export default [
       minAge: 14,
       anyWorlds: ["voidborn"],
       maxSocialTier: "common",
+      excludeRealms: ["heretic"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"]
     },
     reqLabel: "행성: 보이드본 · 하층·일반 승무원 · 14세+",

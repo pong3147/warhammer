@@ -122,7 +122,7 @@ export default [
         label: "[군수·행정·기계교 전용] 탄약과 방호 장비의 규격 대조 검수를 빈틈없이 마치고 보급 승인 인장을 찍는다",
         req: { anyTags: ["administratum", "mechanicus", "tech_priest", "magos", "officer", "commissar", "lord_commissar", "militarum"] },
         effect: {
-          text: "십만 발의 포탄과 예비 방독면 필터까지 불량률 0에 가까운 경이로운 납품 기록을 확인하고 승인을 내렸다. 데파르트멘토 뮤니토룸 본부에 보고할 완벽한 감사 성과를 올렸다.",
+          text: "십만 발의 포탄과 예비 방독면 필터까지 불량률 0에 가까운 경이로운 납품 기록을 확인하고 승인을 내렸다. 데파르트멘토 무니토룸 본부에 보고할 완벽한 감사 성과를 올렸다.",
           stats: { Int: 5, Inf: 6, WP: 3 }
         }
       },

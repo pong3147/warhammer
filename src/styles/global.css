@@ -789,6 +789,7 @@ body {
 }
 
 .focus-title {
+  display: block;
   font-size: 12.5px;
   font-weight: 700;
   color: var(--gold-bright);
@@ -796,6 +797,7 @@ body {
 }
 
 .focus-desc {
+  display: block;
   font-size: 11px;
   color: var(--text-sub);
   line-height: 1.35;

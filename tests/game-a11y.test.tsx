@@ -11,8 +11,9 @@ import { CORE_DATA } from "../src/data/core/index.js";
 import { EVENTS, CHRONICLES } from "../src/data/narrative.js";
 import { GLOSSARY_CATEGORIES, GLOSSARY_TERMS } from "../src/data/glossary.js";
 import { createImperiumEngine } from "../src/engine/createEngine.js";
+import { hasBatchim, josa } from "../src/engine/formatters.js";
 import { CENTENARIAN_OP_POOLS, createDynamicCentenarianEvent } from "../src/engine/centenarianOps.js";
-import { ACTIVE_SAVE_KEY, applyImportedBackup, loadHall, saveActiveState, STORAGE_KEY } from "../src/lib/storage";
+import { ACTIVE_SAVE_KEY, applyImportedBackup, loadActiveState, loadHall, saveActiveState, STORAGE_KEY } from "../src/lib/storage";
 
 const FULL_DATA = { ...CORE_DATA, EVENTS, CHRONICLES };
 const realEngine = createImperiumEngine(FULL_DATA);
@@ -279,10 +280,11 @@ describe("Imperialis Vita — React Behavioral Screen-Reader A11y & Pacing Suite
     expect(document.activeElement).toBe(obitTitle);
     expect(container.querySelector("#game-surface")).toHaveAttribute("inert");
 
-    // P0-1 regression: Shift+Tab right from #obit-title must wrap to last modal button (#btn-obit-close)
+    // P0-1 regression: closing ObituaryModal after choice-death must NOT drop focus to document.body
     fireEvent.keyDown(document, { key: "Escape", shiftKey: false });
     expect(container.querySelector("#obit-backdrop")).toBeNull();
     expect(container.querySelector("#game-surface")).not.toHaveAttribute("inert");
+    expect(document.activeElement?.id).toBe("recent-chronicle-heading");
   });
 
   it("traps Shift+Tab from #obit-title inside ObituaryModal without escaping", () => {
@@ -1959,6 +1961,343 @@ describe("Imperialis Vita — React Behavioral Screen-Reader A11y & Pacing Suite
     saint120.tags.push("living_saint", "transhuman");
     const saintEv = createDynamicCentenarianEvent(saint120, null, { getWorld: engine.getWorld, getCareer: engine.getCareer, isIncorruptibleState: () => true });
     expect(saintEv).toBeTruthy();
+  });
+
+  it("Stage 25 (#31): enforces FocusGrid AccName separation, unique Codex/Glossary external links, Glossary initial hash focus, Hall stat spacing, rich autonomous #sr-live, event dedup, and saveToHall failure warning", () => {
+    // 1) A-P0-2 & A-P1-5: FocusGrid AccName separation + no duplicate event title in #sr-live on stepOneQuarter
+    const testEv = {
+      id: "ev_s25_dedup_test",
+      title: "중복 낭독 검증 사건",
+      category: "테스트",
+      text: "사건 본문.",
+      choices: [{ label: "진행한다", effect: { text: "결과 기록.", stats: { WP: 1 } } }],
+      source: "Test"
+    };
+    let evFired = false;
+    const proxy = {
+      ...realEngine,
+      advanceQuarter(st: any, opts?: any) {
+        if (!evFired) {
+          evFired = true;
+          st.pendingEvent = testEv;
+          return { status: "event", isNewYear: false };
+        }
+        return realEngine.advanceQuarter(st, opts);
+      }
+    };
+    const { container, unmount } = render(<GameApp engineOverride={proxy} dataOverride={FULL_DATA} />);
+    startCustomCharacter(container);
+
+    const focusBtns = Array.from(container.querySelectorAll("#focus-grid button.focus-card"));
+    expect(focusBtns.length).toBeGreaterThanOrEqual(6);
+    for (const btn of focusBtns) {
+      const title = btn.querySelector(".focus-title")?.textContent || "";
+      const desc = btn.querySelector(".focus-desc")?.textContent || "";
+      expect(btn.textContent).toContain(`${title}: `);
+      expect(btn.textContent).not.toContain(`${title}${desc}`);
+    }
+
+    fireEvent.click(container.querySelector("#btn-step")!);
+    expect(document.activeElement?.id).toBe("active-event-heading");
+    expect(container.querySelector("#sr-live")?.textContent || "").not.toContain("중복 낭독 검증 사건");
+    unmount();
+
+    // 2) A-P1-1: Rich #sr-live feedback for autonomous career change, rejuvenat/augmetics/penance, and travel
+    const stAction = realEngine.createCharacter({
+      mode: "custom",
+      worldId: "terra",
+      originId: "planetary_noble",
+      traitId: "none",
+      eraId: "armageddon",
+      gender: "male",
+      customName: "아우렐리우스"
+    });
+    stAction.age = 55;
+    stAction.careerId = "administratum";
+    stAction.careerHistory = ["child", "administratum"];
+    stAction.stats.Inf = 70;
+    stAction.stats.Int = 65;
+    stAction.stats.WP = 65;
+    stAction.corruption = 20;
+    const origRand = Math.random;
+    Math.random = () => 0.01;
+    try {
+      const rejRes = realEngine.performAction(stAction, "rejuvenat");
+      expect(rejRes.ok).toBe(true);
+      expect(rejRes.msg).toContain("리주버냇");
+      expect(rejRes.msg).toContain("기대수명 +55년");
+
+      const augRes = realEngine.performAction(stAction, "augmetics");
+      expect(augRes.ok).toBe(true);
+      expect(augRes.msg).toContain("생체 의체 개조");
+      expect(augRes.msg).toContain("최대 생명력 +10");
+
+      const penRes = realEngine.performAction(stAction, "penance");
+      expect(penRes.ok).toBe(true);
+      expect(penRes.msg).toContain("오염");
+
+      const trRes = realEngine.performAction(stAction, "travel", "mars");
+      expect(trRes.ok).toBe(true);
+      expect(trRes.msg).toContain("화성");
+      expect(trRes.msg).not.toContain("승인 승인");
+      expect(trRes.msg).not.toContain("(으)로");
+
+      const joinSt = realEngine.createCharacter({
+        mode: "custom",
+        worldId: "cadia",
+        originId: "imperial_citizen",
+        traitId: "none",
+        eraId: "armageddon",
+        gender: "male"
+      });
+      joinSt.age = 18;
+      joinSt.stats.BS = 50;
+      const joinRes = realEngine.attemptCareerChange(joinSt, "pdf_trooper");
+      expect(joinRes.ok).toBe(true);
+      expect(joinRes.msg).toContain("취임");
+    } finally {
+      Math.random = origRand;
+    }
+
+    // 3) A-P1-2 & A-P1-3: CodexExplorer & GlossaryExplorer unique Lexicanum aria-labels + Glossary initial hash focus
+    for (const sec of ["worlds", "careers", "chapters", "timeline", "characters"] as const) {
+      const { container: cCont, unmount: cUnm } = render(<CodexExplorer section={sec} />);
+      const extLinks = Array.from(cCont.querySelectorAll<HTMLAnchorElement>("a.codex-link"));
+      expect(extLinks.length).toBeGreaterThan(0);
+      const labels = new Set<string>();
+      for (const a of extLinks) {
+        const lbl = a.getAttribute("aria-label") || "";
+        expect(lbl).toContain(" — Lexicanum 대조 (새 탭)");
+        expect(a.textContent?.trim()).toBe("Lexicanum 대조 (새 탭)");
+        labels.add(lbl);
+      }
+      expect(labels.size).toBe(extLinks.length);
+      cUnm();
+    }
+
+    window.location.hash = "#warp_immaterium";
+    document.body.focus();
+    const { container: gCont, unmount: gUnm } = render(
+      <GlossaryExplorer categories={GLOSSARY_CATEGORIES} terms={GLOSSARY_TERMS} />
+    );
+    const warpHeading = gCont.querySelector("#warp_immaterium h3");
+    expect(warpHeading).toBeTruthy();
+    expect(document.activeElement).toBe(warpHeading);
+    window.location.hash = "#astronomican";
+    fireEvent(window, new HashChangeEvent("hashchange"));
+    const astroHeading = gCont.querySelector("#astronomican h3");
+    expect(astroHeading).toBeTruthy();
+    expect(document.activeElement).toBe(astroHeading);
+    const gLinks = Array.from(gCont.querySelectorAll<HTMLAnchorElement>("a.codex-link"));
+    expect(gLinks.length).toBe(GLOSSARY_TERMS.length);
+    for (const a of gLinks) {
+      expect(a.getAttribute("aria-label")).toContain(" — Lexicanum 대조 (새 탭)");
+      expect(a.textContent?.trim()).toBe("Lexicanum 대조 (새 탭)");
+    }
+    window.location.hash = "";
+    gUnm();
+
+    // 4) A-P1-4: HallOfSoulsApp mini stats separate stat name and numeric value with space
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([
+        {
+          id: "soul_s25_space",
+          name: "검증자",
+          age: 62,
+          birthYear: 930,
+          deathYear: 992,
+          homeWorldId: "cadia",
+          careerId: "astra_militarum",
+          careerTitle: "카디아 보병",
+          deathCause: "전사",
+          stats: { WS: 44, BS: 52, T: 41, Ag: 38, Int: 35, WP: 48, Fel: 30, Inf: 25 }
+        }
+      ])
+    );
+    const { container: hCont, unmount: hUnm } = render(<HallOfSoulsApp />);
+    const firstMiniStat = hCont.querySelector(".hall-mini-stat");
+    expect(firstMiniStat?.textContent).toMatch(/백병\s+44/);
+    hUnm();
+
+    // 5) A-P1-16: loadActiveState rejects whitespace-only name & handleDeath clears active state before saveToHall and warns on quota error
+    const blankSave = realEngine.createCharacter({ mode: "custom", worldId: "cadia", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
+    blankSave.name = "   ";
+    localStorage.setItem(ACTIVE_SAVE_KEY, JSON.stringify(blankSave));
+    expect(loadActiveState(realEngine)).toBeNull();
+
+    const fatalEv = {
+      id: "ev_s25_quota_death",
+      title: "저장 공간 부족 사망 테스트",
+      category: "테스트",
+      text: "마지막 전투.",
+      choices: [{ label: "산화한다", effect: { text: "장렬히 산화했다.", instantDeath: "쿼터 테스트 순직" } }],
+      source: "Test"
+    };
+    let qFired = false;
+    const qProxy = {
+      ...realEngine,
+      advanceQuarter(st: any, opts?: any) {
+        if (!qFired) {
+          qFired = true;
+          st.pendingEvent = fatalEv;
+          return { status: "event", isNewYear: false };
+        }
+        return realEngine.advanceQuarter(st, opts);
+      }
+    };
+    const { container: qCont, unmount: qUnm } = render(<GameApp engineOverride={qProxy} dataOverride={FULL_DATA} />);
+    startCustomCharacter(qCont);
+    fireEvent.click(qCont.querySelector("#btn-step")!);
+    const setItemSpy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
+      if (key === STORAGE_KEY) {
+        // Active save MUST already have been cleared before attempting saveToHall
+        expect(localStorage.getItem(ACTIVE_SAVE_KEY)).toBeNull();
+        throw new DOMException("QuotaExceededError", "QuotaExceededError");
+      }
+      return Storage.prototype.setItem.call(this, key, value);
+    });
+    try {
+      fireEvent.click(qCont.querySelector(".choice-btn")!);
+      expect(qCont.querySelector("#sr-live")?.textContent || "").toContain("영혼의 전당 등록에 실패했다");
+    } finally {
+      setItemSpy.mockRestore();
+      qUnm();
+    }
+  });
+
+  it("Stage 25 (#32): verifies josa()/hasBatchim(), dreadnought req gate, pre-Rift Eye of Terror ending, Fenris Sanctus / Valhalla Nihilus, and centenarianOps guards", () => {
+    // 1) A-P1-6: josa() & hasBatchim()
+    expect(hasBatchim("화성")).toBe(true);
+    expect(hasBatchim("카디아")).toBe(false);
+    expect(hasBatchim("오펠리아 VII")).toBe(true);
+    expect(josa("카디아", "이/가")).toBe("가");
+    expect(josa("화성", "이/가")).toBe("이");
+    expect(josa("바알", "으로/로")).toBe("로");
+    expect(josa("화성", "으로/로")).toBe("으로");
+    expect(josa("오펠리아 VII", "으로/로")).toBe("로");
+    expect(josa("[로드 심문관]", "은/는")).toBe("은");
+    expect(josa("챕터 마스터", "은/는")).toBe("는");
+    expect(josa("자유", "와/과")).toBe("와");
+    expect(josa("영광", "와/과")).toBe("과");
+
+    // 2) A-P0-3: Dreadnought trigger must honor req
+    for (const cid of ["renegade_marine", "chaos_lord", "daemon_prince", "astartes_scout"]) {
+      const st = realEngine.createCharacter({ mode: "custom", worldId: "macragge", originId: "militarum_family", traitId: "geneseed_compatible", eraId: "armageddon", gender: "male" });
+      st.age = 45;
+      st.careerId = cid;
+      st.tags = cid === "astartes_scout" ? ["astartes"] : ["astartes", "power_armor", "heretic", cid];
+      st.wounds = 20;
+      realEngine.advanceQuarter(st);
+      expect(st.pendingEvent?.id).not.toBe("ev_dreadnought_choice");
+    }
+
+    // 3) A-P0-5: 900.M41 chaos heretic honorable ending references Eye of Terror, never Great Rift
+    const h900 = realEngine.createCharacter({ mode: "custom", worldId: "necromunda", originId: "imperial_citizen", traitId: "none", eraId: "badab", gender: "male" });
+    h900.year = 900;
+    h900.age = 110;
+    h900.globalFlags.greatRiftOpened = false;
+    h900.careerId = "chaos_champion";
+    h900.tags = ["heretic", "chaos_aligned"];
+    const hEv = realEngine.createHonorableEndingEvent(h900);
+    expect(hEv.text).toContain("공포의 눈");
+    expect(hEv.text).not.toContain("대균열");
+    expect(hEv.choices[0].label).toContain("공포의 눈");
+
+    // 4) A-P1-7: Fenris=Sanctus, Valhalla=Nihilus post-Great-Rift
+    const fen = realEngine.createCharacter({ mode: "custom", worldId: "fenris", originId: "imperial_citizen", traitId: "none", eraId: "indomitus", gender: "male" });
+    fen.year = 1005;
+    fen.globalFlags.greatRiftOpened = true;
+    realEngine.migrateState(fen);
+    expect(fen.tags).not.toContain("imperial_nihilus");
+
+    const val = realEngine.createCharacter({ mode: "custom", worldId: "valhalla", originId: "imperial_citizen", traitId: "none", eraId: "indomitus", gender: "male" });
+    val.year = 1005;
+    val.globalFlags.greatRiftOpened = true;
+    realEngine.migrateState(val);
+    expect(val.tags).toContain("imperial_nihilus");
+
+    // 5) A-P1-17 & Round-1 audit regressions: centenarianOps guards, endings 으로서/로서, birth dedup, heretic travel phrasing
+    const helpers = { getWorld: realEngine.getWorld, getCareer: realEngine.getCareer, isIncorruptibleState: () => true };
+    const offTerraCust = realEngine.createCharacter({ mode: "custom", worldId: "macragge", originId: "terra_high_blood", traitId: "none", eraId: "indomitus", gender: "male" });
+    offTerraCust.age = 210;
+    offTerraCust.year = 1208;
+    offTerraCust.careerId = "adeptus_custodes";
+    offTerraCust.tags = ["custodes", "transhuman"];
+    for (let i = 0; i < 12; i++) {
+      offTerraCust.lastCentenarianOpYear = -999;
+      offTerraCust.recentCentenarianOps = [];
+      const op = createDynamicCentenarianEvent(offTerraCust, null, helpers);
+      expect(op?.id).not.toBe("dyn_cent_blood_games");
+      expect(op?.id).not.toBe("dyn_cent_warp_patrol");
+    }
+
+    const saintOpSt = realEngine.createCharacter({ mode: "custom", worldId: "ophelia7", originId: "ecclesiarchy_novice", traitId: "emperor_blessed", eraId: "indomitus", gender: "female" });
+    saintOpSt.age = 150;
+    saintOpSt.year = 1148;
+    saintOpSt.careerId = "living_saint";
+    saintOpSt.tags = ["living_saint", "transhuman"];
+    for (let i = 0; i < 12; i++) {
+      saintOpSt.lastCentenarianOpYear = -999;
+      saintOpSt.recentCentenarianOps = [];
+      const op = createDynamicCentenarianEvent(saintOpSt, null, helpers);
+      expect(op?.id).toBe("dyn_cent_living_miracle");
+    }
+
+    const dreadOpSt = realEngine.createCharacter({ mode: "custom", worldId: "macragge", originId: "militarum_family", traitId: "geneseed_compatible", eraId: "indomitus", gender: "male" });
+    dreadOpSt.age = 310;
+    dreadOpSt.year = 1308;
+    dreadOpSt.careerId = "astartes_brother";
+    dreadOpSt.tags = ["astartes", "power_armor", "dreadnought"];
+    for (let i = 0; i < 12; i++) {
+      dreadOpSt.lastCentenarianOpYear = -999;
+      dreadOpSt.recentCentenarianOps = [];
+      const op = createDynamicCentenarianEvent(dreadOpSt, null, { ...helpers, isIncorruptibleState: () => false });
+      expect(op?.id).not.toBe("dyn_cent_ordo_joint");
+    }
+
+    const assOpSt = realEngine.createCharacter({ mode: "custom", worldId: "terra", originId: "schola_progenium", traitId: "none", eraId: "indomitus", gender: "female" });
+    assOpSt.age = 120;
+    assOpSt.year = 1118;
+    assOpSt.careerId = "assassin_operative";
+    assOpSt.tags = ["assassin", "bionic"];
+    for (let i = 0; i < 12; i++) {
+      assOpSt.lastCentenarianOpYear = -999;
+      assOpSt.recentCentenarianOps = [];
+      const op = createDynamicCentenarianEvent(assOpSt, null, { ...helpers, isIncorruptibleState: () => false });
+      expect(op?.id).not.toBe("dyn_cent_forbidden_codex");
+    }
+
+    // Round-1 P0/P1 regressions: endings.js [titleStr]으로서, birth log proper noun dedup, heretic travel wording
+    const warmasterSt = realEngine.createCharacter({ mode: "custom", worldId: "terra", originId: "terra_high_blood", traitId: "none", eraId: "armageddon", gender: "male" });
+    expect(warmasterSt.logs[0]?.text || "").not.toContain("테라(왕좌 행성)의 테라");
+    warmasterSt.age = 85;
+    warmasterSt.careerId = "warmaster";
+    const wmEv = realEngine.createHonorableEndingEvent(warmasterSt);
+    expect(wmEv.text).toContain("으로서");
+    expect(wmEv.text).not.toContain("총사령관)]로서");
+
+    const knightBirth = realEngine.createCharacter({ mode: "custom", worldId: "generic_knight", originId: "knight_house", traitId: "none", eraId: "armageddon", gender: "male" });
+    expect(knightBirth.logs[0]?.text || "").not.toContain("임페리얼 나이트 기사 행성의 임페리얼 나이트 기사");
+
+    const renTravel = realEngine.createCharacter({ mode: "custom", worldId: "necromunda", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
+    renTravel.age = 50;
+    renTravel.careerId = "renegade_marine";
+    renTravel.tags = ["astartes", "heretic", "renegade_marine"];
+    renTravel.stats.Inf = 90;
+    const origRand2 = Math.random;
+    Math.random = () => 0.01;
+    try {
+      const rRes = realEngine.performAction(renTravel, "travel", "cadia");
+      expect(rRes.ok).toBe(true);
+      expect(rRes.msg).not.toContain("워프 도약으로 워프 항해를 거쳐");
+      expect(rRes.msg).not.toContain("파견");
+    } finally {
+      Math.random = origRand2;
+    }
+
+    expect(josa("《제국법전》", "을/를")).toBe("을");
+    expect(josa("Yarrick", "이/가")).toBe("이");
   });
 });
 

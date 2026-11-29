@@ -114,10 +114,10 @@ export default [
   },
   {
     id: "ch_world_tanith_1",
-    badge: "타니스 날나무 숲",
+    badge: "타니스 날우드 숲",
     priority: 3,
     req: { minAge: 14, maxYear: 764, anyWorlds: ["tanith"] },
-    text: "밤사이 거대한 날나무 숲이 뿌리를 옮겨 마을 진입로를 바꿔 놓았다. 외지인은 영원히 헤맬 안개 속을 직감 하나로 걸어 나왔다.",
+    text: "밤사이 거대한 날우드 숲이 뿌리를 옮겨 마을 진입로를 바꿔 놓았다. 외지인은 영원히 헤맬 안개 속을 직감 하나로 걸어 나왔다.",
     effect: { stats: { Ag: 1, BS: 1 } }
   },
   {

@@ -152,7 +152,7 @@ export const CAREERS_FAITH = [
     onJoin: { stats: { WP: 8, Fel: 8, Inf: 12 }, addTags: ["high_lord_terra", "canoness", "hero_of_imperium"] },
     offerTitle: "테라 콘벤트 프리오리스와 오펠리아 VII 합동 선출 — 아베스 상크토룸 추대",
     offerPitch: "성녀 카서린과 역대 총원장들의 계보를 이어 은하 모든 전투 수녀회를 통솔하고 테라의 하이 로드 의석에 앉을 최고 지도자, 아베스 상크토룸으로 그대가 추대되었다.",
-    desc: "아뎁타 소로리타스 전 교단의 절대적 영적·군사적 수장이자 테라의 하이 로드. 황금 파라곤 워슈트를 두르고 성전과 원로원을 함께 이끈다.",
+    desc: "아뎁타 소로리타스 전 교단의 절대적 영적·군사적 수장이자 테라의 하이 로드. 축성된 성유물 파워 아머나 파라곤 워슈트를 두르고 성전과 원로원을 함께 이끈다.",
     source: "Lexicanum: Abbess of the Adepta Sororitas / Codex: Adepta Sororitas"
   },
 

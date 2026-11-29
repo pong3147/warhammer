@@ -23,6 +23,8 @@ import {
   formatImperialYear,
   getAlignmentInfo,
   getWorldShortTag,
+  hasBatchim,
+  josa,
   normalizeAlignment,
   resolveFactionEndingKey
 } from "./formatters.js";
@@ -166,7 +168,9 @@ export function createImperiumEngine(DATA) {
     if (!state.globalFlags.greatRiftOpened) return;
     const w = getWorld(state.worldId);
     const seg = DATA.SEGMENTA[state.segmentum];
-    const isNihilus = Boolean((w && w.nihilusOverride) || (seg && seg.nihilusAfterRift));
+    const isNihilus = w && w.sanctusOverride
+      ? false
+      : Boolean((w && w.nihilusOverride) || (seg && seg.nihilusAfterRift));
     const idx = state.tags.indexOf("imperial_nihilus");
     if (isNihilus && idx === -1) {
       state.tags.push("imperial_nihilus");
@@ -636,7 +640,8 @@ export function createImperiumEngine(DATA) {
       state.careerRetryAfter[outcome.trialFailFor] = state.year + 2;
       if (tc && Math.random() < (tc.failDeathChance || 0.25)) {
         const cause = tc.failDeathCause || `${tc.title} 도중 치명적 거부 반응으로 순직`;
-        addLog(state, `[${tc.title}] 시련 실패! ${cause}`, "death", rollInfo, { badge: "시련 실패" });
+        const trialLabel = tc.title.includes("시련") ? `[${tc.title}]` : `[${tc.title}] 시련`;
+        addLog(state, `${trialLabel} 실패! ${cause}`, "death", rollInfo, { badge: "시련 실패" });
         finalizeDeath(state, cause);
         return;
       }
@@ -1157,7 +1162,7 @@ export function createImperiumEngine(DATA) {
     // 아스타르테스 드레드노트 긴급 발동 체크
     if (state.wounds <= 38 && state.wounds > 0 && state.tags.includes("astartes") && !state.tags.includes("dreadnought") && !state.seenEvents.includes("ev_dreadnought_choice")) {
       const dreadEv = EVENT_BY_ID.get("ev_dreadnought_choice");
-      if (dreadEv) {
+      if (dreadEv && checkReq(state, dreadEv.req)) {
         state.seenEvents.push(dreadEv.id);
         const previouslyMetCharacters = captureAndRegisterEventCharacters(dreadEv);
         state.pendingEvent = Object.assign(
@@ -1173,9 +1178,21 @@ export function createImperiumEngine(DATA) {
     // 사망 체크
     const lifeExpNow = computeLifeExpectancy(state);
     if (state.wounds <= 0) {
-      const cause = state.age >= lifeExpNow * 0.85
-        ? `향년 ${state.age}세, ${world.name}에서 노환과 오랜 상처 끝에 황제의 품으로 영면`
-        : `${world.name}의 가혹한 환경과 과로·부상을 이기지 못하고 생을 마감`;
+      let cause;
+      if (state.age >= lifeExpNow * 0.85) {
+        const fKey = resolveFactionEndingKey(state, getCareer(state.careerId));
+        if (fKey === "daemon_prince") {
+          cause = `향년 ${state.age}세, ${world.name}에서 물질 우주의 현현이 무너지며 워프 심연으로 추방됨`;
+        } else if (fKey === "chaos_heretic") {
+          cause = `향년 ${state.age}세, ${world.name}에서 노환과 누적된 전상 끝에 워프의 어둠 속으로 스러짐`;
+        } else if (fKey === "mechanicus") {
+          cause = `향년 ${state.age}세, ${world.name}에서 오랜 봉사를 마치고 옴니시아의 품으로 영면`;
+        } else {
+          cause = `향년 ${state.age}세, ${world.name}에서 노환과 오랜 상처 끝에 황제의 품으로 영면`;
+        }
+      } else {
+        cause = `${world.name}의 가혹한 환경과 과로·부상을 이기지 못하고 생을 마감`;
+      }
       finalizeDeath(state, cause);
       return { status: "dead" };
     }
@@ -1545,7 +1562,7 @@ export function createImperiumEngine(DATA) {
       actions.push({
         id: "augmetics",
         name: `기계교 의체 개조 (${state.augmeticsCount}/3)`,
-        desc: `강인 +5, 백병 +3, 지성 +3, 기대수명 +18년${augHealPart} (${augChk.isMech ? "기계교 의례 · 무료" : "권위 -" + augChk.infCost + " 소모"}, 교섭 -2)`,
+        desc: `강인 +5, 백병 +3, 지성 +3, 최대 생명력 +10, 생명력 +15, 기대수명 +18년${augHealPart} (${augChk.isMech ? "기계교 의례 · 무료" : "권위 -" + augChk.infCost + " 소모"}, 교섭 -2)`,
         btnLabel: "의체 시술 받기"
       });
     }
@@ -1555,7 +1572,7 @@ export function createImperiumEngine(DATA) {
       actions.push({
         id: "rejuvenat",
         name: `리주버냇 수명 연장 시술 (${state.rejuvenatCount}/3)`,
-        desc: `권위 -${rejChk.infCost} 소모 · 기대수명 +55년 · 생명력 +30 회복${rejHealPart}`,
+        desc: `권위 -${rejChk.infCost} 소모 · 강인 +4 · 기대수명 +55년 · 생명력 +30 회복${rejHealPart}`,
         btnLabel: "수명 연장 신청"
       });
     }
@@ -1606,6 +1623,8 @@ export function createImperiumEngine(DATA) {
     TAG_LABELS,
     NOBLE_HIDDEN_LOW_CAREERS,
     clamp,
+    hasBatchim,
+    josa,
     normalizeAlignment,
     applyAlignDelta,
     getAlignmentInfo,

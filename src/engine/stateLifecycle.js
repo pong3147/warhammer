@@ -5,6 +5,7 @@ import {
   STAT_META,
   clamp,
   formatImperialYear,
+  josa,
   normalizeAlignment
 } from "./formatters.js";
 import { getStatCap } from "./statCaps.js";
@@ -146,6 +147,12 @@ export function createStateLifecycleModule(deps) {
       if (origin && origin.id === "navigator_house") {
         const blocked = new Set(["blank", "omega_pariah", "abhuman_ogryn", "abhuman_ratling", "psyker", "alpha_plus_psyker"]);
         eligibleTraits = DATA.TRAITS.filter((t) => !blocked.has(t.id));
+      } else if (
+        world.id === "krieg" ||
+        (origin && (origin.id === "terra_high_blood" || origin.id === "knight_house"))
+      ) {
+        const blocked = new Set(["abhuman_ogryn", "abhuman_ratling"]);
+        eligibleTraits = DATA.TRAITS.filter((t) => !blocked.has(t.id));
       }
       trait = pickWeighted(eligibleTraits, "weight");
     }
@@ -250,9 +257,44 @@ export function createStateLifecycleModule(deps) {
 
     syncImperialNihilus(state);
 
-    const birthLogText = world.id === "krieg"
-      ? `${formatImperialYear(birthYear)} — 크리그 지하 비타-움(인공 배양실)에서 ${name}(${gender === "male" ? "남" : "여"})이(가) 배양·등록되었다. 배속 분류: [${origin.name}] · 선천 자질: [${trait.name}].`
-      : `${formatImperialYear(birthYear)} — ${world.name}(${world.worldClass})의 ${origin.name} 가정에서 ${name}(${gender === "male" ? "남" : "여"})이(가) 태어났다. 선천 자질: [${trait.name}].`;
+    const genderLabel = gender === "male" ? "남성" : "여성";
+    const worldShortClass = (world.worldClass || "").split(" (")[0];
+    const worldLabel = worldShortClass && !world.name.includes(worldShortClass)
+      ? `${world.name}(${worldShortClass})`
+      : world.name;
+    const nameWithSubj = `${name}${josa(name, "이/가")}`;
+    let birthLogText;
+    if (world.id === "krieg") {
+      birthLogText = `${formatImperialYear(birthYear)} — 크리그 지하 비타-움(인공 배양실)에서 ${genderLabel} 지정 개체 ${nameWithSubj} 배양·등록되었다. 배속 분류: [${origin.name}] · 선천 자질: [${trait.name}].`;
+    } else if (origin.id === "schola_progenium") {
+      birthLogText = `${formatImperialYear(birthYear)} — ${worldLabel}의 스콜라 프로제니움에 ${genderLabel} 고아 ${nameWithSubj} 위탁되어 자라기 시작했다. 선천 자질: [${trait.name}].`;
+    } else {
+      let originLoc;
+      if (origin.id === "underhive_scum") {
+        originLoc = world.id === "voidborn" ? "하층 갑판 선원 씨족에서" : "하층 구역 빈민 가정에서";
+      } else if (origin.id === "terra_high_blood") {
+        originLoc = world.id === "terra" ? "황궁 인근 최상류 귀족 가문에서" : "테라 최상류 귀족 가문에서";
+      } else if (origin.id === "knight_house") {
+        originLoc = world.id === "generic_knight" ? "유서 깊은 기사 가문 성채에서" : "임페리얼 나이트 기사 가문 성채에서";
+      } else if (origin.id === "navigator_house") {
+        originLoc = "나비스 노빌리테 항해사 가문에서";
+      } else if (origin.id === "rogue_trader_scion") {
+        originLoc = "로그 트레이더 방계 가문에서";
+      } else if (origin.id === "planetary_noble") {
+        originLoc = world.id === "voidborn" ? "선단 귀족 가문에서" : "상층 귀족 가문에서";
+      } else if (origin.id === "mechanicus_menial") {
+        originLoc = world.id === "voidborn"
+          ? "함선 기관실 기계교 도제 구획에서"
+          : (world.tags || []).includes("forge") ? "기계교 도제 구역에서" : "기계교 포지 도제 구역에서";
+      } else if (origin.id === "ecclesiarchy_novice") {
+        originLoc = "국교 순례자 가정에서";
+      } else if (origin.id === "militarum_family") {
+        originLoc = "군인·방위군 가문에서";
+      } else {
+        originLoc = world.id === "voidborn" ? "일반 승무원 가정에서" : "일반 제국 시민 가정에서";
+      }
+      birthLogText = `${formatImperialYear(birthYear)} — ${worldLabel}의 ${originLoc} ${genderLabel} ${nameWithSubj} 태어났다. 선천 자질: [${trait.name}].`;
+    }
 
     addLog(state, birthLogText, "birth");
 

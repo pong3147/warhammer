@@ -232,13 +232,20 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
   const handleDeath = useCallback(
     (charState: any, eng: any) => {
       setSpeedState(0);
-      saveToHall(charState, eng);
       clearActiveState();
+      const saved = saveToHall(charState, eng);
       setSavedSummary(null);
       setObitOpen(true);
-      announce(`${charState.name}, ${charState.age}세로 생애 마감. 사인: ${charState.deathCause}`);
+      const deathSummary = `${charState.name}, ${charState.age}세로 생애 마감. 사인: ${charState.deathCause}`;
+      if (!saved) {
+        const warnMsg = "브라우저 저장 공간이 부족해 영혼의 전당 등록에 실패했다. 기록을 복사·백업하라.";
+        showToast(warnMsg, false);
+        announce(`${deathSummary}. ${warnMsg}`);
+        return;
+      }
+      announce(deathSummary);
     },
-    [announce]
+    [announce, showToast]
   );
 
   const stepOneQuarter = useCallback(() => {
@@ -271,9 +278,6 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       setSpeedState(0);
       persistState(cur, engine);
       bump();
-      if (prefsRef.current.srAnnounce) {
-        announce(`진행 중인 사건 발생: ${cur.pendingEvent.title}`);
-      }
       return;
     }
 
@@ -357,7 +361,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
     bump();
 
     if (cur.pendingEvent) {
-      announce(`${advanced}분기 진행 후 사건 발생: ${cur.pendingEvent.title}`);
+      announce(`${advanced}분기 진행 후 사건 발생`);
     } else if (unlockedNames.length > 0) {
       showToast(`${advanced}분기 진행 후 새 진로 해금: ${unlockedNames.join(", ")}`, true);
     } else {
@@ -533,6 +537,15 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
     [announce, bump, handleDeath, persistState, showToast, syncKnownUnlocked]
   );
 
+  const formatActionFeedback = (res: any, cur: any, prevTopLog: any, fallback: string) => {
+    if (res && typeof res.msg === "string" && res.msg.trim().length > 0) return res.msg;
+    const top = cur && Array.isArray(cur.logs) ? cur.logs[0] : null;
+    if (top && top !== prevTopLog && top.text) {
+      return `${top.text}${top.deltaText ? " 변화: " + top.deltaText : ""}`;
+    }
+    return fallback;
+  };
+
   const handleApplyCareer = useCallback(
     (careerId: string) => {
       const cur = stateRef.current;
@@ -542,6 +555,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
         showToast("먼저 현재 진행 중인 사건을 해결하라.", true);
         return;
       }
+      const prevTopLog = cur.logs[0];
       const res = rt.engine.attemptCareerChange(cur, careerId);
       if (!cur.alive || (res && res.dead)) {
         bump();
@@ -559,12 +573,11 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       bump();
       if (cur.pendingEvent) {
         setSpeedState(0);
-        announce(`진행 중인 사건 발생: ${cur.pendingEvent.title}`);
       } else {
-        showToast(res.msg || "전직을 완료했다.", true);
+        showToast(formatActionFeedback(res, cur, prevTopLog, "전직을 완료했다."), true);
       }
     },
-    [announce, bump, handleDeath, persistState, showToast, syncKnownUnlocked]
+    [bump, handleDeath, persistState, showToast, syncKnownUnlocked]
   );
 
   const handlePerformAction = useCallback(
@@ -576,6 +589,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
         showToast("먼저 현재 진행 중인 사건을 해결하라.", true);
         return;
       }
+      const prevTopLog = cur.logs[0];
       const res = rt.engine.performAction(cur, actionId);
       if (!cur.alive || (res && res.dead)) {
         bump();
@@ -593,12 +607,11 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       bump();
       if (cur.pendingEvent) {
         setSpeedState(0);
-        announce(`진행 중인 사건 발생: ${cur.pendingEvent.title}`);
       } else {
-        showToast(res.msg || "행동을 완료했다.", true);
+        showToast(formatActionFeedback(res, cur, prevTopLog, "행동을 완료했다."), true);
       }
     },
-    [announce, bump, handleDeath, persistState, showToast, syncKnownUnlocked]
+    [bump, handleDeath, persistState, showToast, syncKnownUnlocked]
   );
 
   const handleAttemptTravel = useCallback(
@@ -610,6 +623,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
         showToast("먼저 현재 진행 중인 사건을 해결하라.", true);
         return;
       }
+      const prevTopLog = cur.logs[0];
       const res = rt.engine.performAction(cur, "travel", targetWorldId);
       if (!cur.alive || (res && res.dead)) {
         bump();
@@ -627,12 +641,11 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       bump();
       if (cur.pendingEvent) {
         setSpeedState(0);
-        announce(`진행 중인 사건 발생: ${cur.pendingEvent.title}`);
       } else {
-        showToast(res.msg || "성간 이동을 마쳤다.", true);
+        showToast(formatActionFeedback(res, cur, prevTopLog, "성간 이동을 마쳤다."), true);
       }
     },
-    [announce, bump, handleDeath, persistState, showToast, syncKnownUnlocked]
+    [bump, handleDeath, persistState, showToast, syncKnownUnlocked]
   );
 
   const handleTogglePref = useCallback(

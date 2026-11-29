@@ -2,7 +2,8 @@
 import {
   STAT_META,
   clamp,
-  getAlignmentInfo
+  getAlignmentInfo,
+  josa
 } from "./formatters.js";
 
 export const UNBOUND_CAREERS = new Set([
@@ -139,7 +140,9 @@ export function isManualCareerAllowedPure(tags, curCareer, targetCareer) {
   }
   // 정규 서약 기관 복무 중에는 같은 트리 승급 · 카오스 · 초인 · 동급 이상 사이커만 직접 전환 허용 (타 기관 수평 이직 쇼핑 차단)
   if (targetCareer.tree === curCareer.tree && targetCareer.tier >= curCareer.tier) return true;
-  if (targetCareer.tree === "chaos") return true;
+  if (targetCareer.tree === "chaos") {
+    return !(targetCareer.id === "chaos_cultist" && curCareer.tier >= 4);
+  }
   if (Boolean(targetCareer.isTranshuman)) return true;
   if (targetCareer.tree === "psyker" && targetCareer.tier >= curCareer.tier) return true;
   return false;
@@ -626,17 +629,18 @@ export function createCareerRulesModule(deps) {
       if (tc.geneseedTrial || picked.tree === "astartes" || picked.tree === "grey_knights") {
         checkObj.geneseedTrial = true;
       }
+      const trialPhrase = tc.title.includes("시련") ? `[${tc.title}]` : `[${tc.title}] 시련`;
       choices.push({
         label: `[시련 도전 · ${statMeta.name} 판정] ${tc.title}에 응해 ${nextTitle} 직위에 도전한다`,
         check: checkObj,
         success: {
           acceptCareerOffer: picked.id,
-          text: `[${tc.title}] 시련을 돌파하고 마침내 [${nextTitle}] 직위에 취임했다!`
+          text: `${trialPhrase}${josa(trialPhrase, "을/를")} 돌파하고 마침내 [${nextTitle}] 직위에 취임했다!`
         },
         fail: {
           trialFailFor: picked.id,
           wounds: -28,
-          text: `[${tc.title}] 시련에서 탈락해 깊은 상처를 입었으나, 간신히 목숨을 건져 [${curTitle}] 직위로 복귀했다.`
+          text: `${trialPhrase}에서 탈락해 깊은 상처를 입었으나, 간신히 목숨을 건져 [${curTitle}] 직위로 복귀했다.`
         }
       });
     } else {
@@ -722,23 +726,32 @@ export function createCareerRulesModule(deps) {
 
     // 선발 시련(Trial)이 있는 특수 병종
     if (career.trialCheck) {
+      const tcTitle = career.trialCheck.title || "선발 시련";
+      const trialPhrase = tcTitle.includes("시련") ? `[${tcTitle}]` : `[${tcTitle}] 시련`;
       const roll = rollD100(state, career.trialCheck);
       state.lastRoll = roll;
       if (!roll.success) {
         const died = Math.random() < (career.trialCheck.failDeathChance || 0.25);
         if (died) {
-          const cause = career.trialCheck.failDeathCause || `${career.trialCheck.title} 도중 치명적 거부 반응으로 순직`;
-          addLog(state, `[${career.trialCheck.title}] 시련 실패! 가혹한 의식을 견디지 못하고 쓰러졌다.`, "death", roll);
+          const cause = career.trialCheck.failDeathCause || `${tcTitle} 도중 치명적 거부 반응으로 순직`;
+          addLog(state, `${trialPhrase} 실패! 가혹한 의식을 견디지 못하고 쓰러졌다.`, "death", roll);
           finalizeDeath(state, cause);
-          return { ok: false, dead: true, roll, msg: `${career.trialCheck.title}에서 실패하여 사망했다.` };
+          return { ok: false, dead: true, roll, msg: `${tcTitle}에서 실패하여 사망했다.` };
         }
         state.wounds = clamp(state.wounds - 28, 5, state.maxWounds);
         state.careerRetryAfter = state.careerRetryAfter || {};
         state.careerRetryAfter[career.id] = state.year + 2;
-        addLog(state, `[${career.trialCheck.title}] 시련에서 탈락해 큰 부상을 입었으나 목숨은 건졌다.`, "danger", roll);
+        addLog(state, `${trialPhrase}에서 탈락해 큰 부상을 입었으나 목숨은 건졌다.`, "danger", roll);
         return { ok: false, roll, msg: `시련 탈락! (주사위 ${roll.roll} / 목표 ${roll.target}) 부상을 입었고 2년 후 재도전할 수 있다.` };
       }
-      addLog(state, `[${career.trialCheck.title}] 극악의 시련을 돌파했다!`, "success", roll);
+      addLog(
+        state,
+        tcTitle.includes("시련")
+          ? `[${tcTitle}]${josa(tcTitle, "을/를")} 극적으로 돌파했다!`
+          : `[${tcTitle}] 극악의 시련을 돌파했다!`,
+        "success",
+        roll
+      );
     } else {
       // 비구속 초년·민간에서 정규 서약 기관 첫 입단 시 비치명적 d100 입단 심사 적용
       const admission = getAdmissionPreview(state, career);
@@ -794,12 +807,13 @@ export function createCareerRulesModule(deps) {
       state.chapterName = hw.astartesChapter || "울트라마린 후계 챕터";
     }
 
+    const newTitle = getCareerDisplayTitle(state, career);
     if (career.onJoin) {
       const joinOutcome = Object.assign(
         {
           text: grantNobleCommission
-            ? `병졸 복무를 거치지 않고 가문의 후광으로 [${getCareerDisplayTitle(state, career)}] 자리에 직통 임관했다!`
-            : `새로운 직책 [${getCareerDisplayTitle(state, career)}] 자리에 취임했다!`
+            ? `병졸 복무를 거치지 않고 가문의 후광으로 [${newTitle}] 자리에 직통 임관했다!`
+            : `새로운 직책 [${newTitle}] 자리에 취임했다!`
         },
         career.onJoin
       );
@@ -811,7 +825,7 @@ export function createCareerRulesModule(deps) {
       if (grantNobleCommission && !state.tags.includes("noble_commission")) {
         state.tags.push("noble_commission");
       }
-      addLog(state, `새로운 직책 [${getCareerDisplayTitle(state, career)}] 자리에 취임했다!`, "career");
+      addLog(state, `새로운 직책 [${newTitle}] 자리에 취임했다!`, "career");
     }
 
     if (career.id === "astartes_scout" && !state.chapterId && state.alive && !state.pendingEvent) {
@@ -822,7 +836,12 @@ export function createCareerRulesModule(deps) {
       if (cladeEv) state.pendingEvent = cladeEv;
     }
 
-    return { ok: true, career, openedEvent: state.pendingEvent || null };
+    const topLog = Array.isArray(state.logs) ? state.logs[0] : null;
+    const joinMsg = topLog
+      ? `${topLog.text}${topLog.deltaText ? " 변화: " + topLog.deltaText : ""}`
+      : `새로운 직책 [${newTitle}] 자리에 취임했다.`;
+
+    return { ok: true, career, openedEvent: state.pendingEvent || null, msg: joinMsg };
   }
 
   function createComingOfAgeEvent(state) {

@@ -1,6 +1,7 @@
 // 성간 이동 · 행성 출입 자격 매트릭스 · 파견/순례/워프 항해 이상 동적 이벤트 모듈
 import {
   clamp,
+  computeBodyClass,
   formatImperialYear,
   getWorldShortTag
 } from "./formatters.js";
@@ -45,7 +46,10 @@ export function createTravelModule(deps) {
     const isHighRank = tier >= 4;
     const isCmdT5 = tier >= 5 || (career && career.transitTier === "autonomous");
     const isDevout = (state.faith || 0) >= 65;
-    const isNoblePetition = tags.includes("noble") && ((state.stats && state.stats.Inf) || 0) >= 45;
+    const isNoblePetition =
+      tags.includes("noble") &&
+      !tags.includes("disowned_noble") &&
+      ((state.stats && state.stats.Inf) || 0) >= 45;
 
     // 이단·카오스 낙인 신분은 제국 핵심 성역과 챕터 모성 정상 입항 불가
     if (isHeretic && ["terra", "mars", "baal", "fenris", "nocturne", "ophelia7"].includes(world.id)) {
@@ -224,7 +228,7 @@ export function createTravelModule(deps) {
         baseChance: 34,
         maxChance: 72,
         statKey: "Inf",
-        authority: "챕터 중대장(캡틴) 승인",
+        authority: "챕터 중대장 승인",
         scope: "galaxy",
         actionLabel: "작전 파견 자원",
         denyText: "중대장이 '현 성계의 정화가 우선이다, 형제여'라며 타 성계 파견 요청을 반려했다."
@@ -254,7 +258,7 @@ export function createTravelModule(deps) {
         baseChance: 44,
         maxChance: 86,
         statKey: "Inf",
-        authority: "상급 사령부 / 담당 기관 승인",
+        authority: "상급 사령부 · 담당 기관 승인",
         scope: "galaxy",
         actionLabel: "파견 · 전출 요청",
         denyText: "상부 사령부에서 '대체 인력 부족 및 워프 항로 불안정'을 사유로 파견 신청을 기각했다."
@@ -321,7 +325,7 @@ export function createTravelModule(deps) {
       baseChance: 18,
       maxChance: 55,
       statKey: "Inf",
-      authority: "아드미니스트라툼 통행 허가 & 순례선 탑승",
+      authority: "아드미니스트라툼 통행 허가 및 순례선 탑승",
       scope: "near",
       actionLabel: "순례선 · 화물선 탑승 청원",
       denyText: "출국 심사 서기관이 '하급 시민의 무단 행성 이탈 불가' 도장을 찍고 대기표를 압수했다."
@@ -358,7 +362,10 @@ export function createTravelModule(deps) {
 
     const statVal = state.stats[profile.statKey || "Inf"] || 25;
     const statBonus = Math.round((statVal - 30) * 0.45);
-    const nihilusPen = state.globalFlags.greatRiftOpened && (target.nihilusOverride || (DATA.SEGMENTA[target.segmentum] && DATA.SEGMENTA[target.segmentum].nihilusAfterRift)) ? -12 : 0;
+    const targetIsNihilus = target.sanctusOverride
+      ? false
+      : Boolean(target.nihilusOverride || (DATA.SEGMENTA[target.segmentum] && DATA.SEGMENTA[target.segmentum].nihilusAfterRift));
+    const nihilusPen = state.globalFlags.greatRiftOpened && targetIsNihilus ? -12 : 0;
     const raw = profile.baseChance + statBonus + dist.bonus + nihilusPen;
     const chance = clamp(raw, 5, profile.maxChance || 90);
 
@@ -488,6 +495,22 @@ export function createTravelModule(deps) {
       };
     }
 
+    const career = getCareer(state.careerId);
+    const tags = Array.isArray(state.tags) ? state.tags : [];
+    const bodyClass = computeBodyClass(state, career);
+    const isTranshumanOrApex =
+      bodyClass === "transhuman" ||
+      bodyClass === "dreadnought" ||
+      bodyClass === "daemonic" ||
+      (career && career.tier >= 5);
+    const isCorrImmune =
+      tags.includes("custodes") ||
+      tags.includes("grey_knight") ||
+      tags.includes("living_saint") ||
+      tags.includes("blank") ||
+      tags.includes("omega_pariah") ||
+      (career && (career.tree === "custodes" || career.tree === "grey_knights" || career.id === "living_saint"));
+
     return {
       id: `dyn_warp_geller_${state.year}`,
       isTimeline: false,
@@ -507,10 +530,12 @@ export function createTravelModule(deps) {
             corruption: -3
           },
           fail: {
-            text: `찰나의 워프 환청이 정신을 긁고 지나가 악몽과 오염의 흔적을 남긴 채 [${destWorld.name}]에 도착했다.`,
+            text: isCorrImmune
+              ? `찰나의 워프 환청이 정신을 긁고 지나가 극심한 정신적 피로를 남긴 채 [${destWorld.name}]에 도착했다.`
+              : `찰나의 워프 환청이 정신을 긁고 지나가 악몽과 오염의 흔적을 남긴 채 [${destWorld.name}]에 도착했다.`,
             moveWorld: destWorld.id,
             wounds: -12,
-            corruption: 7,
+            corruption: isCorrImmune ? 0 : 7,
             stats: { WP: 2 }
           }
         },
@@ -518,7 +543,7 @@ export function createTravelModule(deps) {
           label: "[지성 판정] 엔지니어들과 함께 보조 플라즈마 도관을 수동 절체해 겔러 필드 출력을 긴급 복구한다",
           check: { stat: "Int", diff: -5 },
           success: {
-            text: `번개 같은 회로 절체로 겔러 필드의 균열을 봉합했다! 함장이 그대를 함선의 은인으로 치하하며 [${destWorld.name}]에 상륙시켰다.`,
+            text: `번개 같은 회로 절체로 겔러 필드의 균열을 봉합했다! 함교 승무원들이 경외 속에 경례를 올리는 가운데 [${destWorld.name}] 궤도에 안착했다.`,
             moveWorld: destWorld.id,
             stats: { Int: 6, Inf: 5 }
           },
@@ -529,15 +554,25 @@ export function createTravelModule(deps) {
             stats: { Int: 3 }
           }
         },
-        {
-          label: "즉시 기밀 방화 격벽 안으로 대피해 실우주 복귀 신호가 울릴 때까지 눈을 감고 기도한다",
-          effect: {
-            text: `공포스러운 진동 끝에 함선이 가까스로 실우주로 빠져나와 [${destWorld.name}](${wTag}) 궤도에 정박했다.`,
-            moveWorld: destWorld.id,
-            stats: { WP: 3 },
-            corruption: 2
-          }
-        }
+        isTranshumanOrApex
+          ? {
+              label: "전투 태세를 갖추고 선체 격벽 경계를 지휘하며 워프 침투를 억제한다",
+              effect: {
+                text: `냉철한 경계 지휘 속에 함선이 워프의 동요를 뚫고 실우주로 복귀해 [${destWorld.name}](${wTag}) 궤도에 안착했다.`,
+                moveWorld: destWorld.id,
+                stats: { WP: 3 },
+                corruption: isCorrImmune ? 0 : 1
+              }
+            }
+          : {
+              label: "즉시 기밀 방화 격벽 안으로 대피해 실우주 복귀 신호가 울릴 때까지 눈을 감고 기도한다",
+              effect: {
+                text: `공포스러운 진동 끝에 함선이 가까스로 실우주로 빠져나와 [${destWorld.name}](${wTag}) 궤도에 정박했다.`,
+                moveWorld: destWorld.id,
+                stats: { WP: 3 },
+                corruption: isCorrImmune ? 0 : 2
+              }
+            }
       ],
       source: "Lexicanum: Geller Field / Rogue Trader Core Rulebook"
     };

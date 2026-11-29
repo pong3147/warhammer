@@ -480,7 +480,7 @@ export default [
     },
     reqLabel: "14~16세 · 크리그 출신 아스트라 밀리타룸 보병",
     weight: 38,
-    text: "지하 훈련소에서 실탄 검정을 마친 열네 살 지정 번호 신병으로 첫 공성 전선에 투입되었다. 아군 어스쉐이커 공성포의 굉음이 진흙 참호 벽면을 흔들고, 방독면 렌즈 위로 유독 연무와 빗물이 엉겨 붙는다. 전방 80미터 적 기관총좌를 향해 선임 워치마스터가 침착히 호루라기를 입에 물었다.",
+    text: "지하 훈련소에서 실탄 검정을 마친 열네 살 지정 번호 신병으로 첫 공성 전선에 투입되었다. 아군 어스셰이커 공성포의 굉음이 진흙 참호 벽면을 흔들고, 방독면 렌즈 위로 유독 연무와 빗물이 엉겨 붙는다. 전방 80미터 적 기관총좌를 향해 선임 워치마스터가 침착히 호루라기를 입에 물었다.",
     choices: [
       {
         label: "[강인 판정] 방독면 필터를 조이고 포탄 구덩이 사이를 묵묵히 포복해 최선두 공성 참호를 굴착한다",
@@ -539,7 +539,7 @@ export default [
       minAge: 19,
       anyOriginClasses: ["schola", "noble", "high_noble"],
       excludeHabitats: ["void"],
-      excludeTrees: ["civil", "officio_assassinorum", "chaos"],
+      excludeTrees: ["civil", "mechanicus", "officio_assassinorum", "chaos"],
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
         "living_saint", "high_lord_terra", "heretic", "chaos_aligned", "daemon_prince",

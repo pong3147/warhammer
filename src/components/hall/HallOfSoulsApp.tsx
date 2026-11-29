@@ -509,7 +509,7 @@ export default function HallOfSoulsApp() {
                             <div className="hall-mini-stats">
                               {Object.values(coreFmt.STAT_META).map((m: any) => (
                                 <span key={m.key} className="hall-mini-stat">
-                                  <span>{m.name}</span>
+                                  <span>{m.name}</span>{" "}
                                   <strong>
                                     {item.stats && item.stats[m.key] !== undefined ? item.stats[m.key] : "-"}
                                   </strong>

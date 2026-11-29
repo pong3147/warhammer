@@ -42,6 +42,7 @@ export default function FocusGrid({ currentFocus, focuses, onSelectFocus }: Prop
               onClick={() => onSelectFocus(f.id)}
             >
               <span className="focus-title">{f.name}</span>
+              <span className="sr-only">: </span>
               <span className="focus-desc">{renderDescWithHiddenAbbrs(f.desc)}</span>
             </button>
           );

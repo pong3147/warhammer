@@ -154,7 +154,7 @@ export default [
       anyHabitats: ["void"],
       anyHomeWorlds: ["voidborn"],
       allTags: ["shore_leave_void"],
-      excludeBodyClasses: ["dreadnought", "daemonic"]
+      excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"]
     },
     text: "함선 중력판이 일시적으로 출력을 높일 때마다, 언젠가 행성 지표에 발을 디뎠을 때 무릎과 발목을 짓누르던 그 묵직한 대지의 무게가 생생히 떠올랐다. 두 세계의 중력을 모두 아는 몸은 이제 쉽게 균형을 잃지 않는다.",
     effect: { stats: { T: 1, Ag: 1 } },
@@ -169,7 +169,7 @@ export default [
       anyHabitats: ["void"],
       anyHomeWorlds: ["voidborn"],
       allTags: ["shore_leave_void"],
-      excludeBodyClasses: ["dreadnought", "daemonic"]
+      excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"]
     },
     text: "정화기를 거치지 않고 사방에서 불어오던 지표면의 생경한 바람과 흙먼지 냄새가 문득 기억났다. 통제된 오존 공기 속에서 자란 보이드본에게 그 거칠고 자유로운 대기의 감촉은 두려우면서도 오래 남는 잔향이었다.",
     effect: { stats: { WP: 1, Fel: 1 } },
@@ -184,7 +184,7 @@ export default [
       anyHabitats: ["void"],
       anyHomeWorlds: ["voidborn"],
       allTags: ["shore_leave_void"],
-      excludeBodyClasses: ["dreadnought", "daemonic"]
+      excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"]
     },
     text: "잠결에 머리 위를 덮어 줄 강철 천장 없이 끝없는 허공 아래 서 있는 꿈을 꾸고 눈을 떴다. 곧장 선실 벽면의 차가운 리벳 보를 어루만지며 숨을 고른 뒤, 지표의 광활함을 견뎌 낸 스스로를 다독였다.",
     effect: { stats: { WP: 1, Int: 1 } },

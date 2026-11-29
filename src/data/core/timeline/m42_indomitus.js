@@ -357,7 +357,7 @@ export const TIMELINE_M42_INDOMITUS = [
         }
       }
     ],
-    source: "Lexicanum: Plague Wars / Dark Imperium Trilogy (Revised 012~013.M42)"
+    source: "Lexicanum: Plague Wars / Dark Imperium Trilogy (Revised Edition; in-game 013~015.M42)"
   },
   {
     id: "tl_pariah_nexus",

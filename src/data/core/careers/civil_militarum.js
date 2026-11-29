@@ -371,8 +371,8 @@ export const CAREERS_CIVIL_MILITARUM_FRONT = [
   },
   {
     id: "warmaster",
-    name: "성전 워마스터 (로드 솔라 · 대성전 총사령관)",
-    en: "Warmaster / Lord Solar of the Crusade",
+    name: "성전 워마스터 (대성전 총사령관)",
+    en: "Warmaster of the Imperial Crusade",
     faction: "제국 대성전 총사령부",
     tree: "militarum",
     treeName: "아스트라 밀리타룸 · 방위군",
