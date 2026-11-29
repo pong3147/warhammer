@@ -215,13 +215,18 @@ warhammer/
 
 ---
 
-## 6. 차기 단계 진행 예정 계획 `[대기 · 사용자 확정 후 착수]`
+## 6. 차기 단계 진행 예정 계획 `[계획 확정 · 새 세션 순차 착수 예정]`
 
-> **운영 규약 (`AGENTS.md` 1장):** Stage 24까지 100% 완료·아카이브 이관이 마감되었다. 차기 Stage 25는 아래 Red-Team `[후순위 보류 후보]` 및 커버리지 매트릭스 공백 중 사용자 승인을 거쳐 본 절에 정식 단계 계획을 선기록한 뒤 착수한다.
+> **운영 규약 (`AGENTS.md` 1장):** Stage 24 마감 후 수행한 **5인 읽기 전용 Swarm 종합 검수 + 400생애·8아키타입 인생 연대기 심층 감리** 결과를 바탕으로 **Stage 25(트랙 A) -> Stage 26(트랙 B) -> Stage 27(트랙 C)** 마스터 실행 계획을 선기록한다.
+> **단독 착수용 상세 명세서:** 모든 결함(파일·줄번호·원문·재현 조건), 코드/스키마 설계, 400생애 실측 KPI, 단계별 완료 기준(DoD)은 **[`docs/PLAN_STAGE25_27_OVERHAUL.md`](./docs/PLAN_STAGE25_27_OVERHAUL.md)**에 완결 수록되어 있으므로 새 세션에서는 본 문서와 해당 계획서 + `AGENTS.md`만으로 즉시 착수한다.
 
-### 6.1 Stage 24 레드팀 감리 도출 차기 정비·확장 후보 (`[후순위 보류 후보]`)
-1. **QA·테스트 단일 파일 분할 정비:** `scripts/qa.mjs`(`2,710줄 / 141.3KB`)의 Stage 17~24 회귀 테스트를 `scripts/qa/regressionGate.mjs`로 분리하고, `tests/game-a11y.test.tsx`(`1,967줄 / 93.4KB`)도 도메인별 스위트로 분할해 유지보수 안전성을 높이는 선행 정비.
-2. **UI 공용 타입 계약 확장:** `src/components/game/types.ts`에 `RollMeta` 및 공용 `LogEntry`·상태 요약 타입을 정밀화해 `RecentChronicleList.tsx` · `FullChronicleView.tsx`까지 컴파일 타임 계약을 확장.
-3. **저밀도 상위 직군 · 배신자 중장년기 서사 밀도 보강:** `coverage-report.mjs` 하위 직군(`ecclesiarchy_cardinal`, `rt_seneschal`, `admin_departmento_head`, `guild_magnate`, `tempestus_prime_cmd`, `inquisition_interrogator` 등 `directEv=1~2`) 및 `renegade_marine` 70~99세 구간 전용 사건·연대기 확충으로 후반부 청취 리듬 균형화.
+### 6.1 Stage 25 ~ Stage 27 예정 로드맵 요약 (트랙 A -> B -> C 순차 진행)
+
+| 단계 | 트랙명 | 상태 | 핵심 목표 및 범위 | 상세 명세 |
+| --- | --- | :---: | --- | --- |
+| **Stage 25** | **트랙 A: 긴급 무결성 · 접근성 · 고증 · 문체 핫픽스** (`L3`) | `[예정]` | `P0` 8건(`ObituaryModal` 포커스 유실, `FocusGrid` SR 접합, 드레드노트 `req` 우회, 카오스 자연사/M41 대균열, 겔러 필드 초인 분기, 쿠스토데스·블랙 템플러 고증) + `P1` 17건(공용 조사 헬퍼 `josa`, 자율 전직/행동/이동 `#sr-live` 낭독, 코덱스/사전 외부 링크 고유명, 펜리스 상크투스/발할라 니힐루스, 크리그 앱휴먼/타니스 강제 전배/의절 특권/`saveToHall` 순서 교정 등) 전량 해소 | [1장. 트랙 A](./docs/PLAN_STAGE25_27_OVERHAUL.md#1-트랙-a-stage-25--긴급-무결성--접근성--고증--문체-핫픽스) |
+| **Stage 26** | **트랙 B: 인생 연대기 연계성 · 정서적 여운 구조 대수술** (`L4`) | `[예정]` | `B-1` `LogEntry` 사건 제목·선택 요약 보존(`SAVE_VERSION = 5`) & `FullChronicleView` 핵심 전기 필터/장 목차/하단 부고 / `B-2` 0세 전용 연대기·`recentContext` 단기 기억·`chronicleCounts` 반복 감쇠·네임드 체감/인연 부스트·모순 연대기 4대 군 패치 / `B-3` `supersedeTags`·3축 성향 길항·`met_*` 가상 태그 합류·구/신 인연 13종 상태 전이(`B-3b` 선택: `state.bonds` 고유 이름) / `B-4` 승리 직후 즉사 전이·동적 사인·노화 `0.78` 정렬·황혼의 임종 전조 / `B-5` 일반 제국 8직군 전용 부고·다층 4문장 에필로그·영혼의 전당 64태그 & `highlights` 영구 보존 | [2장. 트랙 B](./docs/PLAN_STAGE25_27_OVERHAUL.md#2-트랙-b-stage-26--인생-연대기-연계성--정서적-여운-구조-대수술) |
+| **Stage 27** | **트랙 C: QA·테스트 분할 · 상시 게이트 승격 & 콘텐츠 공백 보강** (`L3`) | `[예정]` | `C-1` `scripts/qa.mjs`(141.3KB) -> `regressionGate.mjs` 분리, `tests/game-a11y.test.tsx`(91.2KB) 3분할, `types.ts` 계약 확장, 신규 5대 상시 회귀 게이트 승격 / `C-2` Tier 2~4 중견 7직군·`renegade_marine` 50~99세·공허(`void`) 6초점/3성향 환류·23~45세 중견기(+32사건/+30연대기 + 그림다크 트랙) / `C-3` M41 초중반 시대극·비전투 인간관계 2막·무명 3행성/`ophelia7` 모성(+28사건/+28연대기 + `leadVariants` 16건 + `chaos_ranks.js` 선제 2분할) | [3장. 트랙 C](./docs/PLAN_STAGE25_27_OVERHAUL.md#3-트랙-c-stage-27--qa테스트-분할--상시-게이트-승격--콘텐츠-공백-보강) |
+
 
 
