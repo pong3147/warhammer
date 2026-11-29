@@ -1,8 +1,8 @@
 # 1 / QUADRILLION : IMPERIALIS VITA — 프로젝트 아키텍처 · 수록 현황 · 진행 보고서
 
 > 본 문서는 프로젝트의 기획 의도, 디렉토리 구조, 파일별 콘텐츠 수록 현황, 게임 시스템·엔진 스키마 레퍼런스, **완료 로드맵 아카이브 인덱스 및 차기 진행 예정 계획**을 기록하는 현행 기준 문서다.
-> AI 에이전트가 준수해야 할 불변 규칙, 스크린 리더 접근성 원칙, 서사 보강 5대 작업 방향, 나무위키 번역명 기준표, 사실관계 고증 기준 및 QA 게이트는 [`AGENTS.md`](./AGENTS.md)를 정본으로 삼는다.
-> 100% 완료된 과거 단계(Stage 1 ~ Stage 25)의 상세 로드맵·보고서 및 감사 체크리스트는 [`docs/archive/`](./docs/archive/)에 무손실 보관한다.
+> 새 세션의 문서·코드 읽기 순서와 탐색 범위는 [`STRUCTURE.md`](./STRUCTURE.md), AI 에이전트가 준수해야 할 불변 규칙·스크린 리더 접근성·고증/표기 표준·QA/아카이브 규약은 [`AGENTS.md`](./AGENTS.md)를 정본으로 삼는다.
+> 100% 완료된 과거 단계(Stage 1 ~ Stage 25)의 상세 계획·보고서 및 감사 체크리스트는 [`docs/archive/`](./docs/archive/)에 무손실 보관한다.
 
 ---
 
@@ -27,9 +27,12 @@ warhammer/
 ├── package.json                      # 의존성(Astro 7, React 19, Vitest 5, RTL, Node >=22.23.4) 및 verify/qa/audit/typecheck/test/build 스크립트
 ├── tsconfig.json · vitest.config.ts  # TypeScript(vitest/globals + astro/client) · jsdom Vitest 테스트 설정
 ├── README.md                         # 사용자용 실행·GitHub Pages 배포·개요 안내서
-├── AGENTS.md                         # AI 에이전트 작업 방향 · 불변 규칙 · 고증/표기 표준 · QA 게이트
+├── STRUCTURE.md                      # 새 세션 에이전트 온보딩 지도 · 필독/제외 범위 · 레이어별 진입 경로
+├── AGENTS.md                         # AI 에이전트 작업 방향 · 불변 규칙 · 고증/표기 표준 · QA/아카이브 게이트
 ├── PROJECT_GUIDE.md                  # (본 문서) 현행 아키텍처 · 파일별 수록 현황 · 스키마 · 아카이브 인덱스 · 차기 계획
-├── docs/archive/                     # 완료 단계 무손실 아카이브 (ROADMAP_STAGE01_18_6.md · ROADMAP_STAGE19_23_5.md · AUDIT_STAGE21_23.md · ROADMAP_STAGE24.md · ROADMAP_STAGE25.md)
+├── docs/
+│   ├── PLAN_STAGE25_27_OVERHAUL.md   # 차기 활성 마스터 계획서 (Stage 26 · 27 `[예정]` 본문; 완료 장은 archive/로 이관)
+│   └── archive/                      # 완료 단계 무손실 아카이브 (ROADMAP_STAGE01_18_6.md · ROADMAP_STAGE19_23_5.md · AUDIT_STAGE21_23.md · ROADMAP_STAGE24.md · ROADMAP_STAGE25.md)
 ├── .github/workflows/
 │   ├── qa.yml                        # PR·수동 자동 검증 (qa.mjs + audit-health.mjs --lives=100 + typecheck + npm test + astro build + qa:dist)
 │   └── deploy.yml                    # main 브랜치 자동 검증 + GitHub Pages 정적 배포

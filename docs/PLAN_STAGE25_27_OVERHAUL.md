@@ -227,12 +227,12 @@
   * `HallEntry`에 `highlights?: LogEntry[]` (최대 35건: 탄생·전직·역사·인연·명예 마감·사망 로그 압축 보존) 추가. `saveToHall`에서 `QuotaExceededError` 발생 시 최근 15명만 `highlights`를 유지하고 구 영혼의 `highlights`만 자동 경량화하는 안전 폴백을 구현한다.
   * `HallOfSoulsApp.tsx`: 각 영혼 카드에 `grade.verdict` 첫 문장을 추모 비문으로 상시 노출하고, `<details>` 내부에 `핵심 생애 연대기 보기`(장 구분 없이 간결 리스트)와 `생애 요약 복사` 버튼을 추가한다.
   * `ObituaryModal.tsx`: `평결` 아래 `핵심 전환점 요약`(탄생·정점 직책·대표 인연/역사 최대 3줄)과 보유 후천 특성·인연 목록을 간결히 표시하고, `전체 인생 기록서 읽기` 버튼 클릭 시 `핵심 전기` 필터로 바로 열릴 수 있게 연결한다.
-* **`[후순위 보류 — Stage 26/27 여유 시 반영]`:** `careerRules.js`/`travel.js`의 보조 `!disowned_noble` 2중 방어 및 사망 직후 `#btn-step` 방어 피드백은 정상 플로우에 영향이 없으므로 트랙 B/C 여유 시점에 선택적으로 정리한다.
+* **`[후순위 보류 — Stage 26/27 여유 시 반영]`:** `careerRules.js:462` · `travel.js:91, 673, 1090`의 보조 `!disowned_noble` 2중 방어 및 사망 직후 `GameApp.tsx:254-257` `#btn-step` 방어 피드백은 정상 플로우에 영향이 없으므로 트랙 B/C 여유 시점에 선택적으로 정리한다.
 
 ### 2.6 트랙 B 완료 기준 (Definition of Done)
 * `npm run verify && npm run qa:deep` 0오류·0경고 + `SAVE_VERSION = 4 -> 5` 구세이브 마이그레이션 왕복 테스트 PASS + `createEngine.js < 1,950줄` 및 신규 `narrativeMemory.js` Gate 2/8 격리 PASS + `met_*` 가상 태그 버킷 조회 회귀 테스트 PASS.
 * 400생애 KPI 재측정 스크립트로 목표치 전량 검증: 문맥 누락 `0%`, 반복률 `<= 20%`, 전직 직후 직군 적중률 `>= 55%`, 영혼의 전당 태그 절단 `0%` & `met_*` raw ID `0건`, 유령 인연 `0건`, 부고 상위 4종 편중 `<= 40%`.
-* `iv_lore_auditor` + `iv_prose_a11y_critic` + `iv_redteam_reviewer` 3인 독립 감사 `PASS` -> `PROJECT_GUIDE.md` Stage 26 `[완료]` 갱신 및 `docs/archive/ROADMAP_STAGE26.md` 이관.
+* `iv_lore_auditor` + `iv_prose_a11y_critic` + `iv_redteam_reviewer` 3인 독립 감사 `PASS` -> `PROJECT_GUIDE.md` Stage 26 `[완료]` 갱신, **본 문서 2장 본문을 `docs/archive/ROADMAP_STAGE26.md`로 무손실 이관 후 2장을 짧은 아카이브 링크로 치환**(차기 이관 항목은 3장에 승격 반영).
 
 ---
 
@@ -289,7 +289,7 @@
 ### 3.4 트랙 C 완료 기준 (Definition of Done)
 * `npm run verify && npm run qa:deep && npm run coverage` 0오류·0경고.
 * 전 파일 용량 상한 준수(`scripts/qa.mjs < 110KB`, `tests/*.test.tsx` 분할 완료, `maxEv < 95KB`, `maxCh < 58KB`), `maxAdultQuietQ <= 18`.
-* `iv_lore_auditor` + `iv_prose_a11y_critic` + `iv_redteam_reviewer` 3인 독립 감사 `PASS` -> `PROJECT_GUIDE.md` Stage 27 `[완료]` 및 `README.md` 코퍼스 수치 동기화, `docs/archive/ROADMAP_STAGE27.md` 이관.
+* `iv_lore_auditor` + `iv_prose_a11y_critic` + `iv_redteam_reviewer` 3인 독립 감사 `PASS` -> `PROJECT_GUIDE.md` Stage 27 `[완료]` 및 `README.md` 코퍼스 수치 동기화, `docs/archive/ROADMAP_STAGE27.md` 작성 후 **전 트랙 완료에 따라 본 계획서(`PLAN_STAGE25_27_OVERHAUL.md`) 파일 자체도 `docs/archive/`로 이동**한다.
 
 ---
 
@@ -298,17 +298,18 @@
 새 세션에서 작업할 에이전트는 아래 순서를 그대로 따른다.
 
 1. **세션 시작 시 필수 확인:**
-   * [`AGENTS.md`](../AGENTS.md) + 본 문서(`docs/PLAN_STAGE25_27_OVERHAUL.md`) + [`PROJECT_GUIDE.md`](../PROJECT_GUIDE.md) 확인.
+   * [`STRUCTURE.md`](../STRUCTURE.md) -> [`AGENTS.md`](../AGENTS.md) -> [`PROJECT_GUIDE.md`](../PROJECT_GUIDE.md) -> 본 문서(`docs/PLAN_STAGE25_27_OVERHAUL.md`)의 담당 `[예정]` 장만 확인한다(`docs/archive/**` 기본 미열람).
    * 환경에 `node_modules`가 없으면 `npm ci` 실행 후 `npm run verify`로 베이스라인 점검.
 2. **트랙별 분할 진행 권장:**
    * **세션 1 `[완료 · 554dad1]`:** 트랙 A (`Stage 25`) 완료 -> 3인 감사 `PASS` -> 커밋/푸시 및 [`docs/archive/ROADMAP_STAGE25.md`](./archive/ROADMAP_STAGE25.md) 이관 완료.
    * **세션 2~3 `[차기 착수]`:** 트랙 B (`Stage 26`, 필요 시 `B-1~B-2` / `B-3~B-5` 2단계) 완료 -> 400생애 KPI 재측정 + 3인 감사 `PASS` -> 커밋/푸시.
    * **세션 4~5 `[예정]`:** 트랙 C (`Stage 27`, 필요 시 `C-1` / `C-2~C-3` 2단계) 완료 -> 3인 감사 `PASS` -> 커밋/푸시.
 3. **공유 파일 단독 소유권 (`imperialis-vita-orchestrator` 안전장치 1):**
-   * `src/engine/*.js`, `src/data/core/**/*.js`, `src/data/glossary.js`, `src/components/**`, `src/lib/**`, `src/styles/global.css`, `scripts/**`, `tests/**`, `PROJECT_GUIDE.md`는 메인 오케스트레이터 1명만 단독 수정한다.
+   * `src/engine/*.js`, `src/data/core/**/*.js`, `src/data/glossary.js`, `src/components/**`, `src/lib/**`, `src/styles/global.css`, `scripts/**`, `tests/**`, `AGENTS.md`, `PROJECT_GUIDE.md`, `STRUCTURE.md`, `docs/**`는 메인 오케스트레이터 1명만 단독 수정한다.
    * 병렬 작성 서브에이전트(`iv_data_writer`)에게는 트랙 B의 모순 연대기 패치 파일 및 트랙 C의 신규 `events/**`·`chronicles/**` 파일만 겹치지 않게 배타 할당한다.
 4. **매 트랙 마감 필수 명령:**
    ```bash
-   npm run verify && npm run qa:deep && npm run coverage
+   npm run verify
+   npm run qa:deep && npm run coverage
    ```
-   * 전 항목 0오류·0경고 + 독립 읽기 전용 감사관(`iv_lore_auditor`, `iv_prose_a11y_critic`, `iv_redteam_reviewer`) 전원 `PASS` 확인 후 `PROJECT_GUIDE.md` 수치·완료 내역 갱신 및 아카이브 이관, `git push origin main`으로 마감한다.
+   * 전 항목 0오류·0경고 + 독립 읽기 전용 감사관(`iv_lore_auditor`, `iv_prose_a11y_critic`, `iv_redteam_reviewer`) 전원 `PASS` 확인 후 `PROJECT_GUIDE.md` 수치·완료 내역 갱신, 완료 장 본문 `docs/archive/ROADMAP_STAGE<N>.md` 무손실 이관(차기 항목은 활성 계획서에 유지), `git push origin main`으로 마감한다.

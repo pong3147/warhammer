@@ -64,16 +64,16 @@ Stage 24 마감 직후 수행한 5인 읽기 전용 Swarm 종합 검수와 400�
 
 ---
 
-## 4. Red-Team 도출 Stage 26 사전 주의 리스크 및 보류 제안
+## 4. Red-Team 도출 Stage 26/27 사전 주의 리스크 및 보류 제안 (활성 계획서 승격 완료)
 
-Stage 25 범위 밖의 무분별한 확장을 방지하기 위해 아래 항목은 코드에 미반영하고 아카이브 및 Stage 26/27 착수 노트에 이관한다.
+Stage 25 범위 밖의 무분별한 확장을 방지하기 위해 아래 항목은 Stage 25 코드에 미반영하되, **아카이브에만 고립되지 않도록 전 항목을 현행 [`docs/PLAN_STAGE25_27_OVERHAUL.md`](../PLAN_STAGE25_27_OVERHAUL.md)(2~3장) 및 [`PROJECT_GUIDE.md`](../../PROJECT_GUIDE.md)(6장)에 승격 반영 완료**했다(본 절은 Stage 25 감사 이력 보존용이다).
 
-1. **[Stage 26 `B-3` 착수 시 필수 주의] `met_*` 버킷 누락 함정:** `src/engine/reqEvaluator.js`의 `getEventBuckets`/`getChronicleBuckets`는 `state.tags`만 순회해 `byTag` 버킷을 조회한다. Stage 26 `B-3`에서 `met_*` 태그를 `state.tags`에서 가상 태그(`state.metCharacters`)로 분리할 때 `getEventBuckets`/`getChronicleBuckets`와 `endings.js`의 `directMet` 산출을 동시에 갱신하지 않으면 네임드 후속 사건·연대기가 실플레이에서 0%로 증발할 위험이 있다.
-2. **[Stage 26 모듈 용량 주의] `createEngine.js` 경고선 접근:** Stage 25 마감 기준 `src/engine/createEngine.js`는 `1,684줄 / 66.6KB`(경고 `1,950줄`, 상한 `2,200줄`)다. Stage 26 `B-1`~`B-4` 구현 시 `dyn_corruption_brink`·`dyn_twilight_bedside`는 `endings.js`에 배치하고 서사 기억 헬퍼는 별도 엔진 모듈로 분리해 `qa.mjs`와 `distGate.mjs`에 동시 등록해야 한다.
-3. **차기 이관 후보:**
-   * `daemon_prince`(최소 32세 조기 승천) 및 100세+ `assassin_operative`/비테라 `custodes`의 장수기 공백(`maxAdultQuietQ` 완화) -> **Stage 27 `C-2` 권고**.
-   * `schola_progenium`/`planetary_noble`/`rogue_trader_scion` 앱휴먼 풀 정밀화 및 `endings.js:201,515` 문구 다듬기 -> **Stage 26 `B-5` 권고**.
-   * `careerRules.js`/`travel.js` 보조 `!disowned_noble` 2중 가드 및 사망 직후 `#btn-step` 방어 피드백 -> **Stage 26/27 후순위 보류 후보**.
+1. **[Stage 26 `B-3` 필수 주의 -> `PLAN` 2.3장 반영 완료] `met_*` 버킷 누락 함정:** `src/engine/reqEvaluator.js`의 `getEventBuckets`/`getChronicleBuckets`가 `state.tags`만 순회하므로, `met_*`를 가상 태그(`state.metCharacters`)로 분리할 때 버킷 조회와 `endings.js`의 `directMet` 산출을 반드시 동시 갱신한다.
+2. **[Stage 26 모듈 용량 주의 -> `PLAN` 2장 반영 완료] `createEngine.js` 경고선 접근:** Stage 25 마감 기준 `src/engine/createEngine.js`는 `1,684줄 / 66.6KB`(경고 `1,950줄`)이므로 Stage 26 `dyn_corruption_brink`·`dyn_twilight_bedside`는 `endings.js`에 배치하고 서사 기억 헬퍼는 `narrativeMemory.js`로 분리해 `qa.mjs`/`distGate.mjs`에 동시 등록한다.
+3. **차기 이관 항목 (`PLAN` 2.5장 / 3.2장 전량 승격 완료):**
+   * `daemon_prince`(최소 32세 조기 승천) 및 100세+ `assassin_operative`/비테라 `custodes`의 장수기 공백(`maxAdultQuietQ` 완화) -> **Stage 27 `C-2` 편입 완료**.
+   * `schola_progenium`/`planetary_noble`/`rogue_trader_scion` 앱휴먼 풀 정밀화 및 `endings.js:201,515` 문구 다듬기 -> **Stage 26 `B-5` 편입 완료**.
+   * `careerRules.js:462`·`travel.js:91,673,1090` 보조 `!disowned_noble` 2중 가드 및 사망 직후 `GameApp.tsx:254-257` `#btn-step` 방어 피드백 -> **`PLAN` 2.5장 `[후순위 보류]` 명시 완료**.
 
 ---
 
