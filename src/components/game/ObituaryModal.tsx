@@ -129,6 +129,27 @@ export default function ObituaryModal({
     .map((id: string) => data.TIMELINE.find((t: any) => t.id === id))
     .filter(Boolean)
     .map((t: any) => `${engine.formatImperialYear(t.year)} ${t.title}`);
+  const homeWorld = engine.getWorld(state.homeWorldId);
+  const originObj = engine.getOrigin(state.originId);
+  const acquiredTraits =
+    typeof engine.getAcquiredTraits === "function" ? engine.getAcquiredTraits(state) : [];
+  const bondLabels = (state.tags || [])
+    .filter((t: string) => typeof t === "string" && t.startsWith("bond_"))
+    .map((t: string) => (engine.TAG_LABELS && engine.TAG_LABELS[t]) || t);
+  const careerDisplayTitle = engine.getCareerDisplayTitle(state);
+  const chapDotSuffix = chap && !careerDisplayTitle.includes(chap.name) ? ` · ${chap.name}` : "";
+  const chapParenSuffix = chap && !careerDisplayTitle.includes(chap.name) ? ` (${chap.name})` : "";
+  const turningPoints: string[] = [
+    `탄생: ${engine.formatImperialYear(state.birthYear)} ${homeWorld.name} (${originObj.name})`,
+    `정점: ${careerDisplayTitle}${chapDotSuffix}`
+  ];
+  if (tlNames.length > 0) {
+    turningPoints.push(`대표 역사: ${tlNames[0]}${tlNames.length > 1 ? ` 외 ${tlNames.length - 1}건` : ""}`);
+  } else if (bondLabels.length > 0) {
+    turningPoints.push(`핵심 인연: ${bondLabels.slice(0, 2).join(", ")}`);
+  } else if (metNames.length > 0) {
+    turningPoints.push(`조우한 전설: ${metNames[0]}`);
+  }
 
   return (
     <div
@@ -151,11 +172,19 @@ export default function ObituaryModal({
           {grade.verdict}
         </p>
 
+        <div className="obit-turning-points">
+          <ul aria-label="핵심 전환점 요약">
+            {turningPoints.slice(0, 3).map((pt, idx) => (
+              <li key={idx}>{pt}</li>
+            ))}
+          </ul>
+        </div>
+
         <div id="obit-body">
           <div className="obit-meta">
             <div>
-              <strong>최종 신분:</strong> {engine.getCareerDisplayTitle(state)}
-              {chap ? ` (${chap.name})` : ""}
+              <strong>최종 신분:</strong> {careerDisplayTitle}
+              {chapParenSuffix}
             </div>
             <div>
               <strong>생애 기간:</strong> {engine.formatImperialYear(state.birthYear)} ~{" "}
@@ -167,6 +196,17 @@ export default function ObituaryModal({
             <div>
               <strong>도덕 성향:</strong> {alignInfo.fullLabel} ({alignInfo.detail})
             </div>
+            {acquiredTraits.length > 0 && (
+              <div>
+                <strong>후천 특성 ({acquiredTraits.length}):</strong>{" "}
+                {acquiredTraits.map((t: any) => t.name).join(", ")}
+              </div>
+            )}
+            {bondLabels.length > 0 && (
+              <div>
+                <strong>인연 기록 ({bondLabels.length}):</strong> {bondLabels.join(", ")}
+              </div>
+            )}
             {careerTrail.length > 1 && (
               <div>
                 <strong>거쳐 온 진로:</strong>{" "}

@@ -34,4 +34,9 @@ export interface LogEntry {
   badge?: string | null;
   deltaText?: string | null;
   chronicleId?: string | null;
+  // Stage 26 확장 (선택 필드 — v4 세이브 100% 하위 호환)
+  eventId?: string | null;
+  eventTitle?: string | null;
+  choiceSummary?: string | null;
+  isHighlight?: boolean;
 }

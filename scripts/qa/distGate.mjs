@@ -77,13 +77,15 @@ export function runDistBundleGate({ rootDir, readRel, fail, coreData, glossaryTe
     "endings.",
     "travel.",
     "statCaps.",
-    "centenarianOps."
+    "centenarianOps.",
+    "narrativeMemory."
   ];
   const ENGINE_CHUNK_SIGNATURES = [
     "createDynamicCareerOfferEvent",
     "createDynamicTransitEvent",
     "createHonorableEndingEvent",
     "createStateLifecycleModule",
+    "computeChronicleWeight",
     "getCareerAction",
     "UNBOUND_CAREERS",
     "CLOSED_VOW_TREES",

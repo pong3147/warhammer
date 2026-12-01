@@ -2,7 +2,7 @@
 // Astro 정적 페이지(/codex/*, /hall/)와 핵심 시뮬레이션 엔진(createEngine.js)이 단일 정본을 공유해
 // 코덱스·전당 페이지에 4,100줄 규모의 전체 시뮬레이션 엔진이 번들링되지 않도록 분리한다.
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 export const ALIGNMENT_KEYS = ["humane", "dogmatic", "ruthless"];
 
@@ -442,7 +442,7 @@ export function getAlignmentInfo(state) {
     .sort((a, b) => b.val - a.val);
   const top = ranked[0];
   const second = ranked[1];
-  if (top.val < 15) {
+  if (top.val < 10) {
     return {
       scores,
       dominant: "neutral",
@@ -453,23 +453,31 @@ export function getAlignmentInfo(state) {
       tied: false
     };
   }
+  let chosen = top;
   if (top.val === second.val) {
-    return {
-      scores,
-      dominant: "neutral",
-      tier: top.val >= 60 ? 3 : top.val >= 35 ? 2 : 1,
-      label: "갈등하는 신념",
-      fullLabel: "갈등하는 신념",
-      detail: `자비 ${scores.humane} · 교조 ${scores.dogmatic} · 암흑 ${scores.ruthless}`,
-      tied: true
-    };
+    const lastKey = state && typeof state.lastAlignKey === "string" ? state.lastAlignKey : null;
+    const tiedTop = ranked.filter((r) => r.val === top.val);
+    const preferred = lastKey ? tiedTop.find((r) => r.key === lastKey) : null;
+    if (preferred) {
+      chosen = preferred;
+    } else {
+      return {
+        scores,
+        dominant: "neutral",
+        tier: top.val >= 60 ? 3 : top.val >= 35 ? 2 : 1,
+        label: "갈등하는 신념",
+        fullLabel: "갈등하는 신념",
+        detail: `자비 ${scores.humane} · 교조 ${scores.dogmatic} · 암흑 ${scores.ruthless}`,
+        tied: true
+      };
+    }
   }
-  const tier = top.val >= 60 ? 3 : top.val >= 35 ? 2 : 1;
-  const meta = ALIGNMENT_META[top.key];
+  const tier = chosen.val >= 60 ? 3 : chosen.val >= 35 ? 2 : 1;
+  const meta = ALIGNMENT_META[chosen.key];
   const label = meta.tiers[tier];
   return {
     scores,
-    dominant: top.key,
+    dominant: chosen.key,
     tier,
     label,
     fullLabel: `${label} (${tier}단계)`,
@@ -710,6 +718,11 @@ export function createCoreFormatters(DATA) {
     }
     if (req.anyTags && req.anyTags.length) {
       parts.push(req.anyTags.map((t) => TAG_LABELS[t] || t).join("/"));
+    }
+    if (req.minTagAge && typeof req.minTagAge === "object") {
+      for (const [t, yrs] of Object.entries(req.minTagAge)) {
+        parts.push(`${TAG_LABELS[t] || t} 경과 ${yrs}년+`);
+      }
     }
     if (req.anyCareers && req.anyCareers.length) {
       parts.push("직군: " + req.anyCareers.map((id) => getCareerShortName(id)).join("/"));

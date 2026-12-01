@@ -12,7 +12,7 @@ export default [
     id: "ch_s2_elder_mortal_2",
     badge: "노년기 회고",
     priority: 3,
-    req: { minAge: 60, excludeRealms: ["heretic", "mechanicus"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "rejuvenat", "living_saint", "saint_vessel", "daemon_prince", "mechanicus", "magos", "fabricator_locum", "fabricator_general"], excludeWorlds: ["krieg"] },
+    req: { minAge: 60, excludeRealms: ["heretic", "mechanicus"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "rejuvenat", "living_saint", "saint_vessel", "daemon_prince", "mechanicus", "magos", "fabricator_locum", "fabricator_general"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"] },
     text: "서툴게 경례를 올리는 어린 신참들의 얼굴에서 수십 년 전 자신의 젊은 날이 겹쳐 보였다. 말없이 어깨를 두드려 주며 생존의 요령을 일러 주었다.",
     effect: { stats: { Fel: 1, WP: 1 } }
   },
@@ -20,7 +20,7 @@ export default [
     id: "ch_s2_rejuvenat_1",
     badge: "리주버냇 장수",
     priority: 3,
-    req: { minAge: 60, allTags: ["rejuvenat"], excludeRealms: ["heretic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "living_saint", "saint_vessel", "daemon_prince"] },
+    req: { minAge: 60, allTags: ["rejuvenat"], excludeRealms: ["heretic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeHomeWorlds: ["krieg"], excludeTags: ["astartes", "custodes", "grey_knight", "living_saint", "saint_vessel", "daemon_prince"] },
     text: "리주버냇 시술로 주름 없이 유지된 얼굴을 거울로 바라보며, 이미 노환으로 세상을 떠난 옛 동료들의 빛바랜 초상화를 서랍 깊숙이 정리했다.",
     effect: { stats: { WP: 1, Inf: 1 } }
   },
@@ -36,7 +36,7 @@ export default [
     id: "ch_s2_bionic_1",
     badge: "기계 의체",
     priority: 3,
-    req: { minAge: 35, allTags: ["bionic"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["custodes", "dreadnought", "daemon_prince", "living_saint"] },
+    req: { minAge: 35, allTags: ["bionic"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeHomeWorlds: ["krieg"], excludeTags: ["custodes", "dreadnought", "daemon_prince", "living_saint", "ogryn"] },
     text: "차가운 강철 의수로 따뜻한 찻잔을 감싸 쥐었으나 온기가 전해지지 않았다. 육신이 줄어들수록 고통은 옅어지지만 인간의 감각도 함께 멀어진다.",
     effect: { stats: { Int: 1, WP: 1 } }
   },
@@ -79,7 +79,15 @@ export default [
     id: "ch_s3_bond_comrade",
     badge: "오래된 전우",
     priority: 3,
-    req: { allTags: ["bond_comrade"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["living_saint", "daemon_prince"] },
+    req: {
+      allTags: ["bond_comrade"],
+      maxAge: 75,
+      maxCareerTier: 4,
+      excludeRealms: ["heretic"],
+      excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
+      excludeHomeWorlds: ["krieg"],
+      excludeTags: ["living_saint", "daemon_prince", "assassin"]
+    },
     text: "다른 구역으로 전출 간 옛 전우에게서 구겨진 엽서 한 장이 넉 달 만에 도착했다. '아직 숨 붙어 있다'는 짧은 한 줄에 비로소 안도했다.",
     effect: { stats: { WP: 1, Fel: 1 } }
   },
@@ -87,7 +95,7 @@ export default [
     id: "ch_s3_bond_mentor",
     badge: "스승의 가르침",
     priority: 3,
-    req: { allTags: ["bond_mentor"], excludeBodyClasses: ["daemonic"], excludeTags: ["daemon_prince"] },
+    req: { allTags: ["bond_mentor"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeHomeWorlds: ["krieg"], excludeTags: ["daemon_prince", "ogryn"] },
     text: "까다로운 업무 앞에서 망설이던 찰나, 옛 스승이 남긴 낡은 수첩의 한 구절이 떠올라 단숨에 실마리를 풀어 냈다.",
     effect: { stats: { Int: 2 } }
   },
@@ -95,7 +103,15 @@ export default [
     id: "ch_s3_bond_rival",
     badge: "숙명의 정적",
     priority: 3,
-    req: { allTags: ["bond_rival"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["living_saint", "daemon_prince"] },
+    req: {
+      allTags: ["bond_rival"],
+      maxAge: 75,
+      maxCareerTier: 4,
+      excludeRealms: ["heretic"],
+      excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
+      excludeHomeWorlds: ["krieg"],
+      excludeTags: ["living_saint", "daemon_prince", "assassin", "ogryn"]
+    },
     text: "승진 명단과 성과표에 나란히 오른 숙명의 정적 이름을 확인하고 이를 악물었다. 저 자보다 먼저 무너질 수는 없다는 오기가 기력을 되살렸다.",
     effect: { stats: { WP: 1, Inf: 1 } }
   },
@@ -111,6 +127,7 @@ export default [
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTags: ["astartes", "custodes", "grey_knight"],
       excludeWorlds: ["krieg"],
+      excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral"]
     },
     text: "어른 몫의 첫 주간 배급표와 낡은 제국 동전 몇 닢을 손에 쥐었다. 닳아 버린 손바닥의 굳은살이 비로소 제국의 톱니바퀴가 되었음을 일깨운다.",
@@ -123,9 +140,11 @@ export default [
     req: {
       minAge: 14,
       maxAge: 21,
+      excludeRealms: ["heretic"],
       excludeHabitats: ["void"],
       anyCareers: ["pdf_trooper", "astra_militarum", "tempestus_scion"],
-      excludeWorlds: ["krieg"]
+      excludeWorlds: ["krieg"],
+      excludeHomeWorlds: ["krieg"]
     },
     text: "발에 맞지 않는 새 보급 군화 때문에 뒤꿈치가 벗겨졌지만 행군 대열에서 낙오할 수는 없었다. 고참의 욕설 사이로 라스건 분해 조립이 서서히 손에 익어 간다.",
     effect: { stats: { T: 1, BS: 1 } }
@@ -137,6 +156,7 @@ export default [
     req: {
       minAge: 14,
       maxAge: 21,
+      excludeRealms: ["heretic"],
       anyCareers: ["skitarii", "tech_priest"]
     },
     text: "이진법 찬가를 읊으며 거대한 톱니바퀴 축에 성유를 바르는 손길이 이제 제법 매끄러워졌다. 기계령의 규칙적인 박동이 심장 박동보다 편안하게 느껴진다.",
@@ -149,6 +169,7 @@ export default [
     req: {
       minAge: 14,
       maxAge: 21,
+      excludeRealms: ["heretic"],
       anyCareers: ["administratum", "arbites", "ecclesiarchy_priest"]
     },
     text: "끝없이 쌓인 양피지 더미와 법전 조항을 밤늦도록 외우며 제국의 거대한 율법을 몸에 새겼다. 작은 도장 하나가 수천 명의 운명을 가른다는 사실을 깨달았다.",
@@ -162,6 +183,8 @@ export default [
       allTags: ["bond_family"],
       excludeRealms: ["heretic"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
+      excludeWorlds: ["krieg"],
+      excludeHomeWorlds: ["krieg"],
       excludeTags: ["astartes", "custodes", "grey_knight", "living_saint", "saint_vessel", "daemon_prince"]
     },
     text: "고된 일과를 마치고 돌아온 저녁, 배우자가 끓여 놓은 따뜻한 합성 수프 한 그릇 앞에서 모처럼 갑옷과 긴장을 내려놓았다.",
@@ -175,6 +198,8 @@ export default [
       allTags: ["bond_heir"],
       excludeRealms: ["heretic"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
+      excludeWorlds: ["krieg"],
+      excludeHomeWorlds: ["krieg"],
       excludeTags: ["astartes", "custodes", "grey_knight", "living_saint", "saint_vessel", "daemon_prince"]
     },
     text: "자녀가 보낸 삐뚤빼뚤한 첫 안부 편지를 지갑 깊숙이 접어 넣었다. 어두운 은하에서도 살아야 할 이유가 한 줄 더 늘었다.",
@@ -189,6 +214,8 @@ export default [
       anyTags: ["bond_family", "bond_heir"],
       excludeRealms: ["heretic"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
+      excludeWorlds: ["krieg"],
+      excludeHomeWorlds: ["krieg"],
       excludeTags: ["astartes", "custodes", "grey_knight", "living_saint", "saint_vessel", "daemon_prince"]
     },
     text: "전선 너머로 포성이 울릴 때마다 집에 남겨 둔 식구들의 얼굴이 떠올라 두려웠지만, 바로 그 두려움이 그대를 끝까지 살아남게 만들었다.",
@@ -202,6 +229,7 @@ export default [
     req: {
       minAge: 160,
       anyTags: ["astartes", "custodes", "grey_knight"],
+      excludeRealms: ["heretic"],
       excludeTags: ["dreadnought", "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"]
     },
     text: "함교에서 경례를 올린 백발의 제국 해군 제독을 바라보다, 그가 백여 년 전 함께 싸웠던 젊은 위관의 증손자라는 사실을 뒤늦게 깨달았다. 필멸자들은 눈 깜짝할 사이에 태어나고 늙어 흙으로 돌아가지만, 초인의 육신은 전장의 먼지 속에서 여전히 한창때의 기력을 유지하고 있다. 덧없는 세월의 강을 건너는 동안 감정은 차츰 무뎌지고, 오직 완수해야 할 의무만이 강철처럼 단단히 남았다.",
@@ -214,6 +242,7 @@ export default [
     req: {
       minAge: 240,
       anyTags: ["astartes", "custodes", "grey_knight"],
+      excludeRealms: ["heretic"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"]
     },
     text: "두 세기 넘게 온갖 행성의 포화를 막아 낸 갑주의 장갑판에는 수십 차례 보수하고 덧댄 흔적이 나이테처럼 겹쳐 있다. 전술 회의에서 젊은 전사들이 신종 위협이라며 긴장하는 적의 기동을 보며, 이미 백팔십 년 전 다른 성계에서 똑같은 수법을 격파했던 기억을 차분히 꺼내 놓았다. 오래 살아남은 전사의 기억 그 자체가 부대를 살리는 가장 값진 무기고다.",
@@ -226,6 +255,7 @@ export default [
     req: {
       minAge: 320,
       anyTags: ["astartes", "custodes", "grey_knight"],
+      excludeRealms: ["heretic"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"]
     },
     text: "전투가 멎은 고요한 밤, 문득 삼백 년 전 어린 필멸자 시절의 얼굴을 떠올려 보았으나 기억 속 윤곽은 안개처럼 흐려져 있었다. 그 자리를 채우고 있는 것은 수백 번의 공성전 좌표와 먼저 떠난 전우들의 이름, 그리고 결코 꺾이지 않는 충성의 맹세뿐이다. 인간다움의 마지막 조각마저 전쟁의 제단에 바쳤지만, 그 고독을 후회할 겨를조차 은하는 허락하지 않는다.",
@@ -239,6 +269,7 @@ export default [
       minAge: 420,
       maxAge: 2500,
       anyTags: ["astartes", "custodes", "grey_knight"],
+      excludeRealms: ["heretic"],
       excludeTags: ["dreadnought", "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"]
     },
     text: "사백 년의 세월을 전선에서 버텨 낸 전사의 이름은 이미 성계 기록관들 사이에서 전설 속 영웅담처럼 읽히고 있다. 함께 첫 출정을 나섰던 동기들은 모두 성소의 묘비명이 되었으나, 그대만은 여전히 숨을 고르며 새로운 세대의 신병들 앞에 선다. 영원한 전쟁이 끝나는 날까지 안식은 허락되지 않는다는 진실을 담담히 받아들이며 다시 무기를 들었다.",
@@ -250,6 +281,7 @@ export default [
     priority: 3,
     req: {
       allTags: ["dreadnought"],
+      excludeRealms: ["heretic"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"]
     },
     text: "전투가 끝난 성소 지하에서 테크마린의 나지막한 찬가와 함께 신경 접속 회로가 차례로 차단되었다. 냉각된 양수액 속으로 의식이 가라앉는 순간, 백 년의 침묵과 하루의 휴식이 구분되지 않는 깊은 어둠이 밀려들었다. 육신은 이미 부서졌으나 황제를 향한 의무가 부르는 날이면 이 강철 거신은 다시 깨어날 것이다.",
@@ -261,6 +293,7 @@ export default [
     priority: 3,
     req: {
       allTags: ["dreadnought"],
+      excludeRealms: ["heretic"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"]
     },
     text: "성유와 전기 불꽃이 석관을 흔들며 동면이 풀리자, 시야창 너머로 한 번도 본 적 없는 젊은 중대장이 경건히 무릎을 꿇고 있었다. 복스 확성기를 통해 쇠를 긁는 듯한 낮고 묵직한 목소리로 현재의 연도와 적의 이름을 물었다. 기억 속 형제들의 이름은 모두 역사가 되었지만, 유압 관절이 굉음을 내며 일어서자 전사의 투지만은 어제처럼 생생히 타올랐다.",
@@ -273,6 +306,7 @@ export default [
     req: {
       minAge: 180,
       allTags: ["custodes"],
+      excludeRealms: ["heretic"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"]
     },
     text: "백팔십 년 넘는 세월 동안 아우라마이트 흉갑 안쪽에 새긴 개인 명예 칭호가 이제 수십 줄을 넘어섰다. 훈련장에서 모의 침입자를 제압한 뒤 반응 속도가 예전보다 눈 깜짝할 사이만큼 늦어지지 않았는지 스스로 엄격히 계측하며 황궁 방어 논문을 가다듬었다. 세월이 흐를수록 쿠스토데스의 무예는 쇠락하지 않고, 황금 옥좌를 지키는 고요한 완벽함으로 더욱 깊어질 뿐이다.",
@@ -285,6 +319,7 @@ export default [
     req: {
       minAge: 160,
       allTags: ["grey_knight"],
+      excludeRealms: ["heretic"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"]
     },
     text: "타이탄 성채의 지하 납골당을 천천히 거닐며 백육십 년 동안 함께 악마를 베고 먼저 쓰러진 형제들의 이름이 새겨진 검은 석판을 어루만졌다. 수많은 워프 폭풍과 저주의 현장을 통과했지만, 황제의 유전자를 품은 정신에는 단 한 점의 오점도 스며들지 못했다. 666 성가를 낮게 읊조리며 은빛 갑주의 봉인을 새로 점검하자, 고요하고 흔들림 없는 순수한 신념이 칼끝에 모였다.",
@@ -297,6 +332,7 @@ export default [
     req: {
       minAge: 130,
       anyTags: ["rejuvenat", "bionic"],
+      excludeRealms: ["heretic"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"],
       excludeHomeWorlds: ["krieg"]
@@ -311,6 +347,7 @@ export default [
     req: {
       minAge: 170,
       anyTags: ["rejuvenat", "bionic"],
+      excludeRealms: ["heretic"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"],
       excludeHomeWorlds: ["krieg"]
@@ -326,13 +363,14 @@ export default [
     req: {
       minAge: 23,
       maxAge: 45,
+      minSocialTier: "common",
       maxSocialTier: "elite",
       excludeRealms: ["heretic", "mechanicus"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
-      excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince", "high_lord_terra"]
+      excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince", "high_lord_terra", "ogryn"]
     },
     text: "신참 시절에야 시키는 일만 해내면 그만이었으나, 어느덧 후배들의 실수까지 대신 수습해야 하는 중견 연차가 되었다. 황동 등불 아래 밀린 결재 서류와 점검표를 정리하며, 책임을 진다는 무게가 어깨에 단단히 얹혔음을 실감했다.",
     effect: { stats: { Int: 1, WP: 1 } }
@@ -366,7 +404,7 @@ export default [
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
-      excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince"]
+      excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince", "ogryn"]
     },
     text: "서랍 정리 도중 스무 살 무렵 손수 적어 두었던 포부 메모를 발견하고 쓴웃음을 지었다. 젊은 날 품었던 거창한 이상은 제국의 냉엄한 현실에 깎여 나갔지만, 대신 어떤 폭풍 속에서도 쉽게 꺾이지 않는 단단한 중심이 그 자리에 남았다.",
     effect: { stats: { WP: 1, Fel: 1 } }
@@ -378,12 +416,13 @@ export default [
     req: {
       minAge: 46,
       maxAge: 65,
+      minSocialTier: "common",
       excludeRealms: ["heretic", "mechanicus"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
-      excludeTags: ["rejuvenat", "bionic", "astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince"]
+      excludeTags: ["rejuvenat", "bionic", "astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince", "ogryn"]
     },
     text: "작은 글씨로 빽빽이 적힌 양피지 공문을 읽을 때면 어느새 팔을 한 뼘 더 뻗고 황동 돋보기를 집어 들게 되었다. 눈은 조금씩 침침해져도 행간에 숨은 의도와 거짓을 읽어 내는 통찰만큼은 젊은 시절보다 훨씬 날카로워졌다.",
     effect: { stats: { Int: 1, WP: 1 } }
@@ -395,12 +434,13 @@ export default [
     req: {
       minAge: 48,
       maxAge: 65,
+      minSocialTier: "common",
       excludeRealms: ["heretic", "mechanicus"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
-      excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince"]
+      excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince", "ogryn"]
     },
     text: "복도에서 마주치는 신임 서기와 장교들 가운데 그대가 처음 배속되던 해에 아직 태어나지도 않았던 세대가 절반을 넘었다. 그들의 서툰 패기를 말없이 지켜보며, 한 시대가 조용히 다음 세대의 손으로 넘어가고 있음을 느꼈다.",
     effect: { stats: { Fel: 1, Inf: 1 } }
@@ -446,12 +486,13 @@ export default [
     req: {
       minAge: 66,
       maxAge: 100,
+      minSocialTier: "common",
       excludeRealms: ["heretic", "mechanicus"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
-      excludeTags: ["rejuvenat", "astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince"]
+      excludeTags: ["rejuvenat", "astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince", "ogryn"]
     },
     text: "회랑을 천천히 걸어 지나갈 때마다 젊은 실무자들과 경비병들이 말없이 길을 비켜 서고 정중히 경례를 올렸다. 예순여섯을 넘겨 살아남은 필멸자의 백발 자체가 제국에서는 그 어떤 훈장보다 묵직한 권위로 통한다.",
     effect: { stats: { Inf: 1, WP: 1 } }
@@ -480,12 +521,13 @@ export default [
     req: {
       minAge: 66,
       maxAge: 100,
+      minSocialTier: "common",
       excludeRealms: ["heretic", "mechanicus"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
-      excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince"]
+      excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince", "ogryn"]
     },
     text: "기억이 더 희미해지기 전에 젊은 시절 겪었던 전란의 지명과 절차, 그리고 꼭 지켜야 할 주의 사항을 또박또박 양피지 노트에 옮겨 적었다. 훗날 이 자리에 앉을 이름 모를 후임자가 같은 실수로 피를 흘리지 않기를 바라는 마음이었다.",
     effect: { stats: { Int: 1, Fel: 1 }, align: { humane: 1 } }

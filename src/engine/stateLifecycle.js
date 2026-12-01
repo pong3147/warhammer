@@ -149,7 +149,13 @@ export function createStateLifecycleModule(deps) {
         eligibleTraits = DATA.TRAITS.filter((t) => !blocked.has(t.id));
       } else if (
         world.id === "krieg" ||
-        (origin && (origin.id === "terra_high_blood" || origin.id === "knight_house"))
+        (origin && (
+          origin.id === "terra_high_blood" ||
+          origin.id === "knight_house" ||
+          origin.id === "schola_progenium" ||
+          origin.id === "planetary_noble" ||
+          origin.id === "rogue_trader_scion"
+        ))
       ) {
         const blocked = new Set(["abhuman_ogryn", "abhuman_ratling"]);
         eligibleTraits = DATA.TRAITS.filter((t) => !blocked.has(t.id));
@@ -225,6 +231,7 @@ export function createStateLifecycleModule(deps) {
       faith,
       corruption,
       alignment: { humane: 0, dogmatic: 0, ruthless: 0 },
+      lastAlignKey: null,
       extraLifeBonus: 0,
       rejuvenatCount: 0,
       augmeticsCount: 0,
@@ -240,13 +247,25 @@ export function createStateLifecycleModule(deps) {
       careerRetryAfter: {},
       declinedCareers: {},
       tags,
+      tagAcquiredAge: Object.fromEntries(tags.map((t) => [t, 0])),
       seenEvents: [],
       recentEvents: [],
       eventCounts: {},
       seenTimeline: [],
       heardNews: [],
       recentChronicles: [],
+      chronicleCounts: {},
+      recentContext: {
+        careerChangedAtYear: -999,
+        movedWorldAtYear: -999,
+        lastMajorTag: null,
+        lastMajorYear: -999
+      },
       metCharacters: [],
+      directMetCharacters: [],
+      usedCorruptionBrink: false,
+      usedTwilightBedside: false,
+      lastVitalCause: null,
       globalFlags: {
         greatRiftOpened: birthYear >= 999
       },
@@ -400,6 +419,53 @@ export function createStateLifecycleModule(deps) {
     if (!Array.isArray(st.heardNews)) st.heardNews = [];
     if (!Array.isArray(st.recentChronicles)) st.recentChronicles = [];
     if (!Array.isArray(st.metCharacters)) st.metCharacters = [];
+    if (!Array.isArray(st.directMetCharacters)) st.directMetCharacters = [];
+
+    // SAVE_VERSION 4 -> 5: state.tags에 남아 있던 met_* raw ID를 directMetCharacters/metCharacters로 무손실 이관
+    const cleanedTags = [];
+    for (let i = 0; i < st.tags.length; i++) {
+      const t = st.tags[i];
+      if (typeof t !== "string" || !t) continue;
+      if (t.startsWith("met_")) {
+        const cid = t.slice(4);
+        if (cid) {
+          if (!st.directMetCharacters.includes(cid)) st.directMetCharacters.push(cid);
+          if (!st.metCharacters.includes(cid)) st.metCharacters.push(cid);
+        }
+      } else if (!cleanedTags.includes(t)) {
+        cleanedTags.push(t);
+      }
+    }
+    st.tags = cleanedTags;
+
+    if (!st.chronicleCounts || typeof st.chronicleCounts !== "object" || Array.isArray(st.chronicleCounts)) {
+      st.chronicleCounts = {};
+    }
+    if (!st.recentContext || typeof st.recentContext !== "object" || Array.isArray(st.recentContext)) {
+      st.recentContext = {
+        careerChangedAtYear: Number.isFinite(st.lastCareerChangeYear) ? st.lastCareerChangeYear : -999,
+        movedWorldAtYear: Number.isFinite(st.lastTravelYear) ? st.lastTravelYear : -999,
+        lastMajorTag: null,
+        lastMajorYear: -999
+      };
+    } else {
+      if (!Number.isFinite(st.recentContext.careerChangedAtYear)) st.recentContext.careerChangedAtYear = -999;
+      if (!Number.isFinite(st.recentContext.movedWorldAtYear)) st.recentContext.movedWorldAtYear = -999;
+      if (typeof st.recentContext.lastMajorTag !== "string") st.recentContext.lastMajorTag = null;
+      if (!Number.isFinite(st.recentContext.lastMajorYear)) st.recentContext.lastMajorYear = -999;
+    }
+    if (!st.tagAcquiredAge || typeof st.tagAcquiredAge !== "object" || Array.isArray(st.tagAcquiredAge)) {
+      st.tagAcquiredAge = {};
+    }
+    if (!["humane", "dogmatic", "ruthless"].includes(st.lastAlignKey)) {
+      st.lastAlignKey = null;
+    }
+    st.usedCorruptionBrink = Boolean(st.usedCorruptionBrink);
+    st.usedTwilightBedside = Boolean(st.usedTwilightBedside);
+    if (!["aging", "forbidden", "env_hazard"].includes(st.lastVitalCause)) {
+      st.lastVitalCause = null;
+    }
+
     st.logs = st.logs.filter(
       (entry) => entry && typeof entry === "object" && !Array.isArray(entry) && typeof entry.text === "string"
     );

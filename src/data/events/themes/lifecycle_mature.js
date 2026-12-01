@@ -533,7 +533,7 @@ export default [
   },
   {
     id: "ev_s20_mat_08",
-    title: "시간의 착시 — 중년의 얼굴과 여든 해의 서류",
+    title: "마르는 혈청과 상속의 칼날 — 노년의 보강 공급난",
     category: "고령기",
     once: true,
     req: {
@@ -541,7 +541,7 @@ export default [
       maxAge: 105,
       allTags: ["rejuvenat"],
       excludeHabitats: ["void"],
-      excludeRealms: ["heretic"],
+      excludeRealms: ["heretic", "mechanicus"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
@@ -549,51 +549,54 @@ export default [
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
         "living_saint", "saint_vessel", "assassin",
+        "mechanicus", "magos", "fabricator_locum", "fabricator_general",
+        "sororitas", "canoness",
         "heretic", "chaos_aligned", "daemon_prince"
       ]
     },
-    reqLabel: "68~105세 · 리주버냇 수명 연장 필멸자",
+    reqLabel: "68~105세 · 리주버냇 수명 연장 필멸자 (기계교·소로리타스 제외)",
     weight: 36,
-    text: "거듭된 리주버냇 시술 덕분에 거울 속 그대의 얼굴은 여전히 마흔을 갓 넘긴 중년의 탄력을 유지하고 있다. 그러나 인사 기록부 위 출생 연도를 확인한 젊은 참모와 동료들은, 두 세대 전 기록 속 인물을 마주한 듯 미묘한 경외와 위화감 사이에서 말끝을 흐린다. 그 무렵 상층 첨탑의 비공개 모임에서 또 다른 장기 리주버냇 시술자들이 초대장을 보내왔다. 짧은 생을 사는 필멸자들 틈에서 계속 어울릴지, 아니면 시간을 권위로 사들인 장수자들만의 폐쇄적 연줄로 들어설지 갈림길에 섰다.",
+    text: "전선 소요와 워프 항로 교란이 겹치며 정제 리주버냇 보강 혈청의 배정량이 반 토막 났다. 정기 투여 시기가 다가오며 관절마다 묵직한 노쇠가 스며드는 바로 그때, 수십 년째 그대의 자리를 기다려 온 가문의 방계 후계자들과 기관의 차세대 실권자들이 일제히 압박을 걸어왔다. 직위와 인장, 상속권의 절반을 조기 이양하면 비축 혈청을 우선 배정해 주겠다는 노골적인 거래다. 수명을 볼모로 잡힌 노년의 기로에서, 혈청 공급선을 힘으로 쥐고 버틸지, 후계 질서를 직접 설계해 칼날을 꺾을지, 아니면 연명의 집착을 내려놓고 명예롭게 길을 열어 줄지 결정해야 한다.",
     choices: [
       {
-        label: "[교섭 판정] 장수자 모임에 합류해 고위 연줄과 장기 거래망을 연다",
+        label: "[교섭 판정] 마고스 바이올로기스 인맥과 직계 파벌을 엮어 혈청 독점 배정권을 쟁취한다",
         check: { stat: "Fel", diff: -5 },
         success: {
-          text: "수십 년 단위로 행성 경제와 인사를 내다보는 장수자 사교계에 당당히 자리를 잡았다. 단명하는 관료들은 결코 넘볼 수 없는 은밀한 거래망이 열렸다.",
+          text: "후계자들 사이의 이해관계를 교묘히 갈라 놓고 메카니쿠스 바이오-성소와 직접 물자 협약을 맺었다! 비축 혈청을 넉넉히 확보한 그대 앞에서 상속을 재촉하던 목소리들이 단숨에 잦아들었다.",
           stats: { Inf: 9, Fel: 6, Int: 4 },
           align: { ruthless: 7 }
         },
         fail: {
-          text: "이미 백 년 넘게 살아온 최상류 원로들 사이에서 풋내기 취급을 당하며 체면을 구겼다. 그래도 모임의 생리와 인맥 지형만은 눈에 익혔다.",
+          text: "협상 도중 혈청 조달 단가가 폭등해 막대한 연줄과 재력을 소모하고 말았다. 간신히 이번 분기 분량만은 확보했으나 후계 파벌의 기세는 더욱 거세졌다.",
           stats: { Inf: -3, Fel: 2 },
           align: { ruthless: 4 }
         }
       },
       {
-        label: "[지성 판정] 서류상 연차와 젊은 외모의 간극을 역이용해 우위를 잡는다",
+        label: "[지성 판정] 상속 헌장과 혈청 배정 장부의 허점을 꿰뚫어 조건부 승계안으로 판을 뒤집는다",
         check: { stat: "Int", diff: 0 },
         success: {
-          text: "상대방이 그대의 연륜을 얕보게 유도한 뒤, 반세기 전 판례와 선례를 정확히 짚어 내 협상 탁자를 단숨에 장악했다!",
+          text: "반세기 묵은 정관과 물자 회계 기록을 대조해 후계자 측의 배정 횡령 정황을 짚어 냈다! 그대가 직접 설계한 단계적 승계 조항과 감찰권이 만장일치로 통과되며 실권과 공급선을 동시에 지켜 냈다.",
           stats: { Int: 7, Inf: 7, WP: 4 },
           align: { dogmatic: 4, ruthless: 4 }
         },
         fail: {
-          text: "지나치게 노회한 수법에 젊은 실권자들의 경계심이 높아져 한동안 까다로운 서류 감사에 시달렸다.",
+          text: "법리 공방이 길어지며 혈청 투여가 늦어졌고, 결국 핵심 자산 일부의 관리권을 후계 위원회에 넘기는 선에서 겨우 봉합했다.",
+          wounds: -6,
           stats: { Int: 2, Inf: -3 }
         }
       },
       {
-        label: "폐쇄된 연줄을 거절하고 젊은 동료들의 눈높이에 맞춰 걷는다",
+        label: "과도한 보강 혈청 집착을 내려놓고 믿을 만한 후계자에게 단계적 상속을 약정한다",
         effect: {
-          text: "시간을 오래 산다고 해서 인간다움마저 버릴 필요는 없다. 평범한 필멸자들의 짧은 기쁨과 슬픔 곁에 머물기로 하며 차분히 초대장을 덮었다.",
+          text: "수명을 몇 해 더 붙잡으려 추한 권력 투쟁에 휘말리지 않기로 했다. 핵심 인장과 자산의 승계 일정을 공정히 못 박고 최소 유지 요법만 남기자, 날 서 있던 가문과 기관의 긴장이 차분한 존경으로 바뀌었다.",
           stats: { WP: 5, Fel: 5 },
           faith: 5,
           align: { humane: 7 }
         }
       }
     ],
-    source: "Lexicanum: Rejuvenat / Dark Heresy: Blood of Martyrs"
+    source: "Lexicanum: Rejuvenat / Dark Heresy: Inquisitor's Handbook"
   },
   {
     id: "ev_s20_mat_09",

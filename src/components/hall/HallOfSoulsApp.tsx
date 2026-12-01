@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CORE_DATA } from "../../data/core/index.js";
 import { createCoreFormatters } from "../../engine/formatters.js";
+import { copyTextWithFallback } from "../../lib/chronicleText";
 import {
   applyImportedBackup,
   buildBackupPayload,
@@ -480,8 +481,44 @@ export default function HallOfSoulsApp() {
               );
               const careerDisplay = item.careerTitle || coreFmt.getCareer(item.careerId).name;
               const alignInfo = item.alignment
-                ? coreFmt.getAlignmentInfo({ alignment: item.alignment })
+                ? coreFmt.getAlignmentInfo({ alignment: item.alignment, lastAlignKey: item.lastAlignKey ?? null })
                 : null;
+              const verdictFull = item.grade && typeof item.grade.verdict === "string" ? item.grade.verdict.trim() : "";
+              const firstDotIdx = verdictFull.indexOf(". ");
+              const epitaph =
+                firstDotIdx > 0 ? verdictFull.slice(0, firstDotIdx + 1) : verdictFull;
+              const highlights = Array.isArray(item.highlights) ? item.highlights : [];
+              const chapSuffix = chap && !careerDisplay.includes(chap.name) ? ` (${chap.name})` : "";
+
+              const handleCopySoulSummary = async () => {
+                const lines: string[] = [
+                  `[${item.name}] (${item.age}세 · ${coreFmt.formatImperialYear(item.birthYear)} ~ ${coreFmt.formatImperialYear(item.deathYear)})`,
+                  `직책: ${careerDisplay}${chapSuffix}`,
+                  `출생: ${coreFmt.getWorld(item.homeWorldId).name} | 방문 행성: ${visitedNames.join(", ")}`,
+                  `사인: ${item.deathCause}`
+                ];
+                if (item.grade && item.grade.title) {
+                  lines.push(`부고: ${item.grade.rank || ""} — ${item.grade.title}`);
+                }
+                if (verdictFull) lines.push(`평결: ${verdictFull}`);
+                if (alignInfo) lines.push(`도덕 성향: ${alignInfo.fullLabel} (${alignInfo.detail})`);
+                if (tagNames.length > 0) lines.push(`주요 이력: ${tagNames.join(", ")}`);
+                if (highlights.length > 0) {
+                  lines.push("", "[핵심 생애 연대기]");
+                  for (const h of highlights) {
+                    const ctxTitle = h.eventTitle ? ` [${h.eventTitle}]` : h.badge ? ` [${h.badge}]` : "";
+                    const ctxChoice = h.choiceSummary ? ` 선택: "${h.choiceSummary}"` : "";
+                    lines.push(`- ${h.year}, ${h.age}세${ctxTitle}${ctxChoice}: ${h.text}`);
+                  }
+                }
+                const ok = await copyTextWithFallback(lines.join("\n"));
+                showToast(
+                  ok
+                    ? `${item.name}의 생애 요약을 클립보드에 복사했다.`
+                    : "클립보드 복사에 실패했다.",
+                  true
+                );
+              };
 
               return (
                 <article key={item.id} className="codex-card">
@@ -499,12 +536,23 @@ export default function HallOfSoulsApp() {
                         {item.grade && item.grade.title ? item.grade.title : ""}
                       </p>
                       <p style={{ fontSize: "12px", color: "var(--text-sub)" }}>{item.deathCause}</p>
+                      {epitaph && <p className="hall-epitaph">{epitaph}</p>}
                       <details className="hall-detail">
-                        <summary>상세 생애 조서 펼치기</summary>
+                        <summary>
+                          상세 생애 조서 펼치기
+                          <span className="sr-only"> ({item.name}, {item.age}세)</span>
+                        </summary>
                         <div className="hall-detail-body">
-                          {item.grade && item.grade.verdict && (
-                            <p className="hall-verdict">{item.grade.verdict}</p>
-                          )}
+                          {verdictFull && <p className="hall-verdict">{verdictFull}</p>}
+                          <div className="hall-card-actions">
+                            <button
+                              type="button"
+                              className="btn-ghost hall-copy-btn"
+                              onClick={handleCopySoulSummary}
+                            >
+                              생애 요약 복사<span className="sr-only"> ({item.name}, {item.age}세)</span>
+                            </button>
+                          </div>
                           {item.stats && typeof item.stats === "object" && (
                             <div className="hall-mini-stats">
                               {Object.values(coreFmt.STAT_META).map((m: any) => (
@@ -557,7 +605,29 @@ export default function HallOfSoulsApp() {
                           </div>
                           {tagNames.length > 0 && (
                             <div>
-                              <strong>주요 이력:</strong> {tagNames.join(", ")}
+                              <strong>주요 이력 ({tagNames.length}):</strong> {tagNames.join(", ")}
+                            </div>
+                          )}
+                          {highlights.length > 0 && (
+                            <div className="hall-highlights">
+                              <strong>핵심 생애 연대기 ({highlights.length}건):</strong>
+                              <ul className="hall-highlight-list">
+                                {highlights.map((h, hIdx) => (
+                                  <li key={hIdx}>
+                                    <span className="hall-hl-meta">
+                                      {h.year}, {h.age}세
+                                      {h.eventTitle
+                                        ? ` [${h.eventTitle}]`
+                                        : h.badge
+                                        ? ` [${h.badge}]`
+                                        : ""}
+                                      {h.choiceSummary ? ` 선택: "${h.choiceSummary}"` : ""}
+                                    </span>
+                                    {" — "}
+                                    {h.text}
+                                  </li>
+                                ))}
+                              </ul>
                             </div>
                           )}
                         </div>

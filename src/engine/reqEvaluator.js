@@ -64,10 +64,26 @@ export function createReqEvaluatorModule({ DATA, getWorld, getCareer }) {
       const bch = EVENT_INDEX.byChapter.get(state.chapterId);
       if (bch) buckets.push(bch);
     }
+    const pushedTagBuckets = new Set();
     const tags = state.tags || [];
     for (let i = 0; i < tags.length; i++) {
-      const bt = EVENT_INDEX.byTag.get(tags[i]);
-      if (bt) buckets.push(bt);
+      const t = tags[i];
+      if (pushedTagBuckets.has(t)) continue;
+      const bt = EVENT_INDEX.byTag.get(t);
+      if (bt) {
+        pushedTagBuckets.add(t);
+        buckets.push(bt);
+      }
+    }
+    const directMet = state.directMetCharacters || [];
+    for (let i = 0; i < directMet.length; i++) {
+      const vTag = `met_${directMet[i]}`;
+      if (pushedTagBuckets.has(vTag)) continue;
+      const bt = EVENT_INDEX.byTag.get(vTag);
+      if (bt) {
+        pushedTagBuckets.add(vTag);
+        buckets.push(bt);
+      }
     }
     return buckets;
   }
@@ -83,18 +99,45 @@ export function createReqEvaluatorModule({ DATA, getWorld, getCareer }) {
       const bch = CHRONICLE_INDEX.byChapter.get(state.chapterId);
       if (bch) buckets.push(bch);
     }
+    const pushedTagBuckets = new Set();
     const tags = state.tags || [];
     for (let i = 0; i < tags.length; i++) {
-      const bt = CHRONICLE_INDEX.byTag.get(tags[i]);
-      if (bt) buckets.push(bt);
+      const t = tags[i];
+      if (pushedTagBuckets.has(t)) continue;
+      const bt = CHRONICLE_INDEX.byTag.get(t);
+      if (bt) {
+        pushedTagBuckets.add(t);
+        buckets.push(bt);
+      }
+    }
+    const directMet = state.directMetCharacters || [];
+    for (let i = 0; i < directMet.length; i++) {
+      const vTag = `met_${directMet[i]}`;
+      if (pushedTagBuckets.has(vTag)) continue;
+      const bt = CHRONICLE_INDEX.byTag.get(vTag);
+      if (bt) {
+        pushedTagBuckets.add(vTag);
+        buckets.push(bt);
+      }
     }
     return buckets;
+  }
+
+  function buildHydratedTagSet(state) {
+    const tagSet = new Set(state.tags || []);
+    const directMet = state.directMetCharacters;
+    if (Array.isArray(directMet)) {
+      for (let i = 0; i < directMet.length; i++) {
+        tagSet.add(`met_${directMet[i]}`);
+      }
+    }
+    return tagSet;
   }
 
   function getStratification(state) {
     const world = getWorld(state.worldId);
     const career = getCareer(state.careerId);
-    const tagSet = new Set(state.tags || []);
+    const tagSet = buildHydratedTagSet(state);
     return {
       socialTier: computeSocialTier(state, career, tagSet),
       lifeRealm: computeLifeRealm(state, career, world, tagSet),
@@ -107,7 +150,7 @@ export function createReqEvaluatorModule({ DATA, getWorld, getCareer }) {
   function makeReqContext(state) {
     const world = getWorld(state.worldId);
     const career = getCareer(state.careerId);
-    const tagSet = new Set(state.tags || []);
+    const tagSet = buildHydratedTagSet(state);
     const align = normalizeAlignment(state);
     const alignInfo = getAlignmentInfo(state);
     return {
@@ -248,11 +291,11 @@ export function createReqEvaluatorModule({ DATA, getWorld, getCareer }) {
       }
     }
 
-    const tagSet = ctx ? ctx.tagSet : null;
+    const tagSet = ctx ? ctx.tagSet : (req.allTags || req.anyTags || req.excludeTags || req.minTagAge ? buildHydratedTagSet(state) : null);
     if (req.allTags) {
       for (let i = 0; i < req.allTags.length; i++) {
         const t = req.allTags[i];
-        if (tagSet ? !tagSet.has(t) : !state.tags.includes(t)) return false;
+        if (!tagSet.has(t)) return false;
       }
     }
 
@@ -260,7 +303,7 @@ export function createReqEvaluatorModule({ DATA, getWorld, getCareer }) {
       let ok = false;
       for (let i = 0; i < req.anyTags.length; i++) {
         const t = req.anyTags[i];
-        if (tagSet ? tagSet.has(t) : state.tags.includes(t)) {
+        if (tagSet.has(t)) {
           ok = true;
           break;
         }
@@ -271,7 +314,16 @@ export function createReqEvaluatorModule({ DATA, getWorld, getCareer }) {
     if (req.excludeTags) {
       for (let i = 0; i < req.excludeTags.length; i++) {
         const t = req.excludeTags[i];
-        if (tagSet ? tagSet.has(t) : state.tags.includes(t)) return false;
+        if (tagSet.has(t)) return false;
+      }
+    }
+
+    if (req.minTagAge && typeof req.minTagAge === "object") {
+      const acqMap = state.tagAcquiredAge && typeof state.tagAcquiredAge === "object" ? state.tagAcquiredAge : null;
+      for (const t in req.minTagAge) {
+        if (!tagSet.has(t)) return false;
+        const acquiredAge = acqMap && Number.isFinite(acqMap[t]) ? acqMap[t] : 0;
+        if ((state.age || 0) - acquiredAge < req.minTagAge[t]) return false;
       }
     }
 

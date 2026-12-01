@@ -16,7 +16,7 @@ import ActiveEventPanel from "./ActiveEventPanel";
 import AutonomousPanel from "./AutonomousPanel";
 import DossierPanel from "./DossierPanel";
 import FocusGrid from "./FocusGrid";
-import FullChronicleView from "./FullChronicleView";
+import FullChronicleView, { type ChronicleFilter } from "./FullChronicleView";
 import ObituaryModal from "./ObituaryModal";
 import RecentChronicleList from "./RecentChronicleList";
 import StartScreen from "./StartScreen";
@@ -44,6 +44,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
   const [renderRev, setRenderRev] = useState(0);
   const [speed, setSpeedState] = useState<number>(0);
   const [viewMode, setViewMode] = useState<"play" | "chronicle">("play");
+  const [chronicleInitialFilter, setChronicleInitialFilter] = useState<ChronicleFilter>("all");
   const [obitOpen, setObitOpen] = useState(false);
   const [prefs, setPrefs] = useState<UserPrefs>(() => loadPrefs());
   const [savedSummary, setSavedSummary] = useState<any | null>(null);
@@ -695,11 +696,35 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
     return runtime.engine.getContextualOptions(state);
   }, [state, runtime, renderRev]);
 
-  const openChronicleView = useCallback(() => {
+  const openChronicleView = useCallback((initialFilter: ChronicleFilter = "all") => {
     if (speedRef.current > 0) setSpeedState(0);
+    setChronicleInitialFilter(initialFilter);
     setObitOpen(false);
     setViewMode("chronicle");
   }, []);
+
+  const handleOpenRecentChronicle = useCallback(() => {
+    openChronicleView("all");
+  }, [openChronicleView]);
+
+  const handleOpenObituaryChronicle = useCallback(() => {
+    openChronicleView("highlights");
+  }, [openChronicleView]);
+
+  const handleManualStepQuarter = useCallback(() => {
+    const cur = stateRef.current;
+    if (!cur || !cur.alive) {
+      setSpeedState(0);
+      showToast("이미 생애가 마감되었다. 전체 기록서를 읽거나 새 운명을 시작하라.", true);
+      return;
+    }
+    if (cur.pendingEvent) {
+      setSpeedState(0);
+      showToast("먼저 현재 사건의 선택지를 결정하라.", true);
+      return;
+    }
+    stepOneQuarter();
+  }, [showToast, stepOneQuarter]);
 
   const handleBackToGame = useCallback(() => {
     setViewMode("play");
@@ -760,6 +785,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
           <FullChronicleView
             state={state}
             engine={runtime.engine}
+            initialFilter={chronicleInitialFilter}
             onCopyChronicle={handleCopyChronicle}
             onExportTxt={handleExportTxt}
             onBackToGame={handleBackToGame}
@@ -778,7 +804,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
                 prefs={prefs}
                 progressResetToken={progressResetToken}
                 onSetSpeed={handleSetSpeed}
-                onStepQuarter={stepOneQuarter}
+                onStepQuarter={handleManualStepQuarter}
                 onFastForward={handleFastForward}
                 onTogglePref={handleTogglePref}
                 onStatusSummary={handleStatusSummary}
@@ -794,7 +820,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
 
               <ActiveEventPanel state={state} engine={runtime.engine} onChoose={handleChooseEvent} />
 
-              <RecentChronicleList logs={state.logs || []} onOpenFullChronicle={openChronicleView} />
+              <RecentChronicleList logs={state.logs || []} onOpenFullChronicle={handleOpenRecentChronicle} />
             </section>
 
             {contextualOptions && (
@@ -818,7 +844,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
         state={state}
         engine={runtime?.engine || coreEngine}
         data={runtime?.data || CORE_DATA}
-        onOpenChronicle={openChronicleView}
+        onOpenChronicle={handleOpenObituaryChronicle}
         onCopyObituary={handleCopyChronicle}
         onRestartRandom={handleRestartRandom}
         onRestartCustom={handleNewLife}

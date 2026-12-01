@@ -30,7 +30,8 @@ export default [
           align: { humane: 6 }
         },
         fail: {
-          text: "서둘러 각자의 거주 구역으로 흩어졌지만, 마지막에 주고받은 눈빛과 이름만은 또렷이 남았다.",
+          text: "서둘러 흩어지다 어둠 속 잔해에 무릎을 긁혔지만, 마지막에 주고받은 눈빛과 이름만은 또렷이 남았다.",
+          wounds: -4,
           stats: { WP: 2 },
           addTags: ["bond_childhood_friend"],
           align: { humane: 4 }
@@ -76,7 +77,8 @@ export default [
           align: { humane: 5 }
         },
         fail: {
-          text: "거친 농담으로 긴장을 풀며 서로의 군번줄을 확인했다. 완벽하진 않아도 믿을 수 있는 전우를 얻었다.",
+          text: "포탄 파편에 어깨가 스치는 아찔한 순간을 함께 넘기며 서로의 군번줄을 확인했다. 완벽하진 않아도 믿을 수 있는 전우를 얻었다.",
+          wounds: -5,
           stats: { WP: 3, T: 2 },
           addTags: ["bond_guard_comrade"]
         }
@@ -118,7 +120,8 @@ export default [
           align: { dogmatic: 4 }
         },
         fail: {
-          text: "치열한 대련 끝에 어깨를 맞부딪치며 서로의 기량을 인정했다.",
+          text: "치열한 대련 끝에 둔탁한 타박상을 얻었으나, 어깨를 맞부딪치며 서로의 기량을 인정했다.",
+          wounds: -5,
           stats: { WS: 3, WP: 2 },
           addTags: ["bond_battle_brother"]
         }
@@ -163,8 +166,8 @@ export default [
           align: { dogmatic: 4 }
         },
         fail: {
-          text: "서툰 시작이었으나 위기 속에서 서로를 엄호하며 깊은 신뢰를 쌓았다.",
-          stats: { WP: 3, Fel: 2 },
+          text: "암호 체계가 어긋나 상부의 짧은 경고를 받았으나, 위기 속에서 서로를 엄호하며 깊은 신뢰를 쌓았다.",
+          stats: { WP: 3, Fel: 2, Inf: -1 },
           addTags: ["bond_ordo_partner"]
         }
       },
@@ -207,8 +210,8 @@ export default [
           addTags: ["bond_void_companion"]
         },
         fail: {
-          text: "겉으로 드러내지 않았지만 위급할 때 믿고 부를 수 있는 이름을 하나 얻었다.",
-          stats: { Int: 3 },
+          text: "관할 배분에서 다소 양보하며 체면을 조금 구겼지만, 위급할 때 믿고 부를 수 있는 이름을 하나 얻었다.",
+          stats: { Int: 3, Inf: -1 },
           addTags: ["bond_void_companion"]
         }
       },
@@ -253,7 +256,8 @@ export default [
           align: { ruthless: 5 }
         },
         fail: {
-          text: "경계심을 늦추지 않은 채 위태로운 동맹을 시작했다.",
+          text: "단속망을 빠져나오다 가벼운 상처를 입었지만, 경계심을 늦추지 않은 채 위태로운 동맹을 시작했다.",
+          wounds: -5,
           stats: { WP: 2, Inf: 3 },
           addTags: ["bond_heretic_pact"],
           align: { ruthless: 4 }
@@ -335,6 +339,12 @@ export default [
     req: {
       minAge: 24,
       anyTags: ["bond_guard_comrade", "bond_battle_brother", "bond_ordo_partner", "bond_void_companion"],
+      or: [
+        { minTagAge: { bond_guard_comrade: 3 } },
+        { minTagAge: { bond_battle_brother: 3 } },
+        { minTagAge: { bond_ordo_partner: 3 } },
+        { minTagAge: { bond_void_companion: 3 } }
+      ],
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral"],
@@ -342,12 +352,40 @@ export default [
       excludeBodyClasses: ["dreadnought", "daemonic"],
       excludeTags: ["bond_fallen_comrade", "heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought", "custodes", "living_saint"]
     },
-    reqLabel: "직군 동료 보유 · 24세+ · 크리그·야만 행성·드레드노트·이단 제외",
+    reqLabel: "직군 동료 3년+ 보유 · 24세+ · 크리그·야만 행성·드레드노트·이단 제외",
     weight: 36,
     text: "적의 기습과 집중 포화가 쏟아진 절체절명의 순간, 오래도록 곁을 지켜 온 전우가 날아오는 치명타를 온몸으로 막아 내며 쓰러졌다! 피투성이가 된 동료가 마지막 숨을 몰아쉬며 자신의 유품을 손에 쥐여 주려 한다.",
     choices: [
       {
-        label: "[강인 판정] 포화를 뚫고 동료를 끝까지 끌어내 의무대와 수송선까지 사수한다",
+        label: "[강인 판정] 포화를 뚫고 전투 형제를 끝까지 끌어내 아포세카리와 수송선까지 사수한다",
+        req: { anyTags: ["astartes", "grey_knight"] },
+        check: { stat: "T", diff: -10 },
+        critSuccess: {
+          text: "기적적으로 적탄을 버텨 내며 전투 형제와 함께 생환했다! 죽음의 문턱을 나란히 넘은 두 형제의 유대는 챕터의 전설이 되었다.",
+          wounds: -8,
+          stats: { T: 6, WP: 6, Inf: 5 },
+          addTags: ["bond_oath_fulfilled", "iron_nerves"],
+          align: { humane: 8 }
+        },
+        success: {
+          text: "치명상을 막아 내진 못했으나 안전한 곳으로 옮겨 아포세카리에게 진시드와 유품을 온전히 인계했다. 형제는 마지막 맹세를 남기고 영면했다.",
+          wounds: -10,
+          stats: { WP: 5, T: 3 },
+          removeTags: ["bond_guard_comrade", "bond_battle_brother", "bond_ordo_partner", "bond_void_companion"],
+          addTags: ["bond_fallen_comrade"],
+          align: { humane: 6 }
+        },
+        fail: {
+          text: "포화에 휩쓸려 함께 쓰러졌다가 겨우 정신을 차렸을 때, 전투 형제는 이미 싸늘하게 식은 채 유품만 손에 쥐여 있었다.",
+          wounds: -18,
+          stats: { WP: 3 },
+          removeTags: ["bond_guard_comrade", "bond_battle_brother", "bond_ordo_partner", "bond_void_companion"],
+          addTags: ["bond_fallen_comrade"]
+        }
+      },
+      {
+        label: "[강인 판정] 포화를 뚫고 동료를 끝까지 끌어내 후송 거점과 수송선까지 사수한다",
+        req: { excludeTags: ["astartes", "grey_knight"] },
         check: { stat: "T", diff: -10 },
         critSuccess: {
           text: "기적적으로 적탄을 버텨 내며 동료와 함께 생환했다! 죽음의 문턱을 나란히 넘은 두 사람의 유대는 전설이 되었다.",
@@ -360,6 +398,7 @@ export default [
           text: "치명상을 막아 내진 못했으나 안전한 곳으로 옮겨 마지막 가는 길을 지켰다. 전우는 고맙다는 말과 함께 유품을 남겼다.",
           wounds: -10,
           stats: { WP: 5, T: 3 },
+          removeTags: ["bond_guard_comrade", "bond_battle_brother", "bond_ordo_partner", "bond_void_companion"],
           addTags: ["bond_fallen_comrade"],
           align: { humane: 6 }
         },
@@ -367,14 +406,16 @@ export default [
           text: "포화에 휩쓸려 함께 쓰러졌다가 겨우 정신을 차렸을 때, 동료는 이미 싸늘하게 식은 채 유품만 손에 쥐여 있었다.",
           wounds: -18,
           stats: { WP: 3 },
+          removeTags: ["bond_guard_comrade", "bond_battle_brother", "bond_ordo_partner", "bond_void_companion"],
           addTags: ["bond_fallen_comrade"]
         }
       },
       {
         label: "전우의 희생을 헛되이 하지 않기 위해 유품을 품고 지휘선으로 복귀한다",
         effect: {
-          text: "비통함을 억누른 채 동료의 유품을 가슴에 품고 남은 병력을 수습해 임무를 완수했다.",
+          text: "비통함을 억누른 채 동료의 유품을 가슴에 품고 남은 대열을 수습해 임무를 완수했다.",
           stats: { WP: 3 },
+          removeTags: ["bond_guard_comrade", "bond_battle_brother", "bond_ordo_partner", "bond_void_companion"],
           addTags: ["bond_fallen_comrade"],
           align: { dogmatic: 4 }
         }
@@ -441,16 +482,17 @@ export default [
     once: true,
     req: {
       minAge: 30,
+      minYear: 700,
       allTags: ["bond_battle_brother"],
       excludeWorlds: ["terra", "mars"],
       excludeRealms: ["heretic"],
       excludeBodyClasses: ["dreadnought", "daemonic"],
       excludeTags: ["met_dante", "heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "grey_knight", "dreadnought", "custodes", "living_saint"]
     },
-    reqLabel: "배틀 브라더 보유 · 아스타르테스 · 30세+ · 테라·화성·그레이 나이트·드레드노트 제외",
+    reqLabel: "배틀 브라더 보유 · 아스타르테스 · 30세+ · 700.M41+ · 테라·화성·그레이 나이트·드레드노트 제외",
     weight: 38,
     characters: ["dante"],
-    text: "끝없는 적의 물결 속에서 탄약이 말라 가던 최후의 방어선, 천 년 가까이 싸워 온 블러드 엔젤 챕터 마스터 단테의 황금빛 갑주가 전장 위에서 강하했다. 단테가 이끄는 반격의 창끝에서, 오랜 배틀 브라더와 함께 돌격할 때가 왔다.",
+    text: "끝없는 적의 물결 속에서 탄약이 말라 가던 최후의 방어선, 천여 년을 싸워 온 블러드 엔젤 챕터 마스터 단테의 황금빛 갑주가 전장 위에서 강하했다. 단테가 이끄는 반격의 창끝에서, 오랜 배틀 브라더와 함께 돌격할 때가 왔다.",
     choices: [
       {
         label: "[백병 판정] 배틀 브라더와 측면 호흡을 맞춰 단테의 돌파로를 열어젖힌다",
@@ -488,6 +530,7 @@ export default [
     req: {
       minAge: 22,
       allTags: ["bond_heretic_pact"],
+      minTagAge: { bond_heretic_pact: 3 },
       or: [
         { anyRealms: ["heretic"] },
         { minCorruption: 10 }
@@ -497,7 +540,7 @@ export default [
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTags: ["renegade_marine", "chaos_lord", "daemon_prince", "astartes", "custodes", "grey_knight", "living_saint", "dreadnought"]
     },
-    reqLabel: "배교 혈맹 동료 보유 · 22세+ · 이단 영역 또는 오염 10+ · 초인·야만 행성·크리그 제외",
+    reqLabel: "배교 혈맹 동료 3년+ 보유 · 22세+ · 이단 영역 또는 오염 10+ · 초인·야만 행성·크리그 제외",
     weight: 36,
     text: "함께 금단의 어둠을 공유하던 혈맹 동료가 제국 심문대의 포위망과 지하 파벌의 권력 다툼에 몰리자, 모든 배교와 밀거래의 죄를 그대에게 뒤집어씌우고 달아나려 한다. 선수를 쳐서 입을 막지 않으면 파멸이 닥친다.",
     choices: [

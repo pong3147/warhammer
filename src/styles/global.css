@@ -1859,6 +1859,115 @@ body {
   border-left-color: #c85250;
 }
 
+/* ===== Stage 26: 연대기 문맥 · 장 목차 · 최종 부고 · 전환점 ===== */
+.log-context {
+  font-size: 11.5px;
+  color: var(--gold);
+  margin: 2px 0 4px;
+  line-height: 1.45;
+}
+
+.log-event-title {
+  color: var(--gold-bright, #e6c678);
+  font-weight: 700;
+}
+
+.log-choice-summary {
+  color: var(--text-sub);
+}
+
+.chron-toc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 14px;
+  padding: 8px 10px;
+  background: rgba(18, 15, 12, 0.78);
+  border: 1px solid var(--border-dim);
+  border-radius: 4px;
+}
+
+.chron-toc-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gold);
+  margin-right: 4px;
+}
+
+.chron-toc-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+
+.chron-toc-btn {
+  font-size: 11.5px;
+  padding: 4px 8px;
+  background: rgba(34, 28, 20, 0.85);
+  border: 1px solid var(--border-dim);
+  color: var(--text-main);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.chron-toc-btn:hover,
+.chron-toc-btn:focus-visible {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.chron-toc-obit {
+  border-color: rgba(184, 142, 68, 0.6);
+  color: var(--gold);
+}
+
+.chron-final-obituary {
+  margin-top: 22px;
+  padding: 16px;
+  background: rgba(24, 18, 13, 0.9);
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+}
+
+.chron-obit-rank {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.chron-obit-cause {
+  font-size: 13px;
+  color: var(--text-sub);
+  margin-bottom: 8px;
+}
+
+.chron-obit-verdict {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text-main);
+}
+
+.obit-turning-points {
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  background: rgba(20, 16, 12, 0.8);
+  border-left: 3px solid var(--gold);
+  border-radius: 3px;
+}
+
+.obit-turning-points ul {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-sub);
+}
+
 /* ===== 스크롤바 ===== */
 ::-webkit-scrollbar { width: 7px; height: 7px; }
 ::-webkit-scrollbar-track { background: #0e0c0a; }

@@ -192,7 +192,7 @@ export default [
       or: [
         { anyWorlds: ["terra"] },
         { anyTags: ["high_lord_terra", "sororitas", "canoness", "ecclesiarchy", "astartes", "custodes", "inquisitor", "imperial_knight", "living_saint", "navy", "militarum", "administratum"] },
-        { minStats: { Inf: 45 } }
+        { stats: { Inf: 45 } }
       ]
     },
     reqLabel: "001.M42+ · 대균열 이후 · 16세 이상 · 제국 충성파",

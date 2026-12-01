@@ -141,8 +141,8 @@ let srLiveCount = 0;
 if (uiFiles.length === 0) {
   fail(2, `No Astro/React UI files found under ${path.join(ROOT, "src")} (ROOT=${ROOT})`);
 }
-const FORBIDDEN_STATIC_ENGINE_RE = /\bfrom\s+["'][^"']*\/engine\/(?:createEngine|reqEvaluator|stateLifecycle|careerRules|careerActions|endings|travel|statCaps|centenarianOps)\.js["']/;
-const FORBIDDEN_DYNAMIC_ENGINE_RE = /\bimport\s*\(\s*["'][^"']*\/engine\/(?:createEngine|reqEvaluator|stateLifecycle|careerRules|careerActions|endings|travel|statCaps|centenarianOps)\.js["']\s*\)/;
+const FORBIDDEN_STATIC_ENGINE_RE = /\bfrom\s+["'][^"']*\/engine\/(?:createEngine|reqEvaluator|stateLifecycle|careerRules|careerActions|endings|travel|statCaps|centenarianOps|narrativeMemory)\.js["']/;
+const FORBIDDEN_DYNAMIC_ENGINE_RE = /\bimport\s*\(\s*["'][^"']*\/engine\/(?:createEngine|reqEvaluator|stateLifecycle|careerRules|careerActions|endings|travel|statCaps|centenarianOps|narrativeMemory)\.js["']\s*\)/;
 for (const f of uiFiles) {
   const src = readRel(f);
   // Single-letter keyboard shortcut ban (only Escape allowed)
@@ -1209,17 +1209,17 @@ for (const ev of DATA.EVENTS) {
       fail(4, `Terra high-blood kid should pass elite/civilian/mortal stratification check`);
     }
 
-    // Stage 19-S2: SAVE_VERSION 4, 14-17 noble apprenticeship, admission exam & cooldowns, sworn lock & scout offer, canAccessWorld & forced travel lock, diminished growth & computeCheckPreview
-    if (Engine.SAVE_VERSION !== 4) {
-      fail(4, `Expected SAVE_VERSION === 4 for Stage 19-S2, got ${Engine.SAVE_VERSION}`);
+    // Stage 19-S2 / Stage 26: SAVE_VERSION 5, 14-17 noble apprenticeship, admission exam & cooldowns, sworn lock & scout offer, canAccessWorld & forced travel lock, diminished growth & computeCheckPreview
+    if (Engine.SAVE_VERSION !== 5) {
+      fail(4, `Expected SAVE_VERSION === 5 for Stage 26, got ${Engine.SAVE_VERSION}`);
     }
     const legV3 = Engine.createCharacter({ mode: "custom", worldId: "necromunda", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
     delete legV3.careerRetryAfter;
     delete legV3.lastCareerChangeYear;
     legV3.saveVersion = 3;
-    const migV4 = Engine.migrateState(legV3);
-    if (!migV4 || migV4.saveVersion !== 4 || typeof migV4.careerRetryAfter !== "object" || migV4.lastCareerChangeYear !== -999) {
-      fail(4, `SAVE_VERSION 3 -> 4 migration failed for careerRetryAfter/lastCareerChangeYear`);
+    const migV5 = Engine.migrateState(legV3);
+    if (!migV5 || migV5.saveVersion !== 5 || typeof migV5.careerRetryAfter !== "object" || migV5.lastCareerChangeYear !== -999) {
+      fail(4, `SAVE_VERSION 3 -> 5 migration failed for careerRetryAfter/lastCareerChangeYear`);
     }
 
     // Rule 1: planetary_noble stays child during ages 14-18 (allows minAge:18 institutions!), auto-assigns administratum at age 19; navigator still assigns at 14
@@ -1939,13 +1939,20 @@ for (const ev of DATA.EVENTS) {
         else validateEventChoices(tev, `dyn:travel:transit:${tp.label}`);
       }
 
-      // 4) endings dynamic events across all 16 factionMatrix archetypes
+      // 4) endings dynamic events across all 16 factionMatrix archetypes + Stage 26 crisis generators
       for (const row of factionMatrix) {
         const eSt = Engine.createCharacter({ mode: "custom", worldId: "terra", originId: "imperial_citizen", traitId: "none", eraId: "indomitus", gender: "male" });
         eSt.age = 75;
         eSt.careerId = row.careerId;
         eSt.tags = [...new Set([...eSt.tags, ...row.tags])];
         validateEventChoices(Engine.createHonorableEndingEvent(eSt), `dyn:endings:${row.careerId}`);
+      }
+      for (const diffMode of ["standard", "grimdark"]) {
+        const cProbe = Engine.createCharacter({ mode: "custom", difficulty: diffMode, worldId: "necromunda", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
+        cProbe.age = 55;
+        cProbe.careerId = "administratum";
+        validateEventChoices(Engine.createCorruptionBrinkEvent(cProbe), `dyn:endings:corruption_brink:${diffMode}`);
+        validateEventChoices(Engine.createTwilightBedsideEvent(cProbe), `dyn:endings:twilight_bedside:${diffMode}`);
       }
 
       // Stage 23.5: ev_s21_anom_02 ~ ev_s21_anom_14 minAge >= 14 enforcement
@@ -2510,13 +2517,173 @@ for (const ev of DATA.EVENTS) {
           fail(4, `Stage 25 [A-P1-15] disowned_noble leaked noble rejuvenat/augmetics privilege`);
         }
       }
+
+      // Stage 26 (Track B): context preservation, virtual met_* buckets, alignment opposition & tiebreaker, minTagAge, supersedeTags, crisis brink/twilight, 8-tree obituaries, Stage 25 P2 lore handoffs
+      {
+        // 1) B-1: resolvePendingChoice preserves eventTitle + choiceSummary + isHighlight; attemptCareerChange logs kind=career & badge="직군 취임"
+        const ctxSt = Engine.createCharacter({ mode: "custom", worldId: "necromunda", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
+        ctxSt.age = 20;
+        ctxSt.careerId = "menial_worker";
+        ctxSt.pendingEvent = {
+          id: "qa_s26_ctx",
+          title: "시험 사건 제목",
+          category: "인연의 시련",
+          choices: [{ label: "[의지 판정] 굳건히 버티고 동료를 지킨다", effect: { text: "버텨 냈다.", stats: { WP: 1 } } }]
+        };
+        Engine.resolvePendingChoice(ctxSt, 0);
+        const topCtxLog = ctxSt.logs[0];
+        if (!topCtxLog || topCtxLog.eventTitle !== "시험 사건 제목" || !topCtxLog.choiceSummary || topCtxLog.choiceSummary.includes("[의지 판정]") || !topCtxLog.isHighlight) {
+          fail(4, `Stage 26 [B-1] resolvePendingChoice failed to preserve eventTitle/choiceSummary/isHighlight: ${JSON.stringify(topCtxLog)}`);
+        }
+        ctxSt.stats = { WS: 45, BS: 45, T: 45, Ag: 45, Int: 45, WP: 45, Fel: 45, Inf: 45 };
+        Math.random = () => 0.01;
+        const joinRes = Engine.attemptCareerChange(ctxSt, "astra_militarum");
+        if (!joinRes.ok || ctxSt.logs[0]?.kind !== "career" || ctxSt.logs[0]?.badge !== "직군 취임" || !ctxSt.logs[0]?.isHighlight) {
+          fail(4, `Stage 26 [B-1] attemptCareerChange did not record kind="career" / badge="직군 취임" / isHighlight: ${JSON.stringify(ctxSt.logs[0])}`);
+        }
+
+        // 2) B-3: SAVE_VERSION 4 -> 5 met_* migration + virtual tag checkReq + bucket retrieval
+        const v4Met = Engine.createCharacter({ mode: "custom", worldId: "terra", originId: "imperial_citizen", traitId: "none", eraId: "indomitus", gender: "male" });
+        v4Met.age = 35;
+        v4Met.careerId = "administratum";
+        v4Met.tags.push("met_guilliman");
+        v4Met.saveVersion = 4;
+        delete v4Met.directMetCharacters;
+        const migMet = Engine.migrateState(v4Met);
+        if (!migMet || migMet.tags.includes("met_guilliman") || !migMet.directMetCharacters.includes("guilliman") || !migMet.metCharacters.includes("guilliman")) {
+          fail(4, `Stage 26 [B-3] SAVE_VERSION 4->5 failed to migrate met_guilliman out of state.tags into directMetCharacters`);
+        }
+        if (!Engine.checkReq(migMet, { allTags: ["met_guilliman"] })) {
+          fail(4, `Stage 26 [B-3] virtual met_guilliman failed checkReq(allTags)`);
+        }
+        // Verify applyOutcome does not push met_* into state.tags while still hydrating checkReq
+        migMet.pendingEvent = {
+          id: "qa_s26_met_add",
+          title: "네임드 교류",
+          choices: [{ label: "경례한다", effect: { text: "경례했다.", addTags: ["met_cain"] } }]
+        };
+        Engine.resolvePendingChoice(migMet, 0);
+        if (migMet.tags.includes("met_cain") || !migMet.directMetCharacters.includes("cain") || !Engine.checkReq(migMet, { allTags: ["met_cain"] })) {
+          fail(4, `Stage 26 [B-3] applyOutcome leaked met_cain into state.tags or failed directMetCharacters hydration`);
+        }
+
+        // 3) B-3: Alignment humane <-> ruthless opposition, chaos 50% decay, lastAlignKey tiebreaker
+        const alSt = Engine.createCharacter({ mode: "custom", worldId: "necromunda", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
+        alSt.alignment = { humane: 50, dogmatic: 50, ruthless: 50 };
+        Engine.applyAlignDelta(alSt, { ruthless: 8 });
+        if (alSt.alignment.humane !== 47 || alSt.alignment.dogmatic !== 50 || alSt.lastAlignKey !== "ruthless") {
+          fail(4, `Stage 26 [B-3] humane <-> ruthless opposition / dogmatic coexistence mismatch: ${JSON.stringify(alSt.alignment)}, last=${alSt.lastAlignKey}`);
+        }
+        alSt.alignment = { humane: 80, dogmatic: 80, ruthless: 10 };
+        alSt.lastAlignKey = "dogmatic";
+        if (Engine.getAlignmentInfo(alSt).dominant !== "dogmatic") {
+          fail(4, `Stage 26 [B-3] lastAlignKey tiebreaker failed on tied humane/dogmatic`);
+        }
+
+        // 4) B-3: minTagAge time-reversal guard (43세 bond_heir 획득 -> 44세 차단, 60세 통과)
+        const heirSt = Engine.createCharacter({ mode: "custom", worldId: "generic_civilised", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
+        heirSt.age = 43;
+        heirSt.careerId = "administratum";
+        heirSt.pendingEvent = {
+          id: "qa_s26_heir_acq",
+          title: "후계자 출생",
+          choices: [{ label: "축복한다", effect: { text: "아기가 태어났다.", addTags: ["bond_heir"] } }]
+        };
+        Engine.resolvePendingChoice(heirSt, 0);
+        heirSt.age = 44;
+        if (Engine.checkReq(heirSt, { allTags: ["bond_heir"], minTagAge: { bond_heir: 16 } })) {
+          fail(4, `Stage 26 [B-3] minTagAge failed to block age-44 heir legacy 1 year after age-43 birth`);
+        }
+        heirSt.age = 60;
+        if (!Engine.checkReq(heirSt, { allTags: ["bond_heir"], minTagAge: { bond_heir: 16 } })) {
+          fail(4, `Stage 26 [B-3] minTagAge blocked valid age-60 heir legacy 17 years after birth`);
+        }
+
+        // 5) B-3: supersedeTags on inquisitor promotion and chaos conversion
+        const inqSup = Engine.createCharacter({ mode: "custom", worldId: "terra", originId: "schola_progenium", traitId: "none", eraId: "armageddon", gender: "female" });
+        inqSup.age = 30;
+        inqSup.careerId = "inquisition_interrogator";
+        inqSup.tags.push("inquisition_agent", "interrogator_rank");
+        inqSup.pendingEvent = {
+          id: "qa_s26_sup",
+          title: "로제트 계승",
+          choices: [{ label: "로제트를 받는다", effect: { text: "심문관이 되었다.", acceptCareerOffer: "inquisitor" } }]
+        };
+        Engine.resolvePendingChoice(inqSup, 0);
+        if (inqSup.tags.includes("inquisition_agent") || inqSup.tags.includes("interrogator_rank")) {
+          fail(4, `Stage 26 [B-3] supersedeTags failed to remove junior inquisition tags on inquisitor promotion`);
+        }
+
+        // 6) B-4: dyn_corruption_brink & dyn_twilight_bedside grimdark vs standard differentiation
+        const stdBrink = Engine.createCorruptionBrinkEvent({ worldId: "terra", difficulty: "standard" });
+        const gdBrink = Engine.createCorruptionBrinkEvent({ worldId: "terra", difficulty: "grimdark" });
+        if (stdBrink.choices[0].check.diff !== -20 || gdBrink.choices[0].check.diff !== -30 || stdBrink.choices[0].success.corruption !== -12 || gdBrink.choices[0].success.corruption !== -8) {
+          fail(4, `Stage 26 [B-4] dyn_corruption_brink standard vs grimdark balance mismatch`);
+        }
+        const twProbe = Engine.createCharacter({ mode: "custom", difficulty: "grimdark", worldId: "terra", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
+        twProbe.age = 68;
+        twProbe.careerId = "administratum";
+        const gdTw = Engine.createTwilightBedsideEvent(twProbe);
+        twProbe.difficulty = "standard";
+        const stdTw = Engine.createTwilightBedsideEvent(twProbe);
+        if (stdTw.choices[1].effect.wounds !== 12 || gdTw.choices[1].effect.wounds !== 8) {
+          fail(4, `Stage 26 [B-4] dyn_twilight_bedside standard vs grimdark rally heal mismatch`);
+        }
+
+        // 7) B-5 + Stage 25 P2 handoffs: 8-tree obituaries, living_miracle peaceful end phrasing, non-Codex Chapter Master, Navigator Nihilus, schola/noble abhuman exclusion
+        const milCmd = Engine.createCharacter({ mode: "custom", worldId: "cadia", originId: "militarum_family", traitId: "none", eraId: "armageddon", gender: "male" });
+        milCmd.age = 55;
+        milCmd.careerId = "militarum_officer";
+        milCmd.tags.push("militarum", "imperial_military");
+        const milGrade = Engine.evaluateLifeGrade(milCmd);
+        if (milGrade.rank !== "ASTRA MILITARUM — HONOURED OFFICER") {
+          fail(4, `Stage 26 [B-5] militarum Tier 3+ officer did not receive dedicated obituary, got "${milGrade.rank}"`);
+        }
+        const mirRet = Engine.createCharacter({ mode: "custom", worldId: "ophelia7", originId: "ecclesiarchy_novice", traitId: "none", eraId: "armageddon", gender: "female" });
+        mirRet.age = 72;
+        mirRet.careerId = "menial_worker";
+        mirRet.tags.push("living_miracle");
+        mirRet.deathCause = "향년 72세, 오펠리아 VII에서 명예로운 퇴임 끝에 황제의 품으로 영면";
+        const mirGrade = Engine.evaluateLifeGrade(mirRet);
+        if (mirGrade.verdict.includes("순교와 행적") || !mirGrade.verdict.includes("헌신과 행적")) {
+          fail(4, `Stage 26 [B-5] living_miracle peaceful retirement still printed martyrdom phrasing`);
+        }
+        const btCm = Engine.createCharacter({ mode: "custom", worldId: "terra", originId: "imperial_citizen", traitId: "none", eraId: "indomitus", gender: "male" });
+        btCm.age = 220;
+        btCm.careerId = "chapter_master";
+        btCm.chapterId = "black_templars";
+        btCm.chapterName = "블랙 템플러";
+        btCm.tags.push("astartes", "transhuman", "chapter_master");
+        if (Engine.evaluateLifeGrade(btCm).verdict.includes("천 명의 죽음의 천사")) {
+          fail(4, `Stage 26 [P2 Lore] Chapter Master verdict still hardcoded Codex 1,000 Marines phrasing`);
+        }
+        const navNih = Engine.createCharacter({ mode: "custom", worldId: "baal", originId: "navigator_house", traitId: "none", eraId: "indomitus", gender: "male" });
+        navNih.age = 110;
+        navNih.careerId = "nav_senior";
+        navNih.tags.push("navigator", "navis_officer", "imperial_nihilus");
+        const navEv = Engine.createHonorableEndingEvent(navNih);
+        if (!navEv.text.includes("임페리움 니힐루스")) {
+          fail(4, `Stage 26 [P2 Lore] Navigator honorable ending in Imperial Nihilus missed Nihilus Astronomican blackout phrasing`);
+        }
+        Math.random = origRandom;
+        for (const oid of ["schola_progenium", "planetary_noble", "rogue_trader_scion"]) {
+          for (let k = 0; k < 60; k++) {
+            const c = Engine.createCharacter({ mode: "custom", worldId: "necromunda", originId: oid, traitId: "random", eraId: "armageddon", gender: "male" });
+            if (c.traitId === "abhuman_ogryn" || c.traitId === "abhuman_ratling") {
+              fail(4, `Stage 26 [P2 Lore] origin "${oid}" randomly rolled abhuman trait "${c.traitId}"`);
+              break;
+            }
+          }
+        }
+        Math.random = () => 0.5;
+      }
     } finally {
       Math.random = origRandom;
     }
   }
 }
 
-console.log(`[Gate 4] Integrity, ${DATA.CAREERS.filter((c) => c.selectable).length}-career metadata, alignment schema, tag production, describeReq, dynamic offers, migration, honorable ending & Stage 17-25 guards verified.`);
+console.log(`[Gate 4] Integrity, ${DATA.CAREERS.filter((c) => c.selectable).length}-career metadata, alignment schema, tag production, describeReq, dynamic offers, migration, honorable ending & Stage 17-26 guards verified.`);
 
 // ============================================================================
 // Gate 4P: 대표 페르소나 신분·생활권·신체 정합성 & 최소 풀 하한(>= 8) 검증 (모듈 위임)

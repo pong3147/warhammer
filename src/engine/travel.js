@@ -88,7 +88,7 @@ export function createTravelModule(deps) {
         ].includes(tree) ||
         state.chapterId === "imperial_fists" ||
         tags.includes("high_lord_terra") ||
-        tags.includes("terra_elite");
+        (tags.includes("terra_elite") && !tags.includes("disowned_noble"));
       if (terraAffiliated || isHighRank || isDevout || isNoblePetition || isNative) {
         return { allowed: true };
       }
@@ -670,7 +670,8 @@ export function createTravelModule(deps) {
     // 민간/시민/귀족 이동 가능성 사전 점검 (야만 행성·극빈층 원천 차단, 행정청·국교 기관 파견은 예외)
     if (!isForced && !isAutonomous && !isMidOfficer && !isInstitutionalCivil) {
       const curWorld = getWorld(state.worldId);
-      if (curWorld.tags.includes("feral") || (state.stats.Inf < 18 && !state.tags.includes("noble") && !state.tags.includes("voidborn"))) {
+      const hasActiveNoble = state.tags.includes("noble") && !state.tags.includes("disowned_noble");
+      if (curWorld.tags.includes("feral") || (state.stats.Inf < 18 && !hasActiveNoble && !state.tags.includes("voidborn"))) {
         return null;
       }
     }
@@ -1087,7 +1088,8 @@ export function createTravelModule(deps) {
 
     // 7) 일반 민간 순례선 · 차티스트 상선단
     const curWorld = getWorld(state.worldId);
-    if (curWorld.tags.includes("feral") || (state.stats.Inf < 18 && !state.tags.includes("noble") && !state.tags.includes("voidborn"))) {
+    const hasActiveNoble = state.tags.includes("noble") && !state.tags.includes("disowned_noble");
+    if (curWorld.tags.includes("feral") || (state.stats.Inf < 18 && !hasActiveNoble && !state.tags.includes("voidborn"))) {
       return null;
     }
 

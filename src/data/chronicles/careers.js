@@ -100,7 +100,7 @@ export default [
     id: "ch_job_sororitas_1",
     badge: "전투 수녀회",
     priority: 3,
-    req: { anyCareers: ["adepta_sororitas", "sororitas_celestian", "canoness", "abbess_sanctorum"] },
+    req: { anyCareers: ["adepta_sororitas", "sororitas_celestian", "canoness", "abbess_sanctorum"], excludeRealms: ["heretic"] },
     text: "새벽 철야 기도 후 파워 아머의 성유를 바르며 볼터와 화염방사기를 정비했다. 작은 회의를 고백한 수련 수녀가 자진해 참회 부대 리펜티아로 향하는 뒷모습을 축복했다.",
     effect: { stats: { WP: 1, BS: 1 }, faith: 4 }
   },
@@ -108,7 +108,7 @@ export default [
     id: "ch_job_astartes_1",
     badge: "아스타르테스 수련",
     priority: 3,
-    req: { anyCareers: ["astartes_scout", "astartes_brother", "astartes_sergeant", "astartes_veteran", "astartes_captain", "chapter_master"], excludeBodyClasses: ["dreadnought"] },
+    req: { anyCareers: ["astartes_scout", "astartes_brother", "astartes_sergeant", "astartes_veteran", "astartes_captain", "chapter_master"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"] },
     text: "하루 18시간의 실탄 전투 훈련과 4시간의 전술 성찰, 단 2시간의 휴식. 평범한 필멸자들이 늙어 죽어 가는 동안 초인의 육신은 오직 전쟁의 도구로 벼려진다.",
     effect: { stats: { WS: 1, BS: 1 } }
   },
@@ -116,7 +116,7 @@ export default [
     id: "ch_job_astartes_2",
     badge: "초인의 괴리",
     priority: 3,
-    req: { anyCareers: ["astartes_brother", "astartes_sergeant", "astartes_veteran", "astartes_captain", "chapter_master"], excludeBodyClasses: ["dreadnought"] },
+    req: { anyCareers: ["astartes_brother", "astartes_sergeant", "astartes_veteran", "astartes_captain", "chapter_master"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"] },
     text: "해방한 행성의 시민들이 눈물을 흘리며 파워 아머 앞에 무릎을 꿇었다. 한때 나 역시 저토록 작고 나약한 인간이었다는 사실이 이제는 아득한 전설처럼 느껴진다.",
     effect: { stats: { WP: 1, Inf: 1 } }
   },
@@ -124,7 +124,7 @@ export default [
     id: "ch_job_astartes_dread",
     badge: "드레드노트의 꿈",
     priority: 3,
-    req: { allTags: ["dreadnought"] },
+    req: { allTags: ["dreadnought"], excludeRealms: ["heretic"], excludeBodyClasses: ["daemonic"] },
     text: "전투 사이 정지 수면 속에서 수백 년 전 고향의 바람을 꿈꾸었다. 테크마린이 석관에 축성유를 바르며 깨울 때면 오직 어설트 캐논의 회전음만이 현실이었다.",
     effect: { stats: { WP: 2, T: 1 } }
   },
@@ -132,7 +132,7 @@ export default [
     id: "ch_job_grey_knight_1",
     badge: "타이탄의 비밀",
     priority: 3,
-    req: { anyCareers: ["grey_knight", "gk_paladin", "gk_grand_master", "gk_supreme_grand_master"] },
+    req: { anyCareers: ["grey_knight", "gk_paladin", "gk_grand_master", "gk_supreme_grand_master"], excludeRealms: ["heretic"] },
     text: "악마 침공을 저지한 직후, 규율에 따라 우리의 존재를 목격한 충성스러운 가드맨 연대의 기억 소거와 격리가 집행되었다. 인류를 지키기 위해 인류에게 잊혀야 하는 것이 666챕터의 숙명이다.",
     effect: { stats: { WP: 2 }, corruption: -4 }
   },
@@ -140,7 +140,7 @@ export default [
     id: "ch_job_custodes_1",
     badge: "황금 옥좌의 철야",
     priority: 3,
-    req: { anyCareers: ["adeptus_custodes", "custodes_warden", "custodes_shield_captain", "custodes_captain_general"] },
+    req: { anyCareers: ["adeptus_custodes", "custodes_warden", "custodes_shield_captain", "custodes_captain_general"], excludeRealms: ["heretic"] },
     text: "황궁 영원의 문 앞에서 단 한 번의 미동도 없이 7개월을 보초 섰다. 남은 시간에는 고대 테라의 철학서와 1만 가지 암살 대응 시뮬레이션을 암산했다.",
     effect: { stats: { Int: 1, WP: 1, WS: 1 } }
   },
@@ -148,7 +148,7 @@ export default [
     id: "ch_job_inquisition_1",
     badge: "심문소의 그림자",
     priority: 3,
-    req: { anyCareers: ["inquisition_acolyte", "inquisition_interrogator", "inquisitor", "lord_inquisitor"] },
+    req: { anyCareers: ["inquisition_acolyte", "inquisition_interrogator", "inquisitor", "lord_inquisitor"], excludeRealms: ["heretic"] },
     text: "이단 첩보 하나를 확인하기 위해 선술집 손님 14명을 전원 연행해 심문했다. 13명은 무고했지만 1명의 품에서 여덟 갈래 별 부적이 나왔다. '무고함은 아무것도 증명하지 못한다.'",
     effect: { stats: { Int: 1, Inf: 1 }, faith: 1 }
   },
@@ -156,7 +156,7 @@ export default [
     id: "ch_job_inquisition_2",
     badge: "로제트의 무게",
     priority: 3,
-    req: { anyCareers: ["inquisitor", "lord_inquisitor", "inquisitor_representative"] },
+    req: { anyCareers: ["inquisitor", "lord_inquisitor", "inquisitor_representative"], excludeRealms: ["heretic"] },
     text: "행성 총독이 화려한 뇌물과 연회로 호의를 구했으나, 품속에서 황금 로제트를 꺼내 탁자에 올려놓자 그 자리에서 창백하게 무릎을 꿇었다.",
     effect: { stats: { Inf: 2, WP: 1 } }
   },
@@ -212,7 +212,7 @@ export default [
     id: "ch_job_priest_1",
     badge: "에클레시아키 설교",
     priority: 3,
-    req: { maxCareerTier: 5, anyCareers: ["ecclesiarchy_priest", "ministorum_confessor", "ecclesiarchy_cardinal"], excludeHabitats: ["void"] },
+    req: { maxCareerTier: 5, anyCareers: ["ecclesiarchy_priest", "ministorum_confessor", "ecclesiarchy_cardinal"], excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["death", "feral"], excludeRealms: ["heretic"] },
     text: "광장에서 4시간 동안 '고통은 축복이며 가난은 영혼을 맑게 한다'고 열변을 토했다. 설교가 끝난 뒤 순금 향로와 고급 포도주가 담긴 추기경 마차에 올랐다.",
     effect: { stats: { Fel: 1, Inf: 1 }, faith: 3 }
   },
@@ -260,7 +260,7 @@ export default [
     id: "ch_job_astartes_serf",
     badge: "챕터의 일상",
     priority: 3,
-    req: { anyCareers: ["astartes_scout", "astartes_brother", "astartes_sergeant", "astartes_veteran", "astartes_captain", "chapter_master"] },
+    req: { anyCareers: ["astartes_scout", "astartes_brother", "astartes_sergeant", "astartes_veteran", "astartes_captain", "chapter_master"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"] },
     text: "전투가 끝난 뒤 챕터 서프들이 볼터 탄흔이 박힌 세라마이트 갑주를 경건하게 수리하고 성유를 발랐다. 그들은 수십 년 뒤 늙어 죽겠지만, 이 갑주와 나는 수백 년을 더 싸우리라.",
     effect: { stats: { WP: 1 } }
   },
@@ -268,7 +268,7 @@ export default [
     id: "ch_job_inquisition_paranoia",
     badge: "심문관의 의심",
     priority: 3,
-    req: { anyCareers: ["inquisition_acolyte", "inquisition_interrogator", "inquisitor", "lord_inquisitor", "inquisitor_representative"] },
+    req: { anyCareers: ["inquisition_acolyte", "inquisition_interrogator", "inquisitor", "lord_inquisitor", "inquisitor_representative"], excludeRealms: ["heretic"] },
     text: "밀고자 세 명의 진술이 서로 어긋난다. 한 명은 진실이고 두 명은 컬트의 역정보일 터. 잠들기 전에도 문고리에 와이어를 걸고 베개 밑에 라스 피스톨을 두었다.",
     effect: { stats: { Int: 1, Ag: 1 } }
   },
@@ -276,7 +276,7 @@ export default [
     id: "ch_job_sororitas_hymn",
     badge: "순교자의 노래",
     priority: 3,
-    req: { anyCareers: ["sororitas_novitiate", "adepta_sororitas", "sororitas_celestian", "canoness", "abbess_sanctorum"] },
+    req: { anyCareers: ["sororitas_novitiate", "adepta_sororitas", "sororitas_celestian", "canoness", "abbess_sanctorum"], excludeRealms: ["heretic"] },
     text: "이단자들의 요새를 불태운 재 위에서 전사한 자매들의 이름을 한 명씩 호명했다. 슬픔 대신 '황제의 곁으로 먼저 돌아간 축복'을 찬미하며 볼터 탄창을 채웠다.",
     effect: { faith: 4, stats: { WP: 1 } }
   },
@@ -284,7 +284,7 @@ export default [
     id: "ch_job_rogue_trader_court",
     badge: "무역 영장의 권세",
     priority: 3,
-    req: { anyCareers: ["rt_seneschal", "rogue_trader", "rt_lord_captain", "guild_magnate"] },
+    req: { anyCareers: ["rt_seneschal", "rogue_trader", "rt_lord_captain", "guild_magnate"], excludeRealms: ["heretic"] },
     text: "함선 브리지에 진열된 외계 수정과 고대 테라 회화를 둘러보며 다음 개척 성계를 골랐다. 변방 총독 셋이 서로 내 함대의 기항을 청원하며 금괴를 보내왔다.",
     effect: { stats: { Inf: 2 } }
   },
@@ -292,7 +292,7 @@ export default [
     id: "ch_job_mechanicus_noosphere",
     badge: "누스피어 접속",
     priority: 3,
-    req: { anyCareers: ["skitarii", "skitarii_marshal", "tech_priest", "archmagos", "fabricator_locum", "fabricator_general"] },
+    req: { anyCareers: ["skitarii", "skitarii_marshal", "tech_priest", "archmagos", "fabricator_locum", "fabricator_general"], excludeRealms: ["heretic"] },
     text: "누스피어(기계교 정보망)에 접속해 1초 만에 4,000페이지 분량의 용광로 출력 보고서를 내려받았다. 입으로 말하는 필멸자들의 대화가 너무 느려 답답하기 짝이 없었다.",
     effect: { stats: { Int: 2, Fel: -1 } }
   },
@@ -300,7 +300,7 @@ export default [
     id: "ch_rank_scout_1",
     badge: "네오파이트 수련",
     priority: 3,
-    req: { anyCareers: ["astartes_scout"] },
+    req: { anyCareers: ["astartes_scout"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"] },
     text: "파워 아머를 입은 선배 배틀 브라더들의 행진을 경외의 눈으로 바라보며 카라페이스 갑옷 끈을 조였다. 스카웃 병장은 '살아남아 검은 갑각을 증명하라'며 야간 독도법 행군을 명했다.",
     effect: { stats: { Ag: 1, WP: 1 } }
   },
@@ -308,7 +308,7 @@ export default [
     id: "ch_rank_scout_2",
     badge: "네오파이트 복종",
     priority: 3,
-    req: { anyCareers: ["astartes_scout"] },
+    req: { anyCareers: ["astartes_scout"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"] },
     text: "전술 회의에서 의견을 내려다 베테랑 병장에게 제지당했다. 아직 10중대 신참 네오파이트에게 허락된 권한은 질문이 아니라 침묵 속의 정찰과 복종뿐이다.",
     effect: { stats: { WP: 1, BS: 1 } }
   },
@@ -316,7 +316,7 @@ export default [
     id: "ch_rank_brother_1",
     badge: "배틀 브라더 강습",
     priority: 3,
-    req: { anyCareers: ["astartes_brother", "astartes_sergeant", "astartes_veteran"], excludeBodyClasses: ["dreadnought"] },
+    req: { anyCareers: ["astartes_brother", "astartes_sergeant", "astartes_veteran"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"] },
     text: "드롭 포드 안전벨트가 잠기고 대기권 마찰열이 선체를 붉게 달궜다. 형제들과 함께 챕터의 전투 함성을 합창하며 적진 한가운데로 수직 강하했다.",
     effect: { stats: { WS: 1, WP: 1 } }
   },
@@ -324,7 +324,7 @@ export default [
     id: "ch_rank_captain_1",
     badge: "중대장의 위엄",
     priority: 3,
-    req: { anyCareers: ["astartes_captain", "chapter_master"] },
+    req: { anyCareers: ["astartes_captain"], excludeRealms: ["heretic"] },
     text: "타격 순양함 함교에 들어서자 제국 해군 제독과 행성 총독이 일제히 고개를 숙였다. 100명 스페이스 마린 중대의 출격 여부가 성계 하나의 생사를 가른다.",
     effect: { stats: { Inf: 2, Int: 1 } }
   },
@@ -332,7 +332,7 @@ export default [
     id: "ch_rank_captain_2",
     badge: "챕터 평의회",
     priority: 3,
-    req: { anyCareers: ["astartes_captain", "chapter_master"] },
+    req: { anyCareers: ["astartes_captain"], excludeRealms: ["heretic"] },
     text: "요새 수도원 원탁에서 챕터 마스터 및 타 중대장들과 다음 세기의 성전 항로를 논의했다. 전사한 형제들의 진시드 회수 보고서를 읽으며 묵념을 올렸다.",
     effect: { stats: { WP: 1, Inf: 1 } }
   },
@@ -340,7 +340,7 @@ export default [
     id: "ch_rank_custodes_2",
     badge: "황궁의 철학자",
     priority: 3,
-    req: { anyCareers: ["adeptus_custodes", "custodes_warden", "custodes_shield_captain", "custodes_captain_general"] },
+    req: { anyCareers: ["adeptus_custodes", "custodes_warden", "custodes_shield_captain", "custodes_captain_general"], excludeRealms: ["heretic"] },
     text: "무술 대련 직후 황궁 고문서고에서 3만 년 전 고대 테라의 정치철학을 탐독했다. 쿠스토데스는 단순한 병사가 아니라 황제의 유일한 대화 상대이자 철인 전사다.",
     effect: { stats: { Int: 2, WP: 1 } }
   },
@@ -348,7 +348,7 @@ export default [
     id: "ch_rank_custodes_3",
     badge: "그림자 감방 순찰",
     priority: 3,
-    req: { anyCareers: ["adeptus_custodes", "custodes_warden", "custodes_shield_captain", "custodes_captain_general"] },
+    req: { anyCareers: ["adeptus_custodes", "custodes_warden", "custodes_shield_captain", "custodes_captain_general"], excludeRealms: ["heretic"] },
     text: "황궁 지하 깊은 곳, 말로 옮길 수 없는 고대 괴물과 아키오테크 재앙들이 봉인된 '어둠의 감방'의 봉인 상태를 점검했다. 단 하나의 문만 열려도 테라가 멸망한다.",
     effect: { stats: { WP: 2, WS: 1 } }
   },
@@ -420,7 +420,7 @@ export default [
     id: "ch_job_ex_inquisitor",
     badge: "이단심문관의 식사",
     priority: 3,
-    req: { anyCareers: ["inquisitor", "lord_inquisitor", "inquisitor_representative"], excludeHabitats: ["void"] },
+    req: { anyCareers: ["inquisitor", "lord_inquisitor", "inquisitor_representative"], excludeHabitats: ["void"], excludeRealms: ["heretic"] },
     text: "행성 총독궁 만찬에 예고 없이 방문해 독살 탐지 서보스컬을 띄운 채 포도주를 음미했다. 식탁에 둘러앉은 귀족 20명 중 아무도 땀을 닦지 못했다.",
     effect: { stats: { Inf: 2, Int: 1 } }
   },
@@ -428,7 +428,7 @@ export default [
     id: "ch_job_ex_astartes_3",
     badge: "아스타르테스 무기고",
     priority: 3,
-    req: { anyCareers: ["astartes_brother", "astartes_sergeant", "astartes_veteran", "astartes_captain", "chapter_master"], excludeBodyClasses: ["dreadnought"] },
+    req: { anyCareers: ["astartes_brother", "astartes_sergeant", "astartes_veteran", "astartes_captain", "chapter_master"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"] },
     text: "400년 된 유물 볼터의 약실을 직접 분해해 닦고 기계령 기도문을 읊었다. 이 총은 나를 거쳐 간 세 명의 전임 형제와 함께 14개 성계를 정화해 왔다.",
     effect: { stats: { BS: 1, WP: 1 } }
   },
@@ -436,7 +436,7 @@ export default [
     id: "ch_job_ex_astartes_4",
     badge: "아스타르테스 성전",
     priority: 3,
-    req: { anyCareers: ["astartes_brother", "astartes_sergeant", "astartes_veteran", "astartes_captain", "chapter_master"] },
+    req: { anyCareers: ["astartes_brother", "astartes_sergeant", "astartes_veteran", "astartes_captain", "chapter_master"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"] },
     text: "전투 함선 강습 갑판에서 출격 대기 중, 채플린이 갑주 가슴팍에 새로운 붉은 순결 인장을 왁스로 봉인해 주었다.",
     effect: { stats: { WP: 2 }, faith: 2 }
   },
@@ -444,7 +444,7 @@ export default [
     id: "ch_job_ex_custodes_4",
     badge: "황제의 곁",
     priority: 3,
-    req: { anyCareers: ["adeptus_custodes", "custodes_warden", "custodes_shield_captain", "custodes_captain_general"] },
+    req: { anyCareers: ["adeptus_custodes", "custodes_warden", "custodes_shield_captain", "custodes_captain_general"], excludeRealms: ["heretic"] },
     text: "황금 옥좌의 방 문턱에서 뿜어져 나오는 타오르는 사이킥 열기를 묵묵히 견디며 교대 근무를 마쳤다. 평범한 필멸자라면 1초 만에 재가 될 영광의 빛이다.",
     effect: { stats: { T: 1, WP: 2 } }
   },
@@ -452,7 +452,7 @@ export default [
     id: "ch_job_ex_sororitas_2",
     badge: "전투 수녀회",
     priority: 3,
-    req: { anyCareers: ["sororitas_novitiate", "adepta_sororitas", "sororitas_celestian", "canoness", "abbess_sanctorum"] },
+    req: { anyCareers: ["sororitas_novitiate", "adepta_sororitas", "sororitas_celestian", "canoness", "abbess_sanctorum"], excludeRealms: ["heretic"] },
     text: "화염방사기 프로메튬 탱크를 점검하며 순교 성녀 캐서린의 일대기를 합창했다. 불꽃은 거짓을 태우고 진실만 남긴다.",
     effect: { stats: { BS: 1 }, faith: 4 }
   },
@@ -460,7 +460,7 @@ export default [
     id: "ch_job_ex_techpriest",
     badge: "테크프리스트의 시선",
     priority: 3,
-    req: { anyCareers: ["tech_priest", "archmagos", "fabricator_locum", "fabricator_general"] },
+    req: { anyCareers: ["tech_priest", "archmagos", "fabricator_locum", "fabricator_general"], excludeRealms: ["heretic"] },
     text: "어느 귀족이 자랑하던 고대 황금 회중시계를 잠시 살피고는 '기어 마찰 계수 18% 손실, 조악한 유기체 장식품'이라는 진단을 내려 주었다.",
     effect: { stats: { Int: 2 } }
   },
@@ -468,7 +468,7 @@ export default [
     id: "ch_job_ex_navy_2",
     badge: "워프 항해",
     priority: 3,
-    req: { anyCareers: ["imperial_navy", "rogue_trader"] },
+    req: { anyCareers: ["imperial_navy", "rogue_trader"], excludeRealms: ["heretic"] },
     text: "워프 도약 직전, 선체 전체의 창문 장갑 셔터가 육중한 쇠소리를 내며 닫혔다. 도약 중 밖을 내다본 신참 갑판원은 미쳐 버려 격리실로 끌려갔다.",
     effect: { stats: { WP: 1, Ag: 1 } }
   },
@@ -476,7 +476,7 @@ export default [
     id: "ch_job_ex_arbites_2",
     badge: "아르비테스 야간 순찰",
     priority: 3,
-    req: { anyCareers: ["arbites", "arbites_judge_rank", "arbites_marshal", "grand_provost_marshal"], excludeHabitats: ["void"] },
+    req: { anyCareers: ["arbites", "arbites_judge_rank", "arbites_marshal", "grand_provost_marshal"], excludeHabitats: ["void"], excludeRealms: ["heretic"] },
     text: "아르비테스 요새 법정에서 하루 400건의 약식 재판을 3시간 만에 끝냈다. 판결은 대개 벌금, 징역 탄광, 서비터 전환 셋 중 하나였다.",
     effect: { stats: { WP: 1, Int: 1 } }
   },
@@ -484,7 +484,7 @@ export default [
     id: "ch_job_ex_priest_2",
     badge: "국교의 설교",
     priority: 3,
-    req: { anyCareers: ["ecclesiarchy_priest", "ministorum_confessor", "ecclesiarchy_cardinal", "ecclesiarch"], excludeHabitats: ["void"] },
+    req: { anyCareers: ["ecclesiarchy_priest", "ministorum_confessor", "ecclesiarchy_cardinal", "ecclesiarch"], excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["death", "feral"], excludeRealms: ["heretic"] },
     text: "체인소드 끝을 치켜들고 광장에서 이단 근절을 부르짖자 흥분한 신도들이 봉헌함에 은화를 쏟아부었다.",
     effect: { stats: { Fel: 1, Inf: 1 }, faith: 3 }
   },
@@ -588,7 +588,7 @@ export default [
     id: "ch_rank_deep_scout_1",
     badge: "네오파이트",
     priority: 3,
-    req: { anyCareers: ["astartes_scout"] },
+    req: { anyCareers: ["astartes_scout"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"] },
     text: "파워 아머를 입은 선배 형제들의 무구를 밤새 정비하고 수면 학습 장치로 챕터 전술 교리를 주입받았다. 배틀 브라더가 될 날이 머지않았다.",
     effect: { stats: { T: 1, Int: 1 } }
   },
@@ -596,7 +596,7 @@ export default [
     id: "ch_rank_deep_brother_1",
     badge: "배틀 브라더",
     priority: 3,
-    req: { anyCareers: ["astartes_brother", "astartes_sergeant", "astartes_veteran"], excludeBodyClasses: ["dreadnought"] },
+    req: { anyCareers: ["astartes_brother", "astartes_sergeant", "astartes_veteran"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"] },
     text: "드롭 포드 강하 전 15분간의 전투 기도 동안 심장 두 개가 흔들림 없이 고동쳤다. 황제의 죽음의 천사는 공포를 알지 못한다.",
     effect: { stats: { WS: 1, WP: 1 } }
   },
@@ -604,7 +604,7 @@ export default [
     id: "ch_rank_deep_captain_1",
     badge: "중대장",
     priority: 3,
-    req: { anyCareers: ["astartes_captain", "chapter_master"] },
+    req: { anyCareers: ["astartes_captain"], excludeRealms: ["heretic"] },
     text: "타격 순양함 함교의 홀로그램 성도 앞에서 100명 중대원들의 강하 좌표를 직접 조율했다. 중대장의 결단 하나가 행성 하나의 생사를 가른다.",
     effect: { stats: { Int: 1, Inf: 2 } }
   },
@@ -612,7 +612,7 @@ export default [
     id: "ch_rank_deep_gk_1",
     badge: "그레이 나이트",
     priority: 3,
-    req: { anyCareers: ["grey_knight", "gk_paladin", "gk_grand_master", "gk_supreme_grand_master"] },
+    req: { anyCareers: ["grey_knight", "gk_paladin", "gk_grand_master", "gk_supreme_grand_master"], excludeRealms: ["heretic"] },
     text: "토성 위성 타이탄의 666 성채 서고에서 상급 악마의 금지된 진명 한 구절을 암기했다. 은빛 네메시스 포스 할버드가 푸르게 공명했다.",
     effect: { stats: { WP: 2 }, corruption: -3 }
   },
@@ -620,7 +620,7 @@ export default [
     id: "ch_rank_deep_custodes_1",
     badge: "쿠스토데스",
     priority: 3,
-    req: { anyCareers: ["adeptus_custodes", "custodes_warden", "custodes_shield_captain", "custodes_captain_general"] },
+    req: { anyCareers: ["adeptus_custodes", "custodes_warden", "custodes_shield_captain", "custodes_captain_general"], excludeRealms: ["heretic"] },
     text: "황궁 대리석 회랑에서 아우라마이트 갑주에 새겨진 백여 개의 개인 명예 칭호를 묵묵히 점검했다. 만 명의 수호자는 단 한 순간도 방심하지 않는다.",
     effect: { stats: { WS: 1, Int: 1, WP: 1 } }
   },
@@ -628,7 +628,7 @@ export default [
     id: "ch_rank_deep_acolyte_1",
     badge: "어콜라이트",
     priority: 3,
-    req: { anyCareers: ["inquisition_acolyte", "inquisition_interrogator"] },
+    req: { anyCareers: ["inquisition_acolyte", "inquisition_interrogator"], excludeRealms: ["heretic"] },
     text: "가짜 상인 통행증 세 장을 갈아 끼우며 하층 선술집에서 이단 결사 암구호를 채집했다. 정체가 들키는 순간 아무도 나를 구하러 오지 않는다.",
     effect: { stats: { Int: 1, Ag: 1 } }
   },
@@ -636,7 +636,7 @@ export default [
     id: "ch_rank_deep_inquisitor_1",
     badge: "이단심문관",
     priority: 3,
-    req: { anyCareers: ["inquisitor", "lord_inquisitor", "inquisitor_representative"] },
+    req: { anyCareers: ["inquisitor", "lord_inquisitor", "inquisitor_representative"], excludeRealms: ["heretic"] },
     text: "암호화된 천체 통신망으로 세 개 성계에 흩어져 있는 어콜라이트 세포 조직의 보고서를 취합했다. 이단심문관의 눈은 잠들지 않는다.",
     effect: { stats: { Int: 1, Inf: 2 } }
   },
@@ -692,7 +692,7 @@ export default [
     id: "ch_rank_deep_priest_1",
     badge: "에클레시아키",
     priority: 3,
-    req: { anyCareers: ["ecclesiarchy_priest", "ministorum_confessor", "ecclesiarchy_cardinal", "ecclesiarch"], excludeHabitats: ["void"] },
+    req: { anyCareers: ["ecclesiarchy_priest", "ministorum_confessor", "ecclesiarchy_cardinal", "ecclesiarch"], excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["death", "feral"], excludeRealms: ["heretic"] },
     text: "대성당 강단에서 황제의 영광을 열변한 뒤, 전장용 에비스서레이터 체인소드의 톱니에 향유를 발랐다.",
     effect: { stats: { Fel: 1 }, faith: 4 }
   },
@@ -780,7 +780,7 @@ export default [
     id: "ch_s2_priest_1",
     badge: "에클레시아키",
     priority: 3,
-    req: { maxCareerTier: 5, anyCareers: ["ecclesiarchy_priest", "ministorum_confessor", "ecclesiarchy_cardinal"], excludeHabitats: ["void"] },
+    req: { maxCareerTier: 5, anyCareers: ["ecclesiarchy_priest", "ministorum_confessor", "ecclesiarchy_cardinal"], excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["death", "feral"], excludeRealms: ["heretic"] },
     text: "향 연기가 자욱한 대성당에서 야전 출정 병사들의 라스건에 성유를 바르며 황제의 가호를 우렁차게 선포했다.",
     effect: { stats: { Fel: 1, WP: 1 }, faith: 3 }
   },
@@ -788,7 +788,7 @@ export default [
     id: "ch_s6_sister_of_silence",
     badge: "침묵의 서약",
     priority: 3,
-    req: { allTags: ["sister_of_silence"] },
+    req: { allTags: ["sister_of_silence"], excludeRealms: ["heretic"] },
     text: "단 한 마디 음성도 내지 않은 채 수화만으로 검은 함선 수송 구역의 경계를 교대했다. 그대가 지나는 회랑마다 갇힌 사이커들의 비명이 신기할 만큼 잠잠해진다.",
     effect: { stats: { WP: 1, WS: 1 }, corruption: -2 }
   },
@@ -799,7 +799,8 @@ export default [
     req: {
       minAge: 16,
       gender: "female",
-      anyCareers: ["adepta_sororitas", "sororitas_celestian", "canoness", "abbess_sanctorum"]
+      anyCareers: ["adepta_sororitas", "sororitas_celestian", "canoness", "abbess_sanctorum"],
+      excludeRealms: ["heretic"]
     },
     text: "볼터와 화염방사기에 성유를 바르며 자매들과 나란히 성가를 합창했다. 순교자들의 깃발 아래서 두려움은 재로 타 버린다.",
     effect: { stats: { BS: 1, WP: 1 }, faith: 2 }
@@ -813,7 +814,8 @@ export default [
       gender: "female",
       excludeHabitats: ["void"],
       anyCareers: ["pdf_trooper", "astra_militarum", "militarum_officer", "commissar", "arbites", "imperial_navy"],
-      excludeWorlds: ["krieg"]
+      excludeWorlds: ["krieg"],
+      excludeRealms: ["heretic"]
     },
     text: "진흙 묻은 전투화를 털어 내며 탄창을 정비했다. 제국의 전장에서는 오직 실력과 충성만이 계급장을 증명한다.",
     effect: { stats: { BS: 1, T: 1 } }
@@ -822,7 +824,7 @@ export default [
     id: "ch_s13_high_lord_council",
     badge: "테라의 하이 로드",
     priority: 3,
-    req: { allTags: ["high_lord_terra"] },
+    req: { allTags: ["high_lord_terra"], excludeRealms: ["heretic"] },
     text: "황궁 대의회 세나토룸 임페리알리스의 거대한 황금 원탁 앞에서, 수백 개 성계의 십일조와 성전군 증원 칙령에 옥새를 눌렀다.",
     effect: { stats: { Inf: 1, Int: 1 } }
   },
@@ -830,7 +832,7 @@ export default [
     id: "ch_s13_governor_tithe",
     badge: "행성 통치부",
     priority: 3,
-    req: { anyCareers: ["planetary_governor", "sector_lord"], excludeHabitats: ["void"] },
+    req: { anyCareers: ["planetary_governor", "sector_lord"], excludeHabitats: ["void"], excludeRealms: ["heretic"] },
     text: "첨탑 궁정 발코니 아래로 펼쳐진 하이브와 궤도 십일조 수송선을 내려다보며, 아드미니스트라툼 감사 보고서와 방위군 예산을 결재했다.",
     effect: { stats: { Inf: 1, Fel: 1 } }
   },
@@ -849,5 +851,66 @@ export default [
     req: { anyCareers: ["daemon_prince"] },
     text: "현실과 워프의 경계에 선 불멸의 육신 주위로 공기가 뒤틀렸다. 필멸자의 시간과 두려움은 이미 아득한 과거의 먼지에 불과했다.",
     effect: { stats: { WS: 1, WP: 1, Inf: 1 } }
+  },
+  // === 26단계 챕터 마스터 전용 · 카오스/배신자 보완 · 그림다크 고위직/카오스 일상 연대기 (6종) ===
+  {
+    id: "ch_s26_cm_1",
+    badge: "챕터 평의회 주재",
+    priority: 3,
+    req: { anyCareers: ["chapter_master"], excludeRealms: ["heretic"] },
+    text: "챕터 기함의 전략 성소 상석에서 각 중대와 성전대의 지휘관, 영적 지도자와 아포세카리 대표의 보고를 차례로 인준했다. 챕터의 초인 형제들의 생사와 다음 백 년 항로가 그대의 칙령 하나에 달려 있다.",
+    effect: { stats: { Inf: 2, Int: 1 } },
+    source: "Lexicanum: Chapter Master / Codex: Space Marines"
+  },
+  {
+    id: "ch_s26_cm_2",
+    badge: "챕터 기함 통솔",
+    priority: 3,
+    req: { anyCareers: ["chapter_master"], excludeRealms: ["heretic"] },
+    text: "기함 배틀 바지 함교에서 성역 사령관과 아뎁투스 메카니쿠스 마고스가 올린 지원 요청서를 검토했다. 제국의 하이 로드조차 명령할 수 없는 독립 챕터의 군주로서, 인류를 구할 가장 치열한 전장을 직접 택했다.",
+    effect: { stats: { WP: 1, Inf: 2 }, faith: 1 },
+    source: "Lexicanum: Chapter Master / Codex: Space Marines"
+  },
+  {
+    id: "ch_s26_chaos_1",
+    badge: "변절자의 서약",
+    priority: 3,
+    req: { anyCareers: ["chaos_cultist", "chaos_champion", "renegade_marine", "chaos_lord"] },
+    text: "옛 제국 시절의 인식표와 충성 표식을 불경한 화로 속에 던져 녹였다. 과거에 섬기던 기관의 이름도, 거짓 황제에게 바쳤던 맹세도 이제는 약탈을 위한 미끼와 위장 도구에 불과하다.",
+    effect: { stats: { WP: 1, Inf: 1 }, corruption: 2 },
+    source: "Black Crusade Core Rulebook / Codex: Chaos Space Marines"
+  },
+  {
+    id: "ch_s26_chaos_2",
+    badge: "워밴드의 야심",
+    priority: 3,
+    req: { anyCareers: ["chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"] },
+    text: "피와 유황 냄새가 감도는 암흑 성소에서 휘하 배신자들과 약탈 전리품의 분배를 둘러싼 신경전을 벌였다. 워프의 영역에서는 오직 가장 잔혹하고 강한 지배자만이 다음 원정까지 왕좌를 지킨다.",
+    effect: { stats: { WS: 1, Inf: 1 }, corruption: 2 },
+    source: "Black Crusade Core Rulebook / Codex: Chaos Space Marines"
+  },
+  {
+    id: "ch_s26_chaos_gd_1",
+    badge: "그림다크 암흑의 대가",
+    priority: 2,
+    req: { minAge: 18, difficulty: "grimdark", anyRealms: ["heretic"], anyCareers: ["chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"] },
+    text: "암흑 신들의 시선이 닿은 밤, 부하 하나가 권력을 노리고 등 뒤에 저주받은 단검을 들이댔다. 반란자를 즉결 처단하고 피 묻은 제단을 다시 세웠으나, 워프의 광기는 한 치의 방심조차 허락하지 않았다.",
+    effect: { wounds: -3, corruption: 2, stats: { WP: 1 } },
+    source: "Black Crusade Core Rulebook / Chaos Warband Lore"
+  },
+  {
+    id: "ch_s26_chaos_gd_2",
+    badge: "그림다크 권좌의 중압",
+    priority: 2,
+    req: {
+      difficulty: "grimdark",
+      anyTags: ["high_lord_terra", "warmaster", "sector_lord", "chapter_master", "captain_general", "gk_supreme_master", "navy_admiral", "lord_inquisitor", "fabricator_general", "cardinal", "rt_lord_captain"],
+      excludeRealms: ["heretic"],
+      excludeTrees: ["living_saint"],
+      excludeBodyClasses: ["dreadnought", "daemonic"]
+    },
+    text: "성계 세 곳의 구원 요청이 동시에 도착했지만 가용한 함대와 병력은 단 한 곳을 지킬 분량뿐이었다. 두 행성의 포기를 결재하는 순간, 권좌의 무게가 강철보다 차갑게 어깨를 짓눌렀다.",
+    effect: { wounds: -2, stats: { WP: 1, Int: 1 } },
+    source: "Warhammer 40,000 Core Rulebook / Watchers of the Throne"
   }
 ];

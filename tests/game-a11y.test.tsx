@@ -902,9 +902,12 @@ describe("Imperialis Vita — React Behavioral Screen-Reader A11y & Pacing Suite
     fireEvent.click(xoverFallback);
     expect(container.querySelector("#active-event-heading")).toBeNull();
     const savedRaw = localStorage.getItem(ACTIVE_SAVE_KEY) || "";
-    expect(savedRaw).toContain("met_creed");
-    expect(savedRaw).toContain("met_celestine");
-    expect(savedRaw).toContain("crossover_oath");
+    const savedObj = JSON.parse(savedRaw);
+    expect(savedObj.directMetCharacters).toContain("creed");
+    expect(savedObj.directMetCharacters).toContain("celestine");
+    expect(savedObj.tags).not.toContain("met_creed");
+    expect(savedObj.tags).not.toContain("met_celestine");
+    expect(savedObj.tags).toContain("crossover_oath");
 
     unmount();
     localStorage.clear();

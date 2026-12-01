@@ -4,6 +4,7 @@ import {
   josa,
   normalizeAlignment
 } from "./formatters.js";
+import { markWorldMoved } from "./narrativeMemory.js";
 
 export function createCareerActionsModule(deps) {
   const {
@@ -652,6 +653,7 @@ export function createCareerActionsModule(deps) {
       if (target.segmentum !== "random") state.segmentum = target.segmentum;
 
       syncImperialNihilus(state);
+      markWorldMoved(state);
 
       const authClean = String(evalRes.authority || "상급 기관 승인")
         .replace(/\s*\([^)]*\)/g, "")

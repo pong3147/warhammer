@@ -79,6 +79,16 @@ export function clearActiveState(): void {
 const HALL_STAT_KEYS = ["WS", "BS", "T", "Ag", "Int", "WP", "Fel", "Inf"] as const;
 const FORBIDDEN_PROTO_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
+export interface HallHighlight {
+  year: string;
+  age: number;
+  text: string;
+  kind: string;
+  badge?: string | null;
+  eventTitle?: string | null;
+  choiceSummary?: string | null;
+}
+
 export interface HallEntry {
   id: string;
   name: string;
@@ -97,8 +107,10 @@ export interface HallEntry {
   seenTimeline: string[];
   metCharacters: string[];
   tags: string[];
+  highlights?: HallHighlight[];
   stats?: Record<string, number>;
   alignment?: { humane: number; dogmatic: number; ruthless: number };
+  lastAlignKey?: "humane" | "dogmatic" | "ruthless" | null;
   faith: number;
   corruption: number;
   grade: { rank?: string; title?: string; verdict?: string; score?: number } | null;
@@ -137,6 +149,76 @@ function asStringList(val: unknown, maxLen: number): string[] {
 function asSafeText(val: unknown, fallback = "", maxLen = 600): string {
   if (typeof val !== "string") return fallback;
   return val.trim().slice(0, maxLen);
+}
+
+function sanitizeHighlights(val: unknown, maxLen = 35): HallHighlight[] | undefined {
+  if (!Array.isArray(val) || val.length === 0) return undefined;
+  const out: HallHighlight[] = [];
+  for (const rawItem of val) {
+    if (!isPlainObject(rawItem)) continue;
+    const text = asSafeText(rawItem.text, "", 420);
+    if (!text) continue;
+    const entry: HallHighlight = {
+      year: asSafeText(rawItem.year, "", 40),
+      age: asFiniteNumber(rawItem.age, 0, 0, 100000),
+      text,
+      kind: asSafeText(rawItem.kind, "event", 32) || "event"
+    };
+    const badge = asSafeText(rawItem.badge, "", 80);
+    if (badge) entry.badge = badge;
+    const eventTitle = asSafeText(rawItem.eventTitle, "", 160);
+    if (eventTitle) entry.eventTitle = eventTitle;
+    const choiceSummary = asSafeText(rawItem.choiceSummary, "", 100);
+    if (choiceSummary) entry.choiceSummary = choiceSummary;
+    out.push(entry);
+    if (out.length >= maxLen) break;
+  }
+  return out.length > 0 ? out : undefined;
+}
+
+export function extractHallHighlights(logs: unknown, maxLen = 35): HallHighlight[] {
+  if (!Array.isArray(logs) || logs.length === 0) return [];
+  const asc = [...logs].reverse();
+  const picked: HallHighlight[] = [];
+  for (const item of asc) {
+    if (!isPlainObject(item) || typeof item.text !== "string") continue;
+    const kind = typeof item.kind === "string" ? item.kind : "normal";
+    const badge = typeof item.badge === "string" ? item.badge : "";
+    const isHl =
+      Boolean(item.isHighlight) ||
+      kind === "birth" ||
+      kind === "career" ||
+      kind === "death" ||
+      badge.includes("역사") ||
+      badge.includes("챕터") ||
+      badge.includes("직군") ||
+      badge.includes("진로");
+    if (!isHl) continue;
+    picked.push({
+      year: asSafeText(item.year, "", 40),
+      age: asFiniteNumber(item.age, 0, 0, 100000),
+      text: asSafeText(item.text, "", 420),
+      kind,
+      ...(badge ? { badge: asSafeText(badge, "", 80) } : {}),
+      ...(typeof item.eventTitle === "string" && item.eventTitle.trim()
+        ? { eventTitle: asSafeText(item.eventTitle, "", 160) }
+        : {}),
+      ...(typeof item.choiceSummary === "string" && item.choiceSummary.trim()
+        ? { choiceSummary: asSafeText(item.choiceSummary, "", 100) }
+        : {})
+    });
+  }
+  if (picked.length <= maxLen) return picked;
+  // 첫 탄생(0)과 최후 사망(말미)을 보존하고 중간 구간을 균등 샘플링
+  const out: HallHighlight[] = [picked[0]];
+  const innerCount = maxLen - 2;
+  const span = picked.length - 2;
+  for (let i = 0; i < innerCount; i++) {
+    const idx = 1 + Math.floor((i * span) / innerCount);
+    out.push(picked[idx]);
+  }
+  out.push(picked[picked.length - 1]);
+  return out;
 }
 
 export function sanitizeHallEntry(raw: unknown): HallEntry | null {
@@ -192,15 +274,22 @@ export function sanitizeHallEntry(raw: unknown): HallEntry | null {
   let grade: HallEntry["grade"] = null;
   if (isPlainObject(r.grade)) {
     const cleanGrade: NonNullable<HallEntry["grade"]> = {};
-    if (typeof r.grade.rank === "string" && r.grade.rank.trim()) cleanGrade.rank = asSafeText(r.grade.rank, "", 100);
+    if (typeof r.grade.rank === "string" && r.grade.rank.trim()) cleanGrade.rank = asSafeText(r.grade.rank, "", 120);
     if (typeof r.grade.title === "string" && r.grade.title.trim()) cleanGrade.title = asSafeText(r.grade.title, "", 200);
-    if (typeof r.grade.verdict === "string" && r.grade.verdict.trim()) cleanGrade.verdict = asSafeText(r.grade.verdict, "", 800);
+    if (typeof r.grade.verdict === "string" && r.grade.verdict.trim()) cleanGrade.verdict = asSafeText(r.grade.verdict, "", 1400);
     const parsedScore = parseFiniteNumber(r.grade.score);
     if (parsedScore !== null) cleanGrade.score = asFiniteNumber(parsedScore, 0, -10000, 100000);
     if (Object.keys(cleanGrade).length > 0) grade = cleanGrade;
   }
 
+  const validLastAlign =
+    r.lastAlignKey === "humane" || r.lastAlignKey === "dogmatic" || r.lastAlignKey === "ruthless"
+      ? r.lastAlignKey
+      : undefined;
+
   const chapterRaw = asSafeText(r.chapterId, "", 80);
+  const rawTags = asStringList(r.tags, 128).filter((t) => !t.startsWith("met_")).slice(0, 64);
+  const highlights = sanitizeHighlights(r.highlights, 35);
 
   return {
     id,
@@ -219,13 +308,45 @@ export function sanitizeHallEntry(raw: unknown): HallEntry | null {
     deathCause: asSafeText(r.deathCause, "", 400),
     seenTimeline: asStringList(r.seenTimeline, 60),
     metCharacters: asStringList(r.metCharacters, 60),
-    tags: asStringList(r.tags, 24),
+    tags: rawTags,
+    ...(highlights ? { highlights } : {}),
     ...(stats ? { stats } : {}),
     ...(alignment ? { alignment } : {}),
+    ...(validLastAlign ? { lastAlignKey: validLastAlign } : {}),
     faith: asFiniteNumber(r.faith, 0, 0, 100),
     corruption: asFiniteNumber(r.corruption, 0, 0, 100),
     grade
   };
+}
+
+function writeHallWithFallback(entries: HallEntry[]): boolean {
+  const capped = entries.slice(0, 60);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(capped));
+    return true;
+  } catch {
+    // QuotaExceededError 안전 폴백: 최근 15명만 highlights 유지하고 구 영혼의 highlights 경량화 후 재저장
+    try {
+      const trimmed = capped.map((entry, idx) => {
+        if (idx < 15) return entry;
+        const { highlights: _drop, ...rest } = entry;
+        return rest;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
+      return true;
+    } catch {
+      try {
+        const minimal = capped.map((entry) => {
+          const { highlights: _drop, ...rest } = entry;
+          return rest;
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(minimal));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+  }
 }
 
 export function loadHall(): HallEntry[] {
@@ -248,6 +369,11 @@ export function saveToHall(charState: any, engine: any): boolean {
   const list = loadHall();
   if (list.some((x) => x.id === charState.id)) return true;
   const grade = charState.finalGrade || engine.evaluateLifeGrade(charState);
+  const sortedTags =
+    engine && typeof engine.sortTagsByImportance === "function"
+      ? engine.sortTagsByImportance(charState.tags || [], 64)
+      : [...(charState.tags || [])].filter((t: string) => typeof t === "string" && !t.startsWith("met_")).slice(0, 64);
+  const highlights = extractHallHighlights(charState.logs || [], 35);
   const clean = sanitizeHallEntry({
     id: charState.id,
     name: charState.name,
@@ -265,21 +391,18 @@ export function saveToHall(charState: any, engine: any): boolean {
     deathCause: charState.deathCause,
     seenTimeline: [...(charState.seenTimeline || [])],
     metCharacters: [...(charState.metCharacters || [])],
-    tags: [...(charState.tags || [])].slice(0, 24),
+    tags: sortedTags,
+    highlights,
     stats: { ...(charState.stats || {}) },
     alignment: engine.normalizeAlignment(charState),
+    lastAlignKey: charState.lastAlignKey || null,
     faith: charState.faith,
     corruption: charState.corruption,
     grade
   });
   if (!clean) return false;
   list.unshift(clean);
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 60)));
-    return true;
-  } catch {
-    return false;
-  }
+  return writeHallWithFallback(list);
 }
 
 export function clearHall(): void {
@@ -394,9 +517,7 @@ export function applyImportedBackup(rawText: string, engine: any): ImportBackupR
   }
 
   if (mergedHall !== null) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedHall));
-    } catch {
+    if (!writeHallWithFallback(mergedHall)) {
       return { ok: false, error: "브라우저 저장 공간 부족으로 영혼의 전당을 불러오지 못했다.", restoredHallCount: 0, skippedHallCount, restoredActive: null, restoredPrefs: null };
     }
   }

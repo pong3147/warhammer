@@ -257,7 +257,11 @@ export const TAG_LABELS = {
   // 24단계 4대 직교 컨텍스트 · 귀족 낙하산/의절 · 보이드본 상륙 태그 3종
   disowned_noble: "의절한 귀족",
   noble_commission: "귀족 낙하산 임관",
-  shore_leave_void: "보이드본 첫 지표 상륙"
+  shore_leave_void: "보이드본 첫 지표 상륙",
+
+  // 26단계 인연 상태 전이 태그 2종
+  bond_mentor_legacy: "스승의 유훈",
+  bond_rival_resolved: "숙명의 결말"
 };
 
 // 행성 유형 태그 한글 라벨 사전 (describeReq 표시용)

@@ -64,6 +64,16 @@ export default function RecentChronicleList({ logs, onOpenFullChronicle }: Props
                 </span>
               ) : null}
             </div>
+            {(item.eventTitle || item.choiceSummary) && (
+              <div className="log-context">
+                {item.eventTitle ? <strong className="log-event-title">[{item.eventTitle}]</strong> : null}
+                {item.choiceSummary ? (
+                  <span className="log-choice-summary">
+                    {item.eventTitle ? " " : ""}선택: "{item.choiceSummary}"
+                  </span>
+                ) : null}
+              </div>
+            )}
             <div>{item.text}</div>
             {item.deltaText ? <div className="log-delta">{item.deltaText}</div> : null}
           </li>

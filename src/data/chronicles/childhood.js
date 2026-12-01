@@ -4,8 +4,9 @@ export default [
     id: "ch_kid_krieg_infant_1",
     badge: "크리그 배양실",
     priority: 3,
+    once: true,
     req: { minAge: 1, maxAge: 5, anyWorlds: ["krieg"] },
-    text: "어머니의 품 대신 비타-움(인공 배양실)의 차가운 보육 캡슐에서 자랐다. 이름 대신 인식 번호가 팔목에 찍히며 첫 호흡을 익혔다.",
+    text: "비타-움(인공 배양실) 보육 캡슐을 졸업한 뒤 지하 공동 보육동으로 옮겨졌다. 이름 대신 발목에 각인된 인식 번호를 확인받으며 집단 보행과 기초 규율을 익혔다.",
     effect: { stats: { T: 1 } }
   },
   {
@@ -36,6 +37,7 @@ export default [
     id: "ch_kid_forge_infant_1",
     badge: "포지 보육 구역",
     priority: 3,
+    once: true,
     req: { minAge: 1, maxAge: 5, anyWorldTags: ["forge", "mechanicus"] },
     text: "테크프리스트가 아기의 두개골과 신경 반응 속도를 기계 스캐너로 측정했다. '기계교 도제 적성 보류, 노동력 적합' 코드가 기록되었다.",
     effect: { stats: { Int: 1 } }
@@ -76,6 +78,7 @@ export default [
     id: "ch_kid_fenris_infant",
     badge: "펜리스 빙원 요람",
     priority: 3,
+    once: true,
     req: { minAge: 1, maxAge: 5, anyWorlds: ["fenris"] },
     text: "두꺼운 얼음 늑대 가죽에 싸여 눈보라 속에서 강인함을 시험받았다. 펜리스의 혹한을 버티지 못하는 약한 아이는 첫 겨울을 넘기지 못한다.",
     effect: { stats: { T: 1 } }
@@ -92,6 +95,7 @@ export default [
     id: "ch_kid_baal_infant",
     badge: "바알 사막 요람",
     priority: 3,
+    once: true,
     req: { minAge: 1, maxAge: 5, anyWorlds: ["baal"] },
     text: "방사능 모래폭풍을 막아 주는 낡은 가죽 천막 아래서 귀한 정제수 몇 방울로 목을 축이며 자랐다. 부족 장로는 아기의 피에 돌연변이가 없는지 살폈다.",
     effect: { stats: { T: 1 } }
@@ -116,6 +120,7 @@ export default [
     id: "ch_kid_feral_infant",
     badge: "변방 야만 행성",
     priority: 3,
+    once: true,
     req: { minAge: 1, maxAge: 5, anyWorldTags: ["feral"] },
     text: "부족 주술사가 '별 너머의 황금 신'에게 아기의 건강을 빌며 재로 이마에 표식을 그렸다. 제국의 서기관 따위는 이 원시 대륙까지 오지 않는다.",
     effect: { stats: { T: 1, WP: 1 } }
@@ -132,6 +137,7 @@ export default [
     id: "ch_kid_voidborn_infant",
     badge: "함선 선실 요람",
     priority: 3,
+    once: true,
     req: { minAge: 1, maxAge: 5, anyWorlds: ["voidborn"] },
     text: "거대 성간선의 플라즈마 엔진 진동을 느끼며 저중력 해먹에서 잠들었다. 함선 선교사가 워프 변이 징후가 없는지 정밀 검사를 마쳤다.",
     effect: { stats: { Ag: 1, WP: 1 } }
@@ -148,8 +154,9 @@ export default [
     id: "ch_kid_schola_infant",
     badge: "스콜라 기숙사",
     priority: 3,
+    once: true,
     req: { minAge: 1, maxAge: 5, allTags: ["schola"] },
-    text: "전장에서 순직한 부모의 영광을 이어받아 스콜라 프로제니움의 엄숙한 기숙 보육동으로 인계되었다. 황제께서 이제 유일한 어버이시다.",
+    text: "스콜라 프로제니움의 엄숙한 기숙 보육동에서 전장에서 순직한 부모의 영광을 매일 아침 복창했다. 유아 시절부터 황제께서 이제 유일한 어버이시라는 믿음이 깊이 각인되었다.",
     effect: { stats: { WP: 1 }, faith: 3 }
   },
   {
@@ -244,6 +251,7 @@ export default [
     id: "ch_kid_infant_1",
     badge: "제국 유아기",
     priority: 1,
+    once: true,
     req: {
       minAge: 1,
       maxAge: 5,
@@ -275,6 +283,7 @@ export default [
     id: "ch_kid_infant_3",
     badge: "제국 유아기",
     priority: 1,
+    once: true,
     req: {
       minAge: 1,
       maxAge: 5,
@@ -334,6 +343,7 @@ export default [
     id: "ch_s8_kid_baal_inf_1",
     badge: "바알 사막 요람",
     priority: 3,
+    once: true,
     req: { minAge: 1, maxAge: 5, anyWorlds: ["baal"] },
     text: "붉은 모래 언덕 너머로 두 위성 바알 프리무스와 세쿤두스가 떠오르는 밤, 부족의 장로가 아기 손바닥에 마른 붉은 흙을 묻혀 사막의 가호를 빌었다.",
     effect: { stats: { WP: 1 } }
@@ -422,6 +432,7 @@ export default [
     id: "ch_s8_kid_nocturne_inf_1",
     badge: "녹턴 성소 요람",
     priority: 3,
+    once: true,
     req: { minAge: 1, maxAge: 5, anyWorlds: ["nocturne"] },
     text: "높은 중력과 뜨거운 화산 바람 속에서도 성소 도시의 두꺼운 현무암 지붕은 따뜻하고 단단했다. 마을 대장장이들이 망치 소리로 새 생명의 탄생을 축복했다.",
     effect: { stats: { T: 1 } }
@@ -438,6 +449,7 @@ export default [
     id: "ch_s8_kid_nocturne_inf_3",
     badge: "녹턴 성소 요람",
     priority: 3,
+    once: true,
     req: { minAge: 1, maxAge: 5, anyWorlds: ["nocturne"] },
     text: "불칸의 자비로운 가르침을 읊는 성소 사제의 축복 아래 이마에 붉은 재 문양을 받았다. 녹턴에서는 누구도 홀로 버려지지 않는다고 어른들은 말했다.",
     effect: { stats: { Fel: 1 }, faith: 2 }
@@ -518,6 +530,7 @@ export default [
     id: "ch_s8_kid_void_inf_1",
     badge: "함선 선실 요람",
     priority: 3,
+    once: true,
     req: { minAge: 1, maxAge: 5, anyWorlds: ["voidborn"] },
     text: "재활용 산소 환기구에서 풍기는 오존과 기계유 냄새 속에서 첫걸음을 뗐다. 중력 발전기가 살짝 흔들릴 때마다 벽면 손잡이를 잡는 본능이 자랐다.",
     effect: { stats: { Ag: 1 } }
@@ -574,6 +587,7 @@ export default [
     id: "ch_s8_kid_forge_inf_4",
     badge: "포지 보육 구역",
     priority: 3,
+    once: true,
     req: { minAge: 1, maxAge: 5, anyWorldTags: ["forge", "mechanicus"] },
     text: "유독성 철가루를 거르는 미세 여과 마스크를 씌운 채 첫 보행 검사를 통과했다. 코지테이터가 '노동 적성 양호' 코드를 출력했다.",
     effect: { stats: { Int: 1 } }
@@ -606,6 +620,7 @@ export default [
     id: "ch_s8_kid_krieg_inf_3",
     badge: "크리그 배양실",
     priority: 3,
+    once: true,
     req: { minAge: 1, maxAge: 5, anyWorlds: ["krieg"] },
     text: "비타-움 생체 배양 구획에서 기초 심폐 내구 검사를 통과했다. 기준치에 미달한 개체들의 배양 캡슐은 말없이 소독 처리되었다.",
     effect: { stats: { T: 1 } }
@@ -678,6 +693,7 @@ export default [
     id: "ch_s8_kid_std_inf_1",
     badge: "제국 유아기",
     priority: 2,
+    once: true,
     req: {
       minAge: 1,
       maxAge: 5,
@@ -693,6 +709,7 @@ export default [
     id: "ch_s8_kid_std_inf_2",
     badge: "제국 유아기",
     priority: 2,
+    once: true,
     req: {
       minAge: 1,
       maxAge: 5,
@@ -913,6 +930,7 @@ export default [
     id: "ch_kid_knight_infant_1",
     badge: "기사 행성 유아기",
     priority: 3,
+    once: true,
     req: { minAge: 1, maxAge: 5, anyWorlds: ["generic_knight"] },
     text: "석조 성채 밖 들판을 거대한 퀘스토리스 나이트 순찰대가 지나갈 때마다 요람이 쿵쿵 울렸다. 둔중한 강철 발소리와 멀리서 울리는 전장의 뿔피리 소리를 들으며 옹알이를 뗐다.",
     effect: { stats: { T: 1, WP: 1 } },
@@ -931,6 +949,7 @@ export default [
     id: "ch_kid_knight_infant_3",
     badge: "기사 행성 유아기",
     priority: 3,
+    once: true,
     req: { minAge: 1, maxAge: 5, anyWorlds: ["generic_knight"] },
     text: "돌바닥 마당에 나무로 깎은 기사 인형과 채색 방패 조각을 늘어놓고 놀았다. 음유시인이 들려주는 옛 기사와 거대 괴수 사냥 이야기를 들으며 첫 걸음마를 뗐다.",
     effect: { stats: { Fel: 1, WS: 1 } },

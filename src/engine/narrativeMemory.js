@@ -1,0 +1,628 @@
+// 서사 기억(Momentum) · 반복 감쇠 · 성향 길항 · 직책 태그 정리 · 환경 위험 변주 · 영혼의 전당 중요도 정렬 모듈 (무순환 DAG)
+import { ALIGNMENT_KEYS, clamp, normalizeAlignment } from "./formatters.js";
+import { ACQUIRED_TRAIT_EFFECTS, ANOMALY_TAG_EFFECTS } from "./statCaps.js";
+
+// 상위 계급 취임 시 하위 현역 직무 태그 자동 정리
+export const SUPERSEDE_TAG_RULES = {
+  inquisitor: ["inquisition_agent", "interrogator_rank"],
+  lord_inquisitor: ["inquisition_agent", "interrogator_rank"],
+  chapter_master: ["astartes_captain"],
+  canoness: ["sororitas_novitiate"],
+  rt_lord_captain: ["rt_seneschal"],
+  nav_novator: ["navis_officer"],
+  knight_high_king: ["knight_scion"]
+};
+
+// 카오스 트리 전향 시 정리되는 현역 제국 직무·권위 태그 (신체·출신·선천 자질 태그는 유지, 과거 경력은 careerHistory에 보존)
+export const CHAOS_REVOKED_IMPERIAL_TAGS = [
+  "militarum",
+  "imperial_military",
+  "officer",
+  "sergeant",
+  "scion",
+  "tempestus_prime",
+  "general_rank",
+  "commissar_cadet",
+  "commissar",
+  "lord_commissar",
+  "commissar_general",
+  "sororitas_novitiate",
+  "sororitas",
+  "celestian",
+  "canoness",
+  "ecclesiarchy",
+  "confessor",
+  "cardinal",
+  "pious",
+  "inquisition_agent",
+  "inquisition_favor",
+  "interrogator_rank",
+  "inquisitor",
+  "lord_inquisitor",
+  "rosette",
+  "ordo_hereticus",
+  "ordo_xenos",
+  "ordo_malleus",
+  "navy",
+  "navy_captain",
+  "navy_commodore",
+  "navy_admiral",
+  "arbites",
+  "arbites_judge",
+  "arbites_marshal",
+  "administratum",
+  "admin_prefect",
+  "departmento_head",
+  "fabricator_locum",
+  "fabricator_general",
+  "grand_master_assassins",
+  "high_lord_terra",
+  "warmaster",
+  "sector_lord",
+  "planetary_governor",
+  "rogue_trader",
+  "rt_seneschal",
+  "rt_lord_captain",
+  "astartes_captain",
+  "chapter_master",
+  "navis_officer",
+  "nav_novator",
+  "paternoval_envoy",
+  "knight_scion",
+  "knight_high_king"
+];
+
+export function applySupersedeTags(state, career, isChaosOverride = false) {
+  if (!state || !Array.isArray(state.tags) || !career) return;
+  const toRemove = new Set();
+  const specific = SUPERSEDE_TAG_RULES[career.id];
+  if (Array.isArray(specific)) {
+    for (let i = 0; i < specific.length; i++) toRemove.add(specific[i]);
+  }
+  if (isChaosOverride || career.tree === "chaos") {
+    for (let i = 0; i < CHAOS_REVOKED_IMPERIAL_TAGS.length; i++) {
+      toRemove.add(CHAOS_REVOKED_IMPERIAL_TAGS[i]);
+    }
+  }
+  if (toRemove.size === 0) return;
+  state.tags = state.tags.filter((t) => !toRemove.has(t));
+}
+
+// 3축 도덕 성향 갱신: 자비(humane) <-> 암흑(ruthless) 완만 길항(+4 이상 시 40 초과 상대 -3), 교조(dogmatic) 양립 허용, lastAlignKey 기록
+export function applyAlignDeltaWithOpposition(state, deltaObj) {
+  if (!state || !deltaObj || typeof deltaObj !== "object") return;
+  const cur = normalizeAlignment(state);
+  const posHumane = Number(deltaObj.humane) || 0;
+  const posRuthless = Number(deltaObj.ruthless) || 0;
+
+  let maxPos = 0;
+  let maxKey = null;
+  let tiedMax = false;
+
+  for (let i = 0; i < ALIGNMENT_KEYS.length; i++) {
+    const k = ALIGNMENT_KEYS[i];
+    const d = Number(deltaObj[k]) || 0;
+    if (d !== 0) {
+      cur[k] = clamp(Math.round(cur[k] + d), 0, 100);
+      if (d > 0) {
+        if (d > maxPos) {
+          maxPos = d;
+          maxKey = k;
+          tiedMax = false;
+        } else if (d === maxPos) {
+          tiedMax = true;
+        }
+      }
+    }
+  }
+
+  // 자비 <-> 암흑 완만 길항 (동시에 양수로 오르는 경우는 상호 감쇠 생략)
+  if (posHumane >= 4 && posRuthless <= 0 && cur.ruthless > 40) {
+    cur.ruthless = clamp(cur.ruthless - 3, 0, 100);
+  }
+  if (posRuthless >= 4 && posHumane <= 0 && cur.humane > 40) {
+    cur.humane = clamp(cur.humane - 3, 0, 100);
+  }
+
+  state.alignment = cur;
+  if (maxPos > 0) {
+    state.lastAlignKey = tiedMax ? null : maxKey;
+  }
+}
+
+// 카오스 트리 진입 시 자비·교조 50% 감쇠 ("코른 카오스 챔피언 = 자비의 성자" 모순 원천 차단)
+export function applyChaosAlignmentShift(state) {
+  if (!state) return;
+  const cur = normalizeAlignment(state);
+  cur.humane = Math.floor(cur.humane * 0.5);
+  cur.dogmatic = Math.floor(cur.dogmatic * 0.5);
+  state.alignment = cur;
+  if (cur.ruthless >= 10 && cur.ruthless >= cur.humane && cur.ruthless >= cur.dogmatic) {
+    state.lastAlignKey = "ruthless";
+  } else if (state.lastAlignKey === "humane" || state.lastAlignKey === "dogmatic") {
+    state.lastAlignKey = null;
+  }
+}
+
+export function ensureRecentContext(state) {
+  if (!state.recentContext || typeof state.recentContext !== "object" || Array.isArray(state.recentContext)) {
+    state.recentContext = {
+      careerChangedAtYear: -999,
+      movedWorldAtYear: -999,
+      lastMajorTag: null,
+      lastMajorYear: -999
+    };
+  }
+  return state.recentContext;
+}
+
+export function markCareerChanged(state) {
+  if (!state) return;
+  const rc = ensureRecentContext(state);
+  rc.careerChangedAtYear = Number.isFinite(state.year) ? state.year : 0;
+}
+
+export function markWorldMoved(state) {
+  if (!state) return;
+  const rc = ensureRecentContext(state);
+  rc.movedWorldAtYear = Number.isFinite(state.year) ? state.year : 0;
+}
+
+const MAJOR_TAG_PREFIXES = [
+  "bond_",
+  "mark_",
+  "clade_",
+  "role_",
+  "align_",
+  "saint_",
+  "shame_",
+  "macro_",
+  "ordo_"
+];
+
+const MAJOR_TAG_EXACT = new Set([
+  "living_miracle",
+  "hero_of_imperium",
+  "stc_finder",
+  "cadia_stands",
+  "tanith_ghost",
+  "tanith_survivor",
+  "baal_survivor",
+  "armageddon_hero",
+  "armageddon_3_vet",
+  "vraks_veteran",
+  "badab_veteran",
+  "indomitus_crusader",
+  "sabbat_veteran",
+  "macharian_veteran",
+  "damocles_veteran",
+  "vigilus_veteran",
+  "tyranic_war_vet",
+  "lions_gate_vet",
+  "rift_survivor",
+  "gothic_war_vet",
+  "kryptman_cordon_vet",
+  "octarius_survivor",
+  "plague_war_vet",
+  "crossover_oath",
+  "solemnace_debt",
+  "disowned_noble",
+  "noble_commission",
+  "shore_leave_void",
+  "silver_legacy",
+  "frontier_patron",
+  "wanted_by_inquisition",
+  "xenos_contact",
+  "tech_heresy"
+]);
+
+export function isMajorMemoryTag(tag) {
+  if (!tag || typeof tag !== "string") return false;
+  if (ACQUIRED_TRAIT_EFFECTS[tag] || ANOMALY_TAG_EFFECTS[tag] || MAJOR_TAG_EXACT.has(tag)) return true;
+  for (let i = 0; i < MAJOR_TAG_PREFIXES.length; i++) {
+    if (tag.startsWith(MAJOR_TAG_PREFIXES[i])) return true;
+  }
+  return false;
+}
+
+export function recordTagAcquisition(state, tag) {
+  if (!state || !tag || typeof tag !== "string") return;
+  if (!state.tagAcquiredAge || typeof state.tagAcquiredAge !== "object" || Array.isArray(state.tagAcquiredAge)) {
+    state.tagAcquiredAge = {};
+  }
+  if (state.tagAcquiredAge[tag] === undefined) {
+    state.tagAcquiredAge[tag] = Number.isFinite(state.age) ? state.age : 0;
+  }
+  if (isMajorMemoryTag(tag)) {
+    const rc = ensureRecentContext(state);
+    rc.lastMajorTag = tag;
+    rc.lastMajorYear = Number.isFinite(state.year) ? state.year : 0;
+  }
+}
+
+export function summarizeChoiceLabel(label) {
+  if (typeof label !== "string") return "";
+  let clean = label.trim();
+  // 선두 [의지 판정], [근접전 · 난제] 등 판정 브래킷 제거 (전체가 괄호로만 이루어진 경우는 보존)
+  const stripped = clean.replace(/^(?:\[[^\]]+\]\s*)+/, "").trim();
+  if (stripped.length >= 4) clean = stripped;
+  // 말미 보정·부연 괄호가 길어지면 압축
+  if (clean.length > 42) {
+    const noTailParen = clean.replace(/\s*\([^)]{8,}\)\s*$/, "").trim();
+    if (noTailParen.length >= 6) clean = noTailParen;
+  }
+  clean = clean.replace(/\s+/g, " ").trim();
+  if (clean.length > 42) {
+    clean = `${clean.slice(0, 40).trim()}...`;
+  }
+  return clean;
+}
+
+const INJURY_RECOVERY_RE = /상처|부상|고통|통증|회복|치료|병상|후유증|붕대|의무|의체|흉터|진통/;
+
+export function computeChronicleWeight(ch, state, alignInfo, curCareerTree = null) {
+  let w = ch.priority === 3 ? 9 : ch.priority === 2 ? 3 : 1.2;
+  const req = ch.req || null;
+
+  if (req && req.anyWorlds && req.anyWorlds.includes(state.worldId)) w *= 1.35;
+  if (req && req.anyChapters && state.chapterId && req.anyChapters.includes(state.chapterId)) w *= 1.5;
+  if (req && (req.minYear !== undefined || req.maxYear !== undefined)) w *= 1.35;
+
+  if (ch.alignBias && alignInfo && alignInfo.dominant !== "neutral") {
+    if (ch.alignBias === alignInfo.dominant) w *= 2.0;
+    else w *= 0.45;
+  }
+
+  // 생애 누적 반복 감쇠 (Soft Decay — 장수 생애 포함 반복률 20% 이하 억제)
+  const seenN = (state.chronicleCounts && state.chronicleCounts[ch.id]) || 0;
+  if (seenN === 1) w *= 0.04;
+  else if (seenN === 2) w *= 0.008;
+  else if (seenN >= 3) w *= 0.002;
+
+  // 단기 서사 기억 (Momentum)
+  const rc = state.recentContext || {};
+  const year = Number.isFinite(state.year) ? state.year : 0;
+
+  if (year - (rc.careerChangedAtYear ?? -999) <= 3 && req) {
+    const matchesCareer =
+      (Array.isArray(req.anyCareers) && req.anyCareers.includes(state.careerId)) ||
+      (Array.isArray(req.anyPastCareers) && req.anyPastCareers.includes(state.careerId));
+    if (matchesCareer) {
+      w *= 10.5;
+    } else if (curCareerTree && Array.isArray(req.anyTrees) && req.anyTrees.includes(curCareerTree)) {
+      w *= 5.5;
+    }
+  }
+
+  if (year - (rc.movedWorldAtYear ?? -999) <= 2 && req) {
+    if (Array.isArray(req.anyWorlds) && req.anyWorlds.includes(state.worldId)) {
+      w *= 2.5;
+    }
+  }
+
+  if (rc.lastMajorTag && year - (rc.lastMajorYear ?? -999) <= 3 && req) {
+    const matchesTag =
+      (Array.isArray(req.allTags) && req.allTags.includes(rc.lastMajorTag)) ||
+      (Array.isArray(req.anyTags) && req.anyTags.includes(rc.lastMajorTag));
+    if (matchesTag) {
+      w *= 3.0;
+    }
+  }
+
+  // 중상 상태(wounds <= 35) 시 상처·회복 관련 연대기 우대
+  if ((state.wounds ?? 100) <= 35) {
+    const woundSpecific =
+      (req && req.maxWounds !== undefined) ||
+      (typeof ch.text === "string" && INJURY_RECOVERY_RE.test(ch.text)) ||
+      (typeof ch.badge === "string" && INJURY_RECOVERY_RE.test(ch.badge));
+    if (woundSpecific) w *= 1.8;
+  }
+
+  return w;
+}
+
+// 네임드 인물 조우 가중치 체감 곡선 ("1 / 1,000조" 경외감 보존)
+export function computeNamedEncounterMultiplier(metCount) {
+  const n = Number(metCount) || 0;
+  if (n <= 0) return 2.5;
+  if (n <= 3) return 1.5;
+  if (n <= 6) return 0.8;
+  return 0.35;
+}
+
+function hasBondTagInReq(req) {
+  if (!req || typeof req !== "object") return false;
+  if (Array.isArray(req.allTags) && req.allTags.some((t) => typeof t === "string" && t.startsWith("bond_"))) {
+    return true;
+  }
+  if (Array.isArray(req.anyTags) && req.anyTags.some((t) => typeof t === "string" && t.startsWith("bond_"))) {
+    return true;
+  }
+  if (Array.isArray(req.or)) {
+    for (let i = 0; i < req.or.length; i++) {
+      if (hasBondTagInReq(req.or[i])) return true;
+    }
+  }
+  return false;
+}
+
+export function isBondFollowUpEvent(ev) {
+  return Boolean(ev && ev.req && hasBondTagInReq(ev.req));
+}
+
+const POLITICAL_OFFICE_TAGS = new Set([
+  "high_lord_terra",
+  "warmaster",
+  "sector_lord",
+  "planetary_governor",
+  "cardinal",
+  "departmento_head",
+  "inquisitor",
+  "lord_inquisitor",
+  "rt_lord_captain",
+  "nav_novator",
+  "knight_high_king"
+]);
+
+// 환경 위험 연령·신체·영역·공간·계층 정밀 변주 테이블
+export function pickEnvHazardText(state, world, stratOrHabitat, socialTierOrRand, maybeRandInt) {
+  const isStratObj = stratOrHabitat && typeof stratOrHabitat === "object";
+  const habitat = isStratObj ? stratOrHabitat.habitat : stratOrHabitat;
+  const originClass = isStratObj ? stratOrHabitat.originClass : null;
+  const bodyClass = isStratObj ? stratOrHabitat.bodyClass : null;
+  const lifeRealm = isStratObj ? stratOrHabitat.lifeRealm : null;
+  const randInt = isStratObj ? socialTierOrRand : maybeRandInt;
+
+  const age = state.age || 0;
+  const tags = Array.isArray(state.tags) ? state.tags : [];
+  const worldTags = Array.isArray(world && world.tags) ? world.tags : [];
+  const pick = (arr) => arr[randInt(0, arr.length - 1)];
+
+  // 1) 악마·드레드노트·초인·배교 영역 최우선 분기 (정치 독살·유년 노역 오발동 원천 차단)
+  if (bodyClass === "daemonic" || tags.includes("daemon_prince")) {
+    return pick([
+      `${world.name} 전선에서 워프 균열이 흔들리며 물질 우주 현현이 잠시 불안정해져 깊은 반동을 입었다.`,
+      `제국 퇴마 부대의 집중 성광과 대악마 의식 포화에 휘말려 불멸의 육신에 거친 균열이 스쳤다.`
+    ]);
+  }
+  if (bodyClass === "dreadnought" || tags.includes("dreadnought")) {
+    return pick([
+      `고대 드레드노트 석관의 원자로 과부하와 신경 접속 반동으로 아다만티움 장갑 내부가 심하게 흔들렸다.`,
+      `${world.name} 전장에서 적 대전차 중화기의 직격탄을 견뎌 냈으나 석관 생명 유지 계통에 손상이 누적되었다.`
+    ]);
+  }
+  if (bodyClass === "transhuman" || tags.includes("astartes") || tags.includes("custodes") || tags.includes("grey_knight")) {
+    if (age < 14) {
+      return pick([
+        `초인 수련 구획의 실탄 강습 훈련과 극한 생존 시련 도중 중상을 입고 의무동으로 옮겨졌다.`,
+        `신체 개조 적응기와 혹독한 실전 야외 시험을 버텨 내며 뼈와 장기에 거친 충격을 입었다.`
+      ]);
+    }
+    return pick([
+      `${world.name} 작전 구역의 기습 매복과 중화기 포화를 정면 돌파하는 과정에서 깊은 전상을 입었다.`,
+      `장기 고강도 강하 작전과 적 정예 부대와의 백병전 끝에 초인의 육신에도 적지 않은 손상이 쌓였다.`
+    ]);
+  }
+  if (lifeRealm === "heretic") {
+    return pick([
+      `${world.name} 외곽에서 이단심문소 추격대의 기습과 워밴드 내부의 배신에 휘말려 깊은 상처를 입었다.`,
+      `불안정한 워프 의식의 역류와 암흑 파벌 간 유혈 다툼 끝에 심신이 크게 상했다.`
+    ]);
+  }
+
+  // 2) 유아기 (0~5세)
+  if (age < 6) {
+    if (world.id === "krieg") {
+      return "크리그 지하 비타-움 보육 구획의 여과기 이상과 혹독한 적성 검사 속에 어린 몸이 크게 쇠약해졌다.";
+    }
+    if (habitat === "void" || world.id === "voidborn") {
+      return "함선 거주 구획의 대기 순환 장애와 차가운 결로 속에 어린 몸에 지독한 열병이 돌았다.";
+    }
+    if (worldTags.includes("feral")) {
+      return `${world.name}의 매서운 계절 한파와 거친 야생 열병이 부족 천막을 덮쳐 어린 몸이 심하게 앓았다.`;
+    }
+    if (worldTags.includes("paradise") || originClass === "noble" || originClass === "high_noble") {
+      return `${world.name}에 돌연 번진 계절성 열병이 영아실까지 스며들어 한동안 심하게 앓았다.`;
+    }
+    return pick([
+      `어린 나이에 ${world.name}의 거친 기후와 유행성 열병을 겪으며 심하게 앓았다.`,
+      `${world.name}의 혹독한 계절 변화와 열악한 보급 여파로 유아기 발열과 탈수에 시달렸다.`
+    ]);
+  }
+
+  // 3) 아동기 (6~13세)
+  if (age < 14) {
+    if (world.id === "krieg") {
+      return "크리그 지하 훈련장의 방독면 실전 점검과 강행군 도중 독가스 누출에 휘말려 부상을 입었다.";
+    }
+    if (habitat === "void" || world.id === "voidborn") {
+      return "함선 하층 통로의 급격한 중력 변동과 증기관 파열 사고에 휘말려 다쳤다.";
+    }
+    if (worldTags.includes("feral")) {
+      return `${world.name}의 험준한 숲과 바위 지대를 오가다 야생 짐승의 습격과 낙상 사고로 상처를 입었다.`;
+    }
+    if (worldTags.includes("paradise") || originClass === "noble" || originClass === "high_noble") {
+      return `${world.name}의 가문 승마·검술 기초 수업과 계절 열병이 겹치며 한동안 병상에서 앓았다.`;
+    }
+    return pick([
+      `${world.name}의 험한 구역과 작업장을 오가던 중 낙하물 사고와 급성 열병으로 상처를 입었다.`,
+      `${world.name}의 혹독한 기후와 거친 수습 일정 끝에 급성 열병과 타박상을 얻었다.`
+    ]);
+  }
+
+  // 4) 공허 함선
+  if (habitat === "void" || world.id === "voidborn") {
+    return pick([
+      "함선 구획의 미세 감압과 원자로 방사선 누출 사고에 노출되어 깊은 내상을 입었다.",
+      "워프 항해 여진으로 흔들린 강철 격벽과 증기 배관 파열 속에 중상을 입었다."
+    ]);
+  }
+
+  // 5) 필멸·의체 충성파 고위 정치/통치 직책자 한정
+  const hasPoliticalOffice = tags.some((t) => POLITICAL_OFFICE_TAGS.has(t));
+  if (hasPoliticalOffice) {
+    return pick([
+      `${world.name} 정계의 끝없는 격무와 정적이 사주한 독극물 암살 기도 여파로 심신이 크게 상했다.`,
+      `과도한 통치 격무와 의전 이동 중 벌어진 기습 후유증으로 깊은 손상을 입었다.`
+    ]);
+  }
+
+  if (world.id === "krieg") {
+    return "크리그 지표의 방사능 재와 참호 독가스 누출 속에 폐부와 육신이 크게 손상되었다.";
+  }
+
+  if (worldTags.includes("paradise")) {
+    return pick([
+      `${world.name}의 화려한 이면에 숨겨진 음모와 돌발 열병에 휘말려 한동안 심하게 앓았다.`,
+      `${world.name} 직무 중 불의의 사고와 과로가 겹치며 깊은 부상을 입었다.`
+    ]);
+  }
+
+  return pick([
+    `${world.name}의 가혹한 환경과 직무 중 불의의 사고로 깊은 부상을 입거나 심한 질환을 앓았다.`,
+    `${world.name}의 혹독한 풍토와 누적된 과로 끝에 심한 질환을 앓았다.`
+  ]);
+}
+
+// 분기 사건 도중 생명력 0 도달 시 세력·연령·직군 정합 사인 생성
+export function buildDynamicWoundsDeathCause(state, world, eventContext, factionKey, careerTree) {
+  const title = eventContext && eventContext.eventTitle ? eventContext.eventTitle : "";
+  if (factionKey === "daemon_prince") {
+    return title
+      ? `${world.name}에서 '${title}' 도중 물질 우주의 현현이 무너져 워프 심연으로 추방됨`
+      : `${world.name}에서 물질 우주의 현현이 무너져 워프 심연으로 추방됨`;
+  }
+  if (factionKey === "chaos_heretic") {
+    return title
+      ? `${world.name}에서 '${title}' 도중 치명상을 입고 어둠 속으로 스러짐`
+      : `${world.name}에서 치명적인 부상을 견디지 못하고 어둠 속으로 스러짐`;
+  }
+  if ((state.age || 0) < 14 || careerTree === "civil") {
+    return title
+      ? `${world.name}에서 '${title}' 도중 치명상을 입고 숨을 거둠`
+      : `${world.name}에서 치명적인 부상과 쇠약을 견디지 못하고 숨을 거둠`;
+  }
+  return title
+    ? `${world.name}에서 '${title}' 도중 치명상을 입고 순직`
+    : `${world.name}에서 치명적인 부상과 가혹한 시련 끝에 순직`;
+}
+
+// 분기 진행 중 생명력 0 도달 시 노환(45세+) vs 가혹 환경 쇠약(<45세) 정합 사인 생성
+export function buildQuarterlyWoundsDeathCause(state, world, lifeExpNow, factionKey) {
+  const age = state.age || 0;
+  const hitAgingBand = age >= lifeExpNow * 0.78 || state.lastVitalCause === "aging";
+  if (hitAgingBand) {
+    if (factionKey === "daemon_prince") {
+      return `향년 ${age}세, ${world.name}에서 물질 우주의 현현이 무너지며 워프 심연으로 추방됨`;
+    }
+    const isOldAge = age >= 45;
+    if (factionKey === "chaos_heretic") {
+      return isOldAge
+        ? `향년 ${age}세, ${world.name}에서 노환과 누적된 전상 끝에 워프의 어둠 속으로 스러짐`
+        : `향년 ${age}세, ${world.name}의 가혹한 환경과 누적된 전상 끝에 워프의 어둠 속으로 스러짐`;
+    }
+    if (factionKey === "mechanicus") {
+      return isOldAge
+        ? `향년 ${age}세, ${world.name}에서 오랜 봉사를 마치고 옴니시아의 품으로 영면`
+        : `향년 ${age}세, ${world.name}에서 누적된 과부하와 손상 끝에 옴니시아의 품으로 영면`;
+    }
+    return isOldAge
+      ? `향년 ${age}세, ${world.name}에서 노환과 오랜 상처 끝에 황제의 품으로 영면`
+      : `향년 ${age}세, ${world.name}의 혹독한 환경으로 누적된 쇠약과 상처 끝에 황제의 품으로 영면`;
+  }
+  if (state.lastVitalCause === "forbidden") {
+    return `${world.name}에서 금단의 지식을 탐닉하다 심신이 쇠약해져 생을 마감`;
+  }
+  return `${world.name}의 가혹한 환경과 과로·부상을 이기지 못하고 생을 마감`;
+}
+
+const APEX_IMPORTANCE_TAGS = new Set([
+  "high_lord_terra",
+  "warmaster",
+  "living_saint",
+  "daemon_prince",
+  "chapter_master",
+  "captain_general",
+  "gk_supreme_master",
+  "grand_master_assassins",
+  "knight_high_king",
+  "sector_lord",
+  "lord_inquisitor",
+  "rt_lord_captain",
+  "nav_novator",
+  "dreadnought",
+  "chaos_lord",
+  "living_miracle",
+  "saint_spark",
+  "saint_vessel"
+]);
+
+const HONOR_CAMPAIGN_TAGS = new Set([
+  "hero_of_imperium",
+  "stc_finder",
+  "terminator_honors",
+  "cadia_stands",
+  "tanith_ghost",
+  "tanith_survivor",
+  "baal_survivor",
+  "armageddon_hero",
+  "armageddon_3_vet",
+  "vraks_veteran",
+  "badab_veteran",
+  "indomitus_crusader",
+  "sabbat_veteran",
+  "macharian_veteran",
+  "damocles_veteran",
+  "vigilus_veteran",
+  "tyranic_war_vet",
+  "lions_gate_vet",
+  "rift_survivor",
+  "gothic_war_vet",
+  "kryptman_cordon_vet",
+  "octarius_survivor",
+  "plague_war_vet",
+  "shame_protector",
+  "shame_purger",
+  "macro_exterminatus_scar",
+  "macro_mercy_sanctuary",
+  "crossover_oath",
+  "solemnace_debt",
+  "silver_legacy",
+  "frontier_patron",
+  "disowned_noble",
+  "noble_commission",
+  "shore_leave_void"
+]);
+
+function getTagImportanceRank(tag) {
+  if (APEX_IMPORTANCE_TAGS.has(tag) || ANOMALY_TAG_EFFECTS[tag]) return 1;
+  if (ACQUIRED_TRAIT_EFFECTS[tag]) return 2;
+  if (tag.startsWith("bond_")) return 3;
+  if (
+    HONOR_CAMPAIGN_TAGS.has(tag) ||
+    tag.startsWith("mark_") ||
+    tag.startsWith("align_") ||
+    tag.startsWith("role_") ||
+    tag.startsWith("clade_") ||
+    tag.startsWith("ordo_") ||
+    tag.startsWith("saint_")
+  ) {
+    return 4;
+  }
+  return 5;
+}
+
+// 영혼의 전당 보존용 태그 정렬: met_* 제외 + 중복 제거 + 중요도 순 + 최대 64슬롯
+export function sortTagsByImportance(tags, maxLen = 64) {
+  if (!Array.isArray(tags)) return [];
+  const filtered = [];
+  const seen = new Set();
+  for (let i = 0; i < tags.length; i++) {
+    const t = tags[i];
+    if (typeof t !== "string" || !t || t.startsWith("met_") || seen.has(t)) continue;
+    seen.add(t);
+    filtered.push({ tag: t, rank: getTagImportanceRank(t), idx: i });
+  }
+  filtered.sort((a, b) => (a.rank !== b.rank ? a.rank - b.rank : a.idx - b.idx));
+  return filtered.slice(0, maxLen).map((x) => x.tag);
+}

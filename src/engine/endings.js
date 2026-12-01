@@ -7,6 +7,7 @@ import {
   josa,
   resolveFactionEndingKey
 } from "./formatters.js";
+import { getAcquiredTraits } from "./statCaps.js";
 
 export function createEndingsModule(deps) {
   const {
@@ -100,7 +101,7 @@ export function createEndingsModule(deps) {
         return {
           ok: true,
           name: "항법사 성소 최후의 성도 봉헌 (생애 마감)",
-          desc: "일생 동안 측량한 워프 항로와 성도를 가문 대서고에 남기고 파테르노바의 품으로 물러난다.",
+          desc: "일생 동안 측량한 워프 항로와 성도를 가문 대서고에 남기고 가문 성소의 깊은 침묵 속으로 물러난다.",
           btnLabel: "최후의 결단 열기"
         };
       case "mechanicus":
@@ -196,13 +197,17 @@ export function createEndingsModule(deps) {
         retireText = "차가운 정지장 뚜껑이 닫히며 어떤 공식 기록에도 남지 않은 위대한 암살자의 연대기가 완결되었다.";
         retireCause = `향년 ${state.age}세, 오피시오 아사시노룸 비밀 신전의 영구 정지장 관에 안치되어 생애 마감`;
         break;
-      case "navis_navigator":
+      case "navis_navigator": {
+        const inNihilus = (state.tags || []).includes("imperial_nihilus");
         title = "생애의 갈무리 — 최후의 워프 성도 봉헌";
-        text = `${state.age}세의 세월 동안 아스트로노미칸의 빛을 따라 은하를 가로질러 온 [${titleStr}]의 제3의 눈이 깊은 평온을 맞았다. 가문 대서고에 모든 항로 성도를 봉헌하고 항법사 궁정에서 조용히 눈을 감을 수 있다.`;
+        text = inNihilus
+          ? `${state.age}세의 세월 동안 아스트로노미칸의 빛조차 닿지 않는 임페리움 니힐루스의 칠흑 같은 워프를 제3의 눈으로 헤쳐 온 [${titleStr}] 앞에 깊은 고요가 찾아왔다. 가문 대서고에 암흑 항로 성도를 봉헌하고 가문 성소의 깊은 침묵 속으로 물러날 수 있다.`
+          : `${state.age}세의 세월 동안 아스트로노미칸의 빛을 따라 은하를 가로질러 온 [${titleStr}]의 제3의 눈이 깊은 평온을 맞았다. 가문 대서고에 모든 항로 성도를 봉헌하고 항법사 궁정에서 조용히 눈을 감을 수 있다.`;
         retireLabel = "가문 대서고에 워프 성도를 봉헌하고 명예롭게 은퇴한다 (영혼의 전당 등재)";
         retireText = "그대가 남긴 황금 항로도는 수백 년 동안 제국 함대와 상선들을 워프의 폭풍에서 지켜 냈다.";
-        retireCause = `향년 ${state.age}세, 나비스 노빌리테 대서고에 최후의 성도를 봉헌하고 파테르노바의 품으로 영면`;
+        retireCause = `향년 ${state.age}세, 나비스 노빌리테 대서고에 최후의 성도를 봉헌하고 가문 성소에서 황제의 품으로 영면`;
         break;
+      }
       case "mechanicus":
         title = "생애의 갈무리 — 대서고 데이터 합일 의식";
         text = `${state.age}세 동안 축적한 연산 기록과 지식의 총합이 임계점에 도달했다. 육신의 껍질을 내려놓고 화성 대서고의 신성한 코지테이터와 영구히 합일해 옴니시아의 기록으로 남을 수 있다.`;
@@ -242,6 +247,100 @@ export function createEndingsModule(deps) {
     };
   }
 
+  function createCorruptionBrinkEvent(state) {
+    const isGrimdark = state && state.difficulty === "grimdark";
+    const diff = isGrimdark ? -30 : -20;
+    const recoverDrop = isGrimdark ? -8 : -12;
+    const targetCorrLabel = isGrimdark ? 92 : 88;
+    const faithGain = isGrimdark ? 3 : 4;
+    const world = getWorld(state.worldId);
+    return {
+      id: "dyn_corruption_brink",
+      isTimeline: false,
+      isCrisisBrink: true,
+      category: "임계 저항",
+      reqLabel: "워프 오염 임계 · 생애 1회 최후 저항",
+      title: "심연의 문턱 — 육신 붕괴 직전의 최후 저항",
+      text: `혈관마다 워프의 탁류가 끓어오르며 뼈와 정신의 경계가 뒤틀리기 시작했다. 지금 이 찰나에 이성의 마지막 빗장을 걸지 못하면 ${world.name} 한복판에서 이름 없는 카오스 스폰으로 붕괴하고 만다.`,
+      choices: [
+        {
+          label: `[의지 판정] 영혼의 마지막 방벽을 세워 워프의 침식을 억지로 밀어낸다 (성공 시 오염 ${targetCorrLabel} 복귀)`,
+          check: { stat: "WP", diff },
+          success: {
+            text: "피를 토하며 마지막 이성의 쐐기를 박아 넣었다. 살갗을 뚫고 나오려던 변이의 기운이 간신히 가라앉으며 한 번의 유예를 얻어 냈다.",
+            corruption: recoverDrop,
+            faith: faithGain,
+            stats: { WP: 2 }
+          },
+          fail: {
+            text: "필사적으로 버텼으나 억제되지 않은 워프의 탁류가 끝내 혈관을 찢고 육신을 뒤틀었다.",
+            instantDeath: `${world.name}에서 워프 오염 임계를 견디지 못하고 카오스 스폰으로 변이 후 정화됨`
+          }
+        },
+        {
+          label: "더 이상의 저항을 멈추고 심연의 속삭임에 육신을 내맡긴다",
+          effect: {
+            text: "모든 경계와 맹세가 한순간에 무너져 내렸다. 어둠의 합창 속에 인간의 형상이 산산이 해체되었다.",
+            instantDeath: `${world.name}에서 스스로 심연에 굴복해 워프의 변이체로 무너져 정화됨`
+          }
+        }
+      ],
+      source: "Dark Heresy / Black Crusade — Corruption Threshold Lore"
+    };
+  }
+
+  function createTwilightBedsideEvent(state) {
+    const isGrimdark = state && state.difficulty === "grimdark";
+    const rallyHeal = isGrimdark ? 8 : 12;
+    const career = getCareer(state.careerId);
+    const titleStr = getCareerDisplayTitle(state, career);
+    const world = getWorld(state.worldId);
+    const factionKey = resolveFactionEndingKey(state, career);
+
+    let restCause;
+    let restText;
+    let restLabel = "지금 평온히 눈을 감고 마지막 유언을 남긴다 (명예 영면)";
+    if (factionKey === "mechanicus") {
+      restCause = `향년 ${state.age}세, ${world.name}에서 긴 연산과 봉사를 마치고 옴니시아의 품으로 평온히 영면`;
+      restText = `낡은 의체의 동력음이 잦아드는 가운데 [${titleStr}]${josa(titleStr, "은/는")} 마지막 데이터 인장을 봉인하고 옴니시아의 침묵 속으로 고요히 눈을 감았다.`;
+    } else if (factionKey === "chaos_heretic") {
+      restCause = `향년 ${state.age}세, ${world.name}에서 누적된 세월과 상처 끝에 어둠 속으로 스러짐`;
+      restText = `수십 년의 피와 배교를 버텨 온 [${titleStr}]${josa(titleStr, "은/는")} 끝내 무거운 무구를 내려놓고 차가운 어둠 속으로 마지막 숨결을 토했다.`;
+      restLabel = "더 이상의 저항을 멈추고 어둠 속에서 최후의 숨을 거둔다 (어둠 속 종말)";
+    } else {
+      restCause = `향년 ${state.age}세, ${world.name}에서 오랜 세월의 소임을 마치고 황제의 품으로 평온히 영면`;
+      restText = `촛불이 일렁이는 침상 위에서 [${titleStr}]${josa(titleStr, "은/는")} 지나온 세월과 남길 유언을 조용히 정리한 뒤 평온히 눈을 감았다.`;
+    }
+
+    return {
+      id: "dyn_twilight_bedside",
+      isTimeline: false,
+      isHonorableEnding: true,
+      category: "황혼의 병상",
+      reqLabel: `${state.age}세 · 임종 전조`,
+      title: "황혼의 병상 — 마지막 숨결의 정리",
+      text: `기대수명의 황혼기에 들어선 노구로 ${world.name}의 풍파를 버텨 왔으나, 오늘따라 숨결이 유난히 얕고 낡은 상처마다 깊은 냉기가 번진다. 지금 이 자리에서 마지막 숨결을 갈무리할 것인지, 아니면 남은 기력을 짜내 현역의 자리를 지킬 것인지 결단할 순간이다.`,
+      choices: [
+        {
+          label: restLabel,
+          effect: {
+            text: restText,
+            instantDeath: restCause
+          }
+        },
+        {
+          label: `마지막 기력을 짜내 현역의 자리를 끝까지 지킨다 (생명력 +${rallyHeal} · 의지 +3)`,
+          effect: {
+            text: "떨리는 손으로 침상 난간을 짚고 다시 일어섰다. 아직은 쓰러질 수 없다는 집념이 식어 가던 혈맥에 마지막 불씨를 지폈다.",
+            wounds: rallyHeal,
+            stats: { WP: 3 }
+          }
+        }
+      ],
+      source: "Imperialis Vita Chronicle — Mortal Twilight & Final Testament"
+    };
+  }
+
   function buildStatusSummary(state) {
     if (!state) return "진행 중인 생애가 없다.";
     const world = getWorld(state.worldId);
@@ -278,123 +377,314 @@ export function createEndingsModule(deps) {
     return parts.join(" ");
   }
 
+  function pickMostMemorableCharacter(state, career, epilogueMet) {
+    if (!Array.isArray(epilogueMet) || epilogueMet.length === 0) return null;
+    const metSet = new Set(epilogueMet);
+    const tree = (career && career.tree) || "";
+    const chapId = state.chapterId || "";
+
+    // 직군·세력·챕터 친화도 최우선 매칭 (프라이마크 무조건 고정 편중 해소)
+    const affinityOrder = [];
+    if (tree === "inquisition") affinityOrder.push("eisenhorn", "amberley_vail", "kryptman");
+    else if (tree === "militarum" || tree === "commissariat") affinityOrder.push("yarrick", "gaunt", "creed", "cain", "macharius", "marbo");
+    else if (tree === "navy") affinityOrder.push("ravensburg", "macharius");
+    else if (tree === "mechanicus") affinityOrder.push("cawl", "trazyn");
+    else if (tree === "custodes") affinityOrder.push("valoris", "guilliman");
+    else if (tree === "grey_knights") affinityOrder.push("kaldor_draigo", "grimnar");
+    else if (tree === "sororitas" || tree === "ecclesiarchy" || tree === "living_saint") affinityOrder.push("celestine", "morvenn_vahl", "grimaldus");
+    else if (tree === "imperial_knight") affinityOrder.push("canis_rex");
+    else if (tree === "chaos") affinityOrder.push("abaddon", "mortarion", "trazyn");
+    else if (tree === "astartes") {
+      if (chapId === "blood_angels") affinityOrder.push("dante");
+      else if (chapId === "space_wolves") affinityOrder.push("grimnar");
+      else if (chapId === "black_templars") affinityOrder.push("grimaldus");
+      else if (chapId === "dark_angels") affinityOrder.push("lion", "azrael");
+      else if (chapId === "ultramarines") affinityOrder.push("calgar", "guilliman");
+      else if (chapId === "salamanders") affinityOrder.push("tushan");
+      affinityOrder.push("dante", "grimnar", "grimaldus", "calgar", "azrael", "tushan", "lion", "guilliman");
+    }
+
+    for (let i = 0; i < affinityOrder.length; i++) {
+      if (metSet.has(affinityOrder[i])) return affinityOrder[i];
+    }
+
+    // 세력 친화 매칭이 없으면 희귀도·극적 순위로 선별
+    const rareOrder = [
+      "trazyn", "kaldor_draigo", "canis_rex", "eisenhorn", "celestine", "morvenn_vahl",
+      "valoris", "cawl", "abaddon", "mortarion", "ghazghkull", "kryptman",
+      "yarrick", "gaunt", "creed", "cain", "amberley_vail", "grimaldus",
+      "macharius", "ravensburg", "dante", "grimnar", "calgar", "azrael",
+      "tushan", "marbo", "lion", "guilliman"
+    ];
+    for (let i = 0; i < rareOrder.length; i++) {
+      if (metSet.has(rareOrder[i])) return rareOrder[i];
+    }
+    return epilogueMet[0];
+  }
+
+  function buildNamedEpilogueLine(charId, isSecretGuardian = false) {
+    if (!charId) return "";
+    if (charId === "guilliman" || charId === "lion") {
+      return isSecretGuardian
+        ? "살아 돌아온 프라이마크와 마주했던 기밀 작전의 증언이 황궁 극비 서고에 익명으로 봉인되었다."
+        : "살아 돌아온 프라이마크를 직접 친견했던 목격자의 기록으로 성역 서고에 별도 주석이 달렸다.";
+    }
+    if (charId === "trazyn") {
+      return "솔렘나스 무한 박물관의 정지장 전시 목록 한 줄에 그대의 흔적이 남았다는 소문이 은하 외곽을 떠돌았다.";
+    }
+    if (charId === "kaldor_draigo") {
+      return "공식 역사서에서는 지워졌으나, 타이탄 극비 서고에 은빛 방랑자와 마주한 증언이 봉인되었다.";
+    }
+    if (charId === "kryptman") {
+      return "공식 기록에서는 지워졌으나, 오르도 제노스 극비 서고에 방화선의 진실을 증언한 조서가 봉인되었다.";
+    }
+    if (charId === "eisenhorn") {
+      return "이단심문소 비밀 문서고의 오랜 각주 속에 그레고르 아이젠혼과 교차했던 그대의 이름이 남았다.";
+    }
+    if (charId === "cain" || charId === "amberley_vail") {
+      return "후일 이단심문소 기록보관소의 비밀 회고록 각주에 그대의 활약상이 뜻밖의 유머와 함께 수록되었다.";
+    }
+    if (charId === "abaddon" || charId === "ghazghkull" || charId === "mortarion") {
+      return "은하 최악의 대적자를 마주하고도 끝내 버텨 냈던 생존자의 증언은 후대 전술 교범의 사료로 남았다.";
+    }
+    if (charId === "celestine") {
+      return isSecretGuardian
+        ? "살아 있는 성녀 셀레스틴과 같은 전선에 섰던 목격 기록이 비밀 서고의 익명 전승으로 봉인되었다."
+        : "살아 있는 성녀 셀레스틴의 황금 성광 곁에 섰던 참전 이력이 대성당 추모록의 높은 줄에 새겨졌다.";
+    }
+    if (charId === "morvenn_vahl") {
+      return isSecretGuardian
+        ? "아베스 상크토룸 모르벤 발의 전열을 엄호했던 기밀 공훈이 황궁 비밀 문서고에 익명으로 남았다."
+        : "아베스 상크토룸 모르벤 발과 함께 성전을 치른 참전 이력이 대성당 추모록의 높은 줄에 새겨졌다.";
+    }
+    if (charId === "cawl" || charId === "valoris") {
+      const ch = getCharacter(charId);
+      const cName = ch ? ch.name : "황궁의 거인";
+      return isSecretGuardian
+        ? `${cName}의 그림자 곁에서 제국의 운명이 움직이는 순간을 지켜본 기밀 증언이 비밀 서고에 익명으로 봉인되었다.`
+        : `${cName}의 그림자 곁에서 제국의 운명이 움직이는 순간을 목격한 희귀한 증인으로 이름이 병기되었다.`;
+    }
+    if (["gaunt", "yarrick", "creed", "grimaldus", "macharius", "ravensburg", "canis_rex", "dante", "grimnar", "calgar", "azrael", "tushan", "marbo"].includes(charId)) {
+      const ch = getCharacter(charId);
+      const cName = ch ? ch.name : "전장의 전설";
+      return isSecretGuardian
+        ? `${cName}${josa(cName, "와/과")} 같은 전선에서 어둠을 막아 섰던 작전 기록이 극비 기록보관소의 익명 전승으로 남았다.`
+        : `${cName}${josa(cName, "와/과")} 같은 전선에서 어깨를 나란히 했던 이력이 추모비의 가장 높은 줄에 새겨졌다.`;
+    }
+    const ch = getCharacter(charId);
+    if (!ch) return "";
+    return isSecretGuardian
+      ? `생전에 ${ch.name}의 그림자를 직접 스쳐 지나갔던 기밀 증언이 비밀 서고의 익명 각주에 남았다.`
+      : `생전에 ${ch.name}의 그림자를 직접 스쳐 지나갔던 희귀한 증인으로서 이름이 기록 끝에 병기되었다.`;
+  }
+
+  function buildBondEpilogueLine(state, tags, mode) {
+    const hasAnyBond = tags.some((t) => typeof t === "string" && t.startsWith("bond_"));
+    if (!hasAnyBond) return "";
+
+    if (mode === "spawn") {
+      return "과거 맺었던 인연들마저 이단심문소의 기억 소거 속에 흔적 없이 지워졌다.";
+    }
+    if (mode === "heretic") {
+      if (tags.includes("bond_heretic_pact")) {
+        return "피의 혈맹을 나누었던 배교 동료들만이 약탈선의 술잔을 기울이며 그대의 악명을 되뇌었다.";
+      }
+      return "남겨진 인연들 또한 그대의 배교 기록 앞에서 침묵하거나 뿔뿔이 흩어졌다.";
+    }
+
+    const isLongLived = (state.age || 0) >= 110;
+
+    // 1) 가족·후계자
+    if (tags.includes("bond_heir") && tags.includes("bond_family")) {
+      return isLongLived
+        ? "그대의 피와 가르침을 이어받은 후손들이 가문 예배당의 촛불 아래 낡은 유품을 기렸다."
+        : "장성한 자녀와 배우자가 그대의 낡은 유품을 품에 안고 제국의 다음 세대를 이어 나갔다.";
+    }
+    if (tags.includes("bond_heir")) {
+      return "그대의 피와 가르침을 물려받은 자녀가 성당의 촛불 아래 그대의 이름을 조용히 기렸다.";
+    }
+    if (tags.includes("bond_family")) {
+      return isLongLived
+        ? "오래전 먼저 떠난 배우자의 낡은 반지를 마지막 순간까지 품에 지닌 채 생애를 마쳤다."
+        : "홀로 남은 배우자가 등불 아래 그대의 인식표와 반지를 고이 간직하며 긴 밤을 버텼다.";
+    }
+
+    // 2) 지켜 낸 전우애 · 초인 배틀 브라더 · 동료
+    if (tags.includes("bond_battle_brother")) {
+      return "생을 함께한 배틀 브라더가 챕터 추모 석벽 앞에 무릎을 꿇고 침묵의 경례를 올렸다.";
+    }
+    if (tags.includes("bond_oath_fulfilled")) {
+      return "죽음의 문턱에서도 서로를 버리지 않았던 전우애의 맹세는 끝내 부서지지 않은 명예로 남았다.";
+    }
+    if (tags.includes("bond_ordo_partner")) {
+      return isLongLived
+        ? "함께 이단의 그림자를 쫓던 옛 동료들의 낡은 암호 수첩이 그대의 유품 곁에 고이 남았다."
+        : "그림자 속에서 등을 맡겼던 심문·성직 동료가 비밀 보고서 여백에 짧은 애도를 남겼다.";
+    }
+    if (tags.includes("bond_void_companion")) {
+      return isLongLived
+        ? "수많은 워프 항해를 함께 버틴 옛 승무원 동료들의 유품이 선실 벽면에 조용히 남았다."
+        : "함선과 공방을 함께 지켰던 동반자가 원자로 불빛 아래 그대의 몫까지 잔을 기울였다.";
+    }
+    if (tags.includes("bond_comrade") || tags.includes("bond_guard_comrade")) {
+      return isLongLived
+        ? "오래전 먼저 떠난 옛 전우들의 낡은 인식표와 기억이 그대의 마지막 길을 배웅했다."
+        : "포화를 함께 견뎠던 전우가 빈 술잔 하나를 채워 두고 그대의 몫까지 살아남으리라 맹세했다.";
+    }
+    if (tags.includes("bond_fallen_comrade")) {
+      return "평생 품고 다녔던 전사한 전우의 유품이 마침내 그대의 곁에 함께 안장되었다.";
+    }
+    if (tags.includes("bond_mentor_legacy")) {
+      return "먼저 떠난 스승의 유훈을 끝까지 저버리지 않고 완수한 제자의 삶으로 기억되었다.";
+    }
+    if (tags.includes("bond_mentor")) {
+      return isLongLived
+        ? "젊은 날 스승이 남겼던 낡은 가르침이 긴 생애의 마지막 줄까지 등불이 되었다."
+        : "옛 스승의 낡은 수첩 여백에 그대의 마지막 발자취가 경건한 추모 문장으로 남았다.";
+    }
+    if (tags.includes("bond_rival_resolved")) {
+      return "숙명의 정적과 끝내 결판을 지었던 오랜 악연의 기록이 연대기의 한 장을 닫았다.";
+    }
+    if (tags.includes("bond_rival")) {
+      return isLongLived
+        ? "한 시대를 겨루었던 옛 정적과의 치열한 승부가 낡은 기록 속에 전설처럼 남았다."
+        : "평생을 겨루었던 숙명의 정적만이 그대의 부고 앞에서 말없이 모자를 벗고 잔을 기울였다.";
+    }
+    if (tags.includes("bond_childhood_friend")) {
+      return isLongLived
+        ? "까마득한 유년기 소꿉친구와 나누었던 오래된 기억이 생애의 끝자락에 잔잔히 떠올랐다."
+        : "어린 날의 기억을 나누던 옛 소꿉친구가 먼 소식을 듣고 성당에 작은 촛불을 밝혔다.";
+    }
+    return "";
+  }
+
+  function buildTrajectoryLine(state, career, tags, mode) {
+    const history = Array.isArray(state.careerHistory) ? state.careerHistory : [state.careerId];
+    const homeWorld = getWorld(state.homeWorldId || state.worldId);
+    const curTitle = getCareerShortName(state.careerId);
+
+    if (mode === "spawn" || mode === "heretic") {
+      // 과거 제국 고위직(Tier 4+ 또는 심문관/총독/아스타르테스/성직자)에서의 타락 낙차 회고
+      let peakImperial = null;
+      for (let i = 0; i < history.length; i++) {
+        const c = getCareer(history[i]);
+        if (!c || c.id === "child" || c.tree === "chaos") continue;
+        if (!peakImperial || (c.tier || 0) > (peakImperial.tier || 0)) {
+          peakImperial = c;
+        }
+      }
+      if (peakImperial && (peakImperial.tier >= 3 || peakImperial.isTranshuman)) {
+        const pName = getCareerShortName(peakImperial.id);
+        return `한때 제국의 [${pName}] 자리에까지 올랐던 영광을 등지고 어둠으로 추락한 비극적 낙차였다.`;
+      }
+      return `${homeWorld.name}에서 시작한 삶은 끝내 제국의 서약을 저버리고 심연으로 기울고 말았다.`;
+    }
+
+    if (tags.includes("disowned_noble") && (career.tier || 0) >= 3) {
+      return `귀족 가문과 의절한 뒤 맨손으로 일어서 [${curTitle}]의 자리에 오른 집념의 행적이었다.`;
+    }
+    if ((tags.includes("lowborn") || state.originId === "underhive_scum") && ((career.tier || 0) >= 4 || career.isTranshuman)) {
+      return `${homeWorld.name} 하층의 먼지 속에서 태어나 [${curTitle}]까지 올라선 드문 입지전이었다.`;
+    }
+    if ((tags.includes("noble") || tags.includes("terra_elite")) && ["militarum", "commissariat", "sororitas", "ecclesiarchy"].includes(career.tree)) {
+      return `귀족 가문의 안온함을 넘어 전선과 성소의 [${curTitle}]${josa(curTitle, "으로/로")} 스스로를 증명했다.`;
+    }
+    if (state.homeWorldId === "voidborn" && (state.visitedWorlds || []).length >= 3) {
+      return `함선의 강철 격벽 아래서 태어나 ${(state.visitedWorlds || []).length}개 성계를 누빈 유랑의 항적이었다.`;
+    }
+    if ((state.visitedWorlds || []).length >= 5) {
+      return `${homeWorld.name}${josa(homeWorld.name, "을/를")} 떠나 은하 ${(state.visitedWorlds || []).length}개 행성을 가로지른 파란만장한 여정이었다.`;
+    }
+    return "";
+  }
+
   function buildObituaryEpilogue(state, mode) {
     const tags = state.tags || [];
     const met = state.metCharacters || [];
+    const career = getCareer(state.careerId);
     const alignInfo = getAlignmentInfo(state);
-    const hasAnyBond =
-      tags.includes("bond_heir") ||
-      tags.includes("bond_family") ||
-      tags.includes("bond_comrade") ||
-      tags.includes("bond_mentor") ||
-      tags.includes("bond_rival");
+    const lines = [];
+
+    // 1) 출신 -> 최종 궤적 대비 (최대 1문장)
+    const trajLine = buildTrajectoryLine(state, career, tags, mode);
+    if (trajLine) lines.push(trajLine);
+
+    // 2) 핵심 인연 추모 (구 5종 + 신 8종 + 상태 전이 2종 전원 통합, 최대 1문장)
+    const bondLine = buildBondEpilogueLine(state, tags, mode);
+    if (bondLine) lines.push(bondLine);
+
+    // 3) 도덕 성향 & 신앙/후천 특성 결 (최대 1문장)
+    const acquired = getAcquiredTraits(state);
+    const posTrait = acquired.find((t) => t.kind === "positive") || null;
+    const traitTagPhrase = posTrait ? `[${posTrait.name}]${josa(posTrait.name, "이라/라")} 불렸던 저력과 함께 ` : "";
 
     if (mode === "spawn") {
-      const spawnLines = [];
-      if (hasAnyBond) {
-        spawnLines.push("과거 맺었던 인연들마저 이단심문소의 기억 소거 속에 흔적 없이 지워졌다.");
-      }
       if (alignInfo.dominant === "ruthless") {
-        spawnLines.push("끝없는 탐욕과 무자비한 야망이 부른 참혹한 귀결이었다.");
+        lines.push("끝없는 탐욕과 무자비한 야망이 부른 참혹한 귀결이었다.");
+      } else {
+        lines.push("금단의 유혹 앞에서 끝내 버티지 못한 필멸 영혼의 처절한 종말이었다.");
       }
-      return spawnLines.join(" ");
+      return lines.slice(0, 4).join(" ");
     }
 
     if (mode === "heretic") {
-      const hereticLines = [];
-      if (hasAnyBond) {
-        hereticLines.push("남겨진 인연들 또한 그대의 배교 기록 앞에서 침묵하거나 뿔뿔이 흩어졌다.");
-      }
       if (alignInfo.dominant === "ruthless") {
-        hereticLines.push("권력과 약탈을 위해서라면 무엇이든 팔아넘겼던 냉혹한 삶은 결국 심연의 법칙으로 귀결되었다.");
+        lines.push(`${traitTagPhrase}권력과 약탈을 위해 모든 것을 팔아넘겼던 냉혹한 삶은 심연의 법칙으로 귀결되었다.`);
       } else if (alignInfo.dominant === "humane") {
-        hereticLines.push("제국의 폭정에 맞서 약자를 지키려던 연민마저 암흑의 속삭임에 뒤틀려 반역의 낙인으로 남았다.");
+        lines.push("제국의 폭정에 맞서려던 연민마저 암흑의 속삭임에 뒤틀려 반역의 낙인으로 남았다.");
       } else if (alignInfo.dominant === "dogmatic") {
-        hereticLines.push("끝없는 광신과 규율에 대한 집착이 도리어 오만과 배교의 낭떠러지로 그대를 밀어 넣었다.");
+        lines.push("타협 없는 광신과 오만이 도리어 배교의 낭떠러지로 그대를 밀어 넣었다.");
       }
-      return hereticLines.join(" ");
+      return lines.slice(0, 4).join(" ");
     }
 
-    const lines = [];
-
-    if (tags.includes("bond_heir") && tags.includes("bond_family")) {
-      lines.push("장성한 자녀와 배우자가 그대가 남긴 낡은 유품을 품에 안고 험난한 제국의 다음 세대를 이어 나갔다.");
-    } else if (tags.includes("bond_heir")) {
-      lines.push("그대의 피와 가르침을 물려받은 자녀가 성당의 촛불 아래 그대의 이름을 조용히 기렸다.");
-    } else if (tags.includes("bond_family")) {
-      lines.push("홀로 남은 배우자가 등불 아래 그대의 낡은 인식표와 반지를 고이 간직하며 긴 밤을 버텼다.");
-    } else if (tags.includes("bond_comrade")) {
-      lines.push("포화를 함께 견뎠던 옛 전우가 빈 술잔 하나를 더 채워 두고 그대의 몫까지 살아남으리라 맹세했다.");
-    } else if (tags.includes("bond_mentor")) {
-      lines.push("옛 스승의 낡은 수첩 여백에 그대의 마지막 발자취가 경건한 추모 문장으로 남았다.");
-    } else if (tags.includes("bond_rival")) {
-      lines.push("평생을 겨루었던 숙명의 정적만이 그대의 부고 앞에서 말없이 모자를 벗고 잔을 기울였다.");
-    }
-
-    const isSecretGuardian = tags.includes("grey_knight") || tags.includes("custodes") || tags.includes("sister_of_silence") || tags.includes("assassin");
+    const isSecretGuardian =
+      tags.includes("grey_knight") ||
+      tags.includes("custodes") ||
+      tags.includes("sister_of_silence") ||
+      tags.includes("assassin");
     if (alignInfo.dominant === "humane") {
       if (isSecretGuardian) {
-        lines.push("이름조차 세상에 남길 수 없는 비밀의 사명 속에서도, 필멸의 생명을 아끼던 그대의 조용한 절제는 동료들의 기억 속에 남았다.");
+        lines.push(`${traitTagPhrase}이름조차 남길 수 없는 비밀의 사명 속에서도 필멸의 생명을 아끼던 절제가 동료들의 기억에 남았다.`);
       } else if (state.faith >= 60) {
-        lines.push("황제의 자비로운 손길을 몸소 증명한 그대의 선행은 하층 구역의 등불 같은 전설로 구전되었다.");
+        lines.push(`${traitTagPhrase}황제의 자비를 몸소 증명한 선행은 하층 구역의 등불 같은 전설로 구전되었다.`);
       } else {
-        lines.push("냉혹한 제국의 톱니바퀴 속에서도 끝내 인간적 양심을 버리지 않은 드문 영혼으로 조용히 기억되었다.");
+        lines.push(`${traitTagPhrase}냉혹한 제국의 톱니바퀴 속에서도 끝내 인간적 양심을 지킨 드문 영혼으로 기억되었다.`);
       }
     } else if (alignInfo.dominant === "dogmatic") {
       if (state.faith >= 60) {
-        lines.push("일말의 타협도 허용하지 않았던 철혈의 신앙과 교조는 이단자들에게 영원한 공포의 본보기로 남았다.");
+        lines.push(`${traitTagPhrase}일말의 타협도 허용하지 않았던 철혈의 신앙은 이단자들에게 영원한 공포의 본보기로 남았다.`);
       } else {
-        lines.push("오직 제국법과 규율만을 잣대로 삼았던 서릿발 같은 생애는 두려움 섞인 경외 속에 기록되었다.");
+        lines.push(`${traitTagPhrase}오직 제국법과 규율만을 잣대로 삼았던 서릿발 같은 생애는 두려움 섞인 경외 속에 기록되었다.`);
       }
     } else if (alignInfo.dominant === "ruthless") {
       if (state.corruption < 35) {
-        lines.push("워프의 유혹에 빠지지 않고도 순수한 탐욕과 냉혹한 수완만으로 제국의 정글을 지배했던 세속적 악인의 표본이었다.");
+        lines.push(`${traitTagPhrase}워프에 굴복하지 않고도 냉혹한 수완만으로 제국의 정글을 지배했던 세속적 악인의 표본이었다.`);
       } else {
-        lines.push("수단과 방법을 가리지 않았던 암흑의 행적은 이단심문소 비밀 문서고의 짙은 의혹 속에 봉인되었다.");
+        lines.push(`${traitTagPhrase}수단과 방법을 가리지 않았던 암흑의 행적은 이단심문소 비밀 문서고의 의혹 속에 봉인되었다.`);
       }
+    } else if (posTrait) {
+      lines.push(`[${posTrait.name}]의 면모만큼은 전우와 후배들의 회고에 뚜렷이 남았다.`);
     }
 
-    const directMet = tags.filter((t) => t.startsWith("met_")).map((t) => t.slice(4));
+    // 4) 인상적 네임드 1인 (directMetCharacters 우선 + 직군 친화도 기반 선별, 최대 1문장)
+    const directMet =
+      Array.isArray(state.directMetCharacters) && state.directMetCharacters.length > 0
+        ? state.directMetCharacters
+        : tags.filter((t) => t.startsWith("met_")).map((t) => t.slice(4));
     const epilogueMet = directMet.length > 0 ? directMet : met;
-    if (epilogueMet.length > 0) {
-      if (epilogueMet.includes("guilliman") || epilogueMet.includes("lion")) {
-        lines.push("살아 돌아온 프라이마크를 두 눈으로 친견했던 목격자의 기록으로 성역 서고에 별도 주석이 달렸다.");
-      } else if (epilogueMet.includes("trazyn")) {
-        lines.push("솔렘나스 무한 박물관의 정지장 전시 목록 한 줄에 그대의 흔적이 기묘하게 기록되었다는 소문이 은하 외곽을 떠돌았다.");
-      } else if (epilogueMet.includes("kaldor_draigo")) {
-        lines.push("제국 공식 역사서에서는 지워졌으나, 타이탄의 극비 서고에 그대가 마주한 은빛 방랑자와 금지된 진실의 증언이 봉인되었다.");
-      } else if (epilogueMet.includes("kryptman")) {
-        lines.push("제국 공식 역사서에서는 지워졌으나, 이단심문소 오르도 제노스의 극비 서고에 그대가 마주한 방화선의 진실과 증언이 봉인되었다.");
-      } else if (epilogueMet.includes("abaddon") || epilogueMet.includes("ghazghkull") || epilogueMet.includes("mortarion")) {
-        lines.push("은하 최악의 대적자를 마주하고도 끝내 버텨 냈던 생존자의 증언은 후대 전술 교범의 귀중한 사료로 남았다.");
-      } else if (epilogueMet.includes("cain") || epilogueMet.includes("amberley_vail")) {
-        lines.push("후일 이단심문소 기록보관소의 비밀 회고록 각주에 그대의 짧은 활약상이 뜻밖의 유머와 함께 수록되었다.");
-      } else if (
-        epilogueMet.includes("gaunt") ||
-        epilogueMet.includes("yarrick") ||
-        epilogueMet.includes("creed") ||
-        epilogueMet.includes("grimaldus") ||
-        epilogueMet.includes("macharius") ||
-        epilogueMet.includes("ravensburg") ||
-        epilogueMet.includes("canis_rex") ||
-        epilogueMet.includes("morvenn_vahl")
-      ) {
-        lines.push("전장의 살아 있는 전설과 어깨를 나란히 했던 참전 이력이 추모비의 가장 높은 줄에 새겨졌다.");
-      } else {
-        const ch = getCharacter(epilogueMet[0]);
-        if (ch) {
-          lines.push(`생전에 ${ch.name}의 그림자를 직접 스쳐 지나갔던 희귀한 증인으로서 그대의 이름이 기록 끝에 병기되었다.`);
-        }
-      }
-    }
+    const spotlightId = pickMostMemorableCharacter(state, career, epilogueMet);
+    const namedLine = buildNamedEpilogueLine(spotlightId, isSecretGuardian);
+    if (namedLine) lines.push(namedLine);
 
-    return lines.join(" ");
+    return lines.slice(0, 4).join(" ");
   }
 
   function evaluateLifeGrade(state) {
     const tags = state.tags || [];
     const career = getCareer(state.careerId);
     const factionKey = resolveFactionEndingKey(state, career);
+    const isPeacefulEnd = /퇴임|영면|은퇴|안식|승화|합일/.test(state.deathCause || "");
 
     const withEpilogue = (res, mode = "loyal") => {
       const extra = buildObituaryEpilogue(state, mode);
@@ -512,15 +802,7 @@ export function createEndingsModule(deps) {
       return withEpilogue({
         rank: "LORD OF THE CHAPTER — ETERNAL GUARDIAN",
         title: `${state.chapterName || "아스타르테스"}의 위대한 챕터 마스터`,
-        verdict: "천 명의 죽음의 천사와 요새 수도원을 이끌며 수세기의 암흑을 버텨 낸 불멸의 군주였다. 그대의 유품 갑주와 무구는 챕터 성소의 가장 높은 제단에 영원히 봉안되었다."
-      });
-    }
-
-    if (tags.includes("living_miracle") || (tags.includes("saint_spark") && state.faith >= 80)) {
-      return withEpilogue({
-        rank: "BEATIFICATION PETITION — IMPERIAL SAINT",
-        title: "에클레시아키 시성 청원 대상",
-        verdict: "칠흑 같은 어둠 속에서 황제의 기적을 몸소 증명한 삶이었다. 시노드 원로회가 그대의 순교와 행적을 성인전에 등재하기 위한 심사에 착수했다."
+        verdict: "챕터의 전투 형제들과 성채와 함대를 이끌며 수세기의 암흑을 버텨 낸 불멸의 군주였다. 그대의 유품 갑주와 무구는 챕터 성소의 가장 높은 제단에 영원히 봉안되었다."
       });
     }
 
@@ -601,12 +883,21 @@ export function createEndingsModule(deps) {
     ) {
       const isNovator = tags.includes("nav_novator") || state.careerId === "nav_novator";
       const isSenior = tags.includes("navis_officer") || state.careerId === "nav_senior";
+      const inNihilus = tags.includes("imperial_nihilus");
       return withEpilogue({
-        rank: isNovator ? "NOVATOR OF THE NAVIS NOBILITE" : isSenior ? "CHARTMASTER OF THE ASTRONOMICAN" : "APPRENTICE OF THE THIRD EYE",
+        rank: isNovator
+          ? "NOVATOR OF THE NAVIS NOBILITE"
+          : isSenior
+          ? inNihilus
+            ? "CHARTMASTER OF THE DARK IMPERIUM"
+            : "CHARTMASTER OF THE ASTRONOMICAN"
+          : "APPRENTICE OF THE THIRD EYE",
         title: isNovator
           ? "은하 항로를 지배한 항법사 대가주 노바토르"
           : isSenior
-          ? "아스트로노미칸의 빛을 읽은 선임 항법사"
+          ? inNihilus
+            ? "암흑의 워프를 가른 니힐루스 선임 항법사"
+            : "아스트로노미칸의 빛을 읽은 선임 항법사"
           : "제3의 눈으로 첫 성도를 열었던 견습 항법사",
         verdict: isNovator
           ? "수백 명의 항법사와 제국 성간 항로 지분을 통괄했던 나비스 노빌리테 대가문의 수장이었다. 그대가 개척한 황금 성도는 수세기 동안 제국 함대의 생명선이 되었다."
@@ -698,11 +989,139 @@ export function createEndingsModule(deps) {
       });
     }
 
+    // 최고위 직책 아래에 배치된 시성 청원 (퇴임·영면 시 "순교" 대신 "헌신과 행적" 분기)
+    if (tags.includes("living_miracle") || (tags.includes("saint_spark") && state.faith >= 80)) {
+      return withEpilogue({
+        rank: "BEATIFICATION PETITION — IMPERIAL SAINT",
+        title: "에클레시아키 시성 청원 대상",
+        verdict: isPeacefulEnd
+          ? "칠흑 같은 어둠 속에서 황제의 기적을 몸소 증명한 삶이었다. 시노드 원로회가 그대의 헌신과 행적을 성인전에 등재하기 위한 심사에 착수했다."
+          : "칠흑 같은 어둠 속에서 황제의 기적을 몸소 증명한 삶이었다. 시노드 원로회가 그대의 순교와 행적을 성인전에 등재하기 위한 심사에 착수했다."
+      });
+    }
+
+    // 일반 제국 핵심 8개 트리 + 템페스투스 + 기계교·민간 전문직 전용 부고 (상위 4종 편중 <= 40% 달성)
+    const tier = career.tier || 0;
+    if (career.tree === "commissariat" && tier >= 2) {
+      return withEpilogue({
+        rank: "OFFICIO PREFECTUS — COMMISSARIAT ARCHIVE",
+        title: tier >= 5 ? "전선의 규율을 세운 총커미사르" : "두려움과 경외의 제국 커미사르",
+        verdict: "무너져 가던 방어선마다 검은 외투와 볼트 피스톨로 사기를 바로 세웠던 제국의 규율 집행자였다. 스콜라 프로제니움 사관 교범에 그대의 판결과 전훈이 수록되었다."
+      });
+    }
+    if (career.tree === "sororitas" && tier >= 2) {
+      const sorTitle =
+        tier >= 5
+          ? "성전의 화염을 이끈 캐노네스"
+          : tier >= 4
+          ? "신앙의 선봉에 선 셀레스티안 · 팔라틴"
+          : tier >= 3
+          ? "볼터와 성가로 싸운 전투 수녀"
+          : "서원을 향해 걸은 소로리타스 수련 수녀";
+      return withEpilogue({
+        rank: "ADEPTA SORORITAS — MARTYROLOGY",
+        title: sorTitle,
+        verdict: "삼위일체의 화염과 흔들림 없는 신앙으로 어둠을 불살랐던 아뎁타 소로리타스의 딸이었다. 수도회 성당의 순교록에 그대의 서약과 행적이 영원히 봉헌되었다."
+      });
+    }
+    if (career.tree === "ecclesiarchy" && tier >= 2) {
+      return withEpilogue({
+        rank: "ADEPTUS MINISTORUM — SYNOD CHRONICLE",
+        title: tier >= 5 ? "성역의 신앙을 이끈 대추기경" : tier >= 3 ? "교구의 영혼을 인도한 성직 고해사" : "황제의 복음을 전한 국교 사제",
+        verdict: "암흑기 제국의 수많은 군중에게 황제의 계율과 구원의 불씨를 전파했던 아뎁투스 미니스토룸의 기둥이었다. 대성당의 종소리가 그대의 영면을 기린다."
+      });
+    }
+    if (state.careerId === "tempestus_prime_cmd" || state.careerId === "tempestus_scion") {
+      return withEpilogue({
+        rank: "MILITARUM TEMPESTUS — ORDO TEMPESTUS",
+        title: state.careerId === "tempestus_prime_cmd" ? "강하 특전대를 통솔한 템페스투스 프라임" : "강하선을 뚫은 정예 템페스투스 사이온",
+        verdict: "스콜라 프로제니움의 극한 단련을 통과해 가장 치명적인 적진 한가운데로 강하했던 정예 특전사였다. 오르도 템페스투스 전사에 그대의 작전 코드와 무훈이 영구히 기록되었다."
+      });
+    }
+    if (career.tree === "militarum" && tier >= 3) {
+      return withEpilogue({
+        rank: "ASTRA MILITARUM — HONOURED OFFICER",
+        title: state.careerId === "militarum_general" || tier >= 4 ? "수백만 장병을 지휘한 제국 장군" : "포화 속에서 연대를 이끈 제국군 지휘관",
+        verdict: "수많은 참호와 행성 공방전 속에서 황제의 망치를 휘둘렀던 아스트라 밀리타룸의 지휘관이었다. 참전 연대의 군기에 그대가 지켜 낸 전선의 이름이 영구히 수놓였다."
+      });
+    }
+    if (career.tree === "navy" && tier >= 2) {
+      return withEpilogue({
+        rank: "NAVIS IMPERIALIS — FLEET HONOURS",
+        title: tier >= 5 ? "성역 함대를 통솔한 제국 제독" : tier >= 3 ? "공허의 포화를 뚫은 제국 함장" : "성간 전선을 지킨 임페리얼 네이비 사관",
+        verdict: "칠흑 같은 공허와 워프 폭풍 속에서 제국의 전함을 지켜 냈던 임페리얼 네이비의 종복이었다. 궤도 조선소 기념비에 기함의 명패와 함께 이름이 남았다."
+      });
+    }
+    if (career.tree === "arbites" && tier >= 2) {
+      return withEpilogue({
+        rank: "ADEPTUS ARBITES — LEX IMPERIALIS",
+        title: tier >= 5 ? "성역의 법을 집행한 아르비테스 마셜" : tier >= 3 ? "렉스 임페리알리스의 철혈 판관" : "제국법을 집행한 아르비테스 치안관",
+        verdict: "하이브의 혼란과 귀족의 음모 앞에서도 단 한 번 굽히지 않았던 아뎁투스 아르비테스의 집행자였다. 요새 법정의 판례집에 그대의 엄정한 판결이 남았다."
+      });
+    }
+    if (career.tree === "administratum" && tier >= 2) {
+      return withEpilogue({
+        rank: "ADEPTUS ADMINISTRATUM — IMPERIAL LEDGER",
+        title: tier >= 5 ? "성역의 십일조를 관장한 행정 국장" : tier >= 3 ? "제국의 장부를 지탱한 고위 감사관" : "천년 제국의 원장을 지킨 서기관",
+        verdict: "수억 톤의 양피지와 데이터슬레이트 속에서 행성 십일조와 군수 보급을 끝까지 유지했던 아드미니스트라툼의 실무자였다. 그대의 인장이 찍힌 원장이 대서고에 보존되었다."
+      });
+    }
+    if (career.tree === "psyker" && tier >= 2) {
+      return withEpilogue({
+        rank: "ASTRA TELEPATHICA — SANCTIONED ARCHIVE",
+        title: tier >= 4 ? "워프의 뇌우를 다스린 프리마리스 사이커" : "이성을 지켜 낸 공인 사이커",
+        verdict: "매 순간 워프 악마의 속삭임과 영혼의 붕괴를 견디면서도 끝내 황제에게 충성했던 아스트라 텔레파티카의 종복이었다. 검은 함선의 서약은 마지막 숨결까지 지켜졌다."
+      });
+    }
+    if (career.tree === "mechanicus" && tier >= 2) {
+      const mechTitle =
+        state.careerId === "tech_priest"
+          ? "기계령을 섬긴 포지의 테크프리스트"
+          : state.careerId === "skitarii_marshal"
+          ? "누스피어 전열을 지휘한 스키타리 마셜"
+          : "옴니시아의 군세를 이룬 스키타리 전사";
+      return withEpilogue({
+        rank: "ADEPTUS MECHANICUS — SERVANT OF THE OMNISSIAH",
+        title: mechTitle,
+        verdict: "살과 뼈의 한계를 강철과 이진법 찬가로 극복하며 포지 월드의 성화를 지켰던 아뎁투스 메카니쿠스의 사도였다. 그대의 연산 로그는 성소 데이터 저장소에 보존되었다."
+      });
+    }
+
     if (state.homeWorldId === "krieg" && state.age >= 14) {
       return withEpilogue({
         rank: "ATONEMENT FULFILLED — KRIEG",
         title: "속죄 완수 기록",
         verdict: "비타-움에서 태어나 이름 대신 번호로 싸웠던 크리그의 종복은 마침내 500년 반역의 빚을 피로 갚고 황제의 용서를 얻었다."
+      });
+    }
+
+    if (career.tree === "militarum" && state.age >= 22) {
+      return withEpilogue({
+        rank: "ASTRA MILITARUM — WALL OF GUNS",
+        title: "황제의 망치를 지탱한 백전의 가드맨",
+        verdict: "수십억 병사 중 이름 없는 한 자루의 라스건이었으나, 끝까지 참호를 지키며 인류의 방벽을 떠받쳤던 아스트라 밀리타룸의 전사였다."
+      });
+    }
+
+    if ((state.careerId === "guild_magnate" || state.careerId === "guild_artisan") && state.age >= 22) {
+      return withEpilogue({
+        rank: "MERCHANT GUILD — PILLAR OF THE SPIRE",
+        title: state.careerId === "guild_magnate" ? "하이브 상권을 호령한 길드 거두" : "제국의 공방을 지탱한 길드 장인",
+        verdict: "무역 계약과 정교한 공방 기술로 행성 경제와 십일조 납기를 지탱했던 상인 조합의 실력자였다. 길드 회관의 청동 명판에 그대의 거래 기록이 남았다."
+      });
+    }
+
+    if ((state.careerId === "hive_crime_lord" || state.careerId === "underhive_boss" || state.careerId === "underhive_ganger") && state.age >= 22) {
+      const crimeTitle =
+        state.careerId === "hive_crime_lord"
+          ? "암흑가와 밀수망을 주무른 하이브 거두"
+          : state.careerId === "underhive_boss"
+          ? "하층 구역을 지배한 언더하이브 군주"
+          : "어둠의 거리를 버텨 낸 언더하이브 갱단원";
+      return withEpilogue({
+        rank: "UNDERHIVE SYNDICATE — SHADOW OF THE SUMP",
+        title: crimeTitle,
+        verdict: "제국법의 빛조차 닿지 않는 하이브 최하층의 녹슨 철골 아래서 오직 배짱과 흉터만으로 살아남았던 거리의 생존자였다."
       });
     }
 
@@ -714,7 +1133,7 @@ export function createEndingsModule(deps) {
       });
     }
 
-    if (score >= 165 || career.tier >= 5) {
+    if (score >= 250) {
       return withEpilogue({
         rank: "IMPERIAL SAINT-CLASS ARCHIVE",
         title: "인류제국 황금 기록서 등재 영웅",
@@ -749,13 +1168,18 @@ export function createEndingsModule(deps) {
     state.pendingEvent = null;
     state.deathCause = cause;
     state.finalGrade = evaluateLifeGrade(state);
-    addLog(state, `[사망 기록] ${formatImperialYear(state.year)} (향년 ${state.age}세) — ${cause}`, "death");
+    addLog(state, `[사망 기록] ${formatImperialYear(state.year)} (향년 ${state.age}세) — ${cause}`, "death", null, {
+      badge: "최후의 기록",
+      isHighlight: true
+    });
   }
 
 
   return {
     canRetireHonorably,
     createHonorableEndingEvent,
+    createCorruptionBrinkEvent,
+    createTwilightBedsideEvent,
     buildStatusSummary,
     buildObituaryEpilogue,
     evaluateLifeGrade,

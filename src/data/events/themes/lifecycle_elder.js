@@ -500,6 +500,7 @@ export default [
     once: true,
     req: {
       allTags: ["bond_comrade"],
+      minTagAge: { bond_comrade: 5 },
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral", "krieg"],
@@ -509,7 +510,7 @@ export default [
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
       ]
     },
-    reqLabel: "이력: 등을 맡긴 전우 · 크리그·야만 행성 제외",
+    reqLabel: "이력: 등을 맡긴 전우(5년+) · 크리그·야만 행성 제외",
     weight: 34,
     text: "세월이 흘러 각자의 전선과 구역으로 흩어진 뒤, 옛날 마지막 물통을 나누었던 전우가 치열한 붕괴 구역에 고립되어 위독하다는 다급한 전갈이 도착했다! 지금 달려가면 위험하지만, 외면하면 평생 그 얼굴이 눈에 밟힐 것이다.",
     choices: [
@@ -528,6 +529,8 @@ export default [
           wounds: -20,
           stats: { WP: 8 },
           faith: 6,
+          removeTags: ["bond_comrade"],
+          addTags: ["bond_fallen_comrade"],
           align: { humane: 7 }
         }
       },
@@ -542,6 +545,8 @@ export default [
         fail: {
           text: "관료주의의 서류 절차와 파벌 견제에 막혀 구조선은 하루 늦게 도착했다. 잿빛 인식표와 짧은 유언장만이 우편으로 돌아왔다.",
           stats: { WP: 4, Inf: -3 },
+          removeTags: ["bond_comrade"],
+          addTags: ["bond_fallen_comrade"],
           align: { humane: 4 }
         }
       },
@@ -550,7 +555,9 @@ export default [
         effect: {
           text: "며칠 뒤 붕괴 구역이 끝내 봉쇄되었다는 짤막한 공보만 전해졌다. 생사조차 알 수 없는 옛 전우의 이름을 성당 촛불 아래 조용히 새겼다.",
           stats: { WP: 3 },
-          faith: 4
+          faith: 4,
+          removeTags: ["bond_comrade"],
+          addTags: ["bond_fallen_comrade"]
         }
       }
     ],
@@ -612,6 +619,7 @@ export default [
     once: true,
     req: {
       allTags: ["bond_mentor"],
+      minTagAge: { bond_mentor: 5 },
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral", "krieg"],
@@ -621,7 +629,7 @@ export default [
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
       ]
     },
-    reqLabel: "이력: 인생의 스승 · 크리그·야만 행성 제외",
+    reqLabel: "이력: 인생의 스승(5년+) · 크리그·야만 행성 제외",
     weight: 34,
     text: "어느덧 기력이 다해 병상에 누운 옛 스승이 그대를 조용히 불렀다. 야윈 손으로 오래된 개인 기록과 아끼던 도구를 건네며 희미하게 웃는다. '내가 평생 지키려다 못 다한 약속이 하나 있네. 이제 자네가 내 대신 끝맺어 주겠나?'",
     choices: [
@@ -631,12 +639,16 @@ export default [
         success: {
           text: "스승의 필생의 업적을 훌륭히 완성해 바쳤다! 노인은 평온한 미소와 함께 황제의 품으로 눈을 감았고, 그대의 명망이 크게 높아졌다.",
           stats: { Int: 8, Inf: 7, WP: 5 },
-          faith: 6
+          faith: 6,
+          removeTags: ["bond_mentor"],
+          addTags: ["bond_mentor_legacy"]
         },
         fail: {
           text: "밤낮없이 매달려 몸이 상할 만큼 애썼으나 과업은 일부만 이루었다. 그래도 끝까지 애쓴 제자의 진심에 스승은 고맙다는 말을 남기고 영면했다.",
           wounds: -6,
-          stats: { Int: 2, WP: 3 }
+          stats: { Int: 2, WP: 3 },
+          removeTags: ["bond_mentor"],
+          addTags: ["bond_mentor_legacy"]
         }
       },
       {
@@ -645,12 +657,16 @@ export default [
         success: {
           text: "차가운 제국에서 누군가의 손을 끝까지 잡아 준 그 밤의 기억이 평생 흔들리지 않는 정신의 기둥이 되었다.",
           stats: { WP: 8, Fel: 6 },
-          faith: 10
+          faith: 10,
+          removeTags: ["bond_mentor"],
+          addTags: ["bond_mentor_legacy"]
         },
         fail: {
           text: "상실감에 며칠간 기력을 잃었으나, 스승의 가르침을 되새기며 다시 일어섰다.",
           wounds: -6,
-          stats: { WP: 5 }
+          stats: { WP: 5 },
+          removeTags: ["bond_mentor"],
+          addTags: ["bond_mentor_legacy"]
         }
       },
       {
@@ -658,7 +674,9 @@ export default [
         effect: {
           text: "한 세대의 지혜가 고요히 다음 세대로 건너왔다. 그대의 손끝에 여전히 스승의 습관이 살아 숨 쉰다.",
           stats: { Int: 4, WP: 4 },
-          faith: 6
+          faith: 6,
+          removeTags: ["bond_mentor"],
+          addTags: ["bond_mentor_legacy"]
         }
       }
     ],
@@ -719,6 +737,7 @@ export default [
     once: true,
     req: {
       allTags: ["bond_rival"],
+      minTagAge: { bond_rival: 5 },
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral", "krieg"],
@@ -728,7 +747,7 @@ export default [
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
       ]
     },
-    reqLabel: "이력: 숙명의 정적 · 크리그·야만 행성 제외",
+    reqLabel: "이력: 숙명의 정적(5년+) · 크리그·야만 행성 제외",
     weight: 34,
     text: "수년간 치열하게 부딪쳐 온 숙명의 정적과 예기치 못한 위기 현장에 함께 고립되었다! 무너지는 천장과 적의 포위망 사이에서, 상처 입은 정적이 치명적인 부패 증거를 손에 쥔 채 이를 악물고 말한다. '여기서 죽기 싫으면 잠시만 손을 잡자. 아니면 지금 나를 버리고 네가 다 차지하든가!'",
     choices: [
@@ -738,12 +757,16 @@ export default [
         success: {
           text: "'제법이군, 역시 내 적수다워.' 사선을 함께 넘은 뒤 두 사람은 서로의 실력을 누구보다 잘 아는 유능한 협력자가 되었다!",
           stats: { Fel: 7, Inf: 8, WP: 5 },
+          removeTags: ["bond_rival"],
+          addTags: ["bond_rival_resolved"],
           align: { humane: 8 }
         },
         fail: {
           text: "탈출에는 성공했으나 끝내 앙금은 완전히 풀리지 않았다. 그래도 서로의 등 뒤에 칼을 꽂지 않는 암묵적 존중은 남았다.",
           wounds: -12,
           stats: { Fel: 3, Inf: 3 },
+          removeTags: ["bond_rival"],
+          addTags: ["bond_rival_resolved"],
           align: { humane: 4 }
         }
       },
@@ -753,12 +776,16 @@ export default [
         success: {
           text: "냉혹하지만 완벽한 승리였다! 정적은 변방으로 좌천되었고, 그대의 권위는 구역 내에서 흔들리지 않게 되었다.",
           stats: { Int: 7, Inf: 10 },
+          removeTags: ["bond_rival"],
+          addTags: ["bond_rival_resolved"],
           align: { ruthless: 9 }
         },
         fail: {
           text: "정적의 거센 반격에 휘말려 함께 중상을 입고 겨우 현장을 빠져나왔다.",
           wounds: -20,
           stats: { Inf: -3 },
+          removeTags: ["bond_rival"],
+          addTags: ["bond_rival_resolved"],
           align: { ruthless: 6 }
         }
       },
@@ -766,7 +793,9 @@ export default [
         label: "승부도 복수도 덮어 두고 각자 살길을 찾아 조용히 어둠 속으로 갈라선다",
         effect: {
           text: "이 잔혹한 은하에서 오래 미워할 힘조차 사치다. 두 사람은 말없이 각자의 길로 돌아섰다.",
-          stats: { WP: 5, Ag: 4 }
+          stats: { WP: 5, Ag: 4 },
+          removeTags: ["bond_rival"],
+          addTags: ["bond_rival_resolved"]
         }
       }
     ],
@@ -970,6 +999,7 @@ export default [
     req: {
       minAge: 44,
       allTags: ["bond_heir"],
+      minTagAge: { bond_heir: 16 },
       excludeHabitats: ["void"],
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
@@ -983,7 +1013,7 @@ export default [
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
       ]
     },
-    reqLabel: "44세 이상 · 후계자·자녀 · 크리그·야만 행성·항법사 제외",
+    reqLabel: "44세 이상 · 후계자·자녀(16년+) · 크리그·야만 행성·항법사 제외",
     weight: 36,
     text: "어느새 그대의 키를 훌쩍 넘어선 자녀가 정복과 배낭을 갖추고 문턱에 섰다. 이제 자신의 삶을 개척하고 제국의 부름에 응답하러 떠날 날이다. 젊은 날의 그대를 쏙 빼닮은 눈빛이 마지막 가르침을 기다리고 있다.",
     choices: [

@@ -89,9 +89,16 @@ export function buildPlainTextChronicle(charState: any, engine: any, data: any):
       lines.push("");
       lines.push(`[${chTitle}]`);
     }
-    const badge = item.badge ? ` [${item.badge}]` : "";
+    const badge = item.badge
+      ? item.eventTitle
+        ? ` [${item.badge}: ${item.eventTitle}]`
+        : ` [${item.badge}]`
+      : item.eventTitle
+      ? ` [${item.eventTitle}]`
+      : "";
+    const choicePart = item.choiceSummary ? ` 선택: "${item.choiceSummary}"` : "";
     const roll = item.meta ? ` (d100 ${item.meta.roll}/${item.meta.target} ${formatRollOutcomeLabel(item.meta)})` : "";
-    lines.push(`- ${item.year}, ${item.age}세${badge}${roll}: ${item.text}`);
+    lines.push(`- ${item.year}, ${item.age}세${badge}${choicePart}${roll}: ${item.text}`);
     if (item.deltaText) lines.push(`  변화: ${item.deltaText}`);
   }
   lines.push("");

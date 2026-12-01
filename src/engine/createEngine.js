@@ -56,6 +56,22 @@ import {
   isTraitImmune as isTraitImmunePure
 } from "./statCaps.js";
 import { createDynamicCentenarianEvent } from "./centenarianOps.js";
+import {
+  applyAlignDeltaWithOpposition,
+  applyChaosAlignmentShift,
+  applySupersedeTags,
+  buildDynamicWoundsDeathCause,
+  buildQuarterlyWoundsDeathCause,
+  computeChronicleWeight,
+  computeNamedEncounterMultiplier,
+  isBondFollowUpEvent,
+  markCareerChanged,
+  markWorldMoved,
+  pickEnvHazardText,
+  recordTagAcquisition,
+  sortTagsByImportance,
+  summarizeChoiceLabel
+} from "./narrativeMemory.js";
 
 export function createImperiumEngine(DATA) {
   function warnUnknownId(kind, id) {
@@ -65,14 +81,7 @@ export function createImperiumEngine(DATA) {
   }
 
   function applyAlignDelta(state, deltaObj) {
-    if (!state || !deltaObj || typeof deltaObj !== "object") return;
-    const cur = normalizeAlignment(state);
-    for (let i = 0; i < ALIGNMENT_KEYS.length; i++) {
-      const k = ALIGNMENT_KEYS[i];
-      const d = deltaObj[k];
-      if (d) cur[k] = clamp(Math.round(cur[k] + d), 0, 100);
-    }
-    state.alignment = cur;
+    applyAlignDeltaWithOpposition(state, deltaObj);
   }
 
   const coreFmt = createCoreFormatters(DATA);
@@ -374,22 +383,57 @@ export function createImperiumEngine(DATA) {
   const PRUNABLE_LOG_KINDS = new Set(["chronicle", "chronicle-grim", "normal"]);
 
   function addLog(state, text, kind = "normal", meta = null, extra = null) {
-    state.logs.unshift({
+    const badge = extra && extra.badge ? extra.badge : null;
+    const isHighlight = Boolean(
+      (extra && extra.isHighlight) ||
+      kind === "birth" ||
+      kind === "career" ||
+      kind === "death" ||
+      badge === "유아기 역사 목격"
+    );
+    const entry = {
       year: formatImperialDate(state.year, state.quarter || 1),
       age: state.age,
       text,
-      kind,
-      meta,
-      badge: extra && extra.badge ? extra.badge : null,
-      deltaText: extra && extra.deltaText ? extra.deltaText : null,
-      chronicleId: extra && extra.chronicleId ? extra.chronicleId : null
-    });
+      kind
+    };
+    if (meta) entry.meta = meta;
+    if (badge) entry.badge = badge;
+    if (extra && extra.deltaText) entry.deltaText = extra.deltaText;
+    if (extra && extra.chronicleId) entry.chronicleId = extra.chronicleId;
+    if (extra && extra.eventId) entry.eventId = extra.eventId;
+    if (extra && extra.eventTitle) entry.eventTitle = extra.eventTitle;
+    if (extra && extra.choiceSummary) entry.choiceSummary = extra.choiceSummary;
+    if (isHighlight) entry.isHighlight = true;
+    state.logs.unshift(entry);
     if (state.logs.length > MAX_LOGS) {
+      // 0세 유년기(배열 말미)와 최근 기록(배열 선두)을 보호하고 중반기(25%~75%) 비하이라이트 일상 로그부터 우선 제거
+      const len = state.logs.length;
+      const midStart = Math.floor(len * 0.25);
+      const midEnd = Math.floor(len * 0.75);
       let removeIdx = -1;
-      for (let i = state.logs.length - 1; i >= 0; i--) {
-        if (PRUNABLE_LOG_KINDS.has(state.logs[i].kind)) {
+      for (let i = midEnd; i >= midStart; i--) {
+        const item = state.logs[i];
+        if (!item.isHighlight && PRUNABLE_LOG_KINDS.has(item.kind)) {
           removeIdx = i;
           break;
+        }
+      }
+      if (removeIdx === -1) {
+        for (let i = len - 1; i >= 0; i--) {
+          const item = state.logs[i];
+          if (!item.isHighlight && PRUNABLE_LOG_KINDS.has(item.kind)) {
+            removeIdx = i;
+            break;
+          }
+        }
+      }
+      if (removeIdx === -1) {
+        for (let i = len - 1; i >= 0; i--) {
+          if (state.logs[i].kind !== "birth") {
+            removeIdx = i;
+            break;
+          }
         }
       }
       if (removeIdx !== -1) state.logs.splice(removeIdx, 1);
@@ -483,6 +527,8 @@ export function createImperiumEngine(DATA) {
   const {
     canRetireHonorably,
     createHonorableEndingEvent,
+    createCorruptionBrinkEvent,
+    createTwilightBedsideEvent,
     buildStatusSummary,
     evaluateLifeGrade,
     finalizeDeath
@@ -534,7 +580,7 @@ export function createImperiumEngine(DATA) {
     attemptCareerChange
   } = careerRulesMod;
 
-  function applyOutcome(state, outcome, rollInfo = null, statSource = "event") {
+  function applyOutcome(state, outcome, rollInfo = null, statSource = "event", eventContext = null) {
     if (!outcome) return;
 
     if (outcome.chooseChapter) {
@@ -593,15 +639,21 @@ export function createImperiumEngine(DATA) {
     }
     const addedTagsForDelta = [];
     if (outcome.addTags) {
+      if (!Array.isArray(state.directMetCharacters)) state.directMetCharacters = [];
       for (const t of outcome.addTags) {
+        if (typeof t === "string" && t.startsWith("met_")) {
+          const cid = t.slice(4);
+          if (cid) {
+            if (!state.directMetCharacters.includes(cid)) state.directMetCharacters.push(cid);
+            if (!state.metCharacters.includes(cid)) state.metCharacters.push(cid);
+          }
+          continue;
+        }
         if (isTraitImmune(state, t, getCareer)) continue;
         if (!state.tags.includes(t)) {
           state.tags.push(t);
+          recordTagAcquisition(state, t);
           if (ACQUIRED_TRAIT_EFFECTS[t]) addedTagsForDelta.push(t);
-        }
-        if (t.startsWith("met_")) {
-          const cid = t.replace("met_", "");
-          if (!state.metCharacters.includes(cid)) state.metCharacters.push(cid);
         }
       }
     }
@@ -621,6 +673,7 @@ export function createImperiumEngine(DATA) {
       if (!state.visitedWorlds.includes(nextWorld.id)) state.visitedWorlds.push(nextWorld.id);
       if (nextWorld.segmentum !== "random") state.segmentum = nextWorld.segmentum;
       syncImperialNihilus(state);
+      markWorldMoved(state);
     }
     if (outcome.warpYearShift && Number.isInteger(outcome.warpYearShift)) {
       state.year += outcome.warpYearShift;
@@ -641,7 +694,13 @@ export function createImperiumEngine(DATA) {
       if (tc && Math.random() < (tc.failDeathChance || 0.25)) {
         const cause = tc.failDeathCause || `${tc.title} 도중 치명적 거부 반응으로 순직`;
         const trialLabel = tc.title.includes("시련") ? `[${tc.title}]` : `[${tc.title}] 시련`;
-        addLog(state, `${trialLabel} 실패! ${cause}`, "death", rollInfo, { badge: "시련 실패" });
+        addLog(state, `${trialLabel} 실패! ${cause}`, "death", rollInfo, {
+          badge: "시련 실패",
+          eventId: eventContext && eventContext.eventId ? eventContext.eventId : null,
+          eventTitle: eventContext && eventContext.eventTitle ? eventContext.eventTitle : null,
+          choiceSummary: eventContext && eventContext.choiceSummary ? eventContext.choiceSummary : null,
+          isHighlight: true
+        });
         finalizeDeath(state, cause);
         return;
       }
@@ -651,12 +710,18 @@ export function createImperiumEngine(DATA) {
     if (outcome.acceptCareerOffer) {
       const targetCareer = getCareer(outcome.acceptCareerOffer);
       if (targetCareer && targetCareer.selectable) {
+        const prevCareer = getCareer(state.careerId);
         const grantNobleCommission = isParachuteNobleOfficer(state, targetCareer.id);
         state.careerId = targetCareer.id;
         if (!UNBOUND_CAREERS.has(targetCareer.id)) {
           state.lastCareerChangeYear = state.year;
         }
         if (!state.careerHistory.includes(targetCareer.id)) state.careerHistory.push(targetCareer.id);
+        applySupersedeTags(state, targetCareer);
+        if (targetCareer.tree === "chaos" && prevCareer.tree !== "chaos") {
+          applyChaosAlignmentShift(state);
+        }
+        markCareerChanged(state);
         if (targetCareer.useChapterName && !state.chapterName) {
           const hw = getWorld(state.homeWorldId);
           state.chapterName = hw.astartesChapter || "울트라마린 후계 챕터";
@@ -666,6 +731,7 @@ export function createImperiumEngine(DATA) {
         }
         if (grantNobleCommission && !state.tags.includes("noble_commission")) {
           state.tags.push("noble_commission");
+          recordTagAcquisition(state, "noble_commission");
         }
       }
     }
@@ -697,13 +763,21 @@ export function createImperiumEngine(DATA) {
           state.lastCareerChangeYear = state.year;
         }
         if (!state.careerHistory.includes(targetCareer.id)) state.careerHistory.push(targetCareer.id);
+        applySupersedeTags(state, targetCareer);
+        if (targetCareer.tree === "chaos" && curCareer.tree !== "chaos") {
+          applyChaosAlignmentShift(state);
+        }
+        markCareerChanged(state);
         if (targetCareer.useChapterName && !state.chapterName) {
           const hw = getWorld(state.homeWorldId);
           state.chapterName = hw.astartesChapter || "제국 아스타르테스 챕터";
         }
         if (targetCareer.onJoin && targetCareer.onJoin.addTags) {
           for (const t of targetCareer.onJoin.addTags) {
-            if (!state.tags.includes(t)) state.tags.push(t);
+            if (!state.tags.includes(t)) {
+              state.tags.push(t);
+              recordTagAcquisition(state, t);
+            }
           }
         }
       }
@@ -716,9 +790,28 @@ export function createImperiumEngine(DATA) {
       state.corruption = 0;
     }
 
+    const isCareerJoin = Boolean(eventContext && eventContext.isCareerJoin);
+    const willDieByWounds = !outcome.instantDeath && state.wounds <= 0;
+    const hitCorrThreshold =
+      !outcome.instantDeath &&
+      !willDieByWounds &&
+      state.corruption >= 100 &&
+      !state.tags.includes("daemon_prince") &&
+      !isIncorruptibleState(state);
+    const willDieByCorr = hitCorrThreshold && Boolean(state.usedCorruptionBrink);
+
+    let logText = outcome.text;
+    if (willDieByWounds) {
+      logText = `${outcome.text} 그러나 누적된 치명상과 탈진은 끝내 육신의 한계를 넘고 말았다.`;
+    } else if (willDieByCorr) {
+      logText = `${outcome.text} 그러나 그 찰나, 억제되지 않은 워프의 탁류가 혈관을 찢고 육신을 뒤틀었다.`;
+    }
+
     const logKind = outcome.instantDeath
       ? "death"
-      : (outcome.chooseChapter || outcome.acceptCareerOffer ? "career" : (rollInfo ? (rollInfo.success ? "success" : "danger") : "event"));
+      : (outcome.chooseChapter || outcome.acceptCareerOffer || isCareerJoin
+          ? "career"
+          : (rollInfo ? (rollInfo.success ? "success" : "danger") : "event"));
     const outcomeForDelta = Object.assign(
       {},
       outcome,
@@ -728,17 +821,58 @@ export function createImperiumEngine(DATA) {
       { addTags: addedTagsForDelta, removeTags: removedTagsForDelta }
     );
     const deltaText = formatDeltaText(acceptedJoinEff || outcomeForDelta);
-    addLog(state, outcome.text, logKind, rollInfo, {
-      badge: outcome.instantDeath ? "최후의 기록" : (outcome.chooseChapter ? "챕터 서약" : (outcome.acceptCareerOffer ? "진로 발탁 · 승급" : (rollInfo ? "판정 결과" : "분기 기록"))),
-      deltaText
+    const badge = outcome.instantDeath
+      ? "최후의 기록"
+      : outcome.chooseChapter
+      ? "챕터 서약"
+      : isCareerJoin
+      ? "직군 취임"
+      : outcome.acceptCareerOffer
+      ? "진로 발탁 · 승급"
+      : eventContext && eventContext.isTimeline
+      ? "역사 사건"
+      : rollInfo
+      ? "판정 결과"
+      : "분기 기록";
+    const isHighlight = Boolean(
+      isCareerJoin ||
+      (eventContext && eventContext.isMajor) ||
+      outcome.chooseChapter ||
+      outcome.acceptCareerOffer ||
+      outcome.forceCareer ||
+      outcome.instantDeath
+    );
+    addLog(state, logText, logKind, rollInfo, {
+      badge,
+      deltaText,
+      eventId: eventContext && eventContext.eventId ? eventContext.eventId : null,
+      eventTitle: eventContext && eventContext.eventTitle ? eventContext.eventTitle : null,
+      choiceSummary: eventContext && eventContext.choiceSummary ? eventContext.choiceSummary : null,
+      isHighlight
     });
 
     if (outcome.instantDeath) {
       finalizeDeath(state, outcome.instantDeath);
-    } else if (state.wounds <= 0) {
-      finalizeDeath(state, "치명적인 부상과 가혹한 시련을 견디지 못하고 순직");
-    } else if (state.corruption >= 100 && !state.tags.includes("daemon_prince") && !isIncorruptibleState(state)) {
-      finalizeDeath(state, "워프 오염이 임계치를 돌파하여 카오스 스폰으로 변이 후 정화됨");
+    } else if (willDieByWounds) {
+      if (state.corruption >= 100) state.corruption = 99;
+      const curWorld = getWorld(state.worldId);
+      const curCareerObj = getCareer(state.careerId);
+      const dynamicCause = buildDynamicWoundsDeathCause(
+        state,
+        curWorld,
+        eventContext,
+        resolveFactionEndingKey(state, curCareerObj),
+        curCareerObj.tree
+      );
+      finalizeDeath(state, dynamicCause);
+    } else if (hitCorrThreshold) {
+      if (!state.usedCorruptionBrink) {
+        state.usedCorruptionBrink = true;
+        state.pendingEvent = createCorruptionBrinkEvent(state);
+      } else {
+        const curWorld = getWorld(state.worldId);
+        finalizeDeath(state, `${curWorld.name}에서 워프 오염이 임계치를 돌파하여 카오스 스폰으로 변이 후 정화됨`);
+      }
     } else if ((outcome.forceCareer === "astartes_scout" || outcome.acceptCareerOffer === "astartes_scout") && state.careerId === "astartes_scout" && !state.chapterId && !state.pendingEvent) {
       const chapEv = createChapterSelectionEvent(state);
       if (chapEv) state.pendingEvent = chapEv;
@@ -774,7 +908,30 @@ export function createImperiumEngine(DATA) {
     state.lastRoll = rollResult;
     state.pendingEvent = null;
 
-    applyOutcome(state, outcome, rollResult);
+    const eventContext = {
+      eventId: ev.id || null,
+      eventTitle: ev.title || null,
+      choiceSummary: summarizeChoiceLabel(choice.label),
+      isTimeline: Boolean(ev.isTimeline),
+      isMajor: Boolean(
+        ev.isTimeline ||
+        ev.isHonorableEnding ||
+        ev.isCrisisBrink ||
+        (typeof ev.category === "string" &&
+          (ev.category.includes("인연") ||
+            ev.category.includes("성년") ||
+            ev.category.includes("갈무리") ||
+            ev.category.includes("병상") ||
+            ev.category.includes("임계"))) ||
+        (outcome &&
+          (outcome.chooseChapter ||
+            outcome.acceptCareerOffer ||
+            outcome.forceCareer ||
+            outcome.instantDeath))
+      )
+    };
+
+    applyOutcome(state, outcome, rollResult, "event", eventContext);
     if (ev.setGlobalFlag === "greatRiftOpened") {
       syncImperialNihilus(state);
     }
@@ -789,12 +946,17 @@ export function createImperiumEngine(DATA) {
 
   function applyChronicle(state, reqCtx) {
     const ctx = reqCtx || makeReqContext(state);
+    const counts = state.chronicleCounts && typeof state.chronicleCounts === "object"
+      ? state.chronicleCounts
+      : (state.chronicleCounts = {});
     const buckets = getChronicleBuckets(state);
     const pool = [];
     for (let b = 0; b < buckets.length; b++) {
       const arr = buckets[b];
       for (let i = 0; i < arr.length; i++) {
-        if (checkReq(state, arr[i].req, ctx)) pool.push(arr[i]);
+        const ch = arr[i];
+        if (ch.once && (counts[ch.id] || 0) >= 1) continue;
+        if (checkReq(state, ch.req, ctx)) pool.push(ch);
       }
     }
     if (pool.length === 0) {
@@ -806,31 +968,58 @@ export function createImperiumEngine(DATA) {
     const recentSet = new Set(recent);
     const shortLimit = Math.min(8, Math.max(1, pool.length - 1));
     const shortRecentSet = new Set(recent.slice(0, shortLimit));
+    const curCareerObj = getCareer(state.careerId);
+    const rc = state.recentContext || {};
+    const yearsSinceCareer = (state.year || 0) - (rc.careerChangedAtYear ?? -999);
+    const isCareerMatch = (ch) => {
+      const rq = ch.req;
+      if (!rq) return false;
+      if (Array.isArray(rq.anyCareers) && rq.anyCareers.includes(state.careerId)) return true;
+      if (Array.isArray(rq.anyPastCareers) && rq.anyPastCareers.includes(state.careerId)) return true;
+      if (curCareerObj && Array.isArray(rq.anyTrees) && rq.anyTrees.includes(curCareerObj.tree)) return true;
+      return false;
+    };
     const fresh = [];
     const notRecentShort = [];
+    const unseenFresh = [];
+    const unseenCareer = [];
+    const seenFreshCareer = [];
     for (let i = 0; i < pool.length; i++) {
       const ch = pool[i];
-      if (!recentSet.has(ch.id)) fresh.push(ch);
+      const isUnseen = !counts[ch.id];
+      const isFresh = !recentSet.has(ch.id);
+      if (isFresh) {
+        fresh.push(ch);
+        if (isUnseen) {
+          unseenFresh.push(ch);
+          if (isCareerMatch(ch)) unseenCareer.push(ch);
+        } else if (yearsSinceCareer <= 1 && isCareerMatch(ch)) {
+          seenFreshCareer.push(ch);
+        }
+      }
       if (!shortRecentSet.has(ch.id)) notRecentShort.push(ch);
     }
-    const candidates = fresh.length > 0 ? fresh : (notRecentShort.length > 0 ? notRecentShort : pool);
+    const candidates =
+      unseenFresh.length > 0
+        ? (yearsSinceCareer <= 1 && unseenCareer.length === 0 && seenFreshCareer.length > 0
+            ? [...unseenFresh, ...seenFreshCareer]
+            : unseenFresh)
+        : fresh.length > 0
+        ? fresh
+        : notRecentShort.length > 0
+        ? notRecentShort
+        : pool;
 
-    // priority 가중치: 현재 행성/직업 초고유(3)=9, 특화(2)=3, 일반 부조리(1)=1.2 + 성향 alignBias
+    // priority 가중치 + 생애 누적 반복 감쇠(Soft Decay) + 단기 서사 기억(Momentum)
     const alignInfo = getAlignmentInfo(state);
-    const weighted = candidates.map((ch) => {
-      let w = ch.priority === 3 ? 9 : ch.priority === 2 ? 3 : 1.2;
-      if (ch.req && ch.req.anyWorlds && ch.req.anyWorlds.includes(state.worldId)) w *= 1.35;
-      if (ch.req && ch.req.anyChapters && state.chapterId && ch.req.anyChapters.includes(state.chapterId)) w *= 1.5;
-      if (ch.req && (ch.req.minYear !== undefined || ch.req.maxYear !== undefined)) w *= 1.35;
-      if (ch.alignBias && alignInfo.dominant !== "neutral") {
-        if (ch.alignBias === alignInfo.dominant) w *= 2.0;
-        else w *= 0.45;
-      }
-      return { item: ch, w };
-    });
+    const weighted = candidates.map((ch) => ({
+      item: ch,
+      w: computeChronicleWeight(ch, state, alignInfo, curCareerObj ? curCareerObj.tree : null)
+    }));
     const picked = pickWeighted(weighted, "w").item;
 
     state.recentChronicles = [picked.id, ...recent].slice(0, 28);
+    counts[picked.id] = (counts[picked.id] || 0) + 1;
 
     const eff = picked.effect || {};
     let appliedStats = null;
@@ -838,7 +1027,7 @@ export function createImperiumEngine(DATA) {
       appliedStats = {};
       const entries = Object.entries(eff.stats);
       const hasNeg = entries.some(([, v]) => v < 0);
-      const specSet = getSpecialtyStatSet(getCareer(state.careerId));
+      const specSet = getSpecialtyStatSet(curCareerObj);
       for (const [k, delta] of entries) {
         if (state.stats[k] === undefined) continue;
         if (hasNeg || delta < 0) {
@@ -916,6 +1105,9 @@ export function createImperiumEngine(DATA) {
     const focus = FOCUSES[state.focus];
 
     if (state.age < 12) {
+      if (world.id === "krieg") {
+        return "크리그 지하 비타-움 보육 구획에서 속죄 교리 방송을 들으며 자랐다.";
+      }
       if (world.id === "voidborn") {
         return `${world.name}의 강철 격벽 아래서 황제 찬송가와 선내 생존 수칙을 익히며 자랐다.`;
       }
@@ -1008,6 +1200,9 @@ export function createImperiumEngine(DATA) {
           state.careerHistory.push("menial_worker");
           addLog(state, "성년 노동 연령에 도달해 제국 시민으로서 첫 작업 배치를 받았다. 스탯을 키워 다양한 병종에 지원할 수 있다.", "career", null, { badge: "직무 편입" });
         }
+        if (state.careerId !== "child") {
+          markCareerChanged(state);
+        }
       }
 
       // 19세 진입 시 스콜라 프로제니움 · 귀족 가문 수습 종료 안전망 자동 배치 (영구 child 고착 방지)
@@ -1053,9 +1248,15 @@ export function createImperiumEngine(DATA) {
           state.lastCareerChangeYear = state.year;
         }
         if (!state.careerHistory.includes(gradCareer.id)) state.careerHistory.push(gradCareer.id);
+        applySupersedeTags(state, gradCareer);
+        if (gradCareer.tree === "chaos") applyChaosAlignmentShift(state);
+        markCareerChanged(state);
         if (gradCareer.onJoin && gradCareer.onJoin.addTags) {
           for (const t of gradCareer.onJoin.addTags) {
-            if (!state.tags.includes(t)) state.tags.push(t);
+            if (!state.tags.includes(t)) {
+              state.tags.push(t);
+              recordTagAcquisition(state, t);
+            }
           }
         }
         addLog(state, gradMsg, "career", null, { badge: "졸업 배치" });
@@ -1074,6 +1275,7 @@ export function createImperiumEngine(DATA) {
       }
 
       // 하이브리드 체력 회복 · 노화 양극화 보정 · 선천/후천/모성 특전
+      state.lastVitalCause = null;
       const homeWorld = getWorld(state.homeWorldId || state.worldId);
       const lifeExp = computeLifeExpectancy(state);
       let baseNaturalHeal = state.age <= lifeExp * 0.72 ? 3 : 0;
@@ -1085,7 +1287,11 @@ export function createImperiumEngine(DATA) {
         if (state.age > lifeExp * 0.95) focusHeal = 0;
         else if (state.age > lifeExp * 0.82) focusHeal = Math.floor(focusHeal * 0.5);
       }
+      const prevWoundsBeforeFocus = state.wounds;
       state.wounds = clamp(state.wounds + baseNaturalHeal + focusHeal, 0, state.maxWounds);
+      if (focus.id === "forbidden" && state.wounds < prevWoundsBeforeFocus) {
+        state.lastVitalCause = "forbidden";
+      }
       const faithGain = (focus.faithDelta || 0) + (homeWorld.id === "ophelia7" && (focus.faithDelta || 0) > 0 ? 1 : 0);
       state.faith = clamp(state.faith + faithGain, 0, 100);
       const rawCorrDelta = (focus.corruptionDelta || 0) + (state.tags.includes("warp_scarred") ? 1 : 0);
@@ -1106,12 +1312,13 @@ export function createImperiumEngine(DATA) {
         syncImperialNihilus(state);
       }
 
-      // 노화 처리 (기대수명 초과 시 점진적 비선형 노화, 초인은 절반 속도)
+      // 노화 처리 (기대수명 0.78 초과 시 점진적 비선형 노화, 초인은 절반 속도)
       if (state.age > lifeExp * 0.78) {
         const overRatio = (state.age - lifeExp * 0.78) / Math.max(10, lifeExp * 0.28);
         const isTranshuman = state.tags.includes("transhuman");
         const ageDamage = Math.max(1, Math.round((2.6 * overRatio + 3.2 * overRatio * overRatio) * (isTranshuman ? 0.45 : 1.0)));
         state.wounds = clamp(state.wounds - ageDamage, 0, state.maxWounds);
+        state.lastVitalCause = "aging";
       }
 
       const nihilusHaz = state.tags.includes("imperial_nihilus") ? 0.008 : 0;
@@ -1138,7 +1345,10 @@ export function createImperiumEngine(DATA) {
         const rawDmg = randInt(5, 13);
         const dmg = -scaleWoundDamage(state, -rawDmg);
         state.wounds = clamp(state.wounds - dmg, 0, state.maxWounds);
-        addLog(state, `${world.name}의 가혹한 환경과 직무 위험 속에 부상·질환을 입었다.`, "danger", null, {
+        state.lastVitalCause = "env_hazard";
+        const hazStrat = getStratification(state);
+        const hazText = pickEnvHazardText(state, world, hazStrat, randInt);
+        addLog(state, hazText, "danger", null, {
           badge: "환경 위험",
           deltaText: `생명력 -${dmg}`
         });
@@ -1149,9 +1359,10 @@ export function createImperiumEngine(DATA) {
       const chars = Array.isArray(ev && ev.characters) ? ev.characters : [];
       if (!chars.length) return null;
       const metList = Array.isArray(state.metCharacters) ? state.metCharacters : (state.metCharacters = []);
+      const directMetList = Array.isArray(state.directMetCharacters) ? state.directMetCharacters : (state.directMetCharacters = []);
       const tags = Array.isArray(state.tags) ? state.tags : [];
       const previouslyMetCharacters = chars.filter(
-        (cid) => metList.includes(cid) || tags.includes(`met_${cid}`)
+        (cid) => metList.includes(cid) || directMetList.includes(cid) || tags.includes(`met_${cid}`)
       );
       for (const cid of chars) {
         if (!metList.includes(cid)) metList.push(cid);
@@ -1175,36 +1386,56 @@ export function createImperiumEngine(DATA) {
       }
     }
 
-    // 사망 체크
-    const lifeExpNow = computeLifeExpectancy(state);
-    if (state.wounds <= 0) {
-      let cause;
-      if (state.age >= lifeExpNow * 0.85) {
-        const fKey = resolveFactionEndingKey(state, getCareer(state.careerId));
-        if (fKey === "daemon_prince") {
-          cause = `향년 ${state.age}세, ${world.name}에서 물질 우주의 현현이 무너지며 워프 심연으로 추방됨`;
-        } else if (fKey === "chaos_heretic") {
-          cause = `향년 ${state.age}세, ${world.name}에서 노환과 누적된 전상 끝에 워프의 어둠 속으로 스러짐`;
-        } else if (fKey === "mechanicus") {
-          cause = `향년 ${state.age}세, ${world.name}에서 오랜 봉사를 마치고 옴니시아의 품으로 영면`;
-        } else {
-          cause = `향년 ${state.age}세, ${world.name}에서 노환과 오랜 상처 끝에 황제의 품으로 영면`;
-        }
-      } else {
-        cause = `${world.name}의 가혹한 환경과 과로·부상을 이기지 못하고 생을 마감`;
-      }
-      finalizeDeath(state, cause);
-      return { status: "dead" };
-    }
+    // 사망 체크 (데몬/불굴 오염 클램프 선처리 + 노화/가혹 환경 사인 분리 + 1회성 오염 임계 저항)
     if (state.tags.includes("daemon_prince") && state.corruption >= 100) {
       state.corruption = 99;
     }
     if (isIncorruptibleState(state) && state.corruption >= 100) {
       state.corruption = 0;
     }
-    if (state.corruption >= 100 && !state.tags.includes("daemon_prince") && !isIncorruptibleState(state)) {
-      finalizeDeath(state, "워프 오염이 한계를 넘어 육신이 카오스 스폰으로 붕괴됨");
+    const lifeExpNow = computeLifeExpectancy(state);
+    if (state.wounds <= 0) {
+      if (state.corruption >= 100) state.corruption = 99;
+      const fKey = resolveFactionEndingKey(state, getCareer(state.careerId));
+      const cause = buildQuarterlyWoundsDeathCause(state, world, lifeExpNow, fKey);
+      finalizeDeath(state, cause);
       return { status: "dead" };
+    }
+    if (state.corruption >= 100 && !state.tags.includes("daemon_prince") && !isIncorruptibleState(state)) {
+      if (!state.usedCorruptionBrink) {
+        state.usedCorruptionBrink = true;
+        state.pendingEvent = createCorruptionBrinkEvent(state);
+        return { status: "event", event: state.pendingEvent };
+      }
+      finalizeDeath(state, `${world.name}에서 워프 오염이 한계를 넘어 육신이 카오스 스폰으로 붕괴됨`);
+      return { status: "dead" };
+    }
+
+    // 필멸자 황혼기 임종 전조 1회성 사건 (45세+ & age >= 0.78*lifeExp & wounds <= 25, 크리그·암살청 제외)
+    const curCareerForTwilight = getCareer(state.careerId);
+    const isMortalForTwilight =
+      !curCareerForTwilight.isTranshuman &&
+      curCareerForTwilight.tree !== "officio_assassinorum" &&
+      state.homeWorldId !== "krieg" &&
+      state.worldId !== "krieg" &&
+      !state.tags.includes("transhuman") &&
+      !state.tags.includes("astartes") &&
+      !state.tags.includes("custodes") &&
+      !state.tags.includes("grey_knight") &&
+      !state.tags.includes("dreadnought") &&
+      !state.tags.includes("daemon_prince") &&
+      !state.tags.includes("living_saint");
+    if (
+      isMortalForTwilight &&
+      state.age >= 45 &&
+      state.age >= lifeExpNow * 0.78 &&
+      state.wounds > 0 &&
+      state.wounds <= 25 &&
+      !state.usedTwilightBedside
+    ) {
+      state.usedTwilightBedside = true;
+      state.pendingEvent = createTwilightBedsideEvent(state);
+      return { status: "event", event: state.pendingEvent };
     }
 
     let reqCtx = makeReqContext(state);
@@ -1231,9 +1462,10 @@ export function createImperiumEngine(DATA) {
                 if (!state.visitedWorlds.includes(evacWorld.id)) state.visitedWorlds.push(evacWorld.id);
                 if (evacWorld.segmentum !== "random") state.segmentum = evacWorld.segmentum;
                 syncImperialNihilus(state);
+                markWorldMoved(state);
                 reqCtx = makeReqContext(state);
               }
-              addLog(state, tl.infantLog, "event", null, { badge: "유아기 역사 목격" });
+              addLog(state, tl.infantLog, "event", null, { badge: "유아기 역사 목격", isHighlight: true });
               infantWitnessLogged = true;
             }
           }
@@ -1335,6 +1567,7 @@ export function createImperiumEngine(DATA) {
         const needsChaosMark = reqCtx.tagSet.has("heretic") && !hasChaosMark;
         const alignInfo = getAlignmentInfo(state);
         const alignBoost = alignInfo.tier >= 3 ? 2.6 : alignInfo.tier === 2 ? 2.1 : 1.7;
+        const namedMult = computeNamedEncounterMultiplier((state.metCharacters || []).length);
         const weightedPool = eventPool.map((ev) => {
           let w = ev.weight || 15;
           const isWorldSpecific = ev.req && ev.req.anyWorlds && ev.req.anyWorlds.includes(state.worldId);
@@ -1344,9 +1577,13 @@ export function createImperiumEngine(DATA) {
           const isEraSpecific = ev.req && (ev.req.minYear !== undefined || ev.req.maxYear !== undefined);
           const isNamedEncounter = Array.isArray(ev.characters) && ev.characters.length > 0;
           if (needsChaosMark && ev.id === "ev_chaos_whispers") w *= 5.0;
-          else if (isChapterSpecific || isNamedEncounter) w *= 3.0;
+          else if (isChapterSpecific) w *= 3.0;
+          else if (isNamedEncounter) w *= namedMult;
           else if (isPastContrast) w *= 2.8;
           else if (isWorldSpecific || isCareerSpecific || isEraSpecific) w *= 2.6;
+          if (isBondFollowUpEvent(ev)) {
+            w *= 6.5;
+          }
           if (ev.alignBias && alignInfo.dominant !== "neutral") {
             if (ev.alignBias === alignInfo.dominant) w *= alignBoost;
             else w *= 0.4;
@@ -1666,6 +1903,10 @@ export function createImperiumEngine(DATA) {
     performAction,
     canRetireHonorably,
     createHonorableEndingEvent,
+    createCorruptionBrinkEvent,
+    createTwilightBedsideEvent,
+    sortTagsByImportance,
+    summarizeChoiceLabel,
     resolveFactionEndingKey: (state, career) => resolveFactionEndingKey(state, career || (state ? getCareer(state.careerId) : null)),
     buildStatusSummary,
     evaluateLifeGrade,

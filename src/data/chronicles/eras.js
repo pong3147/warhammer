@@ -20,7 +20,7 @@ export default [
     id: "ch_era_pre_rift",
     badge: "41번째 천년기 말",
     priority: 1,
-    req: { minAge: 12, greatRift: false, excludeTags: ["astartes", "custodes", "heretic"] },
+    req: { minAge: 12, minYear: 900, greatRift: false, excludeTags: ["astartes", "custodes", "heretic"] },
     text: "아스트로노미칸의 등불이 잠시 흔들렸다는 흉흉한 소문이 돌았다. 점성술사들은 '종말의 시간'이 다가오고 있다고 속삭였다.",
     effect: { stats: { WP: 1 } }
   },
@@ -100,7 +100,7 @@ export default [
     id: "ch_era_4tyranic_1",
     badge: "4차 타이라니드 전쟁",
     priority: 3,
-    req: { minAge: 10, minYear: 1025, anySegmenta: ["pacificus", "solar"] },
+    req: { minAge: 10, minYear: 1025, maxYear: 1055, anySegmenta: ["pacificus", "solar"] },
     text: "서부 은하에 레비아탄의 대촉수가 나타났다는 비상 포고령과 함께 솔블레이드 방어 함대 지원병 모집 현수막이 광장을 뒤덮었다.",
     effect: { stats: { BS: 1 } }
   },
@@ -180,7 +180,7 @@ export default [
     id: "ch_s6_era_arks_of_omen",
     badge: "사자 귀환의 소문",
     priority: 3,
-    req: { minAge: 14, minYear: 1020, excludeWorldTags: ["feral"] },
+    req: { minAge: 14, minYear: 1020, maxYear: 1045, excludeWorldTags: ["feral"], excludeRealms: ["heretic"] },
     text: "징조의 방주 함대가 은하를 공포에 몰아넣는 와중에도, 안개 속에서 제1군단의 프라이마크가 돌아왔다는 소문이 암흑 속 등불처럼 퍼져 나갔다.",
     effect: { stats: { WP: 1 }, faith: 3 }
   },
@@ -287,7 +287,7 @@ export default [
     id: "ch_s18_era_m42_vahl_miracles",
     badge: "총원장의 출정과 성광",
     priority: 3,
-    req: { minAge: 14, minYear: 1002, greatRift: true, excludeWorldTags: ["feral"], excludeTags: ["heretic", "chaos_aligned", "imperial_nihilus"] },
+    req: { minAge: 14, minYear: 1002, maxYear: 1050, greatRift: true, excludeWorldTags: ["feral"], excludeRealms: ["heretic"], excludeTags: ["heretic", "chaos_aligned", "imperial_nihilus"] },
     text: "아베스 상크토룸 모르벤 발이 친히 테라를 떠나 최전선 성전에 나섰다는 포고와 함께, 암흑 속 전장마다 살아 있는 성인의 성광을 보았다는 목격담이 잇따랐다.",
     effect: { stats: { WP: 1 }, faith: 3 },
     source: "Lexicanum: Morvenn Vahl / Codex: Adepta Sororitas"

@@ -5,6 +5,12 @@ import {
   getAlignmentInfo,
   josa
 } from "./formatters.js";
+import {
+  applyChaosAlignmentShift,
+  applySupersedeTags,
+  markCareerChanged,
+  recordTagAcquisition
+} from "./narrativeMemory.js";
 
 export const UNBOUND_CAREERS = new Set([
   "child",
@@ -437,7 +443,10 @@ export function createCareerRulesModule(deps) {
     }
     if (oj.addTags) {
       for (const t of oj.addTags) {
-        if (!state.tags.includes(t)) state.tags.push(t);
+        if (!state.tags.includes(t)) {
+          state.tags.push(t);
+          recordTagAcquisition(state, t);
+        }
       }
     }
     if (isIncorruptibleState(state) && state.corruption > 0) {
@@ -459,13 +468,13 @@ export function createCareerRulesModule(deps) {
     const statVal = (state.stats && state.stats[statKey]) || 25;
     const tags = state.tags || [];
     const pedigreeBonus =
-      (tags.includes("noble") && ["administratum", "navy", "militarum", "rogue_trader", "arbites"].includes(targetCareer.tree)) ||
+      (tags.includes("noble") && !tags.includes("disowned_noble") && ["administratum", "navy", "militarum", "rogue_trader", "arbites"].includes(targetCareer.tree)) ||
       (tags.includes("schola") && ["commissariat", "sororitas", "militarum", "inquisition", "arbites"].includes(targetCareer.tree)) ||
       (tags.includes("mechanicus_blood") && targetCareer.tree === "mechanicus") ||
       (tags.includes("pious") && ["ecclesiarchy", "sororitas"].includes(targetCareer.tree)) ||
       (tags.includes("military_blood") && ["militarum", "navy", "commissariat"].includes(targetCareer.tree)) ||
       (tags.includes("knight_blood") && targetCareer.tree === "imperial_knight") ||
-      (tags.includes("rogue_trader_blood") && targetCareer.tree === "rogue_trader") ||
+      (tags.includes("rogue_trader_blood") && !tags.includes("disowned_noble") && targetCareer.tree === "rogue_trader") ||
       (tags.includes("navigator") && targetCareer.tree === "navis_navigator")
         ? 8
         : 0;
@@ -796,12 +805,19 @@ export function createCareerRulesModule(deps) {
       }
     }
 
+    const prevCareer = getCareer(state.careerId);
     const grantNobleCommission = isParachuteNobleOfficer(state, career.id);
     state.careerId = career.id;
     if (!UNBOUND_CAREERS.has(career.id)) {
       state.lastCareerChangeYear = state.year;
     }
     if (!state.careerHistory.includes(career.id)) state.careerHistory.push(career.id);
+    applySupersedeTags(state, career);
+    if (career.tree === "chaos" && prevCareer.tree !== "chaos") {
+      applyChaosAlignmentShift(state);
+    }
+    markCareerChanged(state);
+
     if (career.useChapterName && !state.chapterName) {
       const hw = getWorld(state.homeWorldId);
       state.chapterName = hw.astartesChapter || "울트라마린 후계 챕터";
@@ -820,12 +836,16 @@ export function createCareerRulesModule(deps) {
       if (grantNobleCommission) {
         joinOutcome.addTags = Array.from(new Set([...(career.onJoin.addTags || []), "noble_commission"]));
       }
-      applyOutcome(state, joinOutcome, null, "join");
+      applyOutcome(state, joinOutcome, null, "join", { isCareerJoin: true, isMajor: true });
     } else {
       if (grantNobleCommission && !state.tags.includes("noble_commission")) {
         state.tags.push("noble_commission");
+        recordTagAcquisition(state, "noble_commission");
       }
-      addLog(state, `새로운 직책 [${newTitle}] 자리에 취임했다!`, "career");
+      addLog(state, `새로운 직책 [${newTitle}] 자리에 취임했다!`, "career", null, {
+        badge: "직군 취임",
+        isHighlight: true
+      });
     }
 
     if (career.id === "astartes_scout" && !state.chapterId && state.alive && !state.pendingEvent) {
