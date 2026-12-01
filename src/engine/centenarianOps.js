@@ -5,6 +5,8 @@ const TRANSHUMAN_OPS = [
   {
     id: "dyn_cent_warp_patrol",
     title: "장수기 작전 — 워프 폭풍 경계 순찰",
+    earlyTitle: "베테랑 작전 — 워프 폭풍 경계 순찰",
+    earlyCategory: "베테랑 특수 작전",
     isEligible: (ctx) => ctx.isTranshuman && !ctx.isTerraOrMars && !ctx.isLivingSaint && !ctx.isCustodes,
     build: (state, ctx) => ({
       text: `${state.age}세의 백전 노장으로서 ${ctx.worldName} 외곽 성계의 워프 균열 경계선을 순찰하던 중, 정체불명의 이단 조난 신호가 포착되었다.`,
@@ -51,6 +53,8 @@ const TRANSHUMAN_OPS = [
   {
     id: "dyn_cent_space_hulk",
     title: "장수기 작전 — 표류 스페이스 헐크 내부 정찰",
+    earlyTitle: "베테랑 작전 — 표류 스페이스 헐크 내부 정찰",
+    earlyCategory: "베테랑 특수 작전",
     isEligible: (ctx) => ctx.isTranshuman && !ctx.isLivingSaint && !ctx.isCustodes,
     build: (state, ctx) => ({
       text: `수천 년을 표류한 거대 스페이스 헐크가 ${ctx.worldName} 궤도 근처로 출현했다. ${state.age}세의 노련한 전사인 그대에게 선봉 정찰 지휘가 맡겨졌다.`,
@@ -89,6 +93,8 @@ const TRANSHUMAN_OPS = [
   {
     id: "dyn_cent_relic_escort",
     title: "장수기 작전 — 고대 성유물 회수 호송",
+    earlyTitle: "베테랑 작전 — 고대 성유물 회수 호송",
+    earlyCategory: "베테랑 특수 작전",
     isEligible: (ctx) => ctx.isTranshuman && !ctx.isDreadnought && !ctx.isLivingSaint,
     build: (state) => ({
       text: `오랜 전쟁터에 묻혀 있던 고대 영웅의 성유물이 재발견되었다. ${state.age}세의 그대는 성유물을 본진 성소까지 호송하는 중책을 맡았다.`,
@@ -125,6 +131,8 @@ const TRANSHUMAN_OPS = [
   {
     id: "dyn_cent_neophyte_drill",
     title: "장수기 작전 — 후배 전사 시련 감독",
+    earlyTitle: "베테랑 작전 — 후배 전사 시련 감독",
+    earlyCategory: "베테랑 특수 작전",
     isEligible: (ctx) => ctx.isTranshuman && !ctx.isDreadnought && !ctx.isLivingSaint && !ctx.isCustodes,
     build: (state) => ({
       text: `${state.age}세에 이른 그대 앞에 어린 신병과 수습 전사들이 도열했다. 세대가 몇 번이나 바뀐 뒤에도, 맹세를 잇는 것은 고참 전사의 몫이다.`,
@@ -162,6 +170,8 @@ const TRANSHUMAN_OPS = [
   {
     id: "dyn_cent_ordo_joint",
     title: "장수기 작전 — 기밀 합동 토벌 지원",
+    earlyTitle: "베테랑 작전 — 기밀 합동 토벌 지원",
+    earlyCategory: "베테랑 특수 작전",
     isEligible: (ctx) => ctx.isTranshuman && !ctx.isCustodes && !ctx.isLivingSaint && !ctx.isDreadnought,
     build: (state, ctx) => ({
       text: `제국 고위 이단심문관으로부터 ${ctx.worldName} 권역의 은밀한 합동 토벌 요청이 도착했다. ${state.age}세의 베테랑만이 감당할 수 있는 기밀 작전이다.`,
@@ -198,12 +208,14 @@ const TRANSHUMAN_OPS = [
   {
     id: "dyn_cent_blood_games",
     title: "장수기 임무 — 황궁의 혈전 유희(블러드 게임)",
+    earlyTitle: "수호자 임무 — 황궁의 혈전 유희(블러드 게임)",
+    earlyCategory: "수호자 정예 임무",
     isEligible: (ctx) => ctx.isCustodes && ctx.isTerra,
     build: (state) => ({
       text: `${state.age}세에 이른 만 명의 수호자로서 황궁의 방어 취약점을 검증하는 극비 훈련 '혈전 유희'에 임했다. 가상 침투자가 외곽 성벽의 맹점을 노리고 황금 옥좌를 향해 잠입을 시도하고 있다.`,
       choices: [
         {
-          label: "[지성 판정] 백 년 넘게 익힌 황궁 도면과 보안망을 역산해 가상 침투자의 경로를 선제 차단한다",
+          label: `[지성 판정] ${state.age >= 100 ? "백 년 넘게" : "오랜 세월"} 익힌 황궁 도면과 보안망을 역산해 가상 침투자의 경로를 선제 차단한다`,
           check: {
             stat: "Int",
             diff: -12
@@ -240,8 +252,51 @@ const TRANSHUMAN_OPS = [
     })
   },
   {
+    id: "dyn_cent_custodes_shield_host",
+    title: "장수기 원정 — 황금 실드-호스트의 외지 토벌",
+    earlyTitle: "수호자 원정 — 황금 실드-호스트의 외지 토벌",
+    earlyCategory: "수호자 정예 임무",
+    isEligible: (ctx) => ctx.isCustodes && !ctx.isTerra,
+    build: (state, ctx) => ({
+      text: `신성한 테라 밖 ${ctx.worldName} 성계에 파견된 ${state.age}세의 만 명의 수호자 앞에, 장차 황금 옥좌의 안위를 위협할 치명적 외계·이단 결사의 거점이 포착되었다.`,
+      choices: [
+        {
+          label: "[백병 판정] 가디언 스피어를 비껴 들고 황금 갑주의 위용으로 적 지휘부를 단신 돌파한다",
+          check: {
+            stat: "WS",
+            diff: -12
+          },
+          success: {
+            text: "눈 깜짝할 새 적 지휘관들을 참수하고 위협 요인을 뿌리째 소각했다. 현지 제국 지휘관들은 황금 갑주 앞에 경외로 무릎을 꿇었다.",
+            stats: { WS: 2, Inf: 1 }
+          },
+          critSuccess: {
+            text: "단 한 방울의 피도 갑주에 묻히지 않고 적 함선 코어까지 장악해 테라 원정 보고서에 이름을 올렸다.",
+            stats: { WS: 2, WP: 2, Inf: 2 }
+          },
+          fail: {
+            text: "압도적인 화망 속에 장갑판이 손상되는 부상을 입었으나, 표적 섬멸 임무만은 완수했다.",
+            wounds: -12,
+            stats: { T: 1 }
+          }
+        },
+        {
+          label: "현지 제국군에 정밀 타격 좌표만 하달하고 황궁 보고용 감시망을 구축한다",
+          effect: {
+            text: "만 명의 수호자의 냉철한 전략 안목으로 최소한의 노출 속에 위협을 봉쇄했다.",
+            stats: { Int: 1, WP: 1 },
+            align: { dogmatic: 1 }
+          }
+        }
+      ],
+      source: "Lexicanum: Shield Host / Codex: Adeptus Custodes"
+    })
+  },
+  {
     id: "dyn_cent_living_miracle",
     title: "장수기 현현 — 절망의 전선에 내린 성광",
+    earlyTitle: "성광 현현 — 절망의 전선에 내린 성광",
+    earlyCategory: "살아 있는 성광 현현",
     isEligible: (ctx) => ctx.isLivingSaint,
     build: (state, ctx) => ({
       text: `${state.age}년의 세월을 넘어 황제의 의지가 다시금 그대를 부른다. ${ctx.worldName} 방면에서 무너져 가는 제국 방어선과 신음하는 순례자들의 기도가 워프의 암흑을 뚫고 그대의 영혼에 닿았다.`,
@@ -293,20 +348,23 @@ const MORTAL_ELDER_OPS = [
   {
     id: "dyn_cent_frontier_tithe",
     title: "장수기 순시 — 변경 성계 십일조 감사",
+    earlyTitle: "원로 순시 — 변경 성계 십일조 감사",
+    earlyCategory: "원로 경륜 사건",
     isEligible: (ctx) =>
       !ctx.isTranshuman &&
       !ctx.isChaos &&
       !ctx.isFeral &&
       !ctx.isKrieg &&
       !ctx.isTerraOrMars &&
+      !ctx.isUnderworld &&
       ctx.careerTier >= 3 &&
       !ctx.isOgryn &&
-      !ctx.isAssassin,
+      (!ctx.isAssassin || ctx.isGrandMasterAssassins),
     build: (state, ctx) => ({
       text: `${state.age}세의 원로로서 ${ctx.worldName} 권역의 장기 체납 십일조와 물자 장부를 감사하던 중, 대규모 은닉 창고의 정황이 드러났다.`,
       choices: [
         {
-          label: "[권위 판정] 백 년 묵은 관료제의 인맥과 위엄으로 부패 카르텔을 직접 압박한다",
+          label: `[권위 판정] ${state.age >= 100 ? "백 년 묵은" : "수십 년 묵은"} 관료제의 인맥과 위엄으로 부패 카르텔을 직접 압박한다`,
           check: {
             stat: "Inf",
             diff: -12
@@ -340,13 +398,16 @@ const MORTAL_ELDER_OPS = [
   {
     id: "dyn_cent_forbidden_codex",
     title: "장수기 연구 — 대서고 고문서 해독",
+    earlyTitle: "원로 연구 — 대서고 고문서 해독",
+    earlyCategory: "원로 경륜 사건",
     isEligible: (ctx) =>
       !ctx.isTranshuman &&
       !ctx.isChaos &&
       !ctx.isFeral &&
       !ctx.isKrieg &&
       !ctx.isOgryn &&
-      !ctx.isAssassin &&
+      !ctx.isUnderworld &&
+      (!ctx.isAssassin || ctx.isGrandMasterAssassins) &&
       ctx.careerTier >= 2,
     build: (state) => ({
       text: `세월이 ${state.age}년에 달하자, 젊은 서기들은 읽지도 못하는 고대 하이 고딕 암호와 낡은 코지테이터 테이프들이 그대의 책상 위로 모인다.`,
@@ -382,6 +443,8 @@ const MORTAL_ELDER_OPS = [
   {
     id: "dyn_cent_augmetic_tune",
     title: "장수기 유지 — 장수 시술과 기억의 마모",
+    earlyTitle: "장수 시술 — 육신과 기억의 마모",
+    earlyCategory: "원로 경륜 사건",
     isEligible: (ctx) =>
       !ctx.isTranshuman &&
       !ctx.isChaos &&
@@ -421,13 +484,19 @@ const MORTAL_ELDER_OPS = [
   {
     id: "dyn_cent_dynasty_heir",
     title: "장수기 회고 — 세대를 건너뛴 후계 알현",
+    earlyTitle: "원로 회고 — 세대를 건너뛴 후계 알현",
+    earlyCategory: "원로 경륜 사건",
     isEligible: (ctx) =>
       !ctx.isTranshuman &&
       !ctx.isChaos &&
       !ctx.isFeral &&
       !ctx.isKrieg &&
       !ctx.isOgryn &&
-      !ctx.isAssassin,
+      !ctx.isUnderworld &&
+      !ctx.isVoidHabitat &&
+      !ctx.isCloistered &&
+      ctx.careerTier >= 2 &&
+      (!ctx.isAssassin || ctx.isGrandMasterAssassins),
     build: (state) => ({
       text: `${state.age}세를 넘긴 그대 앞에, 젊은 시절 알고 지내던 동료의 손주 세대가 찾아와 조언과 추천서를 간청했다. 이미 같은 시대를 산 이들은 대부분 흙으로 돌아갔다.`,
       choices: [
@@ -461,11 +530,14 @@ const MORTAL_ELDER_OPS = [
   {
     id: "dyn_cent_void_charter",
     title: "장수기 원정 — 고대 성간 항로 재측량",
+    earlyTitle: "원로 원정 — 고대 성간 항로 재측량",
+    earlyCategory: "원로 경륜 사건",
     isEligible: (ctx) =>
       !ctx.isTranshuman &&
       !ctx.isChaos &&
       !ctx.isFeral &&
       !ctx.isKrieg &&
+      !ctx.isOgryn &&
       !ctx.isInNihilus &&
       ctx.isVoidCapable,
     build: (state, ctx) => ({
@@ -497,6 +569,85 @@ const MORTAL_ELDER_OPS = [
       ],
       source: "Lexicanum: Navis Nobilite / Chartist Captains"
     })
+  },
+  {
+    id: "dyn_cent_assassin_black_dossier",
+    title: "장수기 암살 — 정지장 해제와 검은 지령",
+    earlyTitle: "신전 암살 — 정지장 해제와 검은 지령",
+    earlyCategory: "신전 비밀 임무",
+    isEligible: (ctx) => ctx.isAssassin && !ctx.isGrandMasterAssassins && !ctx.isChaos && !ctx.isTranshuman,
+    build: (state, ctx) => ({
+      text: `${state.age}세에 이른 그대가 정지장 관의 성에를 털고 깨어나자, 세나토룸 임페리알리스 직인의 검은 암살 지령이 떨어졌다. ${ctx.worldName} 성계에서 반역을 꾸미는 고위 인사를 흔적 없이 지워야 한다.`,
+      choices: [
+        {
+          label: "[민첩 판정] 경호망의 교대 공백 3초를 틈타 단 일격으로 표적을 제거한다",
+          check: {
+            stat: "Ag",
+            diff: -12
+          },
+          success: {
+            text: "경보가 울리기도 전에 표적의 숨통을 끊고 그림자 속으로 증발했다. 공식 기록에는 급성 심장마비로 남았다.",
+            stats: { Ag: 1, BS: 1, Inf: 1 }
+          },
+          critSuccess: {
+            text: "표적 제거는 물론 배후 이단 연락망의 암호 장부까지 회수해 신전 본부의 찬사를 받았다.",
+            stats: { Ag: 2, Int: 2, Inf: 2 }
+          },
+          fail: {
+            text: "예상치 못한 경호 사이커의 감지에 걸려 부상을 입었으나, 표적만은 끝내 처리했다.",
+            wounds: -12,
+            stats: { WP: 1 }
+          }
+        },
+        {
+          label: "독극물과 위장 사고를 겹쳐 며칠에 걸쳐 조용히 표적을 무력화한다",
+          effect: {
+            text: "노련한 암살자의 침착함으로 어떠한 단서도 남기지 않고 임무를 종결했다.",
+            stats: { Int: 1, Ag: 1 },
+            align: { ruthless: 1 }
+          }
+        }
+      ],
+      source: "Lexicanum: Officio Assassinorum / Stasis Vault"
+    })
+  },
+  {
+    id: "dyn_cent_assassin_temple_trial",
+    title: "장수기 점검 — 신전 신경계 재조율",
+    earlyTitle: "신전 점검 — 신경계 재조율",
+    earlyCategory: "신전 비밀 임무",
+    isEligible: (ctx) => ctx.isAssassin && !ctx.isGrandMasterAssassins && !ctx.isChaos && !ctx.isTranshuman,
+    build: (state) => ({
+      text: `${state.age}년의 세월 동안 수많은 정지장 해동과 전투 약물을 견뎌 온 육신이 미세한 떨림을 보인다. 비밀 신전의 감찰관이 현역 유지 여부를 판정하는 신경 반응 시험을 명령했다.`,
+      choices: [
+        {
+          label: "[강인 판정] 강화 독소 해독과 극한 반사 신경 시험을 정면으로 돌파한다",
+          check: {
+            stat: "T",
+            diff: -10
+          },
+          success: {
+            text: "젊은 요원들조차 버티지 못하는 반사 속도를 증명하며 현역 1등급 판정을 유지했다.",
+            stats: { T: 1, Ag: 1 },
+            wounds: 8
+          },
+          fail: {
+            text: "약물 부작용으로 심한 경련을 겪었으나, 의지로 버텨 내며 재정비 기간을 얻어 냈다.",
+            wounds: -10,
+            stats: { WP: 1 }
+          }
+        },
+        {
+          label: "신경 안정제를 투여받으며 신전 서고의 표적 교범을 개정하는 데 집중한다",
+          effect: {
+            text: "노장의 경험을 후배 요원들의 암살 교범에 압축해 남기며 숨을 고를 수 있었다.",
+            stats: { Int: 1, WP: 1 },
+            wounds: 4
+          }
+        }
+      ],
+      source: "Lexicanum: Officio Assassinorum"
+    })
   }
 ];
 
@@ -504,9 +655,11 @@ const CHAOS_IMMORTAL_OPS = [
   {
     id: "dyn_cent_eye_raid",
     title: "장수기 원정 — 제국 보급선단 약탈",
-    isEligible: (ctx) => ctx.isChaos,
+    earlyTitle: "워프 원정 — 제국 보급선단 약탈",
+    earlyCategory: "워프 패권 작전",
+    isEligible: (ctx) => ctx.isChaos && !ctx.isMortalSecretHeretic,
     build: (state, ctx) => ({
-      text: `${state.age}세의 영겁을 살아온 혼돈의 강자로서, ${ctx.worldName} 인근 현실 우주로 기습 약탈 함대를 이끌 절호의 틈이 열렸다.`,
+      text: `${state.age >= 100 ? `${state.age}세의 영겁을 살아온` : (ctx.isTranshuman || ctx.isDaemonPrince ? "필멸의 굴레를 벗어던진" : "암흑 신들의 총애를 입은")} 혼돈의 강자로서, ${ctx.worldName} 인근 현실 우주로 기습 약탈 함대를 이끌 절호의 틈이 열렸다.`,
       choices: [
         {
           label: "[백병 판정] 선봉 강습정을 이끌고 제국 호위함의 함교를 직접 유린한다",
@@ -544,9 +697,11 @@ const CHAOS_IMMORTAL_OPS = [
   {
     id: "dyn_cent_warband_duel",
     title: "장수기 패권 — 야심 찬 부관의 하극상",
-    isEligible: (ctx) => ctx.isChaos,
+    earlyTitle: "워프 패권 — 야심 찬 부관의 하극상",
+    earlyCategory: "워프 패권 작전",
+    isEligible: (ctx) => ctx.isChaos && !ctx.isMortalSecretHeretic,
     build: (state) => ({
-      text: `백 년 넘게 워밴드를 지배해 온 ${state.age}세의 그대에게, 암흑 신들의 총애를 노리는 젊은 챔피언이 공개 일기토를 선언했다.`,
+      text: `${state.age >= 100 ? `백 년 넘게 워밴드를 지배해 온 ${state.age}세의` : "공포와 무력으로 워밴드를 지배해 온"} 그대에게, 암흑 신들의 총애를 노리는 젊은 챔피언이 공개 일기토를 선언했다.`,
       choices: [
         {
           label: "[백병 판정] 전 워밴드 앞에서 도전자의 목을 베어 영원한 위엄을 증명한다",
@@ -579,7 +734,9 @@ const CHAOS_IMMORTAL_OPS = [
   {
     id: "dyn_cent_daemon_forge",
     title: "장수기 의식 — 악마 대장간의 공물",
-    isEligible: (ctx) => ctx.isChaos,
+    earlyTitle: "워프 의식 — 악마 대장간의 공물",
+    earlyCategory: "워프 패권 작전",
+    isEligible: (ctx) => ctx.isChaos && !ctx.isMortalSecretHeretic,
     build: (state) => ({
       text: `공포의 눈 심층부의 다크 메카니쿰 악마 대장간이 ${state.age}세의 그대에게 병기와 갑주 개수의 대가로 산 제물과 블랙스톤 파편, 워프 합금 공물을 요구했다.`,
       choices: [
@@ -614,9 +771,11 @@ const CHAOS_IMMORTAL_OPS = [
   {
     id: "dyn_cent_black_crusade_omen",
     title: "장수기 계시 — 워프 폭풍 너머의 징조",
-    isEligible: (ctx) => ctx.isChaos,
+    earlyTitle: "워프 계시 — 워프 폭풍 너머의 징조",
+    earlyCategory: "워프 패권 작전",
+    isEligible: (ctx) => ctx.isChaos && !ctx.isMortalSecretHeretic,
     build: (state) => ({
-      text: `${state.age}년의 세월 동안 수없이 보아온 워프의 성좌가 다시 일그러지고 있다. 사대신의 속삭임이 새로운 원정의 방향을 가리킨다.`,
+      text: `${state.age >= 100 ? `${state.age}년의 세월 동안` : "끝없는 전란 속에서"} 수없이 보아온 워프의 성좌가 다시 일그러지고 있다. 사대신의 속삭임이 새로운 원정의 방향을 가리킨다.`,
       choices: [
         {
           label: "[지성 판정] 고통스러운 의식을 치르며 워프 계시의 정확한 좌표를 읽어낸다",
@@ -645,6 +804,99 @@ const CHAOS_IMMORTAL_OPS = [
       ],
       source: "Lexicanum: Eye of Terror"
     })
+  },
+  {
+    id: "dyn_cent_heretic_cell_ritual",
+    title: "이단 암약 — 어둠 속 비밀 결사의 공물",
+    earlyTitle: "이단 암약 — 어둠 속 비밀 결사의 공물",
+    earlyCategory: "이단 암약 사건",
+    isEligible: (ctx) => ctx.isChaos && ctx.isMortalSecretHeretic,
+    build: (state, ctx) => {
+      const feralStyle = ctx.isFeral || ctx.isOgryn;
+      return {
+        text: feralStyle
+          ? `${ctx.worldName}의 깊은 황무지 제단에서 사대신의 표식을 새긴 추종자 무리가 ${state.age}세의 그대를 에워쌌다. 핏빛 의식에 합류해 무리의 우두머리가 될지, 조용히 야영지로 물러날지 결정해야 한다.`
+          : `${ctx.worldName}의 그늘 아래 숨어 지내던 이단 결사원들이 ${state.age}세의 그대에게 접근해 왔다. 사대신의 속삭임에 응답해 금단의 징표를 새기고 세력을 넓힐지, 정체를 감춘 채 숨죽일지 결단해야 한다.`,
+        choices: [
+          {
+            label: feralStyle
+              ? "[의지 판정] 야성의 제단 앞에서 워프의 속삭임을 견디며 추종자 무리를 제압한다"
+              : "[의지 판정] 감시망의 사각지대에서 암흑 의식을 집전해 결사의 주도권을 장악한다",
+            check: {
+              stat: "WP",
+              diff: -10
+            },
+            success: {
+              text: "어둠의 속삭임을 견뎌 내며 추종자들의 복종과 은밀한 보급을 손에 넣었다.",
+              stats: { WP: 1, Inf: 1 },
+              corruption: 4,
+              align: { ruthless: 1 }
+            },
+            fail: {
+              text: "워프의 역류가 신경을 태워 깊은 상처를 입었고, 겨우 흔적만 지운 채 흩어졌다.",
+              wounds: -12,
+              corruption: 6
+            }
+          },
+          {
+            label: "과도한 의식을 거절하고 보급품만 나눠 가진 채 각자의 은신처로 흩어진다",
+            effect: {
+              text: "섣불리 정체를 드러내지 않고 생존과 은폐를 우선했다.",
+              stats: { Ag: 1 },
+              corruption: 1
+            }
+          }
+        ],
+        source: "Lexicanum: Chaos Cult / Dark Heresy"
+      };
+    }
+  },
+  {
+    id: "dyn_cent_heretic_purge_evasion",
+    title: "이단 암약 — 제국 감시망의 불시 수색",
+    earlyTitle: "이단 암약 — 제국 감시망의 불시 수색",
+    earlyCategory: "이단 암약 사건",
+    isEligible: (ctx) => ctx.isChaos && ctx.isMortalSecretHeretic,
+    build: (state, ctx) => {
+      const feralStyle = ctx.isFeral || ctx.isOgryn;
+      return {
+        text: feralStyle
+          ? `${ctx.worldName} 일대에 이단 토벌 경보가 내려지며 무장 수색대가 은신처 주변까지 포위망을 좁혀 오고 있다. 금단의 표식이 드러나기 전에 거친 돌파구를 찾아야 한다.`
+          : `${ctx.worldName} 일대에 이단 색출 경보가 내려지며 경비대와 고해사의 불시 검문이 좁혀 오고 있다. 그대가 숨겨 둔 금단의 표식과 연락망이 들키기 전에 돌파구를 찾아야 한다.`,
+        choices: [
+          {
+            label: feralStyle
+              ? "[강인 판정] 거친 지형과 야음을 틈타 추격대의 포위선을 힘으로 뚫고 달아난다"
+              : "[교섭 판정] 경건한 제국 신민의 가면을 쓰고 거짓 밀고로 수색대의 시선을 돌린다",
+            check: {
+              stat: feralStyle ? "T" : "Fel",
+              diff: -8
+            },
+            success: {
+              text: feralStyle
+                ? "끈질긴 체력으로 수색대의 추격을 따돌리고 깊은 은신처로 무사히 빠져나왔다."
+                : "교묘한 말재주로 수색대의 의심을 경쟁 집단에게 떠넘기고 무사히 검문선을 통과했다.",
+              stats: feralStyle ? { T: 1, Ag: 1 } : { Fel: 1, Int: 1 },
+              align: { ruthless: 2 }
+            },
+            fail: {
+              text: "추격 도중 꼬리가 밟혀 필사적으로 도주하느라 적지 않은 상처를 입었다.",
+              wounds: -12,
+              corruption: 2
+            }
+          },
+          {
+            label: "금단의 물증을 불태우고 며칠간 어두운 구석에 몸을 숨긴다",
+            effect: {
+              text: "애써 모은 물증을 포기한 대가로 가까스로 목숨을 부지했다.",
+              stats: { WP: 1 },
+              wounds: -3
+            }
+          }
+        ],
+        source: "Lexicanum: Chaos Cult / Ordo Hereticus"
+      };
+    }
   }
 ];
 
@@ -654,23 +906,12 @@ export const CENTENARIAN_OP_POOLS = {
   chaos: CHAOS_IMMORTAL_OPS
 };
 
-export function createDynamicCentenarianEvent(state, reqCtx, helpers) {
-  if (!state || state.age < 100) return null;
-  const lastYear = Number.isFinite(state.lastCentenarianOpYear) ? state.lastCentenarianOpYear : -999;
-  if (state.year - lastYear < 4) return null;
-
+export function createDynamicCentenarianEvent(state, reqCtx, helpers, options = {}) {
+  if (!state) return null;
   const { getWorld, getCareer, isIncorruptibleState } = helpers;
   const world = getWorld(state.worldId);
   const career = getCareer(state.careerId);
   const tagSet = reqCtx ? reqCtx.tagSet : new Set(state.tags || []);
-  const worldTags = reqCtx ? reqCtx.worldTagSet : new Set(world.tags || []);
-
-  const isChaos =
-    career.tree === "chaos" ||
-    tagSet.has("heretic") ||
-    tagSet.has("chaos_aligned") ||
-    tagSet.has("daemon_prince") ||
-    tagSet.has("renegade_marine");
 
   const isDreadnought = tagSet.has("dreadnought");
   const isGreyKnight = career.tree === "grey_knights" || tagSet.has("grey_knight");
@@ -684,9 +925,44 @@ export function createDynamicCentenarianEvent(state, reqCtx, helpers) {
     tagSet.has("astartes") ||
     isLivingSaint;
 
+  const isDaemonPrince = career.id === "daemon_prince" || tagSet.has("daemon_prince");
+  const isChaos =
+    career.tree === "chaos" ||
+    tagSet.has("heretic") ||
+    tagSet.has("chaos_aligned") ||
+    isDaemonPrince ||
+    tagSet.has("renegade_marine");
+  const allowEarlyChaos =
+    isDaemonPrince ||
+    (Boolean(options.allowEarlyChaosFallback) && isChaos);
+  const allowVeteranFallback =
+    Boolean(options.allowVeteranFallback) &&
+    ((isTranshuman && state.age >= 50) || state.age >= 60);
+  if (state.age < 100 && !allowEarlyChaos && !allowVeteranFallback) return null;
+
+  const cooldownYears = Number.isFinite(options.cooldownYears) ? options.cooldownYears : 4;
+  const lastYear = Number.isFinite(state.lastCentenarianOpYear) ? state.lastCentenarianOpYear : -999;
+  if (state.year - lastYear < cooldownYears) return null;
+
+  const worldTags = reqCtx ? reqCtx.worldTagSet : new Set(world.tags || []);
+  const isAssassin = career.tree === "officio_assassinorum" || tagSet.has("assassin");
+  const isGrandMasterAssassins =
+    career.id === "grand_master_of_assassins" || tagSet.has("grand_master_assassins");
+  const isOgryn = tagSet.has("ogryn");
+
+  const isMortalSecretHeretic =
+    isChaos &&
+    !isTranshuman &&
+    !isDaemonPrince &&
+    career.id !== "chaos_lord" &&
+    career.id !== "renegade_marine" &&
+    career.id !== "chaos_champion";
+
   const ctx = {
     worldName: world.name || "변경 성계",
     isChaos,
+    isDaemonPrince,
+    isMortalSecretHeretic,
     isDreadnought,
     isGreyKnight,
     isCustodes,
@@ -695,18 +971,30 @@ export function createDynamicCentenarianEvent(state, reqCtx, helpers) {
     isTerra: state.worldId === "terra",
     isTerraOrMars: state.worldId === "terra" || state.worldId === "mars",
     careerTier: career.tier || 1,
-    isOgryn: tagSet.has("ogryn"),
-    isAssassin: career.tree === "officio_assassinorum" || tagSet.has("assassin"),
-    isInNihilus: tagSet.has("imperial_nihilus"),
-    isVoidCapable:
+    isOgryn,
+    isAssassin,
+    isGrandMasterAssassins,
+    isVoidHabitat:
+      state.worldId === "voidborn" ||
       career.tree === "navy" ||
       career.tree === "navis_navigator" ||
-      career.tree === "rogue_trader" ||
-      tagSet.has("voidborn") ||
-      ((career.tier || 1) >= 4 &&
-        career.tree !== "officio_assassinorum" &&
-        !tagSet.has("assassin") &&
-        career.id !== "saint_vessel"),
+      career.tree === "rogue_trader",
+    isCloistered: career.tree === "sororitas" || career.tree === "ecclesiarchy",
+    isUnderworld:
+      career.actionGroup === "ganger" ||
+      career.id === "underhive_ganger" ||
+      career.id === "underhive_boss" ||
+      career.id === "hive_crime_lord",
+    isInNihilus: tagSet.has("imperial_nihilus"),
+    isVoidCapable:
+      !isOgryn &&
+      (career.tree === "navy" ||
+        career.tree === "navis_navigator" ||
+        career.tree === "rogue_trader" ||
+        (tagSet.has("voidborn") && (career.tier || 1) >= 2) ||
+        ((career.tier || 1) >= 4 &&
+          (!isAssassin || isGrandMasterAssassins) &&
+          career.id !== "saint_vessel")),
     isMechanicus: career.tree === "mechanicus" || tagSet.has("mechanicus"),
     hasRejuvenat: tagSet.has("rejuvenat") || (state.rejuvenatCount || 0) > 0,
     hasBionic: tagSet.has("bionic") || (state.augmeticsCount || 0) > 0,
@@ -733,10 +1021,13 @@ export function createDynamicCentenarianEvent(state, reqCtx, helpers) {
   state.lastCentenarianOpYear = state.year;
   state.recentCentenarianOps = [picked.id, ...recent].slice(0, 6);
 
+  const isEarly = state.age < 100;
+  const title = isEarly ? (picked.earlyTitle || picked.title) : picked.title;
+  const category = isEarly ? (picked.earlyCategory || "원로 경륜 사건") : "장수기 동적 작전";
   return {
     id: picked.id,
-    title: picked.title,
-    category: "장수기 동적 작전",
+    title,
+    category,
     isTimeline: false,
     isDynamicCentenarian: true,
     text: built.text,

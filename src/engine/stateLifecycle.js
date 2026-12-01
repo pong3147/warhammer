@@ -245,6 +245,7 @@ export function createStateLifecycleModule(deps) {
       lastCareerChangeYear: -999,
       lastCentenarianOpYear: -999,
       recentCentenarianOps: [],
+      quietAdultQuarters: 0,
       careerRetryAfter: {},
       declinedCareers: {},
       tags,
@@ -405,6 +406,7 @@ export function createStateLifecycleModule(deps) {
     st.lastCareerChangeYear = Number.isFinite(st.lastCareerChangeYear) ? st.lastCareerChangeYear : -999;
     st.lastCentenarianOpYear = Number.isFinite(st.lastCentenarianOpYear) ? st.lastCentenarianOpYear : -999;
     if (!Array.isArray(st.recentCentenarianOps)) st.recentCentenarianOps = [];
+    st.quietAdultQuarters = Number.isFinite(st.quietAdultQuarters) && st.quietAdultQuarters >= 0 ? Math.floor(st.quietAdultQuarters) : 0;
     if (!st.careerRetryAfter || typeof st.careerRetryAfter !== "object" || Array.isArray(st.careerRetryAfter)) st.careerRetryAfter = {};
     if (!st.declinedCareers || typeof st.declinedCareers !== "object" || Array.isArray(st.declinedCareers)) st.declinedCareers = {};
     if (!st.eventCounts || typeof st.eventCounts !== "object" || Array.isArray(st.eventCounts)) st.eventCounts = {};

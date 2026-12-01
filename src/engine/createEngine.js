@@ -854,19 +854,24 @@ export function createImperiumEngine(DATA) {
       return previouslyMetCharacters;
     }
 
+    const dispatchPending = (evObj) => {
+      state.quietAdultQuarters = 0;
+      state.pendingEvent = evObj;
+      return { status: "event", event: state.pendingEvent };
+    };
+
     // 아스타르테스 드레드노트 긴급 발동 체크
     if (state.wounds <= 38 && state.wounds > 0 && state.tags.includes("astartes") && !state.tags.includes("dreadnought") && !state.seenEvents.includes("ev_dreadnought_choice")) {
       const dreadEv = EVENT_BY_ID.get("ev_dreadnought_choice");
       if (dreadEv && checkReq(state, dreadEv.req)) {
         state.seenEvents.push(dreadEv.id);
         const previouslyMetCharacters = captureAndRegisterEventCharacters(dreadEv);
-        state.pendingEvent = Object.assign(
+        return dispatchPending(Object.assign(
           { isTimeline: false },
           dreadEv,
           { text: resolveEventText(dreadEv, state) },
           previouslyMetCharacters ? { previouslyMetCharacters } : null
-        );
-        return { status: "event", event: state.pendingEvent };
+        ));
       }
     }
 
@@ -888,8 +893,7 @@ export function createImperiumEngine(DATA) {
     if (state.corruption >= 100 && !state.tags.includes("daemon_prince") && !isIncorruptibleState(state)) {
       if (!state.usedCorruptionBrink) {
         state.usedCorruptionBrink = true;
-        state.pendingEvent = createCorruptionBrinkEvent(state);
-        return { status: "event", event: state.pendingEvent };
+        return dispatchPending(createCorruptionBrinkEvent(state));
       }
       finalizeDeath(state, `${world.name}에서 워프 오염이 한계를 넘어 육신이 카오스 스폰으로 붕괴됨`);
       return { status: "dead" };
@@ -918,8 +922,7 @@ export function createImperiumEngine(DATA) {
       !state.usedTwilightBedside
     ) {
       state.usedTwilightBedside = true;
-      state.pendingEvent = createTwilightBedsideEvent(state);
-      return { status: "event", event: state.pendingEvent };
+      return dispatchPending(createTwilightBedsideEvent(state));
     }
 
     let reqCtx = makeReqContext(state);
@@ -959,13 +962,12 @@ export function createImperiumEngine(DATA) {
           state.seenTimeline.push(tl.id);
           if (!state.heardNews.includes(tl.id)) state.heardNews.push(tl.id);
           const previouslyMetCharacters = captureAndRegisterEventCharacters(tl);
-          state.pendingEvent = Object.assign(
+          return dispatchPending(Object.assign(
             { isTimeline: true, category: "역사 사건" },
             tl,
             { text: resolveEventText(tl, state, reqCtx) },
             previouslyMetCharacters ? { previouslyMetCharacters } : null
-          );
-          return { status: "event", event: state.pendingEvent };
+          ));
         }
       }
       if (
@@ -1002,8 +1004,7 @@ export function createImperiumEngine(DATA) {
       const comeEv = createComingOfAgeEvent(state);
       if (comeEv) {
         state.seenEvents.push("dyn_coming_of_age_noble");
-        state.pendingEvent = comeEv;
-        return { status: "event", event: state.pendingEvent };
+        return dispatchPending(comeEv);
       }
     }
 
@@ -1011,13 +1012,21 @@ export function createImperiumEngine(DATA) {
     if (state.age >= 10) {
       const offerEv = createDynamicCareerOfferEvent(state, reqCtx);
       if (offerEv) {
-        state.pendingEvent = offerEv;
-        return { status: "event", event: state.pendingEvent };
+        return dispatchPending(offerEv);
       }
     }
 
-    // 2순위: 동적 조건 이벤트(EVENTS) 발동 — 0~5세 영아기 원천 차단 + 확률 선판정으로 미발동 분기(~72%)의 전체 스캔 생략!
-    const eventChance = state.age >= 12 && state.age <= 18 ? 0.34 : 0.28;
+    // 2순위: 동적 조건 이벤트(EVENTS) 발동 — 0~5세 영아기 원천 차단 + 성인기 완만 피티(10Q 이후 점증, 빈 풀 은폐 금지)
+    const adultQuietQ = state.age >= 14 ? (state.quietAdultQuarters || 0) : 0;
+    const baseEventChance = state.age >= 12 && state.age <= 18 ? 0.34 : 0.28;
+    const eventChance =
+      adultQuietQ >= 15
+        ? 1.0
+        : adultQuietQ >= 13
+          ? 0.78
+          : adultQuietQ >= 10
+            ? 0.52
+            : baseEventChance;
     if (state.age >= 6 && Math.random() < eventChance) {
       const countsMap = state.eventCounts || {};
       const seenSet = new Set(state.seenEvents || []);
@@ -1083,26 +1092,57 @@ export function createImperiumEngine(DATA) {
         state.eventCounts[picked.id] = (state.eventCounts[picked.id] || 0) + 1;
         state.recentEvents = [picked.id, ...recentEvs].slice(0, 14);
         const previouslyMetCharacters = captureAndRegisterEventCharacters(picked);
-        state.pendingEvent = Object.assign(
+        return dispatchPending(Object.assign(
           { isTimeline: false },
           picked,
           { text: resolveEventText(picked, state, reqCtx) },
           previouslyMetCharacters ? { previouslyMetCharacters } : null
-        );
-        return { status: "event", event: state.pendingEvent };
+        ));
       }
     }
 
-    // 2.2순위: 100세+ 초장수자 전용 동적 순찰 · 유물 회수 · 패권 작전 풀
-    if (state.age >= 100 && Math.random() < 0.25) {
-      const centEv = createDynamicCentenarianEvent(state, reqCtx, {
-        getWorld,
-        getCareer,
-        isIncorruptibleState
-      });
+    // 2.2순위: 100세+ 초장수자 · 조기 승천 데몬 프린스 · 정적 풀 고갈 초인(50+)/원로(60+)/이단자 동적 작전 풀
+    const isDaemonPrinceNow = state.careerId === "daemon_prince" || state.tags.includes("daemon_prince");
+    const curCareerObj2 = getCareer(state.careerId);
+    const isTranshumanNow =
+      Boolean(curCareerObj2.isTranshuman) ||
+      state.tags.includes("astartes") ||
+      state.tags.includes("custodes") ||
+      state.tags.includes("grey_knight") ||
+      state.tags.includes("dreadnought") ||
+      state.tags.includes("living_saint");
+    const isChaosNow =
+      curCareerObj2.tree === "chaos" ||
+      state.tags.includes("heretic") ||
+      state.tags.includes("chaos_aligned") ||
+      isDaemonPrinceNow ||
+      state.tags.includes("renegade_marine");
+    const allowVetFallbackNow =
+      (isTranshumanNow && state.age >= 50 && adultQuietQ >= 12) ||
+      (state.age >= 60 && adultQuietQ >= 14);
+    const centEligibleNow =
+      state.age >= 100 ||
+      isDaemonPrinceNow ||
+      (isChaosNow && state.age >= 14 && adultQuietQ >= 10) ||
+      allowVetFallbackNow;
+    const centChance = adultQuietQ >= 14 ? 1.0 : adultQuietQ >= 10 ? 0.55 : 0.25;
+    if (centEligibleNow && Math.random() < centChance) {
+      const centEv = createDynamicCentenarianEvent(
+        state,
+        reqCtx,
+        {
+          getWorld,
+          getCareer,
+          isIncorruptibleState
+        },
+        {
+          allowEarlyChaosFallback: isChaosNow && adultQuietQ >= 10,
+          allowVeteranFallback: allowVetFallbackNow,
+          cooldownYears: adultQuietQ >= 14 ? 2 : 4
+        }
+      );
       if (centEv) {
-        state.pendingEvent = centEv;
-        return { status: "event", event: state.pendingEvent };
+        return dispatchPending(centEv);
       }
     }
 
@@ -1115,14 +1155,16 @@ export function createImperiumEngine(DATA) {
       const transitEv = createDynamicTransitEvent(state);
       if (transitEv) {
         state.lastTravelYear = state.year;
-        state.pendingEvent = transitEv;
-        return { status: "event", event: state.pendingEvent };
+        return dispatchPending(transitEv);
       }
     }
 
     // 3순위: 본인 행성·직업·신분·시대에 딱 맞는 일상·부조리 연대기 기록 (유아기 역사 목격 발생 분기에는 최상단 로그 보호를 위해 생략)
     if (!infantWitnessLogged) {
       applyChronicle(state, reqCtx);
+    }
+    if (state.age >= 14) {
+      state.quietAdultQuarters = (state.quietAdultQuarters || 0) + 1;
     }
     return { status: "ok", isNewYear };
   }

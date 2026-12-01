@@ -1091,9 +1091,9 @@ describe("Imperialis Vita — Game Mechanics, Stratification & Track A/B Regress
     expect(engine.getTravelProfile(disSt).authority).not.toContain("가문 사설");
     expect(engine.checkReq(disSt, engine.getCareer("rt_seneschal").req)).toBe(false);
 
-    // 4. 16 centenarianOps templates including Custodes Blood Games & Living Saint miracle
+    // 4. 21 centenarianOps templates including Custodes Blood Games, Shield-Host, Living Saint miracle, Assassinorum, and covert heretic ops
     const totalOps = Object.values(CENTENARIAN_OP_POOLS).reduce((acc, arr) => acc + arr.length, 0);
-    expect(totalOps).toBe(16);
+    expect(totalOps).toBe(21);
     const cust120 = engine.createCharacter({ mode: "custom", worldId: "terra", originId: "terra_high_blood", traitId: "none", eraId: "indomitus", gender: "male" });
     cust120.age = 125;
     cust120.careerId = "adeptus_custodes";
@@ -1354,6 +1354,180 @@ describe("Imperialis Vita — Game Mechanics, Stratification & Track A/B Regress
     expect(corrProbe.alive).toBe(true);
     expect(corrProbe.pendingEvent?.id).toBe("dyn_corruption_brink");
     expect(corrProbe.pendingEvent?.choices[0].check.diff).toBe(-30);
+  });
+
+  it("Stage 27 C-2: supports early Daemon Prince age-aware warp ops, off-Terra Custodes Shield-Host, 100+ Assassinorum ops, and adult soft pity", () => {
+    const engine = realEngine;
+    const helpers = {
+      getWorld: engine.getWorld,
+      getCareer: engine.getCareer,
+      isIncorruptibleState: () => false
+    };
+
+    // 1. Early-ascended Daemon Prince (age 40) gets warp-dominion op without "100년/영겁" anachronisms or duplicated title tokens
+    const dp40 = engine.createCharacter({
+      mode: "custom",
+      worldId: "cadia",
+      originId: "underhive_scum",
+      traitId: "none",
+      eraId: "armageddon",
+      gender: "male"
+    });
+    dp40.age = 40;
+    dp40.year = dp40.birthYear + 40;
+    dp40.careerId = "daemon_prince";
+    dp40.tags.push("daemon_prince", "heretic", "chaos_aligned");
+    const dpEv = createDynamicCentenarianEvent(dp40, null, helpers);
+    expect(dpEv).toBeTruthy();
+    expect(dpEv!.category).toBe("워프 패권 작전");
+    expect(dpEv!.text).not.toContain("백 년");
+    expect(dpEv!.text).not.toContain("영겁");
+    expect(dpEv!.title).not.toMatch(/^장수기/);
+    expect(dpEv!.title).not.toMatch(/([가-힣]{2,})\s+\1/);
+
+    // 1b. Early Living Saint (age 60) gets explicit earlyTitle ("성광 현현") instead of "베테랑 현현"
+    const ls60 = engine.createCharacter({
+      mode: "custom",
+      worldId: "ophelia7",
+      originId: "ecclesiarchy_novice",
+      traitId: "emperor_blessed",
+      eraId: "indomitus",
+      gender: "female"
+    });
+    ls60.age = 60;
+    ls60.year = ls60.birthYear + 60;
+    ls60.careerId = "living_saint";
+    ls60.tags.push("living_saint", "transhuman", "sororitas");
+    const lsEv = createDynamicCentenarianEvent(ls60, null, { ...helpers, isIncorruptibleState: () => true }, { allowVeteranFallback: true });
+    expect(lsEv).toBeTruthy();
+    expect(lsEv!.title).toContain("성광 현현");
+    expect(lsEv!.title).not.toContain("베테랑 현현");
+
+    // 2. Off-Terra Custodes (age 120 on Cadia) can trigger dyn_cent_custodes_shield_host
+    const offTerraCust = engine.createCharacter({
+      mode: "custom",
+      worldId: "cadia",
+      originId: "terra_high_blood",
+      traitId: "none",
+      eraId: "indomitus",
+      gender: "male"
+    });
+    offTerraCust.age = 120;
+    offTerraCust.year = offTerraCust.birthYear + 120;
+    offTerraCust.careerId = "adeptus_custodes";
+    offTerraCust.tags.push("custodes", "transhuman");
+    const seenCustIds = new Set<string>();
+    for (let k = 0; k < 12; k++) {
+      offTerraCust.lastCentenarianOpYear = -999;
+      const ev = createDynamicCentenarianEvent(offTerraCust, null, {
+        ...helpers,
+        isIncorruptibleState: () => true
+      });
+      if (ev) seenCustIds.add(ev.id);
+    }
+    expect(seenCustIds.has("dyn_cent_custodes_shield_host")).toBe(true);
+    expect(seenCustIds.has("dyn_cent_blood_games")).toBe(false);
+
+    // 3. Assassinorum operative triggers dedicated assassin ops (and early fallback uses "신전 암살"/"신전 점검", never "원로 암살")
+    const ass110 = engine.createCharacter({
+      mode: "custom",
+      worldId: "terra",
+      originId: "schola_progenium",
+      traitId: "none",
+      eraId: "indomitus",
+      gender: "female"
+    });
+    ass110.age = 110;
+    ass110.year = ass110.birthYear + 110;
+    ass110.careerId = "assassin_operative";
+    ass110.tags.push("assassin", "clade_vindicare");
+    const seenAssIds = new Set<string>();
+    for (let k = 0; k < 12; k++) {
+      ass110.lastCentenarianOpYear = -999;
+      const ev = createDynamicCentenarianEvent(ass110, null, helpers);
+      if (ev) seenAssIds.add(ev.id);
+    }
+    expect(seenAssIds.has("dyn_cent_assassin_black_dossier")).toBe(true);
+    expect(seenAssIds.has("dyn_cent_assassin_temple_trial")).toBe(true);
+
+    ass110.age = 68;
+    ass110.year = ass110.birthYear + 68;
+    ass110.lastCentenarianOpYear = -999;
+    ass110.recentCentenarianOps = [];
+    const assEarlyEv = createDynamicCentenarianEvent(ass110, null, helpers, { allowVeteranFallback: true });
+    expect(assEarlyEv).toBeTruthy();
+    expect(assEarlyEv!.title).toMatch(/^신전 (암살|점검)/);
+    expect(assEarlyEv!.title).not.toContain("원로 암살");
+
+    // 3b. Grand Master of Assassins (High Lord of Terra) must be excluded from field assassin ops
+    const gmAss = engine.createCharacter({
+      mode: "custom",
+      worldId: "terra",
+      originId: "schola_progenium",
+      traitId: "none",
+      eraId: "indomitus",
+      gender: "male"
+    });
+    gmAss.age = 120;
+    gmAss.year = gmAss.birthYear + 120;
+    gmAss.careerId = "grand_master_of_assassins";
+    gmAss.tags.push("assassin", "grand_master_assassins", "high_lord_terra");
+    const seenGmIds = new Set<string>();
+    for (let k = 0; k < 12; k++) {
+      gmAss.lastCentenarianOpYear = -999;
+      const ev = createDynamicCentenarianEvent(gmAss, null, helpers);
+      if (ev) seenGmIds.add(ev.id);
+    }
+    expect(seenGmIds.size).toBeGreaterThan(0);
+    expect(seenGmIds.has("dyn_cent_assassin_black_dossier")).toBe(false);
+    expect(seenGmIds.has("dyn_cent_assassin_temple_trial")).toBe(false);
+
+    // 3c. Underworld career (hive_crime_lord) must be excluded from Imperial elder bureaucratic/court ops
+    const crimeLord = engine.createCharacter({
+      mode: "custom",
+      worldId: "necromunda",
+      originId: "underhive_scum",
+      traitId: "none",
+      eraId: "indomitus",
+      gender: "male"
+    });
+    crimeLord.age = 70;
+    crimeLord.year = crimeLord.birthYear + 70;
+    crimeLord.careerId = "hive_crime_lord";
+    crimeLord.tags.push("crime_lord", "rejuvenat");
+    const seenCrimeIds = new Set<string>();
+    for (let k = 0; k < 10; k++) {
+      crimeLord.lastCentenarianOpYear = -999;
+      const ev = createDynamicCentenarianEvent(crimeLord, null, helpers, { allowVeteranFallback: true });
+      if (ev) seenCrimeIds.add(ev.id);
+    }
+    expect(seenCrimeIds.has("dyn_cent_frontier_tithe")).toBe(false);
+    expect(seenCrimeIds.has("dyn_cent_forbidden_codex")).toBe(false);
+    expect(seenCrimeIds.has("dyn_cent_dynasty_heir")).toBe(false);
+
+    // 4. Adult soft pity increments quietAdultQuarters and resets to 0 on event dispatch
+    const pitySt = engine.createCharacter({
+      mode: "custom",
+      worldId: "generic_civilised",
+      originId: "imperial_citizen",
+      traitId: "none",
+      eraId: "armageddon",
+      gender: "male"
+    });
+    pitySt.age = 26;
+    pitySt.year = pitySt.birthYear + 26;
+    pitySt.careerId = "administratum";
+    pitySt.tags.push("administratum");
+    pitySt.quietAdultQuarters = 15;
+    const origRand = Math.random;
+    Math.random = () => 0.99; // Would miss normal 0.28 roll, but soft pity at 15Q forces 1.0
+    try {
+      const stepRes = engine.advanceQuarter(pitySt);
+      expect(stepRes.status).toBe("event");
+      expect(pitySt.quietAdultQuarters).toBe(0);
+    } finally {
+      Math.random = origRand;
+    }
   });
 
 });

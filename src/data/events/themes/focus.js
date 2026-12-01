@@ -19,6 +19,10 @@ export default [
     },
     reqLabel: "삶의 초점: 생존과 보양",
     weight: 26,
+    leadVariants: [
+      { req: {"anyOriginClasses":["noble","high_noble"]}, lead: "하층 배관 역류는 첨탑 저택의 정수탑마저 비켜 가지 못했다." },
+      { req: {"anyOriginClasses":["underclass"]}, lead: "어린 시절부터 썩은 오수와 공업 매연 냄새를 맡으며 버텨 온 감각이 불길한 징조를 먼저 알아챘다." }
+    ],
     text: "몸을 돌보며 하루하루를 버티는 데 전념하던 중, 거주 구역 상수도관에 공업 폐수가 섞여 들며 주민들 사이에서 기침병이 돌기 시작했다. 미리 모아 둔 예비 부품과 약품이 생사를 가를 순간이 왔다.",
     choices: [
       {
@@ -79,6 +83,10 @@ export default [
     },
     reqLabel: "삶의 초점: 무예와 전투 훈련",
     weight: 26,
+    leadVariants: [
+      { req: {"anyHabitats":["void"]}, lead: "인공 중력이 낮게 흔들리는 순양함 훈련 갑판 위였다." },
+      { req: {"anyOriginClasses":["military_caste","schola"]}, lead: "어릴 적부터 몸에 밴 제식 총검술의 각도를 다듬던 나날이었다." }
+    ],
     text: "쉬지 않고 무예를 갈고닦던 훈련장에 백전노장 교관이 나타나 팔짱을 꼈다. '허수아비만 베어서는 진짜 전장에서 삼 초도 못 버틴다. 진짜 살기를 견딜 배짱이 있다면 내 실전 코스에 올라와 보라.'",
     choices: [
       {
@@ -136,6 +144,10 @@ export default [
     },
     reqLabel: "삶의 초점: 황제 신앙과 기도",
     weight: 26,
+    leadVariants: [
+      { req: {"anyOriginClasses":["schola"]}, lead: "스콜라 프로제니움 시절부터 외웠던 찬송가가 문득 공허하게 울리는 가운데," },
+      { req: {"anyOriginClasses":["noble","high_noble"]}, lead: "가문 전용 대리석 예배당의 화려한 금박 제단 앞에서조차," }
+    ],
     text: "끝없는 전쟁과 부조리가 가득한 은하계 속에서 기도에 매달리던 어느 폭풍우 치는 밤, 성소의 촛불이 일제히 흔들리며 '황제께서 정말 우리처럼 미천한 자의 기도를 들으시는가' 하는 서늘한 의심이 마음속을 파고든다.",
     choices: [
       {
@@ -187,6 +199,7 @@ export default [
     req: {
       minAge: 14,
       anyFocus: ["lore"],
+      excludeHabitats: ["void"],
       excludeWorldTags: ["feral", "krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeTags: [
@@ -197,6 +210,10 @@ export default [
     },
     reqLabel: "삶의 초점: 학문과 기계 교리",
     weight: 26,
+    leadVariants: [
+      { req: {"anyOriginClasses":["schola","military_caste"]}, lead: "스콜라와 군 교본으로 다진 정통 고딕 판독력 덕분에," },
+      { req: {"anyOriginClasses":["noble","high_noble"]}, lead: "가문 서고의 인장을 내밀어 제한 구역 출입을 얻어 낸 덕에," }
+    ],
     text: "학문과 기계 교리에 몰두하던 중, 먼지 쌓인 아드미니스트라툼 폐기 서고 구석에서 3천 년 전 성계 항로와 기계 정비 주석이 뒤섞인 고대 하이 고딕 양피지 묶음을 발견했다. 다만 마지막 장에는 붉은 인장으로 검열 표시가 찍혀 있다.",
     choices: [
       {
@@ -256,6 +273,10 @@ export default [
     },
     reqLabel: "삶의 초점: 인맥과 출세 도모",
     weight: 26,
+    leadVariants: [
+      { req: {"anyOriginClasses":["noble","high_noble"]}, lead: "가문의 문장 덕분에 귀족 사교계의 초청장을 받아 드는 일은 낯설지 않았다." },
+      { req: {"anyOriginClasses":["underclass"]}, lead: "하층민 출신이 감히 넘볼 수 없던 귀족 사교계에 마침내 이름을 올릴 기회가 찾아왔다." }
+    ],
     text: "인맥을 넓히며 출세를 도모하던 중, 상층 첨탑의 비공개 연회에 초대받았다. 상인 길드장과 행정국 서기관 파벌이 십일조 운송권을 두고 은밀히 칼날을 겨누는 가운데, 양쪽 모두 그대에게 자기편의 메신저가 되어 달라며 금화 주머니와 승진 추천서를 내민다.",
     choices: [
       {
@@ -313,6 +334,10 @@ export default [
     },
     reqLabel: "삶의 초점: 금단의 지식 탐구",
     weight: 30,
+    leadVariants: [
+      { req: {"anyOriginClasses":["underclass"]}, lead: "치안대의 눈이 닿지 않는 하층 암시장의 생리를 꿰뚫고 있던 탓에," },
+      { req: {"anyOriginClasses":["noble","high_noble"]}, lead: "귀족 밀수 중개인의 암호 초대장이 은밀히 서재로 날아든 것은 결코 우연이 아니었다." }
+    ],
     text: "제국이 금기시한 지식을 파고들던 소문이 어둠 속까지 흘러 들어갔다. 자정이 넘은 뒷골목에서 얼굴을 가린 금서 밀매상이 납 상자를 열어 보이며, 고대 워프 항법과 외계 비술이 적힌 두루마리를 건네려 한다.",
     choices: [
       {
@@ -374,6 +399,10 @@ export default [
     },
     reqLabel: "32세 이상 · 삶의 초점: 생존과 보양",
     weight: 28,
+    leadVariants: [
+      { req: {"anyOriginClasses":["underclass"]}, lead: "하층 구역의 숱한 역병과 기근을 악착같이 건너온 경험이 헛되지 않았다." },
+      { req: {"anyOriginClasses":["noble","high_noble"]}, lead: "첨탑 저택의 개인 약품 창고를 꼼꼼히 관리해 온 습관이 빛을 발했다." }
+    ],
     text: "오랜 세월 몸을 돌보고 비상약을 비축해 온 덕분에, 원인을 알 수 없는 폐열병이 구역을 덮쳤을 때도 그대는 멀쩡히 버텨 냈다. 그런데 그대가 소중히 아껴 둔 항생제와 정화 필터가 남아 있다는 소문이 새어 나가며, 병든 이웃과 무장한 봉쇄 경비대가 동시에 문을 두드린다.",
     choices: [
       {
@@ -431,6 +460,10 @@ export default [
     },
     reqLabel: "32세 이상 · 삶의 초점: 무예와 전투 훈련",
     weight: 28,
+    leadVariants: [
+      { req: {"anyOriginClasses":["military_caste","schola"]}, lead: "제국 군문과 교련장을 거치며 쌓아 올린 실전 이력이 널리 퍼진 결과였다." },
+      { req: {"anyOriginClasses":["underclass"]}, lead: "뒷골목 싸움판에서 시작해 정식 무인의 반열까지 기어오른 이력이 화제가 되면서," }
+    ],
     text: "평생을 검술과 사격 훈련에 바쳐 온 그대의 명성을 듣고, 혈기 왕성하고 재능 넘치는 젊은 정예 전사가 연병장 한복판에서 공개 대련을 청해 왔다. 예전 같지 않은 관절의 묵직함이 신경 쓰이지만, 물러서면 그동안 쌓아 온 무인의 권위가 단숨에 흔들린다.",
     choices: [
       {
@@ -487,6 +520,10 @@ export default [
     },
     reqLabel: "32세 이상 · 삶의 초점: 황제 신앙과 기도",
     weight: 28,
+    leadVariants: [
+      { req: {"anyOriginClasses":["schola"]}, lead: "스콜라 프로제니움에서 뼈에 새긴 정통 교리 감각이 날카롭게 반응했다." },
+      { req: {"anyOriginClasses":["noble","high_noble"]}, lead: "대성당 상층 귀빈석에서 순례자들을 내려다보던 순간," }
+    ],
     text: "황제 신앙을 깊이 닦아 온 그대의 눈에 광장의 소동이 예사롭지 않게 비쳤다. 붕대를 감은 떠돌이 설교자가 '성혈의 기적'을 행한다며 수천 순례자의 재물과 헌신을 끌어모으고 있는데, 기도문 사이사이에 정통 국교 교리와 미묘하게 어긋나는 불온한 구절이 섞여 있다.",
     choices: [
       {
@@ -550,6 +587,10 @@ export default [
     },
     reqLabel: "32세 이상 · 삶의 초점: 학문과 기계 교리",
     weight: 28,
+    leadVariants: [
+      { req: {"anyOriginClasses":["schola"]}, lead: "스콜라 시절부터 익힌 고대 하이 고딕 해독법이 마침내 빛을 발했다." },
+      { req: {"anyOriginClasses":["noble","high_noble"]}, lead: "가문 도서관과 행성 대서고를 오가며 쌓은 장서 열람권 덕분에," }
+    ],
     text: "오랜 학문 탐구 끝에 고서고 지하에서 기술의 암흑기 시절에 제작된 암호화 데이터 코어 조각을 발견했다. 해독에 성공하면 행성의 동력 효율을 획기적으로 끌어올릴 수 있지만, 내부에 금지된 '가증스러운 지성'의 잔재가 남아 있을 위험도 도사리고 있다.",
     choices: [
       {
@@ -608,6 +649,10 @@ export default [
     },
     reqLabel: "32세 이상 · 삶의 초점: 인맥과 출세 도모",
     weight: 28,
+    leadVariants: [
+      { req: {"anyOriginClasses":["noble","high_noble"]}, lead: "어린 시절부터 귀족 궁정의 독배와 미소 사이를 헤쳐 온 감각이 경고음을 울렸다." },
+      { req: {"anyOriginClasses":["underclass"]}, lead: "밑바닥에서 기어 올라와 첨탑 의회의 비밀 회의실 문턱까지 오른 지금," }
+    ],
     text: "수년간 정교하게 구축해 온 인맥망이 마침내 행성 권력의 심장부까지 닿았다. 그러나 어둠 속으로 올라갈수록 칼날도 가까워진다. 유력 길드 연합의 대표가 그대에게 비밀 회동을 청하더니, 무능한 총독 대행을 '병환으로 인한 급사'로 처리하는 계획에 동참하면 핵심 요직을 넘기겠다고 속삭였다.",
     choices: [
       {
@@ -664,6 +709,10 @@ export default [
     },
     reqLabel: "28세 이상 · 삶의 초점: 금단의 지식 탐구",
     weight: 30,
+    leadVariants: [
+      { req: {"anyOriginClasses":["noble","high_noble"]}, lead: "가문의 체면과 첨탑 경비병마저 로제트 앞에서는 속수무책으로 길을 비켰다." },
+      { req: {"anyOriginClasses":["underclass"]}, lead: "하층 골목의 은신처로 몸을 숨겼음에도 검은 망토의 추적은 끝내 문턱까지 닿았다." }
+    ],
     text: "금단의 지식을 탐구한 대가가 마침내 문 앞까지 찾아왔다. 이단심문소 내사관과 무장 수행원들이 그대의 서재를 불시에 에워싸고 출입문을 두드린다. 책상 아래 비밀 서랍에는 워프의 진실과 고대 이단 학설을 필사해 둔 위험한 연구 노트가 아직 식지 않은 잉크를 머금은 채 놓여 있다.",
     choices: [
       {

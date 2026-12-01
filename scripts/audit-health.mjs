@@ -435,8 +435,10 @@ console.log(
 );
 
 const engineFiles = collectDirFiles("src/engine", [".js"]);
+const qaScriptFiles = collectDirFiles("scripts", [".mjs"]);
+const testSuiteFiles = collectDirFiles("tests", [".ts", ".tsx"]);
 const nearLimit = [];
-for (const s of [...coreFiles, "src/data/glossary.js", ...eventFiles, ...chronFiles, ...engineFiles]) {
+for (const s of [...coreFiles, "src/data/glossary.js", ...eventFiles, ...chronFiles, ...engineFiles, ...qaScriptFiles, ...testSuiteFiles]) {
   if (!fs.existsSync(path.join(ROOT, s))) continue;
   const raw = readRel(s);
   const kb = Buffer.byteLength(raw, "utf8") / 1024;
@@ -467,6 +469,7 @@ if (missingPrevMetSpotlights > 0) hardFailures.push(`missingPrevMetSpotlights=${
 if (maxSpotlightCards > 2) hardFailures.push(`maxSpotlightCards=${maxSpotlightCards} > 2`);
 if (maxLogChars > MAX_LOG_CHARS_LIMIT) hardFailures.push(`maxLogChars=${maxLogChars} > ${MAX_LOG_CHARS_LIMIT}`);
 if (maxSrItemChars > MAX_SR_ITEM_CHARS_LIMIT) hardFailures.push(`maxSrItemChars=${maxSrItemChars}(${maxSrSample}) > ${MAX_SR_ITEM_CHARS_LIMIT}`);
+if (maxAdultQuietQ > 18) hardFailures.push(`maxAdultQuietQ=${maxAdultQuietQ}(${maxQuietCareer}@${maxQuietAge}) > 18`);
 if (hallRoundTripFailures > 0) hardFailures.push(`hallRoundTripFailures=${hallRoundTripFailures} (${hallFailureSamples.join("; ")})`);
 if (apexProbeFailures > 0) hardFailures.push(`apexProbeFailures=${apexProbeFailures} (${apexProbeIssues.join("; ")})`);
 

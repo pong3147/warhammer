@@ -836,12 +836,13 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
   ];
   for (let i = 0; i < gate7eItems.length; i++) {
     const { ev, src } = gate7eItems[i];
+    const parentReq = ev.req || ev.filter;
     for (const [vKey, vList] of [["leadVariants", ev.leadVariants], ["textVariants", ev.textVariants]]) {
       if (!Array.isArray(vList)) continue;
       vList.forEach((v, vi) => {
         if (!v || !v.req) return;
         variantReachChecked++;
-        const parentClauses = expandClauses(ev.req);
+        const parentClauses = expandClauses(parentReq);
         const varClauses = expandClauses(v.req);
         let ok = false;
         for (const ec of parentClauses) {
@@ -849,7 +850,7 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
             const m = mergeFlatReq(ec, vc);
             if (!m) continue;
             const st = synthesizeClauseState(m);
-            if (st && Engine.checkReq(st, ev.req) && Engine.checkReq(st, v.req)) { ok = true; break; }
+            if (st && Engine.checkReq(st, parentReq) && Engine.checkReq(st, v.req)) { ok = true; break; }
           }
           if (ok) break;
         }
@@ -875,7 +876,7 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
               // Check higher-tier mortal downgrade leak (using live career tier from careerById)
               for (const hp of highTierMortalProbes) {
                 const hpCareer = careerById.get(hp.careerId);
-                if (hpCareer && hpCareer.tier > tc.tier && canProbeMatchChoice(ev.req, ch.req, hp.careerId, hp.tags, hp.gender)) {
+                if (hpCareer && hpCareer.tier > tc.tier && canProbeMatchChoice(parentReq, ch.req, hp.careerId, hp.tags, hp.gender)) {
                   fail(7, `Gate 7E non-chaos forceCareer="${tc.id}"(T${tc.tier}) + addTags=[${leakedInstTags.join(",")}] leaks to higher-tier ${hp.careerId}(T${hpCareer.tier}) in ${chOwner}`);
                 }
               }
@@ -884,7 +885,7 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
                 const cpCareer = careerById.get(cp.careerId);
                 if (cp.tree === tc.tree) continue;
                 const blockedByEngine = (cp.transhuman && !tc.isTranshuman) || (cpCareer && cpCareer.tier > tc.tier) || cp.tree === "officio_assassinorum" || cp.tree === "living_saint";
-                if (blockedByEngine && canProbeMatchChoice(ev.req, ch.req, cp.careerId, cp.tags, cp.gender)) {
+                if (blockedByEngine && canProbeMatchChoice(parentReq, ch.req, cp.careerId, cp.tags, cp.gender)) {
                   fail(7, `Gate 7E non-chaos forceCareer="${tc.id}" + addTags=[${leakedInstTags.join(",")}] leaks institutional tag onto blocked order ${cp.careerId} in ${chOwner}`);
                 }
               }
@@ -896,7 +897,7 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
                 if (cp.tree === tc.tree) continue;
                 if (tc.tree === "living_saint" && cp.tree === "sororitas") continue;
                 const blockedByEngine = (cp.transhuman && !tc.isTranshuman) || (cpCareer && cpCareer.tier > tc.tier) || cp.tree === "officio_assassinorum" || cp.tree === "living_saint";
-                if (!blockedByEngine && canProbeMatchChoice(ev.req, ch.req, cp.careerId, cp.tags, cp.gender)) {
+                if (!blockedByEngine && canProbeMatchChoice(parentReq, ch.req, cp.careerId, cp.tags, cp.gender)) {
                   fail(7, `Gate 7E non-chaos forceCareer="${tc.id}" (+onJoin.addTags=[${joinInstTags.join(",")}]) breaches closed-vow order ${cp.careerId} in ${chOwner}`);
                 }
               }
@@ -904,13 +905,13 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
             // Check hard biological/gender target career restrictions (abhuman / gender) cannot be bypassed by forceCareer
             const targetExclTags = (tc.req && Array.isArray(tc.req.excludeTags)) ? tc.req.excludeTags : [];
             if (targetExclTags.includes("abhuman")) {
-              if (canProbeMatchChoice(ev.req, ch.req, "menial_worker", ["abhuman", "ogryn"], "male")) {
+              if (canProbeMatchChoice(parentReq, ch.req, "menial_worker", ["abhuman", "ogryn"], "male")) {
                 fail(7, `Gate 7E non-chaos forceCareer="${tc.id}" (excludes abhuman) can be reached by abhuman probe in ${chOwner}`);
               }
             }
             if (tc.req && tc.req.gender) {
               const oppGender = tc.req.gender === "male" ? "female" : "male";
-              if (canProbeMatchChoice(ev.req, ch.req, "menial_worker", [], oppGender)) {
+              if (canProbeMatchChoice(parentReq, ch.req, "menial_worker", [], oppGender)) {
                 fail(7, `Gate 7E non-chaos forceCareer="${tc.id}" (gender=${tc.req.gender}) can be reached by ${oppGender} probe in ${chOwner}`);
               }
             }
@@ -925,7 +926,7 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
             if (allowedTrees.has(cp.tree)) continue;
             // Living saint can legitimately be reached from sororitas
             if (t === "living_saint" && cp.tree === "sororitas") continue;
-            if (canProbeMatchChoice(ev.req, ch.req, cp.careerId, cp.tags, cp.gender)) {
+            if (canProbeMatchChoice(parentReq, ch.req, cp.careerId, cp.tags, cp.gender)) {
               fail(7, `Gate 7E closed-vow tag "${t}" can leak onto incompatible closed-vow order ${cp.careerId} in ${chOwner}`);
             }
           }

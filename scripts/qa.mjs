@@ -25,7 +25,8 @@ import { SUPPORTED_REQ_KEYS } from "../src/engine/reqEvaluator.js";
 import { runDistBundleGate } from "./qa/distGate.mjs";
 import { runPersonaAuditGate } from "./qa/personaGate.mjs";
 import { runCareerAuditGate } from "./qa/careerGate.mjs";
-import { runStageRegressionGate } from "./qa/regressionGate.mjs";
+import { runStageRegressionGateS17To23 } from "./qa/regressionGate_s17_23.mjs";
+import { runStageRegressionGateS24To27 } from "./qa/regressionGate_s24_27.mjs";
 
 const DEEP_MODE = process.argv.includes("--deep");
 const CHECK_DIST = process.argv.includes("--check-dist");
@@ -60,13 +61,15 @@ console.log(
 const runtime = await loadNodeImperiumRuntime();
 const { DATA, Engine, coreFiles, eventFiles, chronFiles, eventSourceByIndex, chronSourceByIndex } = runtime;
 const engineFiles = collectDirFiles("src/engine", [".js"]);
+const qaScriptFiles = collectDirFiles("scripts", [".mjs"]);
+const testSuiteFiles = collectDirFiles("tests", [".ts", ".tsx"]);
 
 if (coreFiles.length === 0) fail(1, `No core data files found under ${path.join(ROOT, "src/data/core")}`);
 if (eventFiles.length === 0 || DATA.EVENTS.length === 0) fail(1, `No event data loaded (files=${eventFiles.length}, events=${DATA.EVENTS.length})`);
 if (chronFiles.length === 0 || DATA.CHRONICLES.length === 0) fail(1, `No chronicle data loaded (files=${chronFiles.length}, chronicles=${DATA.CHRONICLES.length})`);
 if (engineFiles.length === 0) fail(1, `No engine files found under ${path.join(ROOT, "src/engine")}`);
 
-// Stage 19-D3 unified size discipline: core/events/engine = 110KB·2200L hard cap (95KB·1950L warn); chronicles = 70KB·1400L (58KB·1200L warn)
+// Stage 19-D3 / Stage 27 unified size discipline: core/events/engine/scripts/tests = 110KB·2200L hard cap (95KB·1950L warn); chronicles = 70KB·1400L (58KB·1200L warn)
 const STD_MAX_KB = 110;
 const STD_MAX_LINES = 2200;
 const STD_WARN_KB = 95;
@@ -79,8 +82,9 @@ let maxEvKB = 0;
 let maxChKB = 0;
 let maxCoreKB = 0;
 let maxEngineKB = 0;
+let maxQaTestKB = 0;
 
-for (const s of [...coreFiles, "src/data/glossary.js", ...eventFiles, ...chronFiles, ...engineFiles]) {
+for (const s of [...coreFiles, "src/data/glossary.js", ...eventFiles, ...chronFiles, ...engineFiles, ...qaScriptFiles, ...testSuiteFiles]) {
   if (!fs.existsSync(path.join(ROOT, s))) continue;
   const rawSrc = readRel(s);
   const kb = Buffer.byteLength(rawSrc, "utf8") / 1024;
@@ -103,6 +107,9 @@ for (const s of [...coreFiles, "src/data/glossary.js", ...eventFiles, ...chronFi
     } else if (s.startsWith("src/data/events/")) {
       if (kb > maxEvKB) maxEvKB = kb;
       kindLabel = "event";
+    } else if (s.startsWith("scripts/") || s.startsWith("tests/")) {
+      if (kb > maxQaTestKB) maxQaTestKB = kb;
+      kindLabel = s.startsWith("scripts/") ? "script" : "test";
     }
     if (kb > STD_MAX_KB || lineCount > STD_MAX_LINES) {
       fail(1, `${kindLabel} file exceeds unified 110KB/2200L limit: ${s} (${kb.toFixed(1)}KB, ${lineCount} lines)`);
@@ -123,8 +130,8 @@ if (!cssPath) {
 }
 
 console.log(
-  `[Gate 1] ESM data verified (${coreFiles.length} core, ${eventFiles.length} events, ${chronFiles.length} chronicles, ${engineFiles.length} engine, glossary=${DATA.GLOSSARY_TERMS.length}; ` +
-  `maxCore=${maxCoreKB.toFixed(1)}KB, maxEngine=${maxEngineKB.toFixed(1)}KB, maxEv=${maxEvKB.toFixed(1)}KB, maxCh=${maxChKB.toFixed(1)}KB).`
+  `[Gate 1] ESM data verified (${coreFiles.length} core, ${eventFiles.length} events, ${chronFiles.length} chronicles, ${engineFiles.length} engine, ${qaScriptFiles.length} scripts, ${testSuiteFiles.length} tests, glossary=${DATA.GLOSSARY_TERMS.length}; ` +
+  `maxCore=${maxCoreKB.toFixed(1)}KB, maxEngine=${maxEngineKB.toFixed(1)}KB, maxEv=${maxEvKB.toFixed(1)}KB, maxCh=${maxChKB.toFixed(1)}KB, maxQaTest=${maxQaTestKB.toFixed(1)}KB).`
 );
 
 // ============================================================================
@@ -614,6 +621,16 @@ function validateEventChoices(ev, owner) {
   }
 }
 
+for (const ev of DATA.EVENTS) {
+  if (ev.filter !== undefined) {
+    fail(4, `Event ${ev.id} uses dead field "filter" (EVENTS must use "req")`);
+  }
+}
+for (const tl of DATA.TIMELINE) {
+  if (tl.req !== undefined) {
+    fail(4, `Timeline ${tl.id} uses dead field "req" (TIMELINE must use "filter")`);
+  }
+}
 for (const ev of [...DATA.EVENTS, ...DATA.TIMELINE]) {
   validateReq(ev.req || ev.filter, ev.id);
   if (ev.alignBias && !alignKeys.has(ev.alignBias)) {
@@ -1053,7 +1070,7 @@ for (const ev of DATA.EVENTS) {
     }
   }
 
-  await runStageRegressionGate({
+  await runStageRegressionGateS17To23({
     DATA,
     Engine,
     fail,
@@ -1065,9 +1082,17 @@ for (const ev of DATA.EVENTS) {
     wmOffer,
     govOffer
   });
+  await runStageRegressionGateS24To27({
+    DATA,
+    Engine,
+    fail,
+    validateEventChoices,
+    forbiddenTerms,
+    forbiddenSymbols
+  });
 }
 
-console.log(`[Gate 4] Integrity, ${DATA.CAREERS.filter((c) => c.selectable).length}-career metadata, alignment schema, tag production, describeReq, dynamic offers, migration, honorable ending & Stage 17-26 guards verified.`);
+console.log(`[Gate 4] Integrity, ${DATA.CAREERS.filter((c) => c.selectable).length}-career metadata, alignment schema, tag production, describeReq, dynamic offers, migration, honorable ending & Stage 17-27 guards verified.`);
 
 // ============================================================================
 // Gate 4P: 대표 페르소나 신분·생활권·신체 정합성 & 최소 풀 하한(>= 8) 검증 (모듈 위임)
@@ -1193,6 +1218,9 @@ let resolvedEventChecks = 0;
 let missingEventTitleLogs = 0;
 let totalLifeChronicles = 0;
 let dupLifeChronicles = 0;
+let perLifeChronDupRateSum = 0;
+let mortalChronTotal = 0;
+let mortalChronDup = 0;
 const reachedCareers = new Set();
 const seenEvents = new Set();
 const tierReached = { 4: 0, 5: 0, 6: 0 };
@@ -1254,9 +1282,18 @@ for (const foc of focuses) {
       }
     }
     const lifeChronCounts = st.chronicleCounts || {};
+    let lc = 0;
+    let ld = 0;
     for (const cnt of Object.values(lifeChronCounts)) {
-      totalLifeChronicles += cnt;
-      if (cnt > 1) dupLifeChronicles += cnt - 1;
+      lc += cnt;
+      if (cnt > 1) ld += cnt - 1;
+    }
+    totalLifeChronicles += lc;
+    dupLifeChronicles += ld;
+    perLifeChronDupRateSum += lc ? (ld / lc) * 100 : 0;
+    if (st.age < 100) {
+      mortalChronTotal += lc;
+      mortalChronDup += ld;
     }
     let maxTier = 0;
     for (const cid of (st.careerHistory || [st.careerId])) {
@@ -1306,7 +1343,9 @@ for (const foc of focuses) {
   );
 }
 
-const fullLifeChronDupRate = totalLifeChronicles ? (dupLifeChronicles / totalLifeChronicles) * 100 : 0;
+const perLifeChronDupRate = totalSimLives ? perLifeChronDupRateSum / totalSimLives : 0;
+const mortalChronDupRate = mortalChronTotal ? (mortalChronDup / mortalChronTotal) * 100 : 0;
+const rawChronDupRate = totalLifeChronicles ? (dupLifeChronicles / totalLifeChronicles) * 100 : 0;
 const eventTitleRate = resolvedEventChecks ? ((resolvedEventChecks - missingEventTitleLogs) / resolvedEventChecks) * 100 : 100;
 
 if (maxRepeat > 2) fail(6, `Event repeat count exceeded 2: ${maxRepeat}`);
@@ -1315,7 +1354,8 @@ if (scholaStuck > 0) fail(6, `schola career remained child past age 18 in ${scho
 if (childStuck > 0) fail(6, `character remained child past age 18 in ${childStuck} quarters`);
 if (careerOfferTriggers === 0) fail(6, `No dynamic career offers triggered across ${totalSimLives} simulated lives`);
 if (missingEventTitleLogs > 0) fail(6, `Event outcome logs missing eventTitle: ${missingEventTitleLogs}/${resolvedEventChecks}`);
-if (fullLifeChronDupRate > 28) fail(6, `Full-life chronicle repeat rate ${fullLifeChronDupRate.toFixed(1)}% exceeded 28%`);
+if (perLifeChronDupRate > 28) fail(6, `Per-life mean chronicle repeat rate ${perLifeChronDupRate.toFixed(1)}% exceeded 28%`);
+if (mortalChronDupRate > 22) fail(6, `Mortal (<100y) chronicle repeat rate ${mortalChronDupRate.toFixed(1)}% exceeded 22%`);
 
 // 1,000-quarter engine CPU benchmark
 const benchSt = Engine.createCharacter({ mode: "custom", worldId: "terra", originId: "planetary_noble", traitId: "none", eraId: "armageddon", gender: "male" });
@@ -1335,7 +1375,7 @@ const benchMs = performance.now() - t0;
 console.log(
   `[Gate 6${DEEP_MODE ? "/7C" : ""}] ${totalSimLives} lives complete: maxRepeat=${maxRepeat}, nihilusMismatch=${nihilusMismatch}, ` +
   `childStuck=${childStuck}, careerOffers=${careerOfferTriggers}, reachedCareers=${reachedCareers.size}/${selectableCareers.length}, ` +
-  `eventTitlePreserved=${eventTitleRate.toFixed(1)}%, fullChronDup=${fullLifeChronDupRate.toFixed(1)}%, ` +
+  `eventTitlePreserved=${eventTitleRate.toFixed(1)}%, chronDup(perLife=${perLifeChronDupRate.toFixed(1)}%, mortal=${mortalChronDupRate.toFixed(1)}%, raw=${rawChronDupRate.toFixed(1)}%), ` +
   `s8Crises=${s8Triggers} (avg ${(s8Triggers / totalSimLives).toFixed(1)}/life), 1000q=${benchMs.toFixed(1)}ms`
 );
 if (DEEP_MODE) {

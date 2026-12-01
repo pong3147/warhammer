@@ -1,10 +1,11 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { groupCareersByTree } from "../../lib/codexMeta";
+import type { ContextualOptions } from "./types";
 
 interface Props {
   state: any;
   engine: any;
-  options: any;
+  options: ContextualOptions;
   hasPendingEvent: boolean;
   onApplyCareer: (careerId: string) => void;
   onPerformAction: (actionId: string) => void;
@@ -51,13 +52,13 @@ export default function AutonomousPanel({
     }
   }
 
-  const unlockedCareers: any[] = options.unlockedCareers || [];
-  const readyEventCareers: any[] = options.readyEventCareers || [];
-  const nearCareers: any[] = options.nearCareers || [];
-  const lockedCareers: any[] = options.lockedCareers || [];
-  const actions: any[] = options.actions || [];
+  const unlockedCareers = options.unlockedCareers || [];
+  const readyEventCareers = options.readyEventCareers || [];
+  const nearCareers = options.nearCareers || [];
+  const lockedCareers = options.lockedCareers || [];
+  const actions = options.actions || [];
   const travelProfile = options.travelProfile;
-  const travelWorlds: any[] = options.travelWorlds || [];
+  const travelWorlds = options.travelWorlds || [];
   const manualCareerCooldownLeft: number = options.manualCareerCooldownLeft || 0;
   const careerRetryAfter: Record<string, number> = options.careerRetryAfter || {};
   const isSwornInstitution: boolean = Boolean(options.isSwornInstitution);

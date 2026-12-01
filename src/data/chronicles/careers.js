@@ -164,7 +164,7 @@ export default [
     id: "ch_job_mechanicus_1",
     badge: "기계교 의례",
     priority: 3,
-    req: { maxCareerTier: 4, anyCareers: ["skitarii", "skitarii_marshal", "tech_priest", "archmagos"] },
+    req: { maxCareerTier: 5, anyCareers: ["skitarii", "skitarii_marshal", "tech_priest", "archmagos"] },
     text: "고장 난 발전기의 스위치를 누르기 전에 3시간 동안 성유를 바르고 이진법 찬가를 낭송했다. 원리를 이해하려는 것은 이단이며, 오직 매뉴얼 의례만이 옴니시아의 뜻이다.",
     effect: { stats: { Int: 1 } }
   },
@@ -172,7 +172,7 @@ export default [
     id: "ch_job_mechanicus_2",
     badge: "살점의 나약함",
     priority: 3,
-    req: { maxCareerTier: 4, anyCareers: ["tech_priest", "archmagos"] },
+    req: { maxCareerTier: 5, anyCareers: ["tech_priest", "archmagos"] },
     text: "노화된 생체 폐를 적출하고 최신형 방사선 여과 펌프로 교체했다. 숨 쉬는 감각은 사라졌지만 작업 효율이 14.7% 상승해 만족스러웠다.",
     effect: { stats: { T: 1, Int: 1 }, wounds: 4 }
   },
@@ -196,8 +196,8 @@ export default [
     id: "ch_job_admin_1",
     badge: "아드미니스트라툼 부조리",
     priority: 3,
-    req: { maxCareerTier: 4, anyCareers: ["administratum", "admin_prefect_rank", "admin_departmento_head", "planetary_governor"], excludeTags: ["high_lord_terra", "sector_lord"] },
-    text: "420년 전에 타이라니드에게 먹혀 사라진 행성으로 농기구 5만 대를 보내라는 칙령을 발견했다. 하지만 '전임 하이 로드의 서명은 취소할 수 없다'는 규정에 따라 올해도 수송선을 배정했다.",
+    req: { maxCareerTier: 5, anyCareers: ["administratum", "admin_prefect_rank", "admin_departmento_head", "planetary_governor"], excludeTags: ["high_lord_terra", "sector_lord"] },
+    text: "420년 전에 오크 와아아!와 워프 폭풍으로 소실된 행성으로 농기구 5만 대를 보내라는 칙령을 발견했다. 하지만 '전임 하이 로드의 서명은 취소할 수 없다'는 규정에 따라 올해도 수송선을 배정했다.",
     effect: { stats: { Int: 1, Inf: 1 } }
   },
   {

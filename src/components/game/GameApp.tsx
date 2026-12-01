@@ -21,7 +21,7 @@ import ObituaryModal from "./ObituaryModal";
 import RecentChronicleList from "./RecentChronicleList";
 import StartScreen from "./StartScreen";
 import TimeControlPanel from "./TimeControlPanel";
-import type { LogEntry, StartConfig } from "./types";
+import type { ContextualOptions, LogEntry, StartConfig } from "./types";
 
 export interface NarrativeCounts {
   events: number;
@@ -691,7 +691,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
     showToast("생애 기록서 텍스트 파일을 저장했다.", true);
   }, [showToast]);
 
-  const contextualOptions = useMemo(() => {
+  const contextualOptions = useMemo<ContextualOptions | null>(() => {
     if (!state || !runtime) return null;
     return runtime.engine.getContextualOptions(state);
   }, [state, runtime, renderRev]);

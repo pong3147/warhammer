@@ -882,6 +882,7 @@ describe("Imperialis Vita — A11y Core (Focus · Modal · SR · Pacing · Codex
         </div>
       );
     };
+    document.body.focus();
     const { container, unmount } = render(<Harness />);
     expect(document.activeElement?.id).toBe("obit-title");
     fireEvent.click(container.querySelector("#btn-obit-close")!);
@@ -905,7 +906,7 @@ describe("Imperialis Vita — A11y Core (Focus · Modal · SR · Pacing · Codex
     }
     fg.unmount();
 
-    // 3. Codex & Glossary external links all have unique non-empty accessible labels
+    // 3. Codex & Glossary external links all have unique non-empty accessible labels across all sections
     const gl = render(
       <GlossaryExplorer
         categories={GLOSSARY_CATEGORIES}
@@ -915,14 +916,31 @@ describe("Imperialis Vita — A11y Core (Focus · Modal · SR · Pacing · Codex
     const glLinks = Array.from(gl.container.querySelectorAll<HTMLAnchorElement>("a[target=\"_blank\"]"));
     const glLabels = glLinks.map((a) => (a.getAttribute("aria-label") || a.textContent || "").trim());
     expect(glLabels.length).toBeGreaterThan(0);
+    for (const label of glLabels) {
+      expect(label.length).toBeGreaterThan(0);
+    }
     expect(new Set(glLabels).size).toBe(glLabels.length);
     gl.unmount();
 
-    const cx = render(<CodexExplorer section="worlds" />);
-    const cxLinks = Array.from(cx.container.querySelectorAll<HTMLAnchorElement>("a[target=\"_blank\"]"));
-    const cxLabels = cxLinks.map((a) => (a.getAttribute("aria-label") || a.textContent || "").trim());
-    expect(cxLabels.length).toBeGreaterThan(0);
-    expect(new Set(cxLabels).size).toBe(cxLabels.length);
-    cx.unmount();
+    const codexSections: Array<"worlds" | "careers" | "chapters" | "timeline" | "characters"> = [
+      "worlds",
+      "careers",
+      "chapters",
+      "timeline",
+      "characters"
+    ];
+    for (const section of codexSections) {
+      const cx = render(<CodexExplorer section={section} />);
+      const cxLinks = Array.from(cx.container.querySelectorAll<HTMLAnchorElement>("a[target=\"_blank\"]"));
+      const cxLabels = cxLinks.map((a) => (a.getAttribute("aria-label") || a.textContent || "").trim());
+      for (const label of cxLabels) {
+        expect(label.length).toBeGreaterThan(0);
+      }
+      expect(new Set(cxLabels).size).toBe(cxLabels.length);
+      if (section === "worlds") {
+        expect(cxLabels.length).toBeGreaterThan(0);
+      }
+      cx.unmount();
+    }
   });
 });

@@ -31,13 +31,14 @@ export interface RollModifier {
 }
 
 export interface RollMeta {
-  stat: string;
+  statKey: string;
   statName?: string;
   roll: number;
   target: number;
   success: boolean;
   critSuccess?: boolean;
   critFail?: boolean;
+  diff?: number;
   modifiers?: RollModifier[];
 }
 
@@ -73,11 +74,15 @@ export interface LifeGrade {
 }
 
 export interface AcquiredTraitSummary {
-  id: string;
+  key: string;
   name: string;
-  kind?: string;
-  desc?: string;
-  summary?: string;
+  kind: "positive" | "negative" | string;
+  summary: string;
+  capMods?: Record<string, number>;
+  checkMods?: Record<string, number>;
+  hazardMult?: number;
+  corrDelta?: number;
+  healMod?: number;
 }
 
 export interface StatMetaItem {
@@ -114,51 +119,56 @@ export interface CharacterSummaryState {
 export interface ContextualCareerOption {
   id: string;
   name: string;
+  faction: string;
   tree: string;
   treeName: string;
   tier: number;
-  reqLabel?: string;
-  isDirectPromotion?: boolean;
-  admissionPreview?: {
-    chance: number;
-    label?: string;
-    modifiers?: RollModifier[];
-  } | null;
+  desc?: string;
+  entryMode?: "open" | "event" | string;
+  isTranshuman?: boolean;
+  req?: Record<string, unknown> | null;
+  trialCheck?: { stat: string; diff?: number; [key: string]: unknown } | null;
 }
 
 export interface ContextualActionOption {
   id: string;
-  label: string;
-  desc?: string;
-  reqLabel?: string;
-  cooldownLeft?: number;
-  disabled?: boolean;
-  kind?: string;
+  name: string;
+  desc: string;
+  btnLabel: string;
 }
 
 export interface TravelWorldOption {
   id: string;
   name: string;
   segmentum?: string;
-  distanceLabel?: string;
-  approvalRate?: number;
+  tags?: string[];
 }
 
 export interface TravelProfile {
-  tier?: string;
-  authorityLabel: string;
   canAttempt: boolean;
+  autoApprove?: boolean;
   forcedLock?: boolean;
+  baseChance?: number;
+  maxChance?: number;
+  statKey?: string;
+  authority: string;
+  scope?: string;
+  actionLabel?: string;
   reason?: string;
-  cooldownLeft?: number;
+  denyText?: string;
 }
 
 export interface ContextualOptions {
   unlockedCareers: ContextualCareerOption[];
+  readyEventCareers: ContextualCareerOption[];
+  lockedCareers: ContextualCareerOption[];
+  nearCareers: ContextualCareerOption[];
   actions: ContextualActionOption[];
-  travelProfile?: TravelProfile | null;
+  isSwornInstitution: boolean;
+  manualCareerCooldownLeft: number;
+  careerRetryAfter: Record<string, number>;
+  travelProfile: TravelProfile | null;
   travelWorlds: TravelWorldOption[];
-  hiddenLowCareersForNoble?: boolean;
 }
 
 export interface ChronicleEngineView {
