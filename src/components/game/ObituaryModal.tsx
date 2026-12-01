@@ -1,10 +1,22 @@
 import React, { useEffect, useRef } from "react";
+import type {
+  AcquiredTraitSummary,
+  CharacterSummaryState,
+  ChronicleEngineView,
+  StatMetaItem
+} from "./types";
+
+interface TimelineDataSummary {
+  id: string;
+  year: number;
+  title: string;
+}
 
 interface Props {
   open: boolean;
-  state: any;
-  engine: any;
-  data: any;
+  state: CharacterSummaryState | null;
+  engine: ChronicleEngineView;
+  data: { TIMELINE: TimelineDataSummary[] };
   onOpenChronicle: () => void;
   onCopyObituary: () => void;
   onRestartRandom: () => void;
@@ -110,7 +122,7 @@ export default function ObituaryModal({
     };
   }, [isVisible]);
 
-  if (!isVisible) return null;
+  if (!isVisible || !state) return null;
 
   const grade = state.finalGrade || engine.evaluateLifeGrade(state);
   const alignInfo = engine.getAlignmentInfo(state);
@@ -123,15 +135,15 @@ export default function ObituaryModal({
   );
   const metNames = (state.metCharacters || [])
     .map((id: string) => engine.getCharacter(id))
-    .filter(Boolean)
-    .map((c: any) => c.name);
+    .filter((c): c is { id: string; name: string } => Boolean(c))
+    .map((c) => c.name);
   const tlNames = (state.seenTimeline || [])
-    .map((id: string) => data.TIMELINE.find((t: any) => t.id === id))
-    .filter(Boolean)
-    .map((t: any) => `${engine.formatImperialYear(t.year)} ${t.title}`);
+    .map((id: string) => data.TIMELINE.find((t) => t.id === id))
+    .filter((t): t is TimelineDataSummary => Boolean(t))
+    .map((t) => `${engine.formatImperialYear(t.year)} ${t.title}`);
   const homeWorld = engine.getWorld(state.homeWorldId);
   const originObj = engine.getOrigin(state.originId);
-  const acquiredTraits =
+  const acquiredTraits: AcquiredTraitSummary[] =
     typeof engine.getAcquiredTraits === "function" ? engine.getAcquiredTraits(state) : [];
   const bondLabels = (state.tags || [])
     .filter((t: string) => typeof t === "string" && t.startsWith("bond_"))
@@ -199,7 +211,7 @@ export default function ObituaryModal({
             {acquiredTraits.length > 0 && (
               <div>
                 <strong>후천 특성 ({acquiredTraits.length}):</strong>{" "}
-                {acquiredTraits.map((t: any) => t.name).join(", ")}
+                {acquiredTraits.map((t) => t.name).join(", ")}
               </div>
             )}
             {bondLabels.length > 0 && (
@@ -237,7 +249,7 @@ export default function ObituaryModal({
           </div>
 
           <div className="obit-stats-row">
-            {Object.values(engine.STAT_META).map((m: any) => (
+            {Object.values(engine.STAT_META).map((m: StatMetaItem) => (
               <div key={m.key} className="meta-box">
                 <span className="meta-label">{m.name}</span>
                 <span className="meta-val">{Math.round(state.stats[m.key] || 0)}</span>

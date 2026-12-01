@@ -11,6 +11,58 @@ import {
 
 export const SOCIAL_TIER_RANK = { underclass: 0, common: 1, elite: 2, apex: 3 };
 
+export const SUPPORTED_REQ_KEYS = [
+  "minAge",
+  "maxAge",
+  "minYear",
+  "maxYear",
+  "difficulty",
+  "gender",
+  "minFaith",
+  "maxFaith",
+  "minCorruption",
+  "maxCorruption",
+  "minWounds",
+  "maxWounds",
+  "anyCareers",
+  "anyTrees",
+  "excludeTrees",
+  "maxCareerTier",
+  "minSocialTier",
+  "maxSocialTier",
+  "anySocialTiers",
+  "anyRealms",
+  "excludeRealms",
+  "anyBodyClasses",
+  "excludeBodyClasses",
+  "anyOriginClasses",
+  "excludeOriginClasses",
+  "anyHabitats",
+  "excludeHabitats",
+  "anyPastCareers",
+  "excludePastCareers",
+  "anyChapters",
+  "excludeChapters",
+  "anyWorlds",
+  "anyHomeWorlds",
+  "excludeWorlds",
+  "excludeHomeWorlds",
+  "anySegmenta",
+  "anyFocus",
+  "greatRift",
+  "stats",
+  "allTags",
+  "anyTags",
+  "excludeTags",
+  "minTagAge",
+  "anyWorldTags",
+  "excludeWorldTags",
+  "minAlign",
+  "maxAlign",
+  "anyDominantAlign",
+  "or"
+];
+
 export function buildPoolIndex(items) {
   const byChapter = new Map();
   const byWorld = new Map();

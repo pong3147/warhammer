@@ -13,6 +13,18 @@
 import fs from "node:fs";
 import path from "node:path";
 import { collectDirFiles, loadNodeImperiumRuntime, ROOT } from "./_loadNodeData.mjs";
+import { clearHall, loadHall, sanitizeHallEntry, saveToHall } from "../src/lib/storage.ts";
+
+// In-memory localStorage shim for Node.js Hall of Souls round-trip verification
+const _memStore = new Map();
+if (typeof globalThis.localStorage === "undefined") {
+  globalThis.localStorage = {
+    getItem: (k) => (_memStore.has(String(k)) ? _memStore.get(String(k)) : null),
+    setItem: (k, v) => { _memStore.set(String(k), String(v)); },
+    removeItem: (k) => { _memStore.delete(String(k)); },
+    clear: () => { _memStore.clear(); }
+  };
+}
 
 const livesFlag = process.argv.find((a) => a.startsWith("--lives="));
 const seedFlag = process.argv.find((a) => a.startsWith("--seed="));
@@ -22,6 +34,8 @@ const SEED = seedFlag
   : (((Date.now() & 0xffffffff) ^ ((process.pid * 2654435761) >>> 0)) >>> 0);
 
 const MAX_SAVE_BYTES = 2 * 1024 * 1024;
+const MAX_LOG_CHARS_LIMIT = 260;
+const MAX_SR_ITEM_CHARS_LIMIT = 360;
 const readRel = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 
 function createMulberry32(seed) {
@@ -84,6 +98,8 @@ let maxAgeSeen = 0;
 let logCharSum = 0;
 let logCharSamples = 0;
 let maxLogChars = 0;
+let maxSrItemChars = 0;
+let maxSrSample = "";
 let maxAdultQuietQ = 0;
 let maxQuietCareer = "none";
 let maxQuietAge = 0;
@@ -92,6 +108,9 @@ let repeatSpotlightEvents = 0;
 let missingPrevMetSpotlights = 0;
 let maxSpotlightCards = 0;
 let timelineMultiSpotlights = 0;
+let hallRoundTripChecked = 0;
+let hallRoundTripFailures = 0;
+const hallFailureSamples = [];
 const ages = [];
 
 // addLog uses state.logs.unshift(...), so newest entries sit at index 0 up to prevTop
@@ -99,11 +118,61 @@ const sampleNewLogs = (st, prevTop) => {
   const logs = st.logs || [];
   for (let li = 0; li < logs.length; li++) {
     if (logs[li] === prevTop) break;
-    const txt = (logs[li] && typeof logs[li].text === "string") ? logs[li].text : "";
+    const entry = logs[li];
+    const txt = (entry && typeof entry.text === "string") ? entry.text : "";
     if (!txt) continue;
     logCharSum += txt.length;
     logCharSamples++;
     if (txt.length > maxLogChars) maxLogChars = txt.length;
+    const titlePart = entry.eventTitle ? `[${entry.eventTitle}] ` : "";
+    const choicePart = entry.choiceSummary ? `선택: "${entry.choiceSummary}" ` : "";
+    const srLen = titlePart.length + choicePart.length + txt.length;
+    if (srLen > maxSrItemChars) {
+      maxSrItemChars = srLen;
+      maxSrSample = `${entry.eventId || entry.chronicleId || entry.kind}(${srLen})`;
+    }
+  }
+};
+
+const verifyHallRoundTrip = (st) => {
+  hallRoundTripChecked++;
+  clearHall();
+  const ok = saveToHall(st, Engine);
+  if (!ok) {
+    hallRoundTripFailures++;
+    if (hallFailureSamples.length < 5) hallFailureSamples.push(`${st.id}: saveToHall=false`);
+    return;
+  }
+  const loaded = loadHall();
+  const entry = loaded && loaded[0];
+  const resanitized = entry ? sanitizeHallEntry(JSON.parse(JSON.stringify(entry))) : null;
+  if (!entry || !resanitized || resanitized.id !== st.id) {
+    hallRoundTripFailures++;
+    if (hallFailureSamples.length < 5) hallFailureSamples.push(`${st.id}: missing after load/sanitize`);
+    return;
+  }
+  const issues = [];
+  if (resanitized.tags.some((t) => typeof t === "string" && t.startsWith("met_"))) {
+    issues.push("raw_met_tag");
+  }
+  const uniqueNonMetSrc = [...new Set((st.tags || []).filter((t) => typeof t === "string" && !t.startsWith("met_")))];
+  const expectedTagCount = Math.min(uniqueNonMetSrc.length, 64);
+  if (resanitized.tags.length < expectedTagCount) {
+    issues.push(`tags_truncated(${resanitized.tags.length}<${expectedTagCount})`);
+  }
+  const validLastAlign =
+    st.lastAlignKey === "humane" || st.lastAlignKey === "dogmatic" || st.lastAlignKey === "ruthless"
+      ? st.lastAlignKey
+      : undefined;
+  if (validLastAlign && resanitized.lastAlignKey !== validLastAlign) {
+    issues.push(`lastAlignKey_lost(${resanitized.lastAlignKey}!=${validLastAlign})`);
+  }
+  if ((st.logs || []).length > 0 && (!Array.isArray(resanitized.highlights) || resanitized.highlights.length === 0)) {
+    issues.push("highlights_lost");
+  }
+  if (issues.length > 0) {
+    hallRoundTripFailures++;
+    if (hallFailureSamples.length < 5) hallFailureSamples.push(`${st.id}: ${issues.join(",")}`);
   }
 };
 
@@ -276,6 +345,7 @@ for (let i = 0; i < FUZZ_LIVES; i++) {
       }
     }
     if (st.age >= 1000) age1000Plus++;
+    verifyHallRoundTrip(st);
   } catch (err) {
     crashes++;
     origWarn("[FUZZ CRASH]", err && err.stack ? err.stack : err);
@@ -352,9 +422,12 @@ console.log(
   `age1000+=${age1000Plus}, mortalOver300=${mortalOver300}`
 );
 console.log(
-  `[Listening Rhythm] avgLogChars=${avgLogChars}, maxLogChars=${maxLogChars}, maxAdultQuietQ=${maxAdultQuietQ}(${maxQuietCareer}@${maxQuietAge}), ` +
+  `[Listening Rhythm] avgLogChars=${avgLogChars}, maxLogChars=${maxLogChars}(<=${MAX_LOG_CHARS_LIMIT}), ` +
+  `maxSrItemChars=${maxSrItemChars}(${maxSrSample || "none"}<=${MAX_SR_ITEM_CHARS_LIMIT}), ` +
+  `maxAdultQuietQ=${maxAdultQuietQ}(${maxQuietCareer}@${maxQuietAge}), ` +
   `namedSpotlights=${namedSpotlightEvents}(repeat=${repeatSpotlightEvents}, missingPrevMet=${missingPrevMetSpotlights}), maxSpotlightCards=${maxSpotlightCards}, ` +
-  `timelineMultiSpotlights=${timelineMultiSpotlights}, apexProbesOK=${apexProbesOK}/${apexSpecs.length}`
+  `timelineMultiSpotlights=${timelineMultiSpotlights}, apexProbesOK=${apexProbesOK}/${apexSpecs.length}, ` +
+  `hallRoundTripOK=${hallRoundTripChecked - hallRoundTripFailures}/${hallRoundTripChecked}`
 );
 console.log(
   `[SaveSize] avg=${avgJsonKB}KB, max=${maxJsonKB}KB / limit ${(MAX_SAVE_BYTES / 1024).toFixed(0)}KB ` +
@@ -392,6 +465,9 @@ if (saveCapExceeded) hardFailures.push(`maxSaveSize=${maxJsonKB}KB > 2048KB`);
 if (timelineMultiSpotlights > 0) hardFailures.push(`timelineMultiSpotlights=${timelineMultiSpotlights}`);
 if (missingPrevMetSpotlights > 0) hardFailures.push(`missingPrevMetSpotlights=${missingPrevMetSpotlights}`);
 if (maxSpotlightCards > 2) hardFailures.push(`maxSpotlightCards=${maxSpotlightCards} > 2`);
+if (maxLogChars > MAX_LOG_CHARS_LIMIT) hardFailures.push(`maxLogChars=${maxLogChars} > ${MAX_LOG_CHARS_LIMIT}`);
+if (maxSrItemChars > MAX_SR_ITEM_CHARS_LIMIT) hardFailures.push(`maxSrItemChars=${maxSrItemChars}(${maxSrSample}) > ${MAX_SR_ITEM_CHARS_LIMIT}`);
+if (hallRoundTripFailures > 0) hardFailures.push(`hallRoundTripFailures=${hallRoundTripFailures} (${hallFailureSamples.join("; ")})`);
 if (apexProbeFailures > 0) hardFailures.push(`apexProbeFailures=${apexProbeFailures} (${apexProbeIssues.join("; ")})`);
 
 if (hardFailures.length > 0) {
@@ -405,5 +481,6 @@ console.log(
   `HEALTH CHECK PASSED (seed=${SEED}, standard=${standardLives}, grimdark=${grimdarkLives}, 0 crashes, 0 softlocks, ` +
   `0 emptyOutcomes, 0 silentChoices, 0 migrate failures, 0 unknown-ID warnings, ` +
   `0 incorruptible leaks, retireExec=${age500RetireExecutedOK}/${age500Plus}, maxSpotlight=${maxSpotlightCards}, ` +
-  `apexProbes=${apexProbesOK}/${apexSpecs.length}, maxSave=${maxJsonKB}KB<=2048KB).`
+  `maxLog=${maxLogChars}<=${MAX_LOG_CHARS_LIMIT}, maxSr=${maxSrItemChars}<=${MAX_SR_ITEM_CHARS_LIMIT}, ` +
+  `hallOK=${hallRoundTripChecked}/${hallRoundTripChecked}, apexProbes=${apexProbesOK}/${apexSpecs.length}, maxSave=${maxJsonKB}KB<=2048KB).`
 );

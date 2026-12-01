@@ -1,12 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { formatRollOutcomeLabel } from "../../engine/formatters.js";
 import { getLifeChapter } from "../../lib/chronicleText";
+import type { CharacterSummaryState, ChronicleEngineView, LogEntry } from "./types";
 
 export type ChronicleFilter = "highlights" | "all" | "major" | "chronicle";
 
 interface Props {
-  state: any;
-  engine: any;
+  state: CharacterSummaryState;
+  engine: ChronicleEngineView;
   initialFilter?: ChronicleFilter;
   onCopyChronicle: () => void;
   onExportTxt: () => void;
@@ -36,10 +37,10 @@ export default function FullChronicleView({
   }, []);
 
   const filteredLogs = useMemo(() => {
-    let logs = [...(state.logs || [])];
+    let logs: LogEntry[] = [...(state.logs || [])];
     if (order === "asc") logs.reverse();
     const isDaily = (kind: string) => kind === "chronicle" || kind === "chronicle-grim";
-    const isHighlightLog = (l: any) =>
+    const isHighlightLog = (l: LogEntry) =>
       Boolean(l.isHighlight) ||
       l.kind === "birth" ||
       l.kind === "career" ||
@@ -56,8 +57,8 @@ export default function FullChronicleView({
   }, [state.logs, order, filter]);
 
   const chapters = useMemo(() => {
-    const groups: { id: string; title: string; items: any[] }[] = [];
-    let current: { id: string; title: string; items: any[] } | null = null;
+    const groups: { id: string; title: string; items: LogEntry[] }[] = [];
+    let current: { id: string; title: string; items: LogEntry[] } | null = null;
     for (const item of filteredLogs) {
       const ch = getLifeChapter(item.age);
       if (!current || current.title !== ch) {

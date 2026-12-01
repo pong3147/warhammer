@@ -1,8 +1,9 @@
 import React, { useRef } from "react";
 import { formatRollOutcomeLabel } from "../../engine/formatters.js";
+import type { LogEntry } from "./types";
 
 interface Props {
-  logs: any[];
+  logs: LogEntry[];
   onOpenFullChronicle: () => void;
 }
 
@@ -11,7 +12,7 @@ export default function RecentChronicleList({ logs, onOpenFullChronicle }: Props
   const keyMapRef = useRef<WeakMap<object, number>>(new WeakMap());
   const nextIdRef = useRef(1);
 
-  const getStableKey = (item: any, fallbackIdx: number) => {
+  const getStableKey = (item: LogEntry, fallbackIdx: number) => {
     if (item && typeof item === "object") {
       let id = keyMapRef.current.get(item);
       if (id === undefined) {

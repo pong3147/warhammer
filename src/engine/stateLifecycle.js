@@ -164,6 +164,7 @@ export function createStateLifecycleModule(deps) {
     }
 
     // 6. 8대 고증 특성치 생성 (Dark Heresy 2d10+18 스타일 + 보정)
+    /** @type {Record<string, number>} */
     const stats = {};
     for (const key of Object.keys(STAT_META)) {
       const base = 18 + randInt(1, 10) + randInt(1, 10);

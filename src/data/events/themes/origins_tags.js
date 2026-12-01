@@ -34,7 +34,7 @@ export default [
             "high_lord_terra", "sector_lord", "planetary_governor", "warmaster", "general_rank",
             "commissar_general", "lord_commissar", "commissar", "navy_admiral", "navy_captain",
             "cardinal", "confessor", "canoness", "celestian", "sororitas",
-            "magos", "fabricator_locum", "fabricator_general", "tech_priest", "skitarii_marshal",
+            "magos", "fabricator_locum", "fabricator_general", "mechanicus", "tech_priest", "skitarii_marshal",
             "rogue_trader", "rt_lord_captain", "rt_seneschal", "arbites_marshal", "arbites_judge",
             "departmento_head", "admin_prefect", "tempestus_prime", "scion", "officer",
             "guild_magnate", "crime_lord", "sanctioned_psyker", "psyker_primaris",

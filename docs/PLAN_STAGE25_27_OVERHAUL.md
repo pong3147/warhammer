@@ -72,47 +72,47 @@
   4. `scripts/qa/careerGate.mjs` Gate 7E: `DATA.TIMELINE`의 `forceCareer` 및 `onJoin.addTags` 자동 병합 경로까지 포함해 폐쇄 서약·강등 누수를 정적 차단한다.
   5. `scripts/qa.mjs` Gate 3: 동적 생성기 및 데이터 전수 스캔에 `이(가)`, `은(는)`, `(으)로`, `승인 승인`, `시련] 시련`, 미치환 `{bond_...}` 잔존 0건 패턴을 추가한다.
 
-### 3.2 `[C-2]` 콘텐츠 공백 보강 1차 팩 (실플레이 최우선 공백 — `+32사건 / +30연대기` + 장수기 공백 보완)
+### 3.2 `[C-2]` 콘텐츠 공백 보강 1차 팩 (실플레이 최우선 공백 — `+34사건 / +32연대기` + 장수기·피티 공백 보완)
 
-`iv_coverage_planner` Top 1~3 공백 직격 패키지 + Stage 25~26 Red-Team 도출 무사건 공백(`maxAdultQuietQ <= 18` 하드 게이트 직결) 보강 (신규 파일은 모두 `110KB / 70KB` 상한 여유 확보, `imperialis-vita-orchestrator` 규약에 따라 `grimdark` 전용 연대기 트랙 동반 배치):
+`iv_coverage_planner` Top 1~3 공백 직격 패키지 + Stage 25~26 Red-Team 도출 무사건 공백(`maxAdultQuietQ <= 18` 하드 게이트 직결) 보강 (신규 파일은 모두 `110KB / 70KB` 상한 여유 확보, `TAG_LABELS` 230종 동결 · 기존 인연/12종 후천 특성 회수 극대화, `imperialis-vita-orchestrator` 규약에 따라 `grimdark` 전용 연대기 트랙 동반 배치):
 
-1. **Tier 2~4 빈번 경유 중견 7직군 + `renegade_marine` · 조기 승천 `daemon_prince` · 100세+ `assassin_operative`/비테라 `custodes` 공백 해소 (`+14사건 / +14연대기` + 장수기 작전 보강):**
-   * 신규 파일: `src/data/events/careers/mid_ranks_s27.js` (+14건), `src/data/chronicles/mid_ranks_s27.js` (+14건, `grimdark` 전용 4건 포함).
-   * 대상 직군: `rt_seneschal`(3사건 — Stage 24 주력 출발점 보강), `guild_artisan`(2), `guild_magnate`(2), `underhive_boss`(2), `inquisition_interrogator`(2), `primaris_psyker`(1), `skitarii_marshal`(1), **`renegade_marine` 50~99세 전용**(1사건 + 3연대기 — 실측 `maxAdultQuietQ=25` 해소).
-   * **Stage 25~26 Red-Team 편입 — `maxAdultQuietQ <= 18` 특수 구간 봉합 (`centenarianOps.js` · `mid_ranks_s27.js`):**
-     * 조기 승천 `daemon_prince`(최소 32세 승천 후 100세 이전 최대 54Q 무사건 공백)용 전용 워프 패권/신격 음모 작전·사건 보강(또는 `centenarianOps.js` 카오스 불멸자 연령 조건 정밀화).
-     * 100세+ `assassin_operative`(실측 `maxAdultQuietQ=25@99`) 및 비테라(외지 파견) `custodes`를 커버하는 장수기 동적 작전(`centenarianOps.js` 조건 확장 또는 2종 추가)을 함께 정비해 `maxAdultQuietQ <= 18` 하드 게이트를 전 아키타입에서 안정 통과시킨다.
+1. **Tier 2~4 빈번 경유 중견 7직군 + `renegade_marine` + 실측 최하위 2직군(`ecclesiarchy_cardinal`/`tempestus_prime_cmd`) · 조기 승천 `daemon_prince` · 100세+ `assassin_operative`/비테라 `custodes` 공백 해소 (`+16사건 / +16연대기` + 장수기 작전·완만 피티 보강):**
+   * 신규 파일: `src/data/events/careers/mid_ranks_s27.js` (+16건), `src/data/chronicles/mid_ranks_s27.js` (+16건, `grimdark` 전용 4건 포함).
+   * 대상 직군: `rt_seneschal`(3사건 — Stage 24 주력 출발점 보강), `guild_artisan`(2), `guild_magnate`(2), `underhive_boss`(2), `inquisition_interrogator`(2), `primaris_psyker`(1), `skitarii_marshal`(1), **`renegade_marine` 50~99세 전용**(1사건 + 3연대기 — 실측 `maxAdultQuietQ=25` 해소), **`ecclesiarchy_cardinal`(1사건 + 1연대기)**, **`tempestus_prime_cmd`(1사건 + 1연대기)**.
+   * **Stage 25~26 Red-Team 편입 — `maxAdultQuietQ <= 18` 특수 구간 봉합 및 CI 무플레이크 완만 피티 (`centenarianOps.js` · `createEngine.js` · `mid_ranks_s27.js`):**
+     * 조기 승천 `daemon_prince`(최소 32세 승천 후 100세 이전 최대 54Q 무사건 공백)용 카오스 불멸자 조기 동적 작전 허용(100세 미만 정적 풀 고갈 시 워프 패권 작전 개방) 및 100세+ `assassin_operative` · 비테라(외지 파견) `custodes` 전용 동적 작전 보강.
+     * `advanceQuarter`에 성인기 완만 피티(`quietAdultQuarters`: 10Q 이후 확률 점증, 적격 풀 존재 시 16Q 이내 발동 — 빈 풀 은폐 금지)를 도입해 순수 확률 변동으로 인한 CI 랜덤 시드 플레이크를 원천 제거한다.
    * 기존 버그 동시 정리: `src/data/chronicles/careers.js:164-202` (`ch_job_admin_1`, `ch_job_mechanicus_1~2`)의 `maxCareerTier: 4`와 `tier: 5` 직군(`admin_departmento_head`, `planetary_governor`, `archmagos`) 데드 매칭 3건 해소.
 2. **공허(`habitat: "void"`) 초점·성향·생애주기 환류 팩 (`+10사건 / +8연대기`):**
    * 배경: Stage 24 `excludeHabitats: ["void"]` 격리의 역작용으로 공허 체류 캐릭터는 1·2막 초점 4종(`survival`/`faith`/`politics`/`forbidden`)이 0건이고 자비 성향 사건 7건이 전원 봉쇄되었다.
-   * 신규 파일: `src/data/events/themes/void_focus_align_s27.js` (+10건: `anyHabitats: ["void"]` 6대 초점 함상 환류 6건 + 3대 성향 함상 딜레마 3건 + 공허 노년·선원 씨족 인연 1건), `src/data/chronicles/void_lifecycle_s27.js` (+8건).
+   * 신규 파일: `src/data/events/themes/void_focus_align_s27.js` (+10건: `anyHabitats: ["void"]` 6대 초점 함상 환류 6건 + 3대 성향 함상 딜레마 3건 + 공허 노년·선원 씨족 인연 1건), `src/data/chronicles/void_lifecycle_s27.js` (+8건, `grimdark` 전용 2건 포함).
 3. **23~45세 중견기(최다 체류 연령대) 비민간 포괄 팩 (`+8사건 / +8연대기`):**
    * 배경: 현재 23~45세 앵커는 일반 필멸자 중심이며 기계교·소로리타스·기사·항법사·크리그·카오스 세력이 얇다.
-   * 신규 파일: `src/data/events/themes/lifecycle_mid_s27.js` (+8건), `src/data/chronicles/lifecycle_mid_s27.js` (+8건) — 일반 필멸자 외에 기계교(감정 절제·도제 육성), 수도회/성직(신앙 권태·후배 지도), 기사/항법사(가문 승계 압박), 크리그/야만(노병의 생존자 무게), 카오스(워밴드 중견 배신) 트랙 분산 배치.
+   * 신규 파일: `src/data/events/themes/lifecycle_mid_s27.js` (+8건), `src/data/chronicles/lifecycle_mid_s27.js` (+8건, `grimdark` 전용 2건 포함) — 일반 필멸자 외에 기계교(감정 절제·도제 육성), 수도회/성직(신앙 권태·후배 지도), 기사/항법사(가문 승계 압박), 크리그/야만(노병의 생존자 무게), 카오스(워밴드 중견 배신) 트랙 분산 배치.
 
 ### 3.3 `[C-3]` 콘텐츠 공백 보강 2차 팩 (시대극 · 비전투 인간관계 · 무명/성지 행성 — `+28사건 / +28연대기`)
 
-`iv_coverage_planner` Top 4~5 공백 해소 + 용량 선제 분할:
+`iv_coverage_planner` Top 4~5 공백 해소 + 용량 선제 분할 (`TAG_LABELS` 230종 동결 유지, `grimdark` 연대기 트랙 동반):
 
 1. **M41 초중반(`130~754.M41`) 시대극 팩 (`+8사건 / +10연대기`):**
    * 배경: `130~237`, `249~399`, `471~754.M41` 구간 분기 사건 0건 해소.
-   * 신규 파일: `src/data/events/themes/eras_m41_early_s27.js` (+8건: 고딕 봉쇄·포트 모 조선소, 콜룸누스 병참 마찰, 말레우스기 이단 추적, 수치의 달들 검열 여파, 다모클레스 타우 선전전, 베헤모스 난민), `src/data/chronicles/eras_m41_s27.js` (+10건).
+   * 신규 파일: `src/data/events/themes/eras_m41_early_s27.js` (+8건: 고딕 봉쇄·포트 모 조선소, 콜룸누스 병참 마찰, 말레우스기 이단 추적, 수치의 달들 검열 여파, 다모클레스 타우 선전전, 베헤모스 난민), `src/data/chronicles/eras_m41_s27.js` (+10건, `grimdark` 전용 2건 포함).
 2. **비전투 일상 · 인간관계 2막 · 생활 경제 딜레마 팩 (`+12사건 / +10연대기`):**
-   * 배경: 전투·위기 피로도(Crisis Fatigue) 완화 및 《80억 분의 1》 특유의 소박한 일상·생활 경제·조용한 인간관계 2막(`bond_family`/`bond_heir`/`bond_ordo_partner`/`bond_void_companion`) 확충(`Fel`/`Int`/`Inf`/`WP` 비전투 판정 중심).
-   * 신규 파일: `src/data/events/themes/bonds_everyday_s27.js` (+12건), `src/data/chronicles/bonds_everyday_s27.js` (+10건).
+   * 배경: 전투·위기 피로도(Crisis Fatigue) 완화 및 《80억 분의 1》 특유의 소박한 일상·생활 경제·조용한 인간관계 2막(`bond_family`/`bond_heir`/`bond_ordo_partner`/`bond_void_companion`) 확충(`Fel`/`Int`/`Inf`/`WP` 비전투 판정 중심, 12종 후천 특성 획득/극복 `removeTags` 및 `critSuccess`/`critFail` 승화 적재적소 활용).
+   * 신규 파일: `src/data/events/themes/bonds_everyday_s27.js` (+12건), `src/data/chronicles/bonds_everyday_s27.js` (+10건, `grimdark` 전용 2건 포함).
 3. **무명 3행성 & `ophelia7` 모성 심화 + `leadVariants` 16건 확장 + `chaos_ranks.js` 선제 분할 (`+8사건 / +8연대기`):**
-   * 신규 파일: `src/data/events/worlds/worlds_gap_s27.js` (+8건: `generic_hive` 2, `generic_shrine` 2, `generic_death` 2, `ophelia7` `anyHomeWorlds: ["ophelia7"]` 2), `src/data/chronicles/worlds_gap_s27.js` (+8건).
-   * 기존 고빈도 공용 사건 16건에 `leadVariants` 적용(`1.4% -> 3.4%+` 확대)으로 출신·거주 공간 대비 체감 강화.
-   * 용량 선제 분할: `src/data/events/careers/chaos_ranks.js`(`89.1KB / 1,466줄`, 95KB 근접)를 `chaos_mortal.js`와 `chaos_transhuman.js`로 선제 2분할.
+   * 신규 파일: `src/data/events/worlds/worlds_gap_s27.js` (+8건: 실측 최빈약 무명 행성 정정 — `generic_hive` 2, `generic_knight` 2, `generic_paradise` 2, `ophelia7` `anyHomeWorlds: ["ophelia7"]` 2), `src/data/chronicles/worlds_gap_s27.js` (+8건, `grimdark` 전용 2건 포함).
+   * 기존 고빈도 공용 사건 16건에 `leadVariants` 적용(`2.6% -> 4.3%+` 확대)으로 출신·거주 공간 대비 체감 강화.
+   * 용량 선제 분할: `src/data/events/careers/chaos_ranks.js`(`89.1KB / 1,465줄`, 95KB 근접)를 `chaos_mortal.js`(필멸자 컬티스트·챔피언·4대신 각인 7건)와 `chaos_transhuman.js`(배신자 마린·카오스 로드·데몬 프린스 13건)로 선제 2분할.
 
-### 3.4 `[후순위 보류 후보]` (Stage 27 필수 범위 외 · 여유 시 선택 검토)
+### 3.4 `[후순위 보류 후보]` (Stage 27 필수 범위 외 · 마감 시 `PROJECT_GUIDE.md` 6장에 승격 보존)
 * **`[B-3b]` 인연 고유 이름 슬롯 (`state.bonds`):** `DATA.NAMES` 기반 동료·스승·배우자·자녀·정적 고유 인명 생성 및 `{bond_*}` 치환 + 미치환 잔존 0건 Gate 3 검사.
 * **단명·크리그 청년 전용 치명상 임종 분기:** 45세 미만 가혹 행성·크리그 단명 생애에서 "노환" 대신 고증에 맞는 1회성 최후 결단("야전 의무소/참호의 마지막 호흡") 제공.
 
 ### 3.5 트랙 C 완료 기준 (Definition of Done)
-* `npm run verify && npm run qa:deep && npm run coverage` 0오류·0경고.
-* 전 파일 용량 상한 준수(`scripts/qa.mjs < 110KB`, `createEngine.js < 1,500줄`, `tests/*.test.tsx` 분할 완료, `maxEv < 95KB`, `maxCh < 58KB`), `maxAdultQuietQ <= 18`.
-* `iv_lore_auditor` + `iv_prose_a11y_critic` + `iv_redteam_reviewer` 3인 독립 감사 `PASS` -> `PROJECT_GUIDE.md` Stage 27 `[완료]` 및 `README.md` 코퍼스 수치 동기화, `docs/archive/ROADMAP_STAGE27.md` 작성 후 **전 트랙 완료에 따라 본 계획서(`PLAN_STAGE25_27_OVERHAUL.md`) 파일 자체도 `docs/archive/`로 이동**한다.
+* `npm run verify && npm run qa:deep && npm run coverage` 0오류·0경고 (`C-1` 완료 후 1차 검증·체크포인트 커밋 -> 곧바로 `C-2~C-3` 완결).
+* 전 파일 용량 상한 준수(`scripts/qa.mjs < 110KB`, `createEngine.js < 1,500줄`, `tests/*.test.tsx` 3분할 완료, `maxEv < 95KB`, `maxCh < 58KB`), `maxAdultQuietQ <= 18` 하드 게이트 0실패.
+* `iv_lore_auditor` + `iv_prose_a11y_critic` + `iv_redteam_reviewer` 3인 독립 감사 `PASS` -> `PROJECT_GUIDE.md` Stage 27 `[완료]` 및 6장 차기 보류 후보 보존, `README.md` 코퍼스 수치 · `STRUCTURE.md` 동기화, `docs/archive/ROADMAP_STAGE27.md` 작성 후 **전 트랙 완료에 따라 본 계획서(`PLAN_STAGE25_27_OVERHAUL.md`) 파일 자체도 `docs/archive/`로 이동**한다.
 
 ---
 

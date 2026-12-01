@@ -62,7 +62,7 @@ export function runDistBundleGate({ rootDir, readRel, fail, coreData, glossaryTe
     return [...visited];
   };
 
-  // Identify narrative, simulation engine (10 split modules), and glossary chunks inside dist/_astro/
+  // Identify narrative, simulation engine (12 split modules; formatters.js allowed on static pages), and glossary chunks inside dist/_astro/
   const astroDir = path.join(distDir, "_astro");
   const astroJsFiles = fs.existsSync(astroDir)
     ? fs.readdirSync(astroDir).filter((f) => f.endsWith(".js")).map((f) => `dist/_astro/${f}`)
@@ -78,13 +78,15 @@ export function runDistBundleGate({ rootDir, readRel, fail, coreData, glossaryTe
     "travel.",
     "statCaps.",
     "centenarianOps.",
-    "narrativeMemory."
+    "narrativeMemory.",
+    "outcomeChronicle."
   ];
   const ENGINE_CHUNK_SIGNATURES = [
     "createDynamicCareerOfferEvent",
     "createDynamicTransitEvent",
     "createHonorableEndingEvent",
     "createStateLifecycleModule",
+    "createOutcomeChronicleModule",
     "computeChronicleWeight",
     "getCareerAction",
     "UNBOUND_CAREERS",

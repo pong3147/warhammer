@@ -830,9 +830,12 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
   let variantReachChecked = 0;
   let forceCareerAudited = 0;
   let closedVowTagAudited = 0;
-  for (let i = 0; i < DATA.EVENTS.length; i++) {
-    const ev = DATA.EVENTS[i];
-    const src = eventSourceByIndex[i] || "EVENTS";
+  const gate7eItems = [
+    ...DATA.EVENTS.map((ev, idx) => ({ ev, src: eventSourceByIndex[idx] || "EVENTS" })),
+    ...DATA.TIMELINE.map((tl) => ({ ev: tl, src: "TIMELINE" }))
+  ];
+  for (let i = 0; i < gate7eItems.length; i++) {
+    const { ev, src } = gate7eItems[i];
     for (const [vKey, vList] of [["leadVariants", ev.leadVariants], ["textVariants", ev.textVariants]]) {
       if (!Array.isArray(vList)) continue;
       vList.forEach((v, vi) => {
@@ -859,11 +862,15 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
       const outcomes = [ch.effect, ch.success, ch.fail, ch.critSuccess, ch.critFail].filter(Boolean);
       for (const out of outcomes) {
         const addedTags = Array.isArray(out.addTags) ? out.addTags : [];
+        let mergedAddedTags = addedTags;
         if (out.forceCareer) {
           const tc = careerById.get(out.forceCareer);
           if (tc && tc.tree !== "chaos") {
             forceCareerAudited++;
+            const joinTags = (tc.onJoin && Array.isArray(tc.onJoin.addTags)) ? tc.onJoin.addTags : [];
+            mergedAddedTags = [...new Set([...addedTags, ...joinTags])];
             const leakedInstTags = addedTags.filter((t) => INSTITUTION_TAGS.has(t));
+            const joinInstTags = joinTags.filter((t) => INSTITUTION_TAGS.has(t));
             if (leakedInstTags.length > 0) {
               // Check higher-tier mortal downgrade leak (using live career tier from careerById)
               for (const hp of highTierMortalProbes) {
@@ -882,6 +889,18 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
                 }
               }
             }
+            if (joinInstTags.length > 0) {
+              // Check closed-vow cross-order breach via forceCareer + tc.onJoin.addTags when engine would NOT block downgrade
+              for (const cp of closedVowProbes) {
+                const cpCareer = careerById.get(cp.careerId);
+                if (cp.tree === tc.tree) continue;
+                if (tc.tree === "living_saint" && cp.tree === "sororitas") continue;
+                const blockedByEngine = (cp.transhuman && !tc.isTranshuman) || (cpCareer && cpCareer.tier > tc.tier) || cp.tree === "officio_assassinorum" || cp.tree === "living_saint";
+                if (!blockedByEngine && canProbeMatchChoice(ev.req, ch.req, cp.careerId, cp.tags, cp.gender)) {
+                  fail(7, `Gate 7E non-chaos forceCareer="${tc.id}" (+onJoin.addTags=[${joinInstTags.join(",")}]) breaches closed-vow order ${cp.careerId} in ${chOwner}`);
+                }
+              }
+            }
             // Check hard biological/gender target career restrictions (abhuman / gender) cannot be bypassed by forceCareer
             const targetExclTags = (tc.req && Array.isArray(tc.req.excludeTags)) ? tc.req.excludeTags : [];
             if (targetExclTags.includes("abhuman")) {
@@ -897,8 +916,8 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
             }
           }
         }
-        // Check closed-vow exclusive tag cross-leak (even without forceCareer)
-        for (const t of addedTags) {
+        // Check closed-vow exclusive tag cross-leak (explicit addTags + forceCareer onJoin.addTags)
+        for (const t of mergedAddedTags) {
           const allowedTrees = CLOSED_VOW_TAG_TO_TREES[t];
           if (!allowedTrees) continue;
           closedVowTagAudited++;
@@ -916,6 +935,6 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
   }
   console.log(
     `[Gate 7E] Non-chaos forceCareer & closed-vow tag leak guard + variant reachability complete ` +
-    `(forceCareerChecked=${forceCareerAudited}, closedVowTagsChecked=${closedVowTagAudited}, variantsChecked=${variantReachChecked}).`
+    `(items=${gate7eItems.length}, forceCareerChecked=${forceCareerAudited}, closedVowTagsChecked=${closedVowTagAudited}, variantsChecked=${variantReachChecked}).`
   );
 }
