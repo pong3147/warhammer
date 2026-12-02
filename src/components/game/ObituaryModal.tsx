@@ -147,7 +147,11 @@ export default function ObituaryModal({
     typeof engine.getAcquiredTraits === "function" ? engine.getAcquiredTraits(state) : [];
   const bondLabels = (state.tags || [])
     .filter((t: string) => typeof t === "string" && t.startsWith("bond_"))
-    .map((t: string) => (engine.TAG_LABELS && engine.TAG_LABELS[t]) || t);
+    .map((t: string) =>
+      engine.formatBondTagLabel
+        ? engine.formatBondTagLabel(t, state.bonds, engine.TAG_LABELS, "paren")
+        : (engine.TAG_LABELS && engine.TAG_LABELS[t]) || t
+    );
   const careerDisplayTitle = engine.getCareerDisplayTitle(state);
   const chapDotSuffix = chap && !careerDisplayTitle.includes(chap.name) ? ` · ${chap.name}` : "";
   const chapParenSuffix = chap && !careerDisplayTitle.includes(chap.name) ? ` (${chap.name})` : "";

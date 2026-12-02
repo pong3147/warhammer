@@ -217,7 +217,9 @@ export default function DossierPanel({ state, engine }: Props) {
               key={t}
               className={`tag-chip${t.startsWith("mark_") || t === "heretic" || t === "wanted_by_inquisition" || t === "crippled_limb" || t === "shell_shocked" || t === "warp_scarred" || t === "chronic_toxins" || t === "notorious_ruthless" || t === "imperial_debt" ? " danger" : ""}`}
             >
-              {engine.TAG_LABELS[t] || t}
+              {engine.formatBondTagLabel
+                ? engine.formatBondTagLabel(t, state.bonds, engine.TAG_LABELS, "colon")
+                : engine.TAG_LABELS[t] || t}
             </li>
           ))
         )}

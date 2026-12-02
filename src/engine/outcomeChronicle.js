@@ -17,15 +17,20 @@ import {
   applyChaosAlignmentShift,
   applySupersedeTags,
   buildDynamicWoundsDeathCause,
+  cleanupRemovedBonds,
   computeChronicleWeight,
   markCareerChanged,
   markWorldMoved,
   recordTagAcquisition,
-  summarizeChoiceLabel
+  resolveBondText,
+  summarizeChoiceLabel,
+  syncBondsBeforeOutcomeText
 } from "./narrativeMemory.js";
 
 export function createOutcomeChronicleModule(deps) {
   const {
+    DATA,
+    randInt,
     getWorld,
     getCareer,
     getChapter,
@@ -136,6 +141,9 @@ export function createOutcomeChronicleModule(deps) {
           if (ACQUIRED_TRAIT_EFFECTS[t]) removedTagsForDelta.push(t);
         }
       }
+    }
+    if ((outcome.addTags && outcome.addTags.length) || (outcome.removeTags && outcome.removeTags.length)) {
+      syncBondsBeforeOutcomeText(state, outcome.addTags, outcome.removeTags, DATA && DATA.NAMES, randInt);
     }
     if (outcome.moveWorld) {
       const nextWorld = getWorld(outcome.moveWorld);
@@ -276,14 +284,18 @@ export function createOutcomeChronicleModule(deps) {
       !isIncorruptibleState(state);
     const willDieByCorr = hitCorrThreshold && Boolean(state.usedCorruptionBrink);
 
-    let logText = outcome.text;
+    let logText = resolveBondText(outcome.text, state);
+    const resolvedInstantDeath = outcome.instantDeath ? resolveBondText(outcome.instantDeath, state) : null;
+    if (outcome.removeTags && outcome.removeTags.length) {
+      cleanupRemovedBonds(state, outcome.removeTags);
+    }
     if (willDieByWounds) {
-      logText = `${outcome.text} 그러나 누적된 치명상과 탈진은 끝내 육신의 한계를 넘고 말았다.`;
+      logText = `${logText} 그러나 누적된 치명상과 탈진은 끝내 육신의 한계를 넘고 말았다.`;
     } else if (willDieByCorr) {
-      logText = `${outcome.text} 그러나 그 찰나, 억제되지 않은 워프의 탁류가 혈관을 찢고 육신을 뒤틀었다.`;
+      logText = `${logText} 그러나 그 찰나, 억제되지 않은 워프의 탁류가 혈관을 찢고 육신을 뒤틀었다.`;
     }
 
-    const logKind = outcome.instantDeath
+    const logKind = resolvedInstantDeath
       ? "death"
       : (outcome.chooseChapter || outcome.acceptCareerOffer || isCareerJoin
           ? "career"
@@ -297,7 +309,7 @@ export function createOutcomeChronicleModule(deps) {
       { addTags: addedTagsForDelta, removeTags: removedTagsForDelta }
     );
     const deltaText = formatDeltaText(acceptedJoinEff || outcomeForDelta);
-    const badge = outcome.instantDeath
+    const badge = resolvedInstantDeath
       ? "최후의 기록"
       : outcome.chooseChapter
       ? "챕터 서약"
@@ -316,7 +328,7 @@ export function createOutcomeChronicleModule(deps) {
       outcome.chooseChapter ||
       outcome.acceptCareerOffer ||
       outcome.forceCareer ||
-      outcome.instantDeath
+      resolvedInstantDeath
     );
     addLog(state, logText, logKind, rollInfo, {
       badge,
@@ -327,8 +339,8 @@ export function createOutcomeChronicleModule(deps) {
       isHighlight
     });
 
-    if (outcome.instantDeath) {
-      finalizeDeath(state, outcome.instantDeath);
+    if (resolvedInstantDeath) {
+      finalizeDeath(state, resolvedInstantDeath);
     } else if (willDieByWounds) {
       if (state.corruption >= 100) state.corruption = 99;
       const curWorld = getWorld(state.worldId);
@@ -581,6 +593,11 @@ export function createOutcomeChronicleModule(deps) {
       }
     }
 
+    const chronText = resolveBondText(picked.text, state);
+    if (eff.removeTags && eff.removeTags.length) {
+      cleanupRemovedBonds(state, eff.removeTags);
+    }
+
     const effForDelta = Object.assign(
       {},
       eff,
@@ -594,7 +611,7 @@ export function createOutcomeChronicleModule(deps) {
       ? "chronicle-grim"
       : "chronicle";
 
-    addLog(state, picked.text, kind, null, {
+    addLog(state, chronText, kind, null, {
       badge: picked.badge || "제국 일상",
       deltaText,
       chronicleId: picked.id

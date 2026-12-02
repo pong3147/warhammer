@@ -3,6 +3,8 @@ import {
   ALIGNMENT_META,
   BODY_CLASS_KEYS,
   BODY_CLASS_LABELS,
+  BOND_ALLOWED_JOSA_PAIRS,
+  BOND_TAG_KEYS,
   FACTION_ENDING_KEYS,
   FOCUSES,
   HABITAT_KEYS,
@@ -11,6 +13,7 @@ import {
   LIFE_REALM_LABELS,
   ORIGIN_CLASS_KEYS,
   ORIGIN_CLASS_LABELS,
+  PEACEFUL_DEATH_RE,
   QUARTER_LABELS,
   SAVE_VERSION,
   SOCIAL_TIER_LABELS,
@@ -19,11 +22,13 @@ import {
   clamp,
   computeBodyClass,
   createCoreFormatters,
+  formatBondTagLabel,
   formatImperialDate,
   formatImperialYear,
   getAlignmentInfo,
   getWorldShortTag,
   hasBatchim,
+  isNonViolentDeathCause,
   josa,
   normalizeAlignment,
   resolveFactionEndingKey
@@ -66,6 +71,8 @@ import {
   markWorldMoved,
   pickEnvHazardText,
   recordTagAcquisition,
+  resolveBondText,
+  resolveEventBonds,
   sortTagsByImportance,
   summarizeChoiceLabel
 } from "./narrativeMemory.js";
@@ -527,6 +534,7 @@ export function createImperiumEngine(DATA) {
     createHonorableEndingEvent,
     createCorruptionBrinkEvent,
     createTwilightBedsideEvent,
+    createYouthFatalStandEvent,
     buildStatusSummary,
     evaluateLifeGrade,
     finalizeDeath
@@ -579,6 +587,8 @@ export function createImperiumEngine(DATA) {
   } = careerRulesMod;
 
   const outcomeChronicleMod = createOutcomeChronicleModule({
+    DATA,
+    randInt,
     getWorld,
     getCareer,
     getChapter,
@@ -856,7 +866,7 @@ export function createImperiumEngine(DATA) {
 
     const dispatchPending = (evObj) => {
       state.quietAdultQuarters = 0;
-      state.pendingEvent = evObj;
+      state.pendingEvent = resolveEventBonds(evObj, state);
       return { status: "event", event: state.pendingEvent };
     };
 
@@ -875,17 +885,56 @@ export function createImperiumEngine(DATA) {
       }
     }
 
-    // 사망 체크 (데몬/불굴 오염 클램프 선처리 + 노화/가혹 환경 사인 분리 + 1회성 오염 임계 저항)
+    // 사망 체크 (데몬/불굴 오염 클램프 선처리 + 청년 치명상 1회 구제 + 노화/가혹 환경 사인 분리 + 1회성 오염 임계 저항)
     if (state.tags.includes("daemon_prince") && state.corruption >= 100) {
       state.corruption = 99;
     }
     if (isIncorruptibleState(state) && state.corruption >= 100) {
       state.corruption = 0;
     }
+
+    const curCareerForCrisis = getCareer(state.careerId);
+    const isMortalForCrisis =
+      !curCareerForCrisis.isTranshuman &&
+      curCareerForCrisis.tree !== "officio_assassinorum" &&
+      !state.tags.includes("transhuman") &&
+      !state.tags.includes("astartes") &&
+      !state.tags.includes("custodes") &&
+      !state.tags.includes("grey_knight") &&
+      !state.tags.includes("dreadnought") &&
+      !state.tags.includes("daemon_prince") &&
+      !state.tags.includes("living_saint");
+    const isEligibleYouthStand = () => {
+      if (!isMortalForCrisis || state.usedYouthFatalStand || state.age < 14 || state.age >= 45) return false;
+      if (state.homeWorldId === "krieg" || state.worldId === "krieg") return true;
+      const wTags = (world && world.tags) || [];
+      if (
+        wTags.some(
+          (t) =>
+            t === "krieg" ||
+            t === "death" ||
+            t === "warzone" ||
+            t === "radiation" ||
+            t === "feral" ||
+            t === "underhive"
+        )
+      ) {
+        return true;
+      }
+      const strat = getStratification(state);
+      return strat.habitat === "frontline" || strat.lifeRealm === "military";
+    };
+
     const lifeExpNow = computeLifeExpectancy(state);
     if (state.wounds <= 0) {
+      if (isEligibleYouthStand()) {
+        state.wounds = 1;
+        state.usedYouthFatalStand = true;
+        state.youthFatalStandAge = state.age;
+        return dispatchPending(createYouthFatalStandEvent(state));
+      }
       if (state.corruption >= 100) state.corruption = 99;
-      const fKey = resolveFactionEndingKey(state, getCareer(state.careerId));
+      const fKey = resolveFactionEndingKey(state, curCareerForCrisis);
       const cause = buildQuarterlyWoundsDeathCause(state, world, lifeExpNow, fKey);
       finalizeDeath(state, cause);
       return { status: "dead" };
@@ -899,22 +948,16 @@ export function createImperiumEngine(DATA) {
       return { status: "dead" };
     }
 
-    // 필멸자 황혼기 임종 전조 1회성 사건 (45세+ & age >= 0.78*lifeExp & wounds <= 25, 크리그·암살청 제외)
-    const curCareerForTwilight = getCareer(state.careerId);
+    // 필멸자 황혼기 임종 전조 1회성 사건 (45세+ & age >= 0.78*lifeExp & wounds <= 25, 크리그·암살청 제외, 청년 치명상 후 10년 경과)
     const isMortalForTwilight =
-      !curCareerForTwilight.isTranshuman &&
-      curCareerForTwilight.tree !== "officio_assassinorum" &&
+      isMortalForCrisis &&
       state.homeWorldId !== "krieg" &&
-      state.worldId !== "krieg" &&
-      !state.tags.includes("transhuman") &&
-      !state.tags.includes("astartes") &&
-      !state.tags.includes("custodes") &&
-      !state.tags.includes("grey_knight") &&
-      !state.tags.includes("dreadnought") &&
-      !state.tags.includes("daemon_prince") &&
-      !state.tags.includes("living_saint");
+      state.worldId !== "krieg";
+    const youthCooldownPassed =
+      state.youthFatalStandAge == null || state.age - state.youthFatalStandAge >= 10;
     if (
       isMortalForTwilight &&
+      youthCooldownPassed &&
       state.age >= 45 &&
       state.age >= lifeExpNow * 0.78 &&
       state.wounds > 0 &&
@@ -923,6 +966,13 @@ export function createImperiumEngine(DATA) {
     ) {
       state.usedTwilightBedside = true;
       return dispatchPending(createTwilightBedsideEvent(state));
+    }
+
+    // 단명·크리그·가혹 현장 청년 치명상 임종 분기 1회성 사건 (14~44세 & wounds <= 25)
+    if (state.wounds > 0 && state.wounds <= 25 && isEligibleYouthStand()) {
+      state.usedYouthFatalStand = true;
+      state.youthFatalStandAge = state.age;
+      return dispatchPending(createYouthFatalStandEvent(state));
     }
 
     let reqCtx = makeReqContext(state);
@@ -1365,6 +1415,10 @@ export function createImperiumEngine(DATA) {
 
   const Engine = {
     SAVE_VERSION,
+    BOND_TAG_KEYS,
+    BOND_ALLOWED_JOSA_PAIRS,
+    PEACEFUL_DEATH_RE,
+    isNonViolentDeathCause,
     ALIGNMENT_KEYS,
     ALIGNMENT_META,
     SOCIAL_TIER_ORDER,
@@ -1406,6 +1460,7 @@ export function createImperiumEngine(DATA) {
     canAccessWorld,
     formatImperialYear,
     formatImperialDate,
+    formatBondTagLabel,
     getWorld,
     getWorldShortTag,
     getOrigin,
@@ -1417,6 +1472,8 @@ export function createImperiumEngine(DATA) {
     getCareerDisplayTitle,
     checkReq,
     resolveEventText,
+    resolveBondText,
+    resolveEventBonds,
     describeReq,
     rollD100,
     computeLifeExpectancy,
@@ -1431,6 +1488,7 @@ export function createImperiumEngine(DATA) {
     createHonorableEndingEvent,
     createCorruptionBrinkEvent,
     createTwilightBedsideEvent,
+    createYouthFatalStandEvent,
     sortTagsByImportance,
     summarizeChoiceLabel,
     resolveFactionEndingKey: (state, career) => resolveFactionEndingKey(state, career || (state ? getCareer(state.careerId) : null)),

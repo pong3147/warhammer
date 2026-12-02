@@ -1,6 +1,9 @@
 // 생애 마감 · 명예 은퇴 · 상태 요약 · 동적 추모 에필로그 · 부고 등급 판정 모듈
 import {
   FOCUSES,
+  PEACEFUL_DEATH_RE,
+  computeHabitat,
+  computeLifeRealm,
   formatImperialDate,
   formatImperialYear,
   getAlignmentInfo,
@@ -8,6 +11,7 @@ import {
   resolveFactionEndingKey
 } from "./formatters.js";
 import { getAcquiredTraits } from "./statCaps.js";
+import { resolveBondText } from "./narrativeMemory.js";
 
 export function createEndingsModule(deps) {
   const {
@@ -341,6 +345,142 @@ export function createEndingsModule(deps) {
     };
   }
 
+  function createYouthFatalStandEvent(state) {
+    const isGrimdark = Boolean(state && state.difficulty === "grimdark");
+    const diff = isGrimdark ? -20 : -10;
+    const healSuccess = isGrimdark ? 8 : 12;
+    const healCrit = isGrimdark ? 12 : 16;
+    const career = getCareer(state.careerId);
+    const titleStr = getCareerDisplayTitle(state, career);
+    const world = getWorld(state.worldId);
+    const tagSet = new Set((state && state.tags) || []);
+    const habitat = computeHabitat(state, career, world, tagSet);
+    const realm = computeLifeRealm(state, career, world, tagSet);
+    const bonds = state && state.bonds && typeof state.bonds === "object" ? state.bonds : {};
+    const getBond = (k) => (tagSet.has(k) && typeof bonds[k] === "string" && bonds[k].trim() ? bonds[k].trim() : "");
+
+    const isHeretic = realm === "heretic" || tagSet.has("heretic") || tagSet.has("chaos_aligned");
+    const isKrieg =
+      state.homeWorldId === "krieg" &&
+      !isHeretic &&
+      habitat !== "void" &&
+      (world.id === "krieg" || habitat === "frontline" || realm === "military");
+    const isFrontline =
+      !isKrieg &&
+      !isHeretic &&
+      habitat !== "void" &&
+      (habitat === "frontline" || realm === "military");
+
+    let category;
+    let reqLabel;
+    let title;
+    let text;
+    let checkLabel;
+    let critText;
+    let successText;
+    let failText;
+    let failCause;
+    let fallLabel;
+    let fallText;
+    let fallCause;
+
+    if (isKrieg) {
+      const comName = getBond("bond_guard_comrade") || getBond("bond_comrade");
+      const comLine = comName
+        ? ` 인접 참호의 ${comName}${josa(comName, "이/가")} 던져 준 응급 압박 붕대가 진흙 위에 떨어져 있다.`
+        : "";
+      category = "전선 치명상";
+      reqLabel = `${state.age}세 · 크리그 참호 치명상 (생애 1회)`;
+      title = "진흙 참호의 마지막 호흡 — 속죄의 결단";
+      text = `${world.name}의 포격으로 무너진 진흙 참호 바닥에서 방독면 필터가 깨지며 피가 고이기 시작했다. [${titleStr}] ${state.name}에게 남은 생명력은 한계선 아래로 추락했다.${comLine} 비타-움의 규율대로 지금 이 자리에서 마지막 속죄의 탄창을 비우고 산화할지, 치명상을 악물고 버텨 전선으로 기어 돌아갈지 결단할 순간이다.`;
+      checkLabel = `[강인 판정] 깨진 방독면의 숨을 가다듬고 파편을 눌러 막으며 의무 초소까지 기어간다 (성공 시 생명력 +${healSuccess})`;
+      critText = "피와 진흙에 범벅이 된 채 스스로 지혈대를 조여 메고 참호 방어선까지 기어 돌아왔다. 죽음의 문턱을 넘긴 육신에 지워지지 않을 전사의 맷집이 새겨졌다.";
+      successText = "떨리는 손으로 압박 붕대를 감아 치명적인 출혈을 막아 냈다. 가쁜 호흡 끝에 다시 라스건을 쥘 기력을 되찾았다.";
+      failText = "진흙과 가스 안개 속에서 끝내 맥박이 잦아들었다. 부러진 인식표만이 진흙에 꽂힌 라스건 총신 위에 매달렸다.";
+      failCause = `향년 ${state.age}세, ${world.name} 참호에서 치명상을 이기지 못하고 끝내 속죄의 전사`;
+      fallLabel = "남은 탄창과 수류탄 핀을 쥐고 참호 돌파구를 엄호하며 최후의 속죄를 다한다";
+      fallText = "황제의 이름으로 마지막 탄창을 비운 뒤 침묵 속에 쓰러졌다. 중대 장부에는 이름 대신 인식표 번호 한 줄과 '속죄 완료' 도장만이 찍혔다.";
+      fallCause = `향년 ${state.age}세, ${world.name} 진흙 참호에서 최후의 속죄를 다하고 장렬히 전사`;
+    } else if (isFrontline) {
+      const comName = getBond("bond_guard_comrade") || getBond("bond_comrade");
+      const comLine = comName
+        ? ` 전우 ${comName}${josa(comName, "이/가")} 붕대를 틀어쥔 채 이름을 부르는 목소리가 포성 너머로 아득히 울린다.`
+        : "";
+      category = "전선 치명상";
+      reqLabel = `${state.age}세 · 야전 의무소 치명상 (생애 1회)`;
+      title = "야전 의무소의 마지막 호흡 — 생사의 갈림길";
+      text = `${world.name} 전선 후방의 임시 천막 의무소 들것 위로 피투성이가 된 [${titleStr}]${josa(titleStr, "이/가")} 실려 들어왔다. 약품도 마취제도 바닥난 천막 안에는 포성과 신음뿐이며, 얕아진 숨결이 당장이라도 끊어질 듯 위태롭다.${comLine} 마취 없는 야전 수술을 악물고 버텨 낼지, 남은 유언을 맡기고 전사의 최후를 맞을지 선택해야 한다.`;
+      checkLabel = `[강인 판정] 마취 없는 야전 지혈과 파편 적출을 악물고 버텨 낸다 (성공 시 생명력 +${healSuccess})`;
+      critText = "이를 악물고 마취 없는 파편 적출을 버텨 내며 사선의 문턱에서 되돌아왔다. 그날 이후 사소한 부상 따위는 두렵지 않은 강인한 생존 본능이 뼈에 새겨졌다.";
+      successText = "식은땀과 고통 끝에 출혈이 간신히 멎었다. 의무병이 건넨 미지근한 식수를 삼키며 가까스로 숨을 붙들었다.";
+      failText = "의무병의 필사적인 지혈에도 출혈이 멎지 않았고, 천막 천장의 등불이 서서히 어둠 속으로 멀어졌다.";
+      failCause = `향년 ${state.age}세, ${world.name} 전선 야전 의무소에서 치명상을 이기지 못하고 순직`;
+      fallLabel = "남은 탄약과 인식표를 전우에게 맡기고 전선의 품에서 장렬히 눈을 감는다";
+      fallText = "마지막 숨결로 연대의 승리와 살아남을 이들의 무운을 빌며 인식표를 쥔 손을 내려놓았다.";
+      fallCause = `향년 ${state.age}세, ${world.name} 전선 야전 의무소에서 최후의 유언을 남기고 장렬히 순직`;
+    } else {
+      const closeBond =
+        state.homeWorldId === "krieg"
+          ? ""
+          : getBond("bond_family") || getBond("bond_childhood_friend") || getBond("bond_comrade") || getBond("bond_heretic_pact");
+      const bondLine = closeBond
+        ? ` 어둠이 밀려드는 시야 너머로 ${closeBond}의 얼굴이 짧게 스쳐 지나갔다.`
+        : "";
+      const backdrop = habitat === "void" ? "차가운 선실 격벽 아래" : "잔혹한 현장의 어둠 아래";
+      category = "치명상 위기";
+      reqLabel = `${state.age}세 · 가혹 현장 치명상 (생애 1회)`;
+      title = "가혹한 현장의 마지막 호흡 — 벼랑 끝의 투지";
+      text = `${world.name}의 가혹한 환경과 누적된 부상이 끝내 아직 꺾이기엔 이른 [${titleStr}]의 육신을 무너뜨렸다. 거친 호흡마다 핏물이 배어 나오고 손끝부터 차가운 감각이 번져 오는 벼랑 끝이다.${bondLine} 기어코 이를 악물고 치명상을 버텨 낼 것인지, 아니면 짧은 생의 마지막 숨결을 정리할 것인지 결단해야 한다.`;
+      checkLabel = `[강인 판정] 치명적인 통증을 견디며 응급 처치와 회복에 모든 의지를 쏟아붓는다 (성공 시 생명력 +${healSuccess})`;
+      critText = "쓰러질 듯한 어둠을 뚫고 스스로 상처를 동여매며 다시 일어섰다. 죽음의 문턱을 한 번 밟고 돌아온 육신에 꺾이지 않는 생존의 기개가 깃들었다.";
+      successText = "긴 사투 끝에 고열과 출혈이 간신히 가라앉았다. 아직 이 잔혹한 은하에 삶을 반납할 수는 없다는 집념이 숨줄을 붙들었다.";
+      failText = "끝까지 버텨 보려 했으나 육신에 쌓인 상처와 독기가 끝내 한계를 넘고 말았다.";
+      failCause = `향년 ${state.age}세, ${world.name}의 가혹한 현장에서 치명상을 견디지 못하고 스러짐`;
+      fallLabel = "더 버티지 않고 마지막 숨결을 정리하며 눈을 감는다";
+      fallText = `가쁜 숨결이 서서히 멎어 가는 가운데, ${backdrop} 짧은 생애의 마침표가 찍혔다.`;
+      fallCause = `향년 ${state.age}세, ${world.name}의 벼랑 끝에서 치명상을 끝내 넘기지 못하고 스러짐`;
+    }
+
+    return {
+      id: "dyn_youth_fatal_stand",
+      isTimeline: false,
+      isCrisisBrink: true,
+      category,
+      reqLabel,
+      title,
+      text,
+      choices: [
+        {
+          label: checkLabel,
+          check: { stat: "T", diff },
+          critSuccess: {
+            text: critText,
+            wounds: healCrit,
+            stats: { WP: 3, T: 2 },
+            addTags: ["battle_hardened"]
+          },
+          success: {
+            text: successText,
+            wounds: healSuccess,
+            stats: { WP: 2 }
+          },
+          fail: {
+            text: failText,
+            instantDeath: failCause
+          }
+        },
+        {
+          label: fallLabel,
+          effect: {
+            text: fallText,
+            instantDeath: fallCause
+          }
+        }
+      ],
+      source: "Imperial Armour: Siege of Vraks / Only War / Codex: Astra Militarum"
+    };
+  }
+
   function buildStatusSummary(state) {
     if (!state) return "진행 중인 생애가 없다.";
     const world = getWorld(state.worldId);
@@ -482,12 +622,21 @@ export function createEndingsModule(deps) {
     const hasAnyBond = tags.some((t) => typeof t === "string" && t.startsWith("bond_"));
     if (!hasAnyBond) return "";
 
+    const bonds = state && state.bonds && typeof state.bonds === "object" ? state.bonds : {};
+    const bn = (slot) =>
+      Object.prototype.hasOwnProperty.call(bonds, slot) && typeof bonds[slot] === "string" && bonds[slot].trim()
+        ? bonds[slot].trim()
+        : "";
+
     if (mode === "spawn") {
       return "과거 맺었던 인연들마저 이단심문소의 기억 소거 속에 흔적 없이 지워졌다.";
     }
     if (mode === "heretic") {
       if (tags.includes("bond_heretic_pact")) {
-        return "피의 혈맹을 나누었던 배교 동료들만이 약탈선의 술잔을 기울이며 그대의 악명을 되뇌었다.";
+        const hp = bn("bond_heretic_pact");
+        return hp
+          ? `피의 혈맹을 나누었던 배교 동료 ${hp}${josa(hp, "와/과")} 그 패거리만이 약탈선의 술잔을 기울이며 그대의 악명을 되뇌었다.`
+          : "피의 혈맹을 나누었던 배교 동료들만이 약탈선의 술잔을 기울이며 그대의 악명을 되뇌었다.";
       }
       return "남겨진 인연들 또한 그대의 배교 기록 앞에서 침묵하거나 뿔뿔이 흩어졌다.";
     }
@@ -496,63 +645,133 @@ export function createEndingsModule(deps) {
 
     // 1) 가족·후계자
     if (tags.includes("bond_heir") && tags.includes("bond_family")) {
-      return isLongLived
-        ? "그대의 피와 가르침을 이어받은 후손들이 가문 예배당의 촛불 아래 낡은 유품을 기렸다."
-        : "장성한 자녀와 배우자가 그대의 낡은 유품을 품에 안고 제국의 다음 세대를 이어 나갔다.";
+      const fam = bn("bond_family");
+      const heir = bn("bond_heir");
+      if (isLongLived) {
+        return heir
+          ? `그대의 피와 가르침을 이어받은 자녀 ${heir}의 후손들이 가문 예배당의 촛불 아래 낡은 유품을 기렸다.`
+          : "그대의 피와 가르침을 이어받은 후손들이 가문 예배당의 촛불 아래 낡은 유품을 기렸다.";
+      }
+      if (fam && heir) {
+        return `배우자 ${fam}${josa(fam, "와/과")} 장성한 자녀 ${heir}${josa(heir, "이/가")} 그대의 낡은 유품을 품에 안고 제국의 다음 세대를 이어 나갔다.`;
+      }
+      return "장성한 자녀와 배우자가 그대의 낡은 유품을 품에 안고 제국의 다음 세대를 이어 나갔다.";
     }
     if (tags.includes("bond_heir")) {
-      return "그대의 피와 가르침을 물려받은 자녀가 성당의 촛불 아래 그대의 이름을 조용히 기렸다.";
+      const heir = bn("bond_heir");
+      return heir
+        ? `그대의 피와 가르침을 물려받은 자녀 ${heir}${josa(heir, "이/가")} 성당의 촛불 아래 그대의 이름을 조용히 기렸다.`
+        : "그대의 피와 가르침을 물려받은 자녀가 성당의 촛불 아래 그대의 이름을 조용히 기렸다.";
     }
     if (tags.includes("bond_family")) {
-      return isLongLived
-        ? "오래전 먼저 떠난 배우자의 낡은 반지를 마지막 순간까지 품에 지닌 채 생애를 마쳤다."
+      const fam = bn("bond_family");
+      if (isLongLived) {
+        return fam
+          ? `오래전 먼저 떠난 배우자 ${fam}의 낡은 반지를 마지막 순간까지 품에 지닌 채 생애를 마쳤다.`
+          : "오래전 먼저 떠난 배우자의 낡은 반지를 마지막 순간까지 품에 지닌 채 생애를 마쳤다.";
+      }
+      return fam
+        ? `홀로 남은 배우자 ${fam}${josa(fam, "이/가")} 등불 아래 그대의 인식표와 반지를 고이 간직하며 긴 밤을 버텼다.`
         : "홀로 남은 배우자가 등불 아래 그대의 인식표와 반지를 고이 간직하며 긴 밤을 버텼다.";
     }
 
     // 2) 지켜 낸 전우애 · 초인 배틀 브라더 · 동료
     if (tags.includes("bond_battle_brother")) {
-      return "생을 함께한 배틀 브라더가 챕터 추모 석벽 앞에 무릎을 꿇고 침묵의 경례를 올렸다.";
+      const bb = bn("bond_battle_brother");
+      return bb
+        ? `전장을 함께 누빈 ${bb}${josa(bb, "이/가")} 챕터 추모 석벽 앞에 무릎을 꿇고 침묵의 경례를 올렸다.`
+        : "생을 함께한 배틀 브라더가 챕터 추모 석벽 앞에 무릎을 꿇고 침묵의 경례를 올렸다.";
     }
     if (tags.includes("bond_oath_fulfilled")) {
-      return "죽음의 문턱에서도 서로를 버리지 않았던 전우애의 맹세는 끝내 부서지지 않은 명예로 남았다.";
+      const oath = bn("bond_oath_fulfilled");
+      return oath
+        ? `${oath}${josa(oath, "와/과")} 죽음의 문턱에서도 서로를 버리지 않았던 전우애의 맹세는 끝내 부서지지 않은 명예로 남았다.`
+        : "죽음의 문턱에서도 서로를 버리지 않았던 전우애의 맹세는 끝내 부서지지 않은 명예로 남았다.";
     }
     if (tags.includes("bond_ordo_partner")) {
-      return isLongLived
-        ? "함께 이단의 그림자를 쫓던 옛 동료들의 낡은 암호 수첩이 그대의 유품 곁에 고이 남았다."
+      const ordo = bn("bond_ordo_partner");
+      if (isLongLived) {
+        return ordo
+          ? `함께 이단의 그림자를 쫓던 옛 동료 ${ordo}의 낡은 암호 수첩이 그대의 유품 곁에 고이 남았다.`
+          : "함께 이단의 그림자를 쫓던 옛 동료들의 낡은 암호 수첩이 그대의 유품 곁에 고이 남았다.";
+      }
+      return ordo
+        ? `그림자 속에서 등을 맡겼던 동료 ${ordo}${josa(ordo, "이/가")} 비밀 보고서 여백에 짧은 애도를 남겼다.`
         : "그림자 속에서 등을 맡겼던 심문·성직 동료가 비밀 보고서 여백에 짧은 애도를 남겼다.";
     }
     if (tags.includes("bond_void_companion")) {
-      return isLongLived
-        ? "수많은 워프 항해를 함께 버틴 옛 승무원 동료들의 유품이 선실 벽면에 조용히 남았다."
+      const vc = bn("bond_void_companion");
+      if (isLongLived) {
+        return vc
+          ? `수많은 워프 항해를 함께 버틴 동반자 ${vc}의 유품이 선실 벽면에 조용히 남았다.`
+          : "수많은 워프 항해를 함께 버틴 옛 승무원 동료들의 유품이 선실 벽면에 조용히 남았다.";
+      }
+      return vc
+        ? `함선과 공방을 함께 지켰던 동반자 ${vc}${josa(vc, "이/가")} 원자로 불빛 아래 그대의 몫까지 잔을 기울였다.`
         : "함선과 공방을 함께 지켰던 동반자가 원자로 불빛 아래 그대의 몫까지 잔을 기울였다.";
     }
     if (tags.includes("bond_comrade") || tags.includes("bond_guard_comrade")) {
-      return isLongLived
-        ? "오래전 먼저 떠난 옛 전우들의 낡은 인식표와 기억이 그대의 마지막 길을 배웅했다."
+      const com = bn("bond_guard_comrade") || bn("bond_comrade");
+      if (isLongLived) {
+        return com
+          ? `오래전 먼저 떠난 전우 ${com}의 낡은 인식표와 기억이 그대의 마지막 길을 배웅했다.`
+          : "오래전 먼저 떠난 옛 전우들의 낡은 인식표와 기억이 그대의 마지막 길을 배웅했다.";
+      }
+      return com
+        ? `포화를 함께 견뎠던 전우 ${com}${josa(com, "이/가")} 빈 술잔 하나를 채워 두고 그대의 몫까지 살아남으리라 맹세했다.`
         : "포화를 함께 견뎠던 전우가 빈 술잔 하나를 채워 두고 그대의 몫까지 살아남으리라 맹세했다.";
     }
     if (tags.includes("bond_fallen_comrade")) {
-      return "평생 품고 다녔던 전사한 전우의 유품이 마침내 그대의 곁에 함께 안장되었다.";
+      const fallen = bn("bond_fallen_comrade");
+      const fallenLabel =
+        fallen && (fallen.startsWith("형제 ") || fallen.startsWith("병사 ")) ? fallen : `전우 ${fallen}`;
+      return fallen
+        ? `평생 품고 다녔던 먼저 떠난 ${fallenLabel}의 유품이 마침내 그대의 곁에 함께 안장되었다.`
+        : "평생 품고 다녔던 전사한 전우의 유품이 마침내 그대의 곁에 함께 안장되었다.";
     }
     if (tags.includes("bond_mentor_legacy")) {
-      return "먼저 떠난 스승의 유훈을 끝까지 저버리지 않고 완수한 제자의 삶으로 기억되었다.";
+      const ml = bn("bond_mentor_legacy");
+      return ml
+        ? `먼저 떠난 스승 ${ml}의 유훈을 끝까지 저버리지 않고 완수한 제자의 삶으로 기억되었다.`
+        : "먼저 떠난 스승의 유훈을 끝까지 저버리지 않고 완수한 제자의 삶으로 기억되었다.";
     }
     if (tags.includes("bond_mentor")) {
-      return isLongLived
-        ? "젊은 날 스승이 남겼던 낡은 가르침이 긴 생애의 마지막 줄까지 등불이 되었다."
+      const men = bn("bond_mentor");
+      if (isLongLived) {
+        return men
+          ? `젊은 날 스승 ${men}${josa(men, "이/가")} 남겼던 낡은 가르침이 긴 생애의 마지막 줄까지 등불이 되었다.`
+          : "젊은 날 스승이 남겼던 낡은 가르침이 긴 생애의 마지막 줄까지 등불이 되었다.";
+      }
+      return men
+        ? `옛 스승 ${men}의 낡은 수첩 여백에 그대의 마지막 발자취가 경건한 추모 문장으로 남았다.`
         : "옛 스승의 낡은 수첩 여백에 그대의 마지막 발자취가 경건한 추모 문장으로 남았다.";
     }
     if (tags.includes("bond_rival_resolved")) {
-      return "숙명의 정적과 끝내 결판을 지었던 오랜 악연의 기록이 연대기의 한 장을 닫았다.";
+      const rr = bn("bond_rival_resolved");
+      return rr
+        ? `숙명의 정적 ${rr}${josa(rr, "와/과")} 끝내 결판을 지었던 오랜 악연의 기록이 연대기의 한 장을 닫았다.`
+        : "숙명의 정적과 끝내 결판을 지었던 오랜 악연의 기록이 연대기의 한 장을 닫았다.";
     }
     if (tags.includes("bond_rival")) {
-      return isLongLived
-        ? "한 시대를 겨루었던 옛 정적과의 치열한 승부가 낡은 기록 속에 전설처럼 남았다."
+      const riv = bn("bond_rival");
+      if (isLongLived) {
+        return riv
+          ? `한 시대를 겨루었던 옛 정적 ${riv}${josa(riv, "와/과")} 벌인 치열한 승부가 낡은 기록 속에 전설처럼 남았다.`
+          : "한 시대를 겨루었던 옛 정적과의 치열한 승부가 낡은 기록 속에 전설처럼 남았다.";
+      }
+      return riv
+        ? `평생을 겨루었던 숙명의 정적 ${riv}만이 그대의 부고 앞에서 말없이 모자를 벗고 잔을 기울였다.`
         : "평생을 겨루었던 숙명의 정적만이 그대의 부고 앞에서 말없이 모자를 벗고 잔을 기울였다.";
     }
     if (tags.includes("bond_childhood_friend")) {
-      return isLongLived
-        ? "까마득한 유년기 소꿉친구와 나누었던 오래된 기억이 생애의 끝자락에 잔잔히 떠올랐다."
+      const cf = bn("bond_childhood_friend");
+      if (isLongLived) {
+        return cf
+          ? `까마득한 유년기 소꿉친구 ${cf}${josa(cf, "와/과")} 나누었던 오래된 기억이 생애의 끝자락에 잔잔히 떠올랐다.`
+          : "까마득한 유년기 소꿉친구와 나누었던 오래된 기억이 생애의 끝자락에 잔잔히 떠올랐다.";
+      }
+      return cf
+        ? `어린 날의 기억을 나누던 옛 소꿉친구 ${cf}${josa(cf, "이/가")} 먼 소식을 듣고 성당에 작은 촛불을 밝혔다.`
         : "어린 날의 기억을 나누던 옛 소꿉친구가 먼 소식을 듣고 성당에 작은 촛불을 밝혔다.";
     }
     return "";
@@ -684,7 +903,7 @@ export function createEndingsModule(deps) {
     const tags = state.tags || [];
     const career = getCareer(state.careerId);
     const factionKey = resolveFactionEndingKey(state, career);
-    const isPeacefulEnd = /퇴임|영면|은퇴|안식|승화|합일/.test(state.deathCause || "");
+    const isPeacefulEnd = PEACEFUL_DEATH_RE.test(state.deathCause || "");
 
     const withEpilogue = (res, mode = "loyal") => {
       const extra = buildObituaryEpilogue(state, mode);
@@ -1163,12 +1382,13 @@ export function createEndingsModule(deps) {
 
   function finalizeDeath(state, cause) {
     if (!state.alive) return;
+    const resolvedCause = resolveBondText(cause, state);
     state.alive = false;
     state.wounds = 0;
     state.pendingEvent = null;
-    state.deathCause = cause;
+    state.deathCause = resolvedCause;
     state.finalGrade = evaluateLifeGrade(state);
-    addLog(state, `[사망 기록] ${formatImperialYear(state.year)} (향년 ${state.age}세) — ${cause}`, "death", null, {
+    addLog(state, `[사망 기록] ${formatImperialYear(state.year)} (향년 ${state.age}세) — ${resolvedCause}`, "death", null, {
       badge: "최후의 기록",
       isHighlight: true
     });
@@ -1180,6 +1400,7 @@ export function createEndingsModule(deps) {
     createHonorableEndingEvent,
     createCorruptionBrinkEvent,
     createTwilightBedsideEvent,
+    createYouthFatalStandEvent,
     buildStatusSummary,
     buildObituaryEpilogue,
     evaluateLifeGrade,

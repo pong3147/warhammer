@@ -3,10 +3,24 @@ import { CORE_DATA } from "../../data/core/index.js";
 import { createCoreFormatters } from "../../engine/formatters.js";
 import { groupCareersByTree } from "../../lib/codexMeta";
 import { lexicanumUrl, withBase } from "../../lib/links";
+import type {
+  CareerSummary,
+  ChapterSummary,
+  NamedCharacter,
+  SegmentumSummary,
+  TimelineDataSummary,
+  WorldSummary
+} from "../game/types";
 
 export type CodexSection = "worlds" | "careers" | "chapters" | "timeline" | "characters";
 
 const coreFmt = createCoreFormatters(CORE_DATA);
+const CORE_WORLDS = CORE_DATA.WORLDS as WorldSummary[];
+const CORE_CAREERS = CORE_DATA.CAREERS as CareerSummary[];
+const CORE_CHAPTERS = CORE_DATA.CHAPTERS as ChapterSummary[];
+const CORE_TIMELINE = CORE_DATA.TIMELINE as TimelineDataSummary[];
+const CORE_CHARACTERS = CORE_DATA.CHARACTERS as NamedCharacter[];
+const CORE_SEGMENTA = CORE_DATA.SEGMENTA as Record<string, SegmentumSummary>;
 
 interface Props {
   section: CodexSection;
@@ -39,25 +53,25 @@ export default function CodexExplorer({ section }: Props) {
           setPendingHash({ id: hash, isInitial });
           return;
         }
-        const found = CORE_DATA.CAREERS.find((c: any) => c.id === hash);
+        const found = CORE_CAREERS.find((c) => c.id === hash);
         if (found && found.tree) {
-          setOpenTrees((prev) => new Set([...prev, found.tree]));
+          setOpenTrees((prev) => new Set([...prev, found.tree!]));
           setQuery("");
           setPendingHash({ id: hash, isInitial });
         }
         return;
       }
 
-      const pool =
+      const pool: ReadonlyArray<{ id: string }> =
         section === "worlds"
-          ? CORE_DATA.WORLDS
+          ? CORE_WORLDS
           : section === "chapters"
-          ? CORE_DATA.CHAPTERS
+          ? CORE_CHAPTERS
           : section === "timeline"
-          ? CORE_DATA.TIMELINE
-          : CORE_DATA.CHARACTERS;
+          ? CORE_TIMELINE
+          : CORE_CHARACTERS;
 
-      if (pool.some((item: any) => item.id === hash)) {
+      if (pool.some((item) => item.id === hash)) {
         setQuery("");
         setPendingHash({ id: hash, isInitial });
       }
@@ -98,8 +112,8 @@ export default function CodexExplorer({ section }: Props) {
 
   const worlds = useMemo(
     () =>
-      CORE_DATA.WORLDS.filter((w: any) =>
-        `${w.name} ${w.en} ${w.worldClass} ${w.desc} ${w.guardRegiment || ""} ${w.astartesChapter || ""} ${w.source}`
+      CORE_WORLDS.filter((w) =>
+        `${w.name} ${w.en || ""} ${w.worldClass || ""} ${w.desc || ""} ${w.guardRegiment || ""} ${w.astartesChapter || ""} ${w.source || ""}`
           .toLowerCase()
           .includes(q)
       ),
@@ -107,8 +121,8 @@ export default function CodexExplorer({ section }: Props) {
   );
 
   const careerGroups = useMemo(() => {
-    const items = CORE_DATA.CAREERS.filter((c: any) => c.selectable).filter((c: any) =>
-      `${c.name} ${c.en} ${c.faction} ${c.treeName || ""} ${c.desc} ${c.source}`
+    const items = CORE_CAREERS.filter((c) => Boolean(c.selectable)).filter((c) =>
+      `${c.name} ${c.en || ""} ${c.faction || ""} ${c.treeName || ""} ${c.desc || ""} ${c.source || ""}`
         .toLowerCase()
         .includes(q)
     );
@@ -117,8 +131,8 @@ export default function CodexExplorer({ section }: Props) {
 
   const chapters = useMemo(
     () =>
-      CORE_DATA.CHAPTERS.filter((ch: any) =>
-        `${ch.name} ${ch.en} ${ch.primarch} ${ch.homeworld} ${ch.battleCry} ${ch.desc} ${ch.source}`
+      CORE_CHAPTERS.filter((ch) =>
+        `${ch.name} ${ch.en || ""} ${ch.primarch || ""} ${ch.homeworld || ""} ${ch.battleCry || ""} ${ch.desc || ""} ${ch.source || ""}`
           .toLowerCase()
           .includes(q)
       ),
@@ -127,16 +141,16 @@ export default function CodexExplorer({ section }: Props) {
 
   const timeline = useMemo(
     () =>
-      CORE_DATA.TIMELINE.filter((t: any) =>
-        `${t.title} ${t.en} ${t.scope} ${t.summary} ${t.source}`.toLowerCase().includes(q)
+      CORE_TIMELINE.filter((t) =>
+        `${t.title} ${t.en || ""} ${t.scope || ""} ${t.summary || ""} ${t.source || ""}`.toLowerCase().includes(q)
       ),
     [q]
   );
 
   const characters = useMemo(
     () =>
-      CORE_DATA.CHARACTERS.filter((c: any) =>
-        `${c.name} ${c.en} ${c.title} ${c.faction} ${c.desc} ${c.source}`.toLowerCase().includes(q)
+      CORE_CHARACTERS.filter((c) =>
+        `${c.name} ${c.en || ""} ${c.title || ""} ${c.faction || ""} ${c.desc || ""} ${c.source || ""}`.toLowerCase().includes(q)
       ),
     [q]
   );
@@ -207,13 +221,13 @@ export default function CodexExplorer({ section }: Props) {
               검색 조건에 맞는 행성이 없다.
             </p>
           ) : (
-            worlds.map((w: any) => {
-              const seg = (CORE_DATA.SEGMENTA as any)[w.segmentum];
+            worlds.map((w) => {
+              const seg = w.segmentum ? CORE_SEGMENTA[w.segmentum] : undefined;
               const segLabel = seg
                 ? seg.name
                 : w.segmentum === "random"
                 ? "은하 전역 (무작위 성역)"
-                : w.segmentum;
+                : w.segmentum || "";
               return (
                 <article key={w.id} id={w.id} className="codex-card">
                   <div>
@@ -250,7 +264,7 @@ export default function CodexExplorer({ section }: Props) {
                     <span>{w.source}</span>
                     <a
                       className="codex-link"
-                      href={lexicanumUrl(w.en)}
+                      href={lexicanumUrl(w.en || w.name)}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${w.name} — Lexicanum 대조 (새 탭)`}
@@ -289,8 +303,9 @@ export default function CodexExplorer({ section }: Props) {
                   {g.list[g.list.length - 1].tier})
                 </summary>
                 <div className="codex-grid codex-tree-grid">
-                  {g.list.map((c: any) => {
+                  {g.list.map((c) => {
                     const modeLabel = c.entryMode === "event" ? "발탁 이벤트 전용" : "직접 지원 가능";
+                    const lifeBonus = c.lifeBonus ?? 0;
                     return (
                       <article key={c.id} id={c.id} className="codex-card">
                         <div>
@@ -305,7 +320,7 @@ export default function CodexExplorer({ section }: Props) {
                             <p style={{ marginBottom: "6px" }}>{c.desc}</p>
                             <div style={{ fontSize: "11.5px", color: "var(--gold)" }}>
                               해금 조건: {coreFmt.describeReq(c.req) || "조건 없음"} · 수명 보정{" "}
-                              {c.lifeBonus >= 0 ? `+${c.lifeBonus}` : c.lifeBonus}년
+                              {lifeBonus >= 0 ? `+${lifeBonus}` : lifeBonus}년
                             </div>
                           </div>
                         </div>
@@ -313,7 +328,7 @@ export default function CodexExplorer({ section }: Props) {
                           <span>{c.source}</span>
                           <a
                             className="codex-link"
-                            href={lexicanumUrl(c.en)}
+                            href={lexicanumUrl(c.en || c.name)}
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`${c.name} — Lexicanum 대조 (새 탭)`}
@@ -338,11 +353,12 @@ export default function CodexExplorer({ section }: Props) {
               검색 조건에 맞는 챕터가 없다.
             </p>
           ) : (
-            chapters.map((ch: any) => {
+            chapters.map((ch) => {
+              const statMetaMap = coreFmt.STAT_META as Record<string, { name?: string }>;
               const mods = Object.entries(ch.statMods || {})
                 .map(
-                  ([k, v]: [string, any]) =>
-                    `${(coreFmt.STAT_META[k] && coreFmt.STAT_META[k].name) || k} ${v > 0 ? `+${v}` : v}`
+                  ([k, v]) =>
+                    `${(statMetaMap[k] && statMetaMap[k].name) || k} ${v > 0 ? `+${v}` : v}`
                 )
                 .join(", ");
               const extra = [
@@ -376,7 +392,7 @@ export default function CodexExplorer({ section }: Props) {
                     <span>{ch.source}</span>
                     <a
                       className="codex-link"
-                      href={lexicanumUrl(ch.en)}
+                      href={lexicanumUrl(ch.en || ch.name)}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${ch.name} — Lexicanum 대조 (새 탭)`}
@@ -398,7 +414,7 @@ export default function CodexExplorer({ section }: Props) {
               검색 조건에 맞는 역사 사건이 없다.
             </p>
           ) : (
-            timeline.map((t: any) => (
+            timeline.map((t) => (
               <article key={t.id} id={t.id} className="codex-card">
                 <div>
                   <h3 tabIndex={-1}>
@@ -416,7 +432,7 @@ export default function CodexExplorer({ section }: Props) {
                   <span>{t.source}</span>
                   <a
                     className="codex-link"
-                    href={lexicanumUrl(t.en)}
+                    href={lexicanumUrl(t.en || t.title)}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${t.title} — Lexicanum 대조 (새 탭)`}
@@ -437,7 +453,7 @@ export default function CodexExplorer({ section }: Props) {
               검색 조건에 맞는 네임드 인물이 없다.
             </p>
           ) : (
-            characters.map((c: any) => (
+            characters.map((c) => (
               <article key={c.id} id={c.id} className="codex-card">
                 <div>
                   <h3 tabIndex={-1}>{c.name}</h3>
@@ -459,7 +475,7 @@ export default function CodexExplorer({ section }: Props) {
                   <span>{c.source}</span>
                   <a
                     className="codex-link"
-                    href={lexicanumUrl(c.en)}
+                    href={lexicanumUrl(c.en || c.name)}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${c.name} — Lexicanum 대조 (새 탭)`}

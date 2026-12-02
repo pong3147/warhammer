@@ -196,17 +196,17 @@ export async function runStageRegressionGateS17To23({
       fail(4, `Terra high-blood kid should pass elite/civilian/mortal stratification check`);
     }
 
-    // Stage 19-S2 / Stage 26: SAVE_VERSION 5, 14-17 noble apprenticeship, admission exam & cooldowns, sworn lock & scout offer, canAccessWorld & forced travel lock, diminished growth & computeCheckPreview
-    if (Engine.SAVE_VERSION !== 5) {
-      fail(4, `Expected SAVE_VERSION === 5 for Stage 26, got ${Engine.SAVE_VERSION}`);
+    // Stage 19-S2 / Stage 26 / Stage 29: SAVE_VERSION 6, 14-17 noble apprenticeship, admission exam & cooldowns, sworn lock & scout offer, canAccessWorld & forced travel lock, diminished growth & computeCheckPreview
+    if (Engine.SAVE_VERSION !== 6) {
+      fail(4, `Expected SAVE_VERSION === 6 for Stage 29, got ${Engine.SAVE_VERSION}`);
     }
     const legV3 = Engine.createCharacter({ mode: "custom", worldId: "necromunda", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
     delete legV3.careerRetryAfter;
     delete legV3.lastCareerChangeYear;
     legV3.saveVersion = 3;
-    const migV5 = Engine.migrateState(legV3);
-    if (!migV5 || migV5.saveVersion !== 5 || typeof migV5.careerRetryAfter !== "object" || migV5.lastCareerChangeYear !== -999) {
-      fail(4, `SAVE_VERSION 3 -> 5 migration failed for careerRetryAfter/lastCareerChangeYear`);
+    const migLatest = Engine.migrateState(legV3);
+    if (!migLatest || migLatest.saveVersion !== Engine.SAVE_VERSION || typeof migLatest.careerRetryAfter !== "object" || migLatest.lastCareerChangeYear !== -999) {
+      fail(4, `SAVE_VERSION 3 -> ${Engine.SAVE_VERSION} migration failed for careerRetryAfter/lastCareerChangeYear`);
     }
 
     // Rule 1: planetary_noble stays child during ages 14-18 (allows minAge:18 institutions!), auto-assigns administratum at age 19; navigator still assigns at 14

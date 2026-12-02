@@ -129,8 +129,10 @@ let maxHallBytes = 0;
 let hallBackupCheckedCount = 0;
 let hallBackupBytes = 0;
 let hallBackupFailures = 0;
+let unreplacedBondLeaks = 0;
 const hallFailureSamples = [];
 const ages = [];
+const RAW_BOND_TOKEN_RE = /\{bond_[^}]*\}/i;
 
 // addLog uses state.logs.unshift(...), so newest entries sit at index 0 up to prevTop
 // Measures exact DOM <li> text rendered by RecentChronicleList.tsx (head + roll + context + text + delta)
@@ -141,6 +143,13 @@ const sampleNewLogs = (st, prevTop) => {
     const entry = logs[li];
     const txt = (entry && typeof entry.text === "string") ? entry.text : "";
     if (!txt) continue;
+    if (
+      RAW_BOND_TOKEN_RE.test(txt) ||
+      (entry.eventTitle && RAW_BOND_TOKEN_RE.test(entry.eventTitle)) ||
+      (entry.choiceSummary && RAW_BOND_TOKEN_RE.test(entry.choiceSummary))
+    ) {
+      unreplacedBondLeaks++;
+    }
     logCharSum += txt.length;
     logCharSamples++;
     if (txt.length > maxLogChars) maxLogChars = txt.length;
@@ -195,6 +204,16 @@ const verifyHallRoundTrip = (st) => {
   if (resanitized.tags.length < expectedTagCount) {
     issues.push(`tags_truncated(${resanitized.tags.length}<${expectedTagCount})`);
   }
+  if (st.bonds && typeof st.bonds === "object") {
+    const resTagSet = new Set(resanitized.tags);
+    for (const [bk, bv] of Object.entries(st.bonds)) {
+      if (resTagSet.has(bk) && typeof bv === "string" && bv.trim()) {
+        if (!resanitized.bonds || resanitized.bonds[bk] !== bv.trim()) {
+          issues.push(`bond_lost(${bk})`);
+        }
+      }
+    }
+  }
   const validLastAlign =
     st.lastAlignKey === "humane" || st.lastAlignKey === "dogmatic" || st.lastAlignKey === "ruthless"
       ? st.lastAlignKey
@@ -248,14 +267,18 @@ for (let i = 0; i < FUZZ_LIVES; i++) {
       if (steps % 9 === 0 && !st.pendingEvent) {
         const opts = Engine.getContextualOptions(st);
         if (opts.unlockedCareers.length > 0 && Math.random() < 0.4) {
+          const prevAutoTop = (st.logs && st.logs[0]) || null;
           const pickC = opts.unlockedCareers[Math.floor(Math.random() * opts.unlockedCareers.length)];
           Engine.attemptCareerChange(st, pickC.id);
+          sampleNewLogs(st, prevAutoTop);
         }
         if (st.alive && !st.pendingEvent) {
           const playableActions = (opts.actions || []).filter((a) => a.id !== "retire_honorable");
           if (playableActions.length > 0 && Math.random() < 0.35) {
+            const prevActTop = (st.logs && st.logs[0]) || null;
             const pickA = playableActions[Math.floor(Math.random() * playableActions.length)];
             const actRes = Engine.performAction(st, pickA.id);
+            sampleNewLogs(st, prevActTop);
             if (actRes && actRes.ok) actionsExecuted++;
           }
         }
@@ -267,8 +290,10 @@ for (let i = 0; i < FUZZ_LIVES; i++) {
           opts.travelWorlds.length > 0 &&
           Math.random() < 0.2
         ) {
+          const prevTrvTop = (st.logs && st.logs[0]) || null;
           const pickW = opts.travelWorlds[Math.floor(Math.random() * opts.travelWorlds.length)];
           Engine.performAction(st, "travel", pickW.id);
+          sampleNewLogs(st, prevTrvTop);
           travelsAttempted++;
         }
       }
@@ -329,6 +354,13 @@ for (let i = 0; i < FUZZ_LIVES; i++) {
       while (st.alive && st.pendingEvent && guard < 12) {
         guard++;
         const ev = st.pendingEvent;
+        if (
+          (ev.title && RAW_BOND_TOKEN_RE.test(ev.title)) ||
+          (ev.text && RAW_BOND_TOKEN_RE.test(ev.text)) ||
+          (ev.choices || []).some((ch) => ch && ch.label && RAW_BOND_TOKEN_RE.test(ch.label))
+        ) {
+          unreplacedBondLeaks++;
+        }
         const evChars = Array.isArray(ev.characters) ? ev.characters : [];
         if (evChars.length > 0) {
           namedSpotlightEvents++;
@@ -365,6 +397,13 @@ for (let i = 0; i < FUZZ_LIVES; i++) {
       if ((st.tags.includes("custodes") || st.tags.includes("grey_knight") || st.tags.includes("living_saint")) && st.corruption > 0) {
         incorruptibleCorrupted++;
       }
+    }
+
+    if (
+      (st.deathCause && RAW_BOND_TOKEN_RE.test(st.deathCause)) ||
+      (st.finalGrade && st.finalGrade.verdict && RAW_BOND_TOKEN_RE.test(st.finalGrade.verdict))
+    ) {
+      unreplacedBondLeaks++;
     }
 
     ages.push(st.age);
@@ -436,7 +475,8 @@ const hallBackupIssues = [];
           a.id !== b.id ||
           (a.tags || []).length !== (b.tags || []).length ||
           (a.highlights || []).length !== (b.highlights || []).length ||
-          a.lastAlignKey !== b.lastAlignKey
+          a.lastAlignKey !== b.lastAlignKey ||
+          JSON.stringify(a.bonds || null) !== JSON.stringify(b.bonds || null)
         ) {
           hallBackupFailures++;
           if (hallBackupIssues.length < 5) {
@@ -580,6 +620,7 @@ if (maxCentenarianQuietQ > MAX_CENTENARIAN_QUIET_Q_LIMIT) {
 if (hallRoundTripFailures > 0) hardFailures.push(`hallRoundTripFailures=${hallRoundTripFailures} (${hallFailureSamples.join("; ")})`);
 if (hallBackupFailures > 0) hardFailures.push(`hallBackupFailures=${hallBackupFailures} (${hallBackupIssues.join("; ")})`);
 if (apexProbeFailures > 0) hardFailures.push(`apexProbeFailures=${apexProbeFailures} (${apexProbeIssues.join("; ")})`);
+if (unreplacedBondLeaks > 0) hardFailures.push(`unreplacedBondLeaks=${unreplacedBondLeaks}`);
 
 if (hardFailures.length > 0) {
   if (warningsCaught.length) {
@@ -590,7 +631,7 @@ if (hardFailures.length > 0) {
 }
 console.log(
   `HEALTH CHECK PASSED (seed=${SEED}, standard=${standardLives}, grimdark=${grimdarkLives}, 0 crashes, 0 softlocks, ` +
-  `0 emptyOutcomes, 0 silentChoices, 0 migrate failures, 0 unknown-ID warnings, ` +
+  `0 emptyOutcomes, 0 silentChoices, 0 migrate failures, 0 unknown-ID warnings, 0 bond leaks, ` +
   `0 incorruptible leaks, retireExec=${age500RetireExecutedOK}/${age500Plus}, maxSpotlight=${maxSpotlightCards}, ` +
   `maxLog=${maxLogChars}<=${MAX_LOG_CHARS_LIMIT}, maxSr=${maxSrItemChars}<=${MAX_SR_ITEM_CHARS_LIMIT}, ` +
   `maxAdultQ=${maxAdultQuietQ}<=18, maxCentQ=${maxCentenarianQuietQ}<=${MAX_CENTENARIAN_QUIET_Q_LIMIT}, ` +

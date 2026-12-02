@@ -641,15 +641,17 @@ export async function runStageRegressionGateS24To27({
           fail(4, `Stage 27 dynamic op "${op.id}" leaks "장수기" in earlyTitle/earlyCategory`);
         }
 
-        // Probe build() across real conditional branches at ages 35, 65, 120
+        // Probe build() across real conditional branches at ages 35, 65, 120 (Stage 29-D: +isOgryn & non-BloodGames isTerraOrMars)
         const probeVariants = [
-          { tag: "std", isFeral: false, isGreyKnight: false, isDaemonPrince: false, hasBionic: true, isMechanicus: false, incorruptible: false, isKrieg: false },
-          { tag: "alt", isFeral: true, isGreyKnight: true, isDaemonPrince: true, hasBionic: false, isMechanicus: false, incorruptible: true, isKrieg: op.id === "dyn_cent_augmetic_tune" }
+          { tag: "std", isFeral: false, isGreyKnight: false, isDaemonPrince: false, hasBionic: true, isMechanicus: false, incorruptible: false, isKrieg: false, isOgryn: false, isSolNonBg: false },
+          { tag: "alt", isFeral: true, isGreyKnight: true, isDaemonPrince: true, hasBionic: false, isMechanicus: false, incorruptible: true, isKrieg: op.id === "dyn_cent_augmetic_tune", isOgryn: false, isSolNonBg: false },
+          { tag: "ogryn", isFeral: false, isGreyKnight: false, isDaemonPrince: false, hasBionic: false, isMechanicus: false, incorruptible: false, isKrieg: false, isOgryn: true, isSolNonBg: false },
+          { tag: "sol_non_bg", isFeral: false, isGreyKnight: false, isDaemonPrince: false, hasBionic: true, isMechanicus: true, incorruptible: false, isKrieg: false, isOgryn: false, isSolNonBg: op.id !== "dyn_cent_blood_games" }
         ];
         for (const age of [35, 65, 120]) {
           for (const v of probeVariants) {
             const probeCtx = {
-              worldName: v.isFeral ? "펜리스" : "카디아",
+              worldName: v.isSolNonBg ? "화성" : (v.isFeral ? "펜리스" : "카디아"),
               isChaos: CENTENARIAN_OP_POOLS.chaos.includes(op),
               isDaemonPrince: v.isDaemonPrince && CENTENARIAN_OP_POOLS.chaos.includes(op) && !op.id.startsWith("dyn_cent_heretic_"),
               isMortalSecretHeretic: op.id.startsWith("dyn_cent_heretic_"),
@@ -659,9 +661,9 @@ export async function runStageRegressionGateS24To27({
               isLivingSaint: op.id === "dyn_cent_living_miracle",
               isTranshuman: CENTENARIAN_OP_POOLS.transhuman.includes(op),
               isTerra: op.id === "dyn_cent_blood_games",
-              isTerraOrMars: op.id === "dyn_cent_blood_games",
+              isTerraOrMars: op.id === "dyn_cent_blood_games" || v.isSolNonBg,
               careerTier: 4,
-              isOgryn: false,
+              isOgryn: v.isOgryn,
               isAssassin: op.id.startsWith("dyn_cent_assassin_"),
               isGrandMasterAssassins: false,
               isVoidHabitat: false,
@@ -717,11 +719,12 @@ export async function runStageRegressionGateS24To27({
         { label: "krieg_born_gma@120", homeWorldId: "krieg", worldId: "terra", originId: "imperial_citizen", careerId: "grand_master_of_assassins", tags: ["assassin", "grand_master_assassins", "high_lord_terra", "rejuvenat"], age: 120, opts: {} },
         { label: "krieg_born_archmagos@120", homeWorldId: "krieg", worldId: "mars", originId: "imperial_citizen", careerId: "archmagos", tags: ["mechanicus", "magos", "bionic"], age: 120, opts: {} },
         { label: "navigator_feral_orbit@120", homeWorldId: "terra", worldId: "generic_feral", originId: "navigator_house", careerId: "nav_novator", tags: ["navigator", "nav_novator"], age: 120, opts: {} },
+        { label: "ogryn_guard@120", worldId: "generic_hive", originId: "imperial_citizen", traitId: "abhuman_ogryn", careerId: "astra_militarum", tags: ["ogryn", "abhuman", "rejuvenat"], age: 120, opts: {} },
         { label: "inquisitor@65", worldId: "terra", originId: "schola_progenium", careerId: "inquisitor", tags: ["inquisitor", "rosette"], age: 65, opts: { allowVeteranFallback: true } }
       ];
       const KRIEG_DYNASTY_RE = /옛 일기장|젊은 날의 이름|손주 세대|어머니|아버지/;
       for (const spec of liveArchetypes) {
-        const st = Engine.createCharacter({ mode: "custom", worldId: spec.homeWorldId || spec.worldId, originId: spec.originId, traitId: "none", eraId: "indomitus", gender: "male" });
+        const st = Engine.createCharacter({ mode: "custom", worldId: spec.homeWorldId || spec.worldId, originId: spec.originId, traitId: spec.traitId || "none", eraId: "indomitus", gender: "male" });
         if (spec.homeWorldId && spec.worldId !== spec.homeWorldId) {
           st.worldId = spec.worldId;
         }
@@ -795,6 +798,228 @@ export async function runStageRegressionGateS24To27({
           if (ev && FORBIDDEN_UNDERWORLD_OPS.has(ev.id)) {
             fail(4, `Stage 27 underworld career "${uwSpec.careerId}" leaked into Imperial elder op "${ev.id}"`);
           }
+        }
+      }
+
+      // Stage 29: state.bonds lore naming, transition inheritance, SAVE_VERSION 5->6 backfill, and dyn_youth_fatal_stand
+      {
+        if (Engine.SAVE_VERSION !== 6) {
+          fail(4, `Stage 29 expected SAVE_VERSION=6, got ${Engine.SAVE_VERSION}`);
+        }
+        // 1) Krieg designation, Astartes Battle-Brother male-only, Heir surname inheritance
+        const krBond = Engine.createCharacter({ mode: "custom", worldId: "krieg", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
+        krBond.tags.push("bond_guard_comrade");
+        Engine.migrateState(krBond);
+        if (!/^병사 DK-\d{4}-\d{2}$/.test(krBond.bonds.bond_guard_comrade || "")) {
+          fail(4, `Stage 29 Krieg bond_guard_comrade did not use Krieg designation: "${krBond.bonds.bond_guard_comrade}"`);
+        }
+
+        const smBond = Engine.createCharacter({ mode: "custom", worldId: "macragge", originId: "militarum_family", traitId: "geneseed_compatible", eraId: "indomitus", gender: "male" });
+        smBond.careerId = "astartes_brother";
+        smBond.tags.push("astartes", "bond_battle_brother");
+        Engine.migrateState(smBond);
+        const bbName = smBond.bonds.bond_battle_brother || "";
+        if (!bbName.startsWith("형제 ") || DATA.NAMES.female.some((f) => bbName.includes(f))) {
+          fail(4, `Stage 29 Astartes bond_battle_brother invalid name: "${bbName}"`);
+        }
+
+        const heirBond = Engine.createCharacter({ mode: "custom", worldId: "generic_civilised", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male", customName: "마르쿠스 보스" });
+        heirBond.tags.push("bond_family", "bond_heir", "bond_oath_fulfilled", "bond_comrade");
+        heirBond.saveVersion = 5;
+        delete heirBond.bonds;
+        Engine.migrateState(heirBond);
+        if (heirBond.saveVersion !== 6 || !heirBond.bonds.bond_heir || !heirBond.bonds.bond_heir.endsWith(" 보스")) {
+          fail(4, `Stage 29 v5->v6 backfill or heir surname inheritance failed: ${JSON.stringify(heirBond.bonds)}`);
+        }
+        if (heirBond.bonds.bond_oath_fulfilled !== heirBond.bonds.bond_comrade) {
+          fail(4, `Stage 29 v5->v6 backfill failed to inherit bond_oath_fulfilled from bond_comrade`);
+        }
+
+        // 2) Transition inheritance + josa placeholder resolution in resolvePendingChoice
+        const trSt = Engine.createCharacter({ mode: "custom", worldId: "cadia", originId: "militarum_family", traitId: "none", eraId: "armageddon", gender: "male" });
+        trSt.age = 24;
+        trSt.careerId = "astra_militarum";
+        trSt.tags.push("bond_comrade");
+        trSt.bonds = { bond_comrade: "카시안 크로우스" };
+        trSt.pendingEvent = Engine.resolveEventBonds(
+          {
+            id: "qa_s29_bond_transition",
+            title: "전우 {bond_comrade}의 최후",
+            text: "{bond_comrade:이/가} 참호에서 쓰러졌다.",
+            choices: [
+              {
+                label: "{bond_comrade:을/를} 끌어내며 유품을 챙긴다",
+                effect: {
+                  text: "끝내 숨을 거둔 {bond_comrade:와/과} 작별하고 {bond_fallen_comrade}의 인식표를 품에 넣었다.",
+                  removeTags: ["bond_comrade"],
+                  addTags: ["bond_fallen_comrade"]
+                }
+              }
+            ]
+          },
+          trSt
+        );
+        if (!trSt.pendingEvent.text.includes("카시안 크로우스가") || !trSt.pendingEvent.choices[0].label.includes("카시안 크로우스를")) {
+          fail(4, `Stage 29 resolveEventBonds failed josa resolution: ${JSON.stringify(trSt.pendingEvent)}`);
+        }
+        Engine.resolvePendingChoice(trSt, 0);
+        if (trSt.bonds.bond_fallen_comrade !== "카시안 크로우스" || trSt.bonds.bond_comrade !== undefined) {
+          fail(4, `Stage 29 bond transition inheritance/cleanup failed: ${JSON.stringify(trSt.bonds)}`);
+        }
+        if (!trSt.logs[0].text.includes("카시안 크로우스와") || /\{bond_/.test(trSt.logs[0].text)) {
+          fail(4, `Stage 29 outcome bond josa resolution failed: "${trSt.logs[0].text}"`);
+        }
+        const epilogueGrade = Engine.evaluateLifeGrade(trSt);
+        if (!epilogueGrade.verdict.includes("카시안 크로우스")) {
+          fail(4, `Stage 29 obituary epilogue missed inherited bond name: "${epilogueGrade.verdict}"`);
+        }
+
+        // 3) dyn_youth_fatal_stand 3 variants + non-peaceful death causes + Krieg family safety + quarterly rescue + 10-year cooldown
+        const PEACEFUL_RE = Engine.PEACEFUL_DEATH_RE;
+        for (const [vLabel, wid, cid] of [
+          ["krieg", "krieg", "astra_militarum"],
+          ["frontline", "cadia", "astra_militarum"],
+          ["harsh", "catachan", "menial_worker"]
+        ]) {
+          const ySt = Engine.createCharacter({ mode: "custom", worldId: wid, originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
+          ySt.age = 22;
+          ySt.careerId = cid;
+          ySt.tags.push("bond_comrade");
+          Engine.migrateState(ySt);
+          const yEv = Engine.createYouthFatalStandEvent(ySt);
+          validateEventChoices(yEv, `dyn:endings:youth_fatal_stand:${vLabel}`);
+          if (!yEv.isCrisisBrink || yEv.isHonorableEnding) {
+            fail(4, `Stage 29 dyn_youth_fatal_stand (${vLabel}) must set isCrisisBrink=true and not isHonorableEnding`);
+          }
+          const yBlob = [yEv.title, yEv.text, ...yEv.choices.flatMap((c) => [c.label, c.effect && c.effect.text, c.success && c.success.text, c.fail && c.fail.text, c.critSuccess && c.critSuccess.text])].filter(Boolean).join(" ");
+          checkDynamicText(yBlob, `dyn_youth_fatal_stand:${vLabel}`);
+          if (wid === "krieg" && /어머니|아버지|부모님|자장가|가족 식탁|가정식|십자가/.test(yBlob)) {
+            fail(4, `Stage 29 dyn_youth_fatal_stand (krieg) leaked forbidden family or real-world cross terminology`);
+          }
+          for (const ch of yEv.choices) {
+            for (const o of [ch.effect, ch.fail]) {
+              if (o && o.instantDeath && PEACEFUL_RE.test(o.instantDeath)) {
+                fail(4, `Stage 29 dyn_youth_fatal_stand (${vLabel}) death cause misclassified as peaceful: "${o.instantDeath}"`);
+              }
+            }
+          }
+        }
+
+        // 3b) Round 1 audit regression guards: computeHabitat arg order, heretic/non-military/off-worlder Krieg isolation, second comrade fall, age<45 death cause
+        const skitMars = Engine.createCharacter({ mode: "custom", worldId: "mars", originId: "mechanicus_menial", traitId: "none", eraId: "armageddon", gender: "male" });
+        skitMars.age = 24;
+        skitMars.careerId = "skitarii";
+        skitMars.tags.push("mechanicus", "skitarii");
+        const skitEv = Engine.createYouthFatalStandEvent(skitMars);
+        if (!skitEv.title.includes("야전 의무소")) {
+          fail(4, `Stage 29 skitarii@mars should route to frontline variant ("야전 의무소"), got "${skitEv.title}"`);
+        }
+
+        const LOYAL_KRIEG_RE = /비타-움|황제의 이름으로|연대의 승리|속죄 완료/;
+        for (const [label, hWid, curWid, cid, extraTags] of [
+          ["heretic@krieg", "krieg", "krieg", "chaos_cultist", ["heretic", "chaos_aligned"]],
+          ["heretic@armageddon", "armageddon", "armageddon", "chaos_cultist", ["heretic", "chaos_aligned"]],
+          ["civilian@armageddon", "armageddon", "armageddon", "menial_worker", []],
+          ["offworlder_visiting_krieg", "terra", "krieg", "menial_worker", []]
+        ]) {
+          const isoSt = Engine.createCharacter({ mode: "custom", worldId: hWid, originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
+          isoSt.worldId = curWid;
+          isoSt.age = 24;
+          isoSt.careerId = cid;
+          isoSt.tags.push(...extraTags);
+          const isoEv = Engine.createYouthFatalStandEvent(isoSt);
+          const isoBlob = [isoEv.title, isoEv.text, ...isoEv.choices.flatMap((c) => [c.label, c.effect?.text, c.effect?.instantDeath, c.success?.text, c.fail?.text, c.fail?.instantDeath, c.critSuccess?.text])].filter(Boolean).join(" ");
+          if (LOYAL_KRIEG_RE.test(isoBlob)) {
+            fail(4, `Stage 29 ${label} leaked Krieg/Imperial regiment wording in dyn_youth_fatal_stand: "${isoEv.title}"`);
+          }
+        }
+
+        // Off-worlder visiting krieg on v5->v6 migrateState must NOT get 병사 DK- designation
+        const offKrieg = Engine.createCharacter({ mode: "custom", worldId: "terra", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
+        offKrieg.worldId = "krieg";
+        offKrieg.saveVersion = 5;
+        delete offKrieg.bonds;
+        offKrieg.tags.push("bond_guard_comrade");
+        Engine.migrateState(offKrieg);
+        if (/^병사 DK-/.test(offKrieg.bonds.bond_guard_comrade || "")) {
+          fail(4, `Stage 29 off-worlder visiting Krieg received Krieg DK designation on migrateState: "${offKrieg.bonds.bond_guard_comrade}"`);
+        }
+
+        // Second comrade fall overwrites pre-existing bond_fallen_comrade
+        const secFall = Engine.createCharacter({ mode: "custom", worldId: "cadia", originId: "militarum_family", traitId: "none", eraId: "armageddon", gender: "male" });
+        secFall.age = 30;
+        secFall.careerId = "astra_militarum";
+        secFall.tags.push("bond_fallen_comrade", "bond_comrade");
+        secFall.bonds = { bond_fallen_comrade: "옛전우 알파", bond_comrade: "새전우 베타" };
+        secFall.pendingEvent = Engine.resolveEventBonds(
+          {
+            id: "qa_s29_second_fall",
+            title: "두 번째 전우의 최후",
+            text: "{bond_comrade:이/가} 쓰러졌다.",
+            choices: [
+              {
+                label: "인식표를 거둔다",
+                effect: {
+                  text: "{bond_comrade}의 인식표를 챙겼다.",
+                  removeTags: ["bond_comrade"],
+                  addTags: ["bond_fallen_comrade"]
+                }
+              }
+            ]
+          },
+          secFall
+        );
+        Engine.resolvePendingChoice(secFall, 0);
+        if (secFall.bonds.bond_fallen_comrade !== "새전우 베타" || secFall.bonds.bond_comrade !== undefined) {
+          fail(4, `Stage 29 second comrade fall failed to overwrite bond_fallen_comrade: ${JSON.stringify(secFall.bonds)}`);
+        }
+
+        // Quarterly wounds<=0 death for mortal age < 45 (after youth stand already used) must NOT contain "영면"
+        const youngDie = Engine.createCharacter({ mode: "custom", worldId: "terra", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
+        youngDie.age = 24;
+        youngDie.careerId = "menial_worker";
+        youngDie.usedYouthFatalStand = true;
+        youngDie.wounds = 0;
+        youngDie.quarter = 1;
+        Engine.advanceQuarter(youngDie);
+        if (youngDie.alive || PEACEFUL_RE.test(youngDie.deathCause || "")) {
+          fail(4, `Stage 29 age<45 quarterly wounds death must be non-peaceful (alive=${youngDie.alive}, cause="${youngDie.deathCause}")`);
+        }
+
+        // Quarterly wounds<=0 rescue on Krieg 22yo
+        const rescueSt = Engine.createCharacter({ mode: "custom", worldId: "krieg", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
+        rescueSt.age = 22;
+        rescueSt.careerId = "astra_militarum";
+        rescueSt.wounds = 0;
+        rescueSt.quarter = 1;
+        Engine.advanceQuarter(rescueSt);
+        if (!rescueSt.alive || rescueSt.wounds !== 1 || !rescueSt.usedYouthFatalStand || rescueSt.youthFatalStandAge !== 22 || rescueSt.pendingEvent?.id !== "dyn_youth_fatal_stand") {
+          fail(4, `Stage 29 Krieg quarterly wounds<=0 rescue failed (alive=${rescueSt.alive}, w=${rescueSt.wounds}, ev=${rescueSt.pendingEvent?.id})`);
+        }
+
+        // 10-year cooldown prevents back-to-back dyn_twilight_bedside at age 45 after youth stand at age 38
+        const cdSt = Engine.createCharacter({ mode: "custom", worldId: "catachan", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
+        cdSt.age = 45;
+        cdSt.careerId = "menial_worker";
+        cdSt.usedYouthFatalStand = true;
+        cdSt.youthFatalStandAge = 38;
+        cdSt.wounds = 18;
+        cdSt.quarter = 1;
+        Math.random = () => 0.99;
+        Engine.advanceQuarter(cdSt);
+        Math.random = origRandom;
+        if (cdSt.pendingEvent?.id === "dyn_twilight_bedside") {
+          fail(4, `Stage 29 10-year cooldown failed: dyn_twilight_bedside triggered at age 45 only 7 years after youth stand`);
+        }
+        cdSt.pendingEvent = null;
+        cdSt.age = 49;
+        cdSt.wounds = 18;
+        cdSt.quarter = 1;
+        Math.random = () => 0.99;
+        Engine.advanceQuarter(cdSt);
+        Math.random = origRandom;
+        if (cdSt.pendingEvent?.id !== "dyn_twilight_bedside") {
+          fail(4, `Stage 29 10-year cooldown blocked valid dyn_twilight_bedside at age 49 (11 years after youth stand)`);
         }
       }
     }

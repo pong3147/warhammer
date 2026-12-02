@@ -572,4 +572,92 @@ describe("Imperialis Vita — Chronicle Reading, Hall of Souls & Backup/Restore"
     expect(postHall[0].highlights?.length).toBe(preHall[0].highlights?.length);
     expect(postHall[59].id).toBe(preHall[59].id);
   });
+
+  it("Stage 29: renders named bonds inline in DossierPanel/ObituaryModal/HallOfSoulsApp, exports in chronicle text, and sanitizes Hall bonds round-trip", () => {
+    const { engine, data } = createTestRuntime();
+    clearHall();
+
+    const st = engine.createCharacter({
+      mode: "custom",
+      worldId: "cadia",
+      originId: "militarum_family",
+      traitId: "none",
+      eraId: "armageddon",
+      gender: "male",
+      customName: "카시안 스털링"
+    });
+    st.age = 36;
+    st.careerId = "militarum_officer";
+    st.tags.push("militarum", "officer", "bond_family", "bond_comrade");
+    st.bonds = { bond_family: "엘레나 보스", bond_comrade: "빅토르 크로우스" };
+    st.pendingEvent = {
+      id: "ev_s29_ui_test",
+      title: "최후의 방어",
+      text: "전우와 함께 성벽에 섰다.",
+      choices: [
+        {
+          label: "장렬히 순직한다",
+          effect: { text: "끝까지 물러서지 않았다.", instantDeath: "향년 36세, 카디아 성벽 방어 중 순직" }
+        }
+      ]
+    };
+
+    localStorage.setItem("imperium_vita_active_v1", JSON.stringify(st));
+    render(<GameApp engineOverride={engine} dataOverride={data} />);
+    fireEvent.click(document.getElementById("btn-resume-saved") as HTMLButtonElement);
+
+    // 1. DossierPanel shows named bonds inline inside #tag-cloud without adding extra headings
+    const tagCloud = document.getElementById("tag-cloud");
+    expect(tagCloud?.textContent).toContain("가정과 배우자: 엘레나 보스");
+    expect(tagCloud?.textContent).toContain("등을 맡긴 전우: 빅토르 크로우스");
+    const dossierAside = document.querySelector('aside[aria-labelledby="heading-dossier"]');
+    expect(dossierAside).toBeTruthy();
+    const dossierH3Texts = Array.from(dossierAside?.querySelectorAll("h3") || []).map((h) => h.textContent || "");
+    expect(dossierH3Texts.some((t) => t.includes("인연"))).toBe(false);
+
+    // 2. Plain text export includes named bonds
+    const plain = buildPlainTextChronicle(st, engine, data);
+    expect(plain).toContain("가정과 배우자(엘레나 보스)");
+    expect(plain).toContain("등을 맡긴 전우(빅토르 크로우스)");
+
+    // 3. Death -> ObituaryModal displays named bonds in bond record & epilogue
+    fireEvent.click(screen.getByRole("button", { name: /장렬히 순직한다/ }));
+    const obitBody = document.getElementById("obit-body");
+    expect(obitBody?.textContent).toContain("가정과 배우자(엘레나 보스)");
+    expect(obitBody?.textContent).toContain("등을 맡긴 전우(빅토르 크로우스)");
+    expect(document.getElementById("obit-verdict")?.textContent).toContain("엘레나 보스");
+
+    // 4. Hall of Souls preserves sanitized bonds across save, backup, and restore (rejecting stale/unknown keys)
+    const hall = loadHall();
+    expect(hall.length).toBe(1);
+    expect(hall[0].bonds).toEqual({
+      bond_family: "엘레나 보스",
+      bond_comrade: "빅토르 크로우스"
+    });
+    const pollutedPayload = buildBackupPayload(null, engine);
+    (pollutedPayload.hall[0].bonds as Record<string, string>).unknown_bond = "오염키";
+    (pollutedPayload.hall[0].bonds as Record<string, string>).bond_rival = "미보유태그";
+    const rawBackup = JSON.stringify(pollutedPayload);
+
+    clearHall();
+    const imp = applyImportedBackup(rawBackup, engine);
+    expect(imp.ok).toBe(true);
+    const restored = loadHall();
+    expect(restored[0].bonds).toEqual({
+      bond_family: "엘레나 보스",
+      bond_comrade: "빅토르 크로우스"
+    });
+
+    cleanup();
+    render(<HallOfSoulsApp />);
+    expect(document.body.textContent).toContain("가정과 배우자(엘레나 보스)");
+
+    // 5. Orphan bonds are stripped even when HallEntry.tags is empty
+    const orphanPayload = buildBackupPayload(null, engine);
+    orphanPayload.hall[0].tags = [];
+    orphanPayload.hall[0].bonds = { bond_family: "유령 인연" };
+    clearHall();
+    expect(applyImportedBackup(JSON.stringify(orphanPayload), engine).ok).toBe(true);
+    expect(loadHall()[0].bonds).toBeUndefined();
+  });
 });

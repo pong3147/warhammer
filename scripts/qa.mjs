@@ -143,6 +143,24 @@ for (const cssRel of styleFiles) {
   }
 }
 
+// Stage 29-D (B-2): BaseLayout.astro CSS domain import completeness & cascade order assertion
+{
+  const baseLayoutRel = "src/layouts/BaseLayout.astro";
+  const baseLayoutSrc = readRel(baseLayoutRel);
+  const importedCss = [...baseLayoutSrc.matchAll(/import\s+["']\.\.\/styles\/([^"']+\.css)["']\s*;/g)].map(
+    (m) => `src/styles/${m[1]}`
+  );
+  const importedSet = new Set(importedCss);
+  for (const cssRel of styleFiles) {
+    if (!importedSet.has(cssRel)) {
+      fail(1, `Stylesheet ${cssRel} is not ESM-imported in ${baseLayoutRel}`);
+    }
+  }
+  if (importedCss[0] !== "src/styles/global.css") {
+    fail(1, `CSS cascade order violated in ${baseLayoutRel}: expected src/styles/global.css first, got "${importedCss[0] || "none"}"`);
+  }
+}
+
 console.log(
   `[Gate 1] ESM data verified (${coreFiles.length} core, ${eventFiles.length} events, ${chronFiles.length} chronicles, ${engineFiles.length} engine, ${styleFiles.length} styles, ${qaScriptFiles.length} scripts, ${testSuiteFiles.length} tests, glossary=${DATA.GLOSSARY_TERMS.length}; ` +
   `maxCore=${maxCoreKB.toFixed(1)}KB, maxEngine=${maxEngineKB.toFixed(1)}KB, maxEv=${maxEvKB.toFixed(1)}KB, maxCh=${maxChKB.toFixed(1)}KB, maxCss=${maxCssKB.toFixed(1)}KB, maxQaTest=${maxQaTestKB.toFixed(1)}KB).`
@@ -253,8 +271,7 @@ const forbiddenTerms = [
   /은\(는\)/g,
   /\(으\)로/g,
   /승인\s+승인/g,
-  /시련\]\s*시련/g,
-  /\{bond_[a-z0-9_]*\}/gi
+  /시련\]\s*시련/g
 ];
 const forbiddenSymbols = /[★↗←✓↑↓]/g;
 
@@ -266,6 +283,7 @@ const scanFiles = [
   ...engineFiles,
   "src/lib/contextualGlossary.js",
   "src/lib/storage.ts",
+  "src/lib/chronicleText.ts",
   ...uiFiles
 ].filter((f) => fs.existsSync(path.join(ROOT, f)));
 
@@ -278,7 +296,78 @@ for (const f of scanFiles) {
   const sm = txt.match(forbiddenSymbols);
   if (sm) fail(3, `Forbidden decorative symbol "${[...new Set(sm)].join("")}" in ${f}`);
 }
-console.log(`[Gate 3] Naming standard & decorative symbol scan complete (${scanFiles.length} files).`);
+
+// Stage 29-A: Gate 3B Bond Placeholder Syntax Validator
+{
+  const validBondKeySet = new Set(Engine.BOND_TAG_KEYS || []);
+  const validJosaSet = new Set(Engine.BOND_ALLOWED_JOSA_PAIRS || []);
+  const narrativeFileSet = new Set([...eventFiles, ...chronFiles]);
+  const strictPlaceholderRe = /^\{(bond_[a-z0-9_]+)(?::([^}]+))?\}$/;
+  const rawBondRe = /\{bond_[^}]*\}/gi;
+  let validatedBondTokens = 0;
+
+  for (const f of scanFiles) {
+    if (f.startsWith("src/engine/")) continue;
+    const txt = readRel(f);
+    const matches = txt.match(rawBondRe);
+    if (!matches) continue;
+    if (!narrativeFileSet.has(f)) {
+      fail(3, `Raw bond placeholder "${matches[0]}" forbidden outside narrative files (${f})`);
+      continue;
+    }
+    for (const token of matches) {
+      const m = token.match(strictPlaceholderRe);
+      if (!m) {
+        fail(3, `Malformed bond placeholder "${token}" in ${f}`);
+        continue;
+      }
+      const [, slot, josaPair] = m;
+      if (!validBondKeySet.has(slot)) {
+        fail(3, `Unknown bond placeholder slot "${slot}" in "${token}" (${f})`);
+      }
+      if (josaPair !== undefined && !validJosaSet.has(josaPair)) {
+        fail(3, `Unsupported bond josa pair "${josaPair}" in "${token}" (${f})`);
+      }
+      validatedBondTokens++;
+    }
+  }
+  const slotExtractRe = /\{(bond_[a-z0-9_]+)(?::[^}]+)?\}/g;
+  for (const ch of DATA.CHRONICLES) {
+    const slots = [...(ch.text || "").matchAll(slotExtractRe)].map((m) => m[1]);
+    if (!slots.length) continue;
+    const allTags = new Set(ch.req?.allTags || []);
+    for (const s of slots) {
+      if (!allTags.has(s)) {
+        fail(3, `Chronicle "${ch.id}" uses bond placeholder "{${s}}" without requiring "${s}" in req.allTags`);
+      }
+    }
+  }
+  for (const ev of DATA.EVENTS) {
+    const evAll = new Set(ev.req?.allTags || []);
+    const evSingleAny = ev.req?.anyTags?.length === 1 ? ev.req.anyTags : [];
+    const checkBondSemantic = (str, owner, extra = []) => {
+      if (!str) return;
+      const avail = new Set([...evAll, ...evSingleAny, ...extra]);
+      for (const m of str.matchAll(slotExtractRe)) {
+        if (!avail.has(m[1])) {
+          fail(3, `Event "${ev.id}" (${owner}) uses bond placeholder "{${m[1]}}" without requiring/adding "${m[1]}"`);
+        }
+      }
+    };
+    checkBondSemantic(ev.title, "title");
+    checkBondSemantic(ev.text, "text");
+    for (const [ci, c] of (ev.choices || []).entries()) {
+      const cReq = [...(c.req?.allTags || []), ...(c.req?.anyTags?.length === 1 ? c.req.anyTags : [])];
+      checkBondSemantic(c.label, `choice[${ci}].label`, cReq);
+      for (const ok of ["effect", "success", "fail", "critSuccess", "critFail"]) {
+        if (c[ok]?.text) {
+          checkBondSemantic(c[ok].text, `choice[${ci}].${ok}`, [...cReq, ...(c[ok].addTags || [])]);
+        }
+      }
+    }
+  }
+  console.log(`[Gate 3] Naming standard, decorative symbol & bond placeholder scan complete (${scanFiles.length} files, ${validatedBondTokens} valid bond tokens, semantic tag-check OK).`);
+}
 
 console.log(
   `[Data] WORLDS=${DATA.WORLDS.length}, ORIGINS=${DATA.ORIGINS.length}, TRAITS=${DATA.TRAITS.length}, ` +
@@ -1253,6 +1342,8 @@ let nihilusMismatch = 0;
 let scholaStuck = 0;
 let childStuck = 0;
 let s8Triggers = 0;
+let youthFatalStandTriggers = 0;
+let unreplacedBondPlaceholders = 0;
 let careerOfferTriggers = 0;
 let resolvedEventChecks = 0;
 let missingEventTitleLogs = 0;
@@ -1261,6 +1352,7 @@ let dupLifeChronicles = 0;
 let perLifeChronDupRateSum = 0;
 let mortalChronTotal = 0;
 let mortalChronDup = 0;
+const RAW_BOND_LEAK_RE = /\{bond_[^}]*\}/i;
 const reachedCareers = new Set();
 const seenEvents = new Set();
 const tierReached = { 4: 0, 5: 0, 6: 0 };
@@ -1304,7 +1396,15 @@ for (const foc of focuses) {
       }
       while (st.alive && st.pendingEvent) {
         if ((st.pendingEvent.id || "").startsWith("ev_s8_crisis_")) s8Triggers++;
+        if (st.pendingEvent.id === "dyn_youth_fatal_stand") youthFatalStandTriggers++;
         if (st.pendingEvent.isCareerOffer) careerOfferTriggers++;
+        if (
+          (st.pendingEvent.title && RAW_BOND_LEAK_RE.test(st.pendingEvent.title)) ||
+          (st.pendingEvent.text && RAW_BOND_LEAK_RE.test(st.pendingEvent.text)) ||
+          (st.pendingEvent.choices || []).some((ch) => ch && ch.label && RAW_BOND_LEAK_RE.test(ch.label))
+        ) {
+          unreplacedBondPlaceholders++;
+        }
         const prevTop = (st.logs && st.logs[0]) || null;
         const res = Engine.resolvePendingChoice(st, pickSmartChoice(st));
         if (res && res.eventTitle) {
@@ -1320,6 +1420,18 @@ for (const foc of focuses) {
           if (!foundTitled) missingEventTitleLogs++;
         }
       }
+    }
+    for (let li = 0; li < (st.logs || []).length; li++) {
+      const le = st.logs[li];
+      if (le && typeof le.text === "string" && RAW_BOND_LEAK_RE.test(le.text)) {
+        unreplacedBondPlaceholders++;
+      }
+    }
+    if (
+      (st.deathCause && RAW_BOND_LEAK_RE.test(st.deathCause)) ||
+      (st.finalGrade && st.finalGrade.verdict && RAW_BOND_LEAK_RE.test(st.finalGrade.verdict))
+    ) {
+      unreplacedBondPlaceholders++;
     }
     const lifeChronCounts = st.chronicleCounts || {};
     let lc = 0;
@@ -1365,7 +1477,7 @@ for (const foc of focuses) {
     if (!st.tags.includes("astartes") && !st.tags.includes("custodes") && !st.tags.includes("rejuvenat") && !st.tags.includes("daemon_prince") && !st.tags.includes("living_saint") && !st.tags.includes("navigator")) {
       mortalAges.push(st.age);
     }
-    if (!/노환|고령|수명/.test(st.deathCause || "")) violent++;
+    if (!Engine.isNonViolentDeathCause(st.deathCause)) violent++;
     for (const [eid, cnt] of Object.entries(st.eventCounts || {})) {
       if (DEEP_MODE) seenEvents.add(eid);
       if (cnt > maxRepeat) maxRepeat = cnt;
@@ -1394,6 +1506,7 @@ if (scholaStuck > 0) fail(6, `schola career remained child past age 18 in ${scho
 if (childStuck > 0) fail(6, `character remained child past age 18 in ${childStuck} quarters`);
 if (careerOfferTriggers === 0) fail(6, `No dynamic career offers triggered across ${totalSimLives} simulated lives`);
 if (missingEventTitleLogs > 0) fail(6, `Event outcome logs missing eventTitle: ${missingEventTitleLogs}/${resolvedEventChecks}`);
+if (unreplacedBondPlaceholders > 0) fail(6, `Unreplaced {bond_*} placeholder detected at runtime: ${unreplacedBondPlaceholders}`);
 if (perLifeChronDupRate > 28) fail(6, `Per-life mean chronicle repeat rate ${perLifeChronDupRate.toFixed(1)}% exceeded 28%`);
 if (mortalChronDupRate > 22) fail(6, `Mortal (<100y) chronicle repeat rate ${mortalChronDupRate.toFixed(1)}% exceeded 22%`);
 
@@ -1414,7 +1527,7 @@ const benchMs = performance.now() - t0;
 
 console.log(
   `[Gate 6${DEEP_MODE ? "/7C" : ""}] ${totalSimLives} lives complete: maxRepeat=${maxRepeat}, nihilusMismatch=${nihilusMismatch}, ` +
-  `childStuck=${childStuck}, careerOffers=${careerOfferTriggers}, reachedCareers=${reachedCareers.size}/${selectableCareers.length}, ` +
+  `childStuck=${childStuck}, careerOffers=${careerOfferTriggers}, youthStands=${youthFatalStandTriggers}, bondLeaks=${unreplacedBondPlaceholders}, reachedCareers=${reachedCareers.size}/${selectableCareers.length}, ` +
   `eventTitlePreserved=${eventTitleRate.toFixed(1)}%, chronDup(perLife=${perLifeChronDupRate.toFixed(1)}%, mortal=${mortalChronDupRate.toFixed(1)}%, raw=${rawChronDupRate.toFixed(1)}%), ` +
   `s8Crises=${s8Triggers} (avg ${(s8Triggers / totalSimLives).toFixed(1)}/life), 1000q=${benchMs.toFixed(1)}ms`
 );
@@ -1530,7 +1643,7 @@ if (DEEP_MODE) {
       }
     }
     grimAges.push(st.age);
-    if (!/노환|고령|수명/.test(st.deathCause || "")) grimViolent++;
+    if (!Engine.isNonViolentDeathCause(st.deathCause)) grimViolent++;
     for (const cid of (st.careerHistory || [st.careerId])) {
       if (cid && cid !== "child") grimReached.add(cid);
     }

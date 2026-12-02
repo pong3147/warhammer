@@ -117,11 +117,25 @@ export interface PerkMeta {
   desc: string;
 }
 
+export interface SegmentumSummary {
+  name: string;
+  nihilusAfterRift?: boolean;
+  desc?: string;
+}
+
 export interface WorldSummary {
   id: string;
   name: string;
+  en?: string;
+  classCode?: string;
   worldClass?: string;
   segmentum?: string;
+  population?: string;
+  baseLifeExpectancy?: number;
+  guardRegiment?: string | null;
+  astartesChapter?: string | null;
+  desc?: string;
+  source?: string;
   tags?: string[];
   perk?: PerkMeta | null;
 }
@@ -142,18 +156,31 @@ export interface TraitSummary {
 export interface CareerSummary {
   id: string;
   name: string;
+  en?: string;
   faction?: string;
   tree?: string;
   treeName?: string;
   tier?: number;
+  selectable?: boolean;
+  entryMode?: string;
+  lifeBonus?: number;
+  req?: Record<string, unknown> | null;
   desc?: string;
+  source?: string;
 }
 
 export interface ChapterSummary {
   id: string;
   name: string;
+  en?: string;
+  primarch?: string;
+  homeworld?: string;
   battleCry?: string;
+  statMods?: Record<string, number>;
+  faithBonus?: number;
+  allowPsyker?: boolean;
   desc?: string;
+  source?: string;
 }
 
 export interface EraPreset {
@@ -180,6 +207,10 @@ export interface TimelineDataSummary {
   id: string;
   year: number;
   title: string;
+  en?: string;
+  scope?: string;
+  summary?: string;
+  source?: string;
   [key: string]: unknown;
 }
 
@@ -288,6 +319,7 @@ export interface CharacterSummaryState {
   metCharacters?: string[];
   seenTimeline?: string[];
   tags?: string[];
+  bonds?: Record<string, string>;
   deathCause?: string;
   finalGrade?: LifeGrade | null;
   stats: Record<string, number>;
@@ -305,6 +337,9 @@ export interface GameState extends CharacterSummaryState {
   faith: number;
   corruption: number;
   tags: string[];
+  bonds?: Record<string, string>;
+  usedYouthFatalStand?: boolean;
+  youthFatalStandAge?: number | null;
   logs: LogEntry[];
   pendingEvent: PendingEvent | null;
   lastRoll?: RollMeta | null;
@@ -409,6 +444,12 @@ export interface ChronicleEngineView {
   getAcquiredTraits?: (state: CharacterSummaryState) => AcquiredTraitSummary[];
   formatImperialYear: (year: number) => string;
   formatImperialDate: (year: number, quarter: number) => string;
+  formatBondTagLabel?: (
+    tag: string,
+    bonds?: Record<string, string> | null,
+    tagLabels?: Record<string, string>,
+    style?: "colon" | "paren"
+  ) => string;
 }
 
 export interface ImperiumEngine extends ChronicleEngineView, StorageEngineView {

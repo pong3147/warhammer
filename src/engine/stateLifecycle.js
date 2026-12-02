@@ -9,6 +9,7 @@ import {
   normalizeAlignment
 } from "./formatters.js";
 import { getStatCap } from "./statCaps.js";
+import { sanitizeAndBackfillBonds } from "./narrativeMemory.js";
 
 export const ERA_PRESETS = [
   { id: "random", name: "무작위 격동기 (M41 말)", minYear: 930, maxYear: 994, desc: "아마겟돈 전쟁, 카디아 붕괴, 대균열, 인도미투스 성전을 관통하는 핵심 시대." },
@@ -265,8 +266,11 @@ export function createStateLifecycleModule(deps) {
       },
       metCharacters: [],
       directMetCharacters: [],
+      bonds: {},
       usedCorruptionBrink: false,
       usedTwilightBedside: false,
+      usedYouthFatalStand: false,
+      youthFatalStandAge: null,
       lastVitalCause: null,
       globalFlags: {
         greatRiftOpened: birthYear >= 999
@@ -465,9 +469,15 @@ export function createStateLifecycleModule(deps) {
     }
     st.usedCorruptionBrink = Boolean(st.usedCorruptionBrink);
     st.usedTwilightBedside = Boolean(st.usedTwilightBedside);
+    st.usedYouthFatalStand = Boolean(st.usedYouthFatalStand);
+    const youthAgeNum = finiteNum(st.youthFatalStandAge);
+    st.youthFatalStandAge = Number.isFinite(youthAgeNum) ? clamp(Math.floor(youthAgeNum), 0, 5000) : null;
     if (!["aging", "forbidden", "env_hazard"].includes(st.lastVitalCause)) {
       st.lastVitalCause = null;
     }
+
+    // SAVE_VERSION 5 -> 6: state.bonds 새니타이징 및 기존 bond_* 태그 누락 고유 인명 자동 백필
+    sanitizeAndBackfillBonds(st, DATA.NAMES, randInt);
 
     st.logs = st.logs.filter(
       (entry) => entry && typeof entry === "object" && !Array.isArray(entry) && typeof entry.text === "string"

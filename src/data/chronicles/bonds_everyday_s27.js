@@ -69,7 +69,7 @@ export default [
         "sororitas", "mechanicus", "assassin", "navigator"
       ]
     },
-    text: "비번 날 저녁, 배우자와 나란히 앉아 낡은 외투의 떨어진 단추를 꿰매며 소소한 집안 살림을 정리했다. 거창한 승리보다 이 평온한 저녁이 더 귀하게 느껴졌다.",
+    text: "비번 날 저녁, {bond_family:와/과} 나란히 앉아 낡은 외투의 떨어진 단추를 꿰매며 소소한 집안 살림을 정리했다. 거창한 승리보다 이 평온한 저녁이 더 귀하게 느껴졌다.",
     effect: { wounds: 2, stats: { WP: 1, Fel: 1 }, align: { humane: 1 } }
   },
   {
@@ -91,7 +91,7 @@ export default [
         "sororitas", "mechanicus", "assassin", "navigator"
       ]
     },
-    text: "자녀가 서툴지만 정성스럽게 적어 보낸 근황 편지와 작은 향신 과자 꾸러미가 도착했다. 삐뚤빼뚤하던 글씨가 어느새 단정해진 것을 보며 오래 미소 지었다.",
+    text: "{bond_heir:이/가} 서툴지만 정성스럽게 적어 보낸 근황 편지와 작은 향신 과자 꾸러미가 도착했다. 삐뚤빼뚤하던 글씨가 어느새 단정해진 것을 보며 오래 미소 지었다.",
     effect: { stats: { WP: 1, Fel: 1 }, faith: 1, align: { humane: 1 } }
   },
   {
@@ -111,7 +111,7 @@ export default [
         "living_saint", "saint_vessel", "daemon_prince", "heretic", "chaos_aligned"
       ]
     },
-    text: "늦은 밤 서고를 정리하던 심문·성직 동료가 아무 말 없이 따뜻한 리카프 한 잔을 책상 모서리에 내려놓고 갔다. 의심이 일상인 기관에서 그 작은 배려가 큰 힘이 되었다.",
+    text: "늦은 밤 서고를 정리하던 {bond_ordo_partner:이/가} 아무 말 없이 따뜻한 리카프 한 잔을 책상 모서리에 내려놓고 갔다. 의심이 일상인 기관에서 그 작은 배려가 큰 힘이 되었다.",
     effect: { stats: { WP: 1, Int: 1 }, faith: 1 }
   },
   {
@@ -132,7 +132,7 @@ export default [
         "living_saint", "saint_vessel", "daemon_prince", "heretic", "chaos_aligned"
       ]
     },
-    text: "긴 항해 교대가 바뀔 무렵, 공허의 동반자와 좁은 통로에서 마주쳐 짧은 농담과 정비 메모를 주고받았다. 끝없는 성간 암흑 속에서도 서로의 안부가 가장 든든한 등대다.",
+    text: "긴 항해 교대가 바뀔 무렵, {bond_void_companion:와/과} 좁은 통로에서 마주쳐 짧은 농담과 정비 메모를 주고받았다. 끝없는 성간 암흑 속에서도 서로의 안부가 가장 든든한 등대다.",
     effect: { stats: { Fel: 1, Int: 1 } }
   },
   {
@@ -152,7 +152,7 @@ export default [
         "living_saint", "saint_vessel", "daemon_prince", "heretic", "chaos_aligned", "ogryn"
       ]
     },
-    text: "서툰 후배가 실수 앞에서 주눅 들어 있을 때, 옛 스승에게 물려받은 낡은 수첩의 요령을 조용히 건네주었다. 한 세대의 온기가 다시 다음 사람에게 이어졌다.",
+    text: "서툰 후배가 실수 앞에서 주눅 들어 있을 때, {bond_mentor_legacy:이/가} 물려준 낡은 수첩의 요령을 조용히 건네주었다. 한 세대의 온기가 다시 다음 사람에게 이어졌다.",
     effect: { stats: { Int: 1, Fel: 1 }, align: { humane: 1 } }
   },
   {
@@ -172,7 +172,7 @@ export default [
         "living_saint", "saint_vessel", "daemon_prince", "heretic", "chaos_aligned", "ogryn"
       ]
     },
-    text: "한때 치열하게 부딪쳤던 옛 정적이 보낸 짧은 안부 서신과 구역 소식이 도착했다. 앙금이 풀린 뒤에야 서로가 서로를 가장 단단하게 벼려 준 적수였음을 깨달았다.",
+    text: "한때 치열하게 부딪쳤던 {bond_rival_resolved:이/가} 보낸 짧은 안부 서신과 구역 소식이 도착했다. 앙금이 풀린 뒤에야 서로가 서로를 가장 단단하게 벼려 준 적수였음을 깨달았다.",
     effect: { stats: { Fel: 1, Inf: 1 } }
   },
 

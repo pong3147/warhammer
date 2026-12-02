@@ -88,7 +88,7 @@ export default [
       excludeHomeWorlds: ["krieg"],
       excludeTags: ["living_saint", "daemon_prince", "assassin"]
     },
-    text: "다른 구역으로 전출 간 옛 전우에게서 구겨진 엽서 한 장이 넉 달 만에 도착했다. '아직 숨 붙어 있다'는 짧은 한 줄에 비로소 안도했다.",
+    text: "다른 구역으로 전출 간 {bond_comrade:이/가} 보낸 구겨진 엽서 한 장이 넉 달 만에 도착했다. '아직 숨 붙어 있다'는 짧은 한 줄에 비로소 안도했다.",
     effect: { stats: { WP: 1, Fel: 1 } }
   },
   {
@@ -96,7 +96,7 @@ export default [
     badge: "스승의 가르침",
     priority: 3,
     req: { allTags: ["bond_mentor"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeHomeWorlds: ["krieg"], excludeTags: ["daemon_prince", "ogryn"] },
-    text: "까다로운 업무 앞에서 망설이던 찰나, 옛 스승이 남긴 낡은 수첩의 한 구절이 떠올라 단숨에 실마리를 풀어 냈다.",
+    text: "까다로운 업무 앞에서 망설이던 찰나, {bond_mentor:이/가} 남긴 낡은 수첩의 한 구절이 떠올라 단숨에 실마리를 풀어 냈다.",
     effect: { stats: { Int: 2 } }
   },
   {
@@ -112,7 +112,7 @@ export default [
       excludeHomeWorlds: ["krieg"],
       excludeTags: ["living_saint", "daemon_prince", "assassin", "ogryn"]
     },
-    text: "승진 명단과 성과표에 나란히 오른 숙명의 정적 이름을 확인하고 이를 악물었다. 저 자보다 먼저 무너질 수는 없다는 오기가 기력을 되살렸다.",
+    text: "승진 명단과 성과표에 나란히 오른 {bond_rival}의 이름을 확인하고 이를 악물었다. 저 자보다 먼저 무너질 수는 없다는 오기가 기력을 되살렸다.",
     effect: { stats: { WP: 1, Inf: 1 } }
   },
   {
@@ -187,7 +187,7 @@ export default [
       excludeHomeWorlds: ["krieg"],
       excludeTags: ["astartes", "custodes", "grey_knight", "living_saint", "saint_vessel", "daemon_prince"]
     },
-    text: "고된 일과를 마치고 돌아온 저녁, 배우자가 끓여 놓은 따뜻한 합성 수프 한 그릇 앞에서 모처럼 갑옷과 긴장을 내려놓았다.",
+    text: "고된 일과를 마치고 돌아온 저녁, {bond_family:이/가} 끓여 놓은 따뜻한 합성 수프 한 그릇 앞에서 모처럼 갑옷과 긴장을 내려놓았다.",
     effect: { stats: { WP: 1, Fel: 1 }, wounds: 3 }
   },
   {
@@ -202,7 +202,7 @@ export default [
       excludeHomeWorlds: ["krieg"],
       excludeTags: ["astartes", "custodes", "grey_knight", "living_saint", "saint_vessel", "daemon_prince"]
     },
-    text: "자녀가 보낸 삐뚤빼뚤한 첫 안부 편지를 지갑 깊숙이 접어 넣었다. 어두운 은하에서도 살아야 할 이유가 한 줄 더 늘었다.",
+    text: "{bond_heir:이/가} 보낸 삐뚤빼뚤한 첫 안부 편지를 지갑 깊숙이 접어 넣었다. 어두운 은하에서도 살아야 할 이유가 한 줄 더 늘었다.",
     effect: { stats: { WP: 2 }, faith: 1 }
   },
   {

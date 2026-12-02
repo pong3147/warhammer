@@ -1,5 +1,12 @@
-// 서사 기억(Momentum) · 반복 감쇠 · 성향 길항 · 직책 태그 정리 · 환경 위험 변주 · 영혼의 전당 중요도 정렬 모듈 (무순환 DAG)
-import { ALIGNMENT_KEYS, clamp, normalizeAlignment } from "./formatters.js";
+// 서사 기억(Momentum) · 반복 감쇠 · 성향 길항 · 직책 태그 정리 · 인연 고유 인명 · 환경 위험 변주 · 영혼의 전당 중요도 정렬 모듈 (무순환 DAG)
+import {
+  ALIGNMENT_KEYS,
+  BOND_TAG_KEYS,
+  BOND_TAG_KEY_SET,
+  clamp,
+  josa,
+  normalizeAlignment
+} from "./formatters.js";
 import { ACQUIRED_TRAIT_EFFECTS, ANOMALY_TAG_EFFECTS } from "./statCaps.js";
 
 // 상위 계급 취임 시 하위 현역 직무 태그 자동 정리
@@ -524,11 +531,11 @@ export function buildQuarterlyWoundsDeathCause(state, world, lifeExpNow, faction
     if (factionKey === "mechanicus") {
       return isOldAge
         ? `향년 ${age}세, ${world.name}에서 오랜 봉사를 마치고 옴니시아의 품으로 영면`
-        : `향년 ${age}세, ${world.name}에서 누적된 과부하와 손상 끝에 옴니시아의 품으로 영면`;
+        : `향년 ${age}세, ${world.name}에서 누적된 과부하와 손상 끝에 끝내 기동이 정지됨`;
     }
     return isOldAge
       ? `향년 ${age}세, ${world.name}에서 노환과 오랜 상처 끝에 황제의 품으로 영면`
-      : `향년 ${age}세, ${world.name}의 혹독한 환경으로 누적된 쇠약과 상처 끝에 황제의 품으로 영면`;
+      : `향년 ${age}세, ${world.name}의 혹독한 환경으로 누적된 쇠약과 상처 끝에 끝내 스러짐`;
   }
   if (state.lastVitalCause === "forbidden") {
     return `${world.name}에서 금단의 지식을 탐닉하다 심신이 쇠약해져 생을 마감`;
@@ -626,3 +633,309 @@ export function sortTagsByImportance(tags, maxLen = 64) {
   filtered.sort((a, b) => (a.rank !== b.rank ? a.rank - b.rank : a.idx - b.idx));
   return filtered.slice(0, maxLen).map((x) => x.tag);
 }
+
+// ============================================================================
+// Stage 29-A: 인연 고유 인명 슬롯 (state.bonds · 11 인물 + 4 상태 전이 승계)
+// ============================================================================
+
+export const BOND_TRANSITION_SOURCES = {
+  bond_fallen_comrade: [
+    "bond_comrade",
+    "bond_guard_comrade",
+    "bond_battle_brother",
+    "bond_ordo_partner",
+    "bond_void_companion"
+  ],
+  bond_mentor_legacy: ["bond_mentor"],
+  bond_rival_resolved: ["bond_rival"],
+  bond_oath_fulfilled: [
+    "bond_guard_comrade",
+    "bond_battle_brother",
+    "bond_ordo_partner",
+    "bond_void_companion",
+    "bond_comrade",
+    "bond_childhood_friend"
+  ]
+};
+
+export const BOND_FALLBACK_NOUNS = {
+  bond_childhood_friend: "어린 날의 소꿉친구",
+  bond_comrade: "등을 맡긴 전우",
+  bond_guard_comrade: "분대 전우",
+  bond_battle_brother: "배틀 브라더",
+  bond_ordo_partner: "동료 요원",
+  bond_void_companion: "함선 동반자",
+  bond_heretic_pact: "혈맹 동료",
+  bond_mentor: "스승",
+  bond_rival: "숙명의 정적",
+  bond_family: "배우자",
+  bond_heir: "후계자",
+  bond_fallen_comrade: "먼저 떠난 전우",
+  bond_mentor_legacy: "옛 스승",
+  bond_rival_resolved: "옛 정적",
+  bond_oath_fulfilled: "서약의 전우"
+};
+
+const KRIEG_DESIGNATION_SLOTS = new Set([
+  "bond_childhood_friend",
+  "bond_comrade",
+  "bond_guard_comrade",
+  "bond_mentor",
+  "bond_rival",
+  "bond_fallen_comrade",
+  "bond_mentor_legacy",
+  "bond_rival_resolved",
+  "bond_oath_fulfilled"
+]);
+
+const FORBIDDEN_BOND_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+const BOND_PLACEHOLDER_RE = /\{(bond_[a-z0-9_]+)(?::([^}]+))?\}/g;
+
+const DEFAULT_FALLBACK_NAMES = {
+  male: ["마르쿠스", "카시안", "티투스", "알라릭", "빅토르", "기데온", "세바스찬", "가브리엘"],
+  female: ["발레리아", "카타리나", "베로니카", "엘레나", "옥타비아", "아스트리드", "리디아", "클라라"],
+  surnames: ["보스", "크로우스", "스털링", "마르텔", "베인", "그레이", "칼리스", "로만"],
+  kriegNumbers: ["DK-4821", "DK-7094", "DK-1182", "DK-9305", "DK-3347", "DK-6219", "DK-8840"]
+};
+
+function defaultRandInt(min, max) {
+  return min + Math.floor(Math.random() * (max - min + 1));
+}
+
+function extractSurname(fullName) {
+  if (typeof fullName !== "string") return "";
+  const trimmed = fullName.trim();
+  if (!trimmed || trimmed.startsWith("병사 ")) return "";
+  const sp = trimmed.indexOf(" ");
+  if (sp <= 0) return "";
+  return trimmed.slice(sp + 1).trim();
+}
+
+export function generateBondName(state, slot, namesPool, randIntFn) {
+  const pool = namesPool && typeof namesPool === "object" ? namesPool : DEFAULT_FALLBACK_NAMES;
+  const male = Array.isArray(pool.male) && pool.male.length ? pool.male : DEFAULT_FALLBACK_NAMES.male;
+  const female = Array.isArray(pool.female) && pool.female.length ? pool.female : DEFAULT_FALLBACK_NAMES.female;
+  const surnames = Array.isArray(pool.surnames) && pool.surnames.length ? pool.surnames : DEFAULT_FALLBACK_NAMES.surnames;
+  const kriegNums =
+    Array.isArray(pool.kriegNumbers) && pool.kriegNumbers.length
+      ? pool.kriegNumbers
+      : DEFAULT_FALLBACK_NAMES.kriegNumbers;
+  const pickInt = typeof randIntFn === "function" ? randIntFn : defaultRandInt;
+  const pickFrom = (arr) => arr[pickInt(0, arr.length - 1)];
+
+  const used = new Set();
+  if (state && typeof state.name === "string" && state.name.trim()) used.add(state.name.trim());
+  if (state && state.bonds && typeof state.bonds === "object") {
+    for (const k of BOND_TAG_KEYS) {
+      if (typeof state.bonds[k] === "string" && state.bonds[k].trim()) {
+        used.add(state.bonds[k].trim());
+      }
+    }
+  }
+
+  const isKriegContext = Boolean(state && state.homeWorldId === "krieg");
+  const ownSurname = state ? extractSurname(state.name) : "";
+
+  for (let attempt = 0; attempt < 24; attempt++) {
+    let candidate = "";
+    if (slot === "bond_battle_brother") {
+      candidate = `형제 ${pickFrom(male)}`;
+    } else if (slot === "bond_heir") {
+      const firstPool = pickInt(0, 1) === 0 ? male : female;
+      const first = pickFrom(firstPool);
+      const sur = ownSurname || pickFrom(surnames);
+      candidate = `${first} ${sur}`;
+    } else if (isKriegContext && KRIEG_DESIGNATION_SLOTS.has(slot)) {
+      candidate = `병사 ${pickFrom(kriegNums)}-${pickInt(10, 99)}`;
+    } else if (slot === "bond_family") {
+      const firstPool =
+        state && state.gender === "male"
+          ? female
+          : state && state.gender === "female"
+            ? male
+            : pickInt(0, 1) === 0
+              ? male
+              : female;
+      const altSurnames = ownSurname ? surnames.filter((s) => s !== ownSurname) : surnames;
+      const surPool = altSurnames.length ? altSurnames : surnames;
+      candidate = `${pickFrom(firstPool)} ${pickFrom(surPool)}`;
+    } else {
+      const firstPool = pickInt(0, 1) === 0 ? male : female;
+      candidate = `${pickFrom(firstPool)} ${pickFrom(surnames)}`;
+    }
+
+    if (candidate && !used.has(candidate)) {
+      return candidate;
+    }
+  }
+
+  // Fallback with disambiguating suffix if pool exhausted
+  if (slot === "bond_battle_brother") return `형제 ${pickFrom(male)}`;
+  if (isKriegContext && KRIEG_DESIGNATION_SLOTS.has(slot)) {
+    return `병사 ${pickFrom(kriegNums)}-${pickInt(10, 99)}`;
+  }
+  return `${pickFrom(male)} ${pickFrom(surnames)}`;
+}
+
+export function ensureBondName(state, slot, namesPool, randIntFn) {
+  if (!state || !BOND_TAG_KEY_SET.has(slot) || FORBIDDEN_BOND_KEYS.has(slot)) return "";
+  if (!state.bonds || typeof state.bonds !== "object" || Array.isArray(state.bonds)) {
+    state.bonds = {};
+  }
+  const existing = Object.prototype.hasOwnProperty.call(state.bonds, slot) ? state.bonds[slot] : "";
+  if (typeof existing === "string" && existing.trim()) {
+    return existing.trim();
+  }
+  const generated = generateBondName(state, slot, namesPool, randIntFn);
+  state.bonds[slot] = generated;
+  return generated;
+}
+
+// outcome.text / instantDeath 치환 직전에 호출: 전이 인연 이름 자동 승계 + 신규 인연 이름 생성
+export function syncBondsBeforeOutcomeText(state, addTags, removeTags, namesPool, randIntFn) {
+  if (!state) return;
+  if (!state.bonds || typeof state.bonds !== "object" || Array.isArray(state.bonds)) {
+    state.bonds = {};
+  }
+  const adds = Array.isArray(addTags) ? addTags : [];
+  const rems = Array.isArray(removeTags) ? removeTags : [];
+  const remSet = new Set(rems);
+
+  // 1) 상태 전이 태그(전우의 유품·스승의 유훈·숙명의 결말·지켜 낸 전우애) 이름 자동 승계
+  for (let i = 0; i < adds.length; i++) {
+    const t = adds[i];
+    if (!BOND_TAG_KEY_SET.has(t) || FORBIDDEN_BOND_KEYS.has(t)) continue;
+    const sources = BOND_TRANSITION_SOURCES[t];
+    if (!sources) continue;
+
+    let inheritedFromRemoved = "";
+    // removeTags에서 방금 제거된 원천 인연이 있으면 기존 전이 슬롯을 최신 인물로 갱신 승계
+    for (let j = 0; j < sources.length; j++) {
+      const src = sources[j];
+      if (
+        remSet.has(src) &&
+        Object.prototype.hasOwnProperty.call(state.bonds, src) &&
+        typeof state.bonds[src] === "string" &&
+        state.bonds[src].trim()
+      ) {
+        inheritedFromRemoved = state.bonds[src].trim();
+        break;
+      }
+    }
+    if (inheritedFromRemoved) {
+      state.bonds[t] = inheritedFromRemoved;
+      continue;
+    }
+
+    if (typeof state.bonds[t] === "string" && state.bonds[t].trim()) continue;
+
+    // removeTags에 원천이 없고 대상 슬롯이 비어 있으면 현재 활성 원천 인연에서 승계
+    for (let j = 0; j < sources.length; j++) {
+      const src = sources[j];
+      if (
+        Object.prototype.hasOwnProperty.call(state.bonds, src) &&
+        typeof state.bonds[src] === "string" &&
+        state.bonds[src].trim()
+      ) {
+        state.bonds[t] = state.bonds[src].trim();
+        break;
+      }
+    }
+  }
+
+  // 2) 새로 추가된 모든 bond_* 태그에 이름이 비어 있으면 로어 고증 이름 생성
+  for (let i = 0; i < adds.length; i++) {
+    const t = adds[i];
+    if (!BOND_TAG_KEY_SET.has(t) || FORBIDDEN_BOND_KEYS.has(t)) continue;
+    ensureBondName(state, t, namesPool, randIntFn);
+  }
+}
+
+// outcome.text / instantDeath 치환 직후에 호출: state.tags에서 제거된 단절 인연 슬롯 정리
+export function cleanupRemovedBonds(state, removeTags) {
+  if (!state || !state.bonds || typeof state.bonds !== "object" || !Array.isArray(removeTags)) return;
+  const tagSet = new Set(Array.isArray(state.tags) ? state.tags : []);
+  for (let i = 0; i < removeTags.length; i++) {
+    const t = removeTags[i];
+    if (BOND_TAG_KEY_SET.has(t) && !FORBIDDEN_BOND_KEYS.has(t) && !tagSet.has(t)) {
+      delete state.bonds[t];
+    }
+  }
+}
+
+// migrateState(SAVE_VERSION 5 -> 6) 전용: state.bonds 새니타이징 + 기존 bond_* 태그 누락 인명 자동 백필
+export function sanitizeAndBackfillBonds(state, namesPool, randIntFn) {
+  if (!state) return;
+  const tagSet = new Set(Array.isArray(state.tags) ? state.tags : []);
+  const rawBonds = state.bonds && typeof state.bonds === "object" && !Array.isArray(state.bonds) ? state.bonds : {};
+  const clean = {};
+
+  for (let i = 0; i < BOND_TAG_KEYS.length; i++) {
+    const k = BOND_TAG_KEYS[i];
+    if (FORBIDDEN_BOND_KEYS.has(k) || !tagSet.has(k)) continue;
+    if (Object.prototype.hasOwnProperty.call(rawBonds, k) && typeof rawBonds[k] === "string") {
+      const trimmed = rawBonds[k].trim().slice(0, 40);
+      if (trimmed) clean[k] = trimmed;
+    }
+  }
+  state.bonds = clean;
+
+  // 누락된 활성 인연 태그에 로어 고증 이름 백필 (전이 태그보다 원천 인연 먼저 생성)
+  for (let i = 0; i < BOND_TAG_KEYS.length; i++) {
+    const k = BOND_TAG_KEYS[i];
+    if (!tagSet.has(k) || BOND_TRANSITION_SOURCES[k]) continue;
+    ensureBondName(state, k, namesPool, randIntFn);
+  }
+  for (let i = 0; i < BOND_TAG_KEYS.length; i++) {
+    const k = BOND_TAG_KEYS[i];
+    const sources = BOND_TRANSITION_SOURCES[k];
+    if (!tagSet.has(k) || !sources) continue;
+    if (!state.bonds[k]) {
+      for (let j = 0; j < sources.length; j++) {
+        const src = sources[j];
+        if (typeof state.bonds[src] === "string" && state.bonds[src].trim()) {
+          state.bonds[k] = state.bonds[src].trim();
+          break;
+        }
+      }
+    }
+    ensureBondName(state, k, namesPool, randIntFn);
+  }
+}
+
+export function resolveBondText(text, state) {
+  if (typeof text !== "string" || text.indexOf("{bond_") === -1) return text;
+  const bonds = state && state.bonds && typeof state.bonds === "object" ? state.bonds : null;
+  return text.replace(BOND_PLACEHOLDER_RE, (_full, slot, josaPair) => {
+    const rawName =
+      bonds &&
+      Object.prototype.hasOwnProperty.call(bonds, slot) &&
+      typeof bonds[slot] === "string" &&
+      bonds[slot].trim()
+        ? bonds[slot].trim()
+        : BOND_FALLBACK_NOUNS[slot] || "동료";
+    return josaPair ? `${rawName}${josa(rawName, josaPair)}` : rawName;
+  });
+}
+
+export function resolveEventBonds(evObj, state) {
+  if (!evObj || typeof evObj !== "object") return evObj;
+  const hasInTitle = typeof evObj.title === "string" && evObj.title.indexOf("{bond_") !== -1;
+  const hasInText = typeof evObj.text === "string" && evObj.text.indexOf("{bond_") !== -1;
+  const hasInChoices =
+    Array.isArray(evObj.choices) &&
+    evObj.choices.some((c) => c && typeof c.label === "string" && c.label.indexOf("{bond_") !== -1);
+  if (!hasInTitle && !hasInText && !hasInChoices) return evObj;
+
+  const cloned = Object.assign({}, evObj);
+  if (hasInTitle) cloned.title = resolveBondText(evObj.title, state);
+  if (hasInText) cloned.text = resolveBondText(evObj.text, state);
+  if (hasInChoices) {
+    cloned.choices = evObj.choices.map((c) => {
+      if (!c || typeof c.label !== "string" || c.label.indexOf("{bond_") === -1) return c;
+      return Object.assign({}, c, { label: resolveBondText(c.label, state) });
+    });
+  }
+  return cloned;
+}
+

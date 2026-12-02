@@ -71,7 +71,15 @@ export function buildPlainTextChronicle(
     lines.push(`목격한 역사 대사건: ${tls}`);
   }
   if ((charState.tags || []).length > 0) {
-    lines.push(`보유 이력: ${charState.tags.map((t: string) => (engine.TAG_LABELS && engine.TAG_LABELS[t]) || t).join(", ")}`);
+    lines.push(
+      `보유 이력: ${charState.tags
+        .map((t: string) =>
+          engine.formatBondTagLabel
+            ? engine.formatBondTagLabel(t, charState.bonds, engine.TAG_LABELS, "paren")
+            : (engine.TAG_LABELS && engine.TAG_LABELS[t]) || t
+        )
+        .join(", ")}`
+    );
   }
   if (grade) {
     lines.push("----------------------------------------------------------------");

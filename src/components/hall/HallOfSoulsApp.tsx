@@ -2,6 +2,15 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { CORE_DATA } from "../../data/core/index.js";
 import { createCoreFormatters } from "../../engine/formatters.js";
 import { copyTextWithFallback } from "../../lib/chronicleText";
+import type {
+  CareerSummary,
+  ChapterSummary,
+  NamedCharacter,
+  StatMetaItem,
+  StorageEngineView,
+  TimelineDataSummary,
+  WorldSummary
+} from "../game/types";
 import {
   applyImportedBackup,
   buildBackupPayload,
@@ -12,6 +21,12 @@ import {
 } from "../../lib/storage";
 
 const coreFmt = createCoreFormatters(CORE_DATA);
+const CORE_WORLDS = CORE_DATA.WORLDS as WorldSummary[];
+const CORE_CAREERS = CORE_DATA.CAREERS as CareerSummary[];
+const CORE_CHAPTERS = CORE_DATA.CHAPTERS as ChapterSummary[];
+const CORE_TIMELINE = CORE_DATA.TIMELINE as TimelineDataSummary[];
+const CORE_CHARACTERS = CORE_DATA.CHARACTERS as NamedCharacter[];
+const STAT_META_LIST = Object.values(coreFmt.STAT_META) as StatMetaItem[];
 
 export default function HallOfSoulsApp() {
   const [list, setList] = useState<HallEntry[]>([]);
@@ -21,15 +36,15 @@ export default function HallOfSoulsApp() {
   const [toastVisible, setToastVisible] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const backupEngineRef = useRef<any>(null);
+  const backupEngineRef = useRef<StorageEngineView | null>(null);
   const clearTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const seqRef = useRef(0);
 
-  const getBackupEngine = useCallback(async () => {
+  const getBackupEngine = useCallback(async (): Promise<StorageEngineView> => {
     if (!backupEngineRef.current) {
       const { createImperiumEngine } = await import("../../engine/createEngine.js");
-      backupEngineRef.current = createImperiumEngine(CORE_DATA);
+      backupEngineRef.current = createImperiumEngine(CORE_DATA) as unknown as StorageEngineView;
     }
     return backupEngineRef.current;
   }, []);
@@ -60,17 +75,17 @@ export default function HallOfSoulsApp() {
   }, []);
 
   const selectableCareers = useMemo(
-    () => CORE_DATA.CAREERS.filter((c: any) => c.selectable),
+    () => CORE_CAREERS.filter((c) => Boolean(c.selectable)),
     []
   );
 
   const validIdSets = useMemo(
     () => ({
-      worlds: new Set(CORE_DATA.WORLDS.map((w: any) => w.id)),
-      careers: new Set(selectableCareers.map((c: any) => c.id)),
-      chapters: new Set(CORE_DATA.CHAPTERS.map((ch: any) => ch.id)),
-      timeline: new Set(CORE_DATA.TIMELINE.map((t: any) => t.id)),
-      chars: new Set(CORE_DATA.CHARACTERS.map((c: any) => c.id))
+      worlds: new Set(CORE_WORLDS.map((w) => w.id)),
+      careers: new Set(selectableCareers.map((c) => c.id)),
+      chapters: new Set(CORE_CHAPTERS.map((ch) => ch.id)),
+      timeline: new Set(CORE_TIMELINE.map((t) => t.id)),
+      chars: new Set(CORE_CHARACTERS.map((c) => c.id))
     }),
     [selectableCareers]
   );
@@ -105,11 +120,11 @@ export default function HallOfSoulsApp() {
     );
 
     const totalTargets =
-      CORE_DATA.WORLDS.length +
+      CORE_WORLDS.length +
       selectableCareers.length +
-      CORE_DATA.CHAPTERS.length +
-      CORE_DATA.TIMELINE.length +
-      CORE_DATA.CHARACTERS.length;
+      CORE_CHAPTERS.length +
+      CORE_TIMELINE.length +
+      CORE_CHARACTERS.length;
     const totalCollected =
       uniqueWorlds.size +
       uniqueCareers.size +
@@ -127,11 +142,11 @@ export default function HallOfSoulsApp() {
       totalTargets,
       totalCollected,
       totalPct,
-      missingCareers: selectableCareers.filter((c: any) => !uniqueCareers.has(c.id)),
-      missingChapters: CORE_DATA.CHAPTERS.filter((ch: any) => !uniqueChapters.has(ch.id)),
-      missingChars: CORE_DATA.CHARACTERS.filter((c: any) => !uniqueChars.has(c.id)),
-      missingTimeline: CORE_DATA.TIMELINE.filter((t: any) => !uniqueTimeline.has(t.id)),
-      missingWorlds: CORE_DATA.WORLDS.filter((w: any) => !uniqueWorlds.has(w.id)),
+      missingCareers: selectableCareers.filter((c) => !uniqueCareers.has(c.id)),
+      missingChapters: CORE_CHAPTERS.filter((ch) => !uniqueChapters.has(ch.id)),
+      missingChars: CORE_CHARACTERS.filter((c) => !uniqueChars.has(c.id)),
+      missingTimeline: CORE_TIMELINE.filter((t) => !uniqueTimeline.has(t.id)),
+      missingWorlds: CORE_WORLDS.filter((w) => !uniqueWorlds.has(w.id)),
       milestones: [
         { id: "first_soul", name: "첫 영혼의 기록", desc: "영혼의 전당에 생애 1회 이상 기록", done: list.length >= 1 },
         { id: "career_10", name: "백전의 노병", desc: "서로 다른 병종·계급 10종 이상 달성", done: uniqueCareers.size >= 10 },
@@ -354,7 +369,7 @@ export default function HallOfSoulsApp() {
                 <h3>미달성 병종·계급 ({stats.missingCareers.length}종 남음)</h3>
                 {stats.missingCareers.length ? (
                   <ul className="hall-hint-list">
-                    {stats.missingCareers.map((c: any) => (
+                    {stats.missingCareers.map((c) => (
                       <li key={c.id}>
                         <strong>{c.name}</strong> ({c.treeName || c.faction} · Tier {c.tier}
                         {c.entryMode === "event" ? " · 발탁 이벤트" : ""}) —{" "}
@@ -373,7 +388,7 @@ export default function HallOfSoulsApp() {
                 <h3>미서약 챕터 ({stats.missingChapters.length}개 남음)</h3>
                 {stats.missingChapters.length ? (
                   <ul className="hall-hint-list">
-                    {stats.missingChapters.map((ch: any) => (
+                    {stats.missingChapters.map((ch) => (
                       <li key={ch.id}>
                         <strong>{ch.name}</strong> — 프라이마크 {ch.primarch} · 모성 {ch.homeworld}
                       </li>
@@ -381,7 +396,7 @@ export default function HallOfSoulsApp() {
                   </ul>
                 ) : (
                   <p style={{ fontSize: "12px", color: "var(--cogitator)" }}>
-                    {CORE_DATA.CHAPTERS.length}대 아스타르테스 챕터에 모두 서약했다.
+                    {CORE_CHAPTERS.length}대 아스타르테스 챕터에 모두 서약했다.
                   </p>
                 )}
               </div>
@@ -390,7 +405,7 @@ export default function HallOfSoulsApp() {
                 <h3>미조우 네임드 인물 ({stats.missingChars.length}명 남음)</h3>
                 {stats.missingChars.length ? (
                   <ul className="hall-hint-list">
-                    {stats.missingChars.map((c: any) => (
+                    {stats.missingChars.map((c) => (
                       <li key={c.id}>
                         <strong>{c.name}</strong> — {c.faction} ({c.era})
                       </li>
@@ -398,7 +413,7 @@ export default function HallOfSoulsApp() {
                   </ul>
                 ) : (
                   <p style={{ fontSize: "12px", color: "var(--cogitator)" }}>
-                    {CORE_DATA.CHARACTERS.length}인의 전설적 인물과 모두 조우했다.
+                    {CORE_CHARACTERS.length}인의 전설적 인물과 모두 조우했다.
                   </p>
                 )}
               </div>
@@ -407,7 +422,7 @@ export default function HallOfSoulsApp() {
                 <h3>미목격 역사 대사건 ({stats.missingTimeline.length}건 남음)</h3>
                 {stats.missingTimeline.length ? (
                   <ul className="hall-hint-list">
-                    {stats.missingTimeline.map((t: any) => (
+                    {stats.missingTimeline.map((t) => (
                       <li key={t.id}>
                         <strong>
                           {coreFmt.formatImperialYear(t.year)} {t.title}
@@ -418,7 +433,7 @@ export default function HallOfSoulsApp() {
                   </ul>
                 ) : (
                   <p style={{ fontSize: "12px", color: "var(--cogitator)" }}>
-                    M41~M42 {CORE_DATA.TIMELINE.length}대 역사 사건을 모두 목격했다.
+                    M41~M42 {CORE_TIMELINE.length}대 역사 사건을 모두 목격했다.
                   </p>
                 )}
               </div>
@@ -427,7 +442,7 @@ export default function HallOfSoulsApp() {
                 <h3>미방문 행성 ({stats.missingWorlds.length}곳 남음)</h3>
                 {stats.missingWorlds.length ? (
                   <ul className="hall-hint-list">
-                    {stats.missingWorlds.map((w: any) => (
+                    {stats.missingWorlds.map((w) => (
                       <li key={w.id}>
                         <strong>{w.name}</strong> — {w.worldClass} ({coreFmt.getWorldShortTag(w)})
                       </li>
@@ -435,7 +450,7 @@ export default function HallOfSoulsApp() {
                   </ul>
                 ) : (
                   <p style={{ fontSize: "12px", color: "var(--cogitator)" }}>
-                    {CORE_DATA.WORLDS.length}개 제국 행성을 모두 탐방했다.
+                    {CORE_WORLDS.length}개 제국 행성을 모두 탐방했다.
                   </p>
                 )}
               </div>
@@ -468,16 +483,16 @@ export default function HallOfSoulsApp() {
               const metCharacters = Array.isArray(item.metCharacters) ? item.metCharacters : [];
               const tags = Array.isArray(item.tags) ? item.tags : [];
               const tlNames = seenTimeline
-                .map((id: string) => CORE_DATA.TIMELINE.find((t: any) => t.id === id))
-                .filter(Boolean)
-                .map((t: any) => `${coreFmt.formatImperialYear(t.year)} ${t.title}`);
+                .map((id: string) => CORE_TIMELINE.find((t) => t.id === id))
+                .filter((t): t is TimelineDataSummary => Boolean(t))
+                .map((t) => `${coreFmt.formatImperialYear(t.year)} ${t.title}`);
               const charNames = metCharacters
-                .map((id: string) => coreFmt.getCharacter(id))
-                .filter(Boolean)
-                .map((c: any) => c.name);
+                .map((id: string) => coreFmt.getCharacter(id) as NamedCharacter | null)
+                .filter((c): c is NamedCharacter => Boolean(c))
+                .map((c) => c.name);
               const chap = item.chapterId ? coreFmt.getChapter(item.chapterId) : null;
               const tagNames = tags.map((t: string) =>
-                Object.prototype.hasOwnProperty.call(coreFmt.TAG_LABELS, t) ? coreFmt.TAG_LABELS[t] : t
+                coreFmt.formatBondTagLabel(t, item.bonds, coreFmt.TAG_LABELS, "paren")
               );
               const careerDisplay = item.careerTitle || coreFmt.getCareer(item.careerId).name;
               const alignInfo = item.alignment
@@ -555,7 +570,7 @@ export default function HallOfSoulsApp() {
                           </div>
                           {item.stats && typeof item.stats === "object" && (
                             <div className="hall-mini-stats">
-                              {Object.values(coreFmt.STAT_META).map((m: any) => (
+                              {STAT_META_LIST.map((m) => (
                                 <span key={m.key} className="hall-mini-stat">
                                   <span>{m.name}</span>{" "}
                                   <strong>

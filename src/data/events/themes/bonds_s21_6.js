@@ -24,13 +24,13 @@ export default [
         label: "[교섭 판정] 작은 금속 인식표 반쪽을 나누어 가지며 언젠가 살아남아 다시 만나자고 약속한다",
         check: { stat: "Fel", diff: 5 },
         success: {
-          text: "손에 쥔 낡은 금속 조각이 차가웠으나 마음만은 든든했다. 훗날 어떤 신분이 되더라도 이 인연은 쉽게 끊어지지 않을 것이다.",
+          text: "손에 쥔 낡은 금속 조각이 차가웠으나 마음만은 든든했다. 훗날 어떤 신분이 되더라도 {bond_childhood_friend:와/과} 맺은 인연은 쉽게 끊어지지 않을 것이다.",
           stats: { Fel: 4, WP: 3 },
           addTags: ["bond_childhood_friend"],
           align: { humane: 6 }
         },
         fail: {
-          text: "서둘러 흩어지다 어둠 속 잔해에 무릎을 긁혔지만, 마지막에 주고받은 눈빛과 이름만은 또렷이 남았다.",
+          text: "서둘러 흩어지다 어둠 속 잔해에 무릎을 긁혔지만, 마지막에 주고받은 눈빛과 {bond_childhood_friend:이란/란} 이름만은 또렷이 남았다.",
           wounds: -4,
           stats: { WP: 2 },
           addTags: ["bond_childhood_friend"],
@@ -71,13 +71,13 @@ export default [
         label: "[의지 판정] 함께 수통을 나누며 어떤 전선에서도 서로를 버리지 않겠다고 맹세한다",
         check: { stat: "WP", diff: 5 },
         success: {
-          text: "피와 흙먼지 속에서 맺은 전우애가 뼈에 새겨졌다. 이제 전선의 공포 앞에서도 혼자가 아니다.",
+          text: "피와 흙먼지 속에서 {bond_guard_comrade:와/과} 맺은 전우애가 뼈에 새겨졌다. 이제 전선의 공포 앞에서도 혼자가 아니다.",
           stats: { WP: 5, Fel: 4, T: 2 },
           addTags: ["bond_guard_comrade"],
           align: { humane: 5 }
         },
         fail: {
-          text: "포탄 파편에 어깨가 스치는 아찔한 순간을 함께 넘기며 서로의 군번줄을 확인했다. 완벽하진 않아도 믿을 수 있는 전우를 얻었다.",
+          text: "포탄 파편에 어깨가 스치는 아찔한 순간을 함께 넘기며 서로의 군번줄을 확인했다. 완벽하진 않아도 믿을 수 있는 전우 {bond_guard_comrade:을/를} 얻었다.",
           wounds: -5,
           stats: { WP: 3, T: 2 },
           addTags: ["bond_guard_comrade"]
@@ -114,13 +114,13 @@ export default [
         label: "[백병 판정] 대련장에서 합을 겨루며 서로의 빈틈을 메워 줄 전우의 맹세를 올린다",
         check: { stat: "WS", diff: 0 },
         success: {
-          text: "연습용 무구가 부딪히는 굉음 끝에 완벽한 신뢰가 섰다. 어떤 적의 포위망도 두 형제를 갈라놓지 못할 것이다.",
+          text: "연습용 무구가 부딪히는 굉음 끝에 {bond_battle_brother:와/과} 완벽한 신뢰가 섰다. 어떤 적의 포위망도 두 형제를 갈라놓지 못할 것이다.",
           stats: { WS: 5, WP: 4, T: 3 },
           addTags: ["bond_battle_brother"],
           align: { dogmatic: 4 }
         },
         fail: {
-          text: "치열한 대련 끝에 둔탁한 타박상을 얻었으나, 어깨를 맞부딪치며 서로의 기량을 인정했다.",
+          text: "치열한 대련 끝에 둔탁한 타박상을 얻었으나, {bond_battle_brother:와/과} 어깨를 맞부딪치며 서로의 기량을 인정했다.",
           wounds: -5,
           stats: { WS: 3, WP: 2 },
           addTags: ["bond_battle_brother"]
@@ -160,13 +160,13 @@ export default [
         label: "[지성 판정] 비밀 암호와 공조 서약을 정하고 함께 이단의 뿌리를 추적하기로 한다",
         check: { stat: "Int", diff: 0 },
         success: {
-          text: "빈틈없는 공조 체계를 세워 수많은 비밀 문서를 함께 해독해 냈다.",
+          text: "{bond_ordo_partner:와/과} 빈틈없는 공조 체계를 세워 수많은 비밀 문서를 함께 해독해 냈다.",
           stats: { Int: 5, WP: 4, Inf: 3 },
           addTags: ["bond_ordo_partner"],
           align: { dogmatic: 4 }
         },
         fail: {
-          text: "암호 체계가 어긋나 상부의 짧은 경고를 받았으나, 위기 속에서 서로를 엄호하며 깊은 신뢰를 쌓았다.",
+          text: "암호 체계가 어긋나 상부의 짧은 경고를 받았으나, 위기 속에서 {bond_ordo_partner:와/과} 서로를 엄호하며 깊은 신뢰를 쌓았다.",
           stats: { WP: 3, Fel: 2, Inf: -1 },
           addTags: ["bond_ordo_partner"]
         }
@@ -205,12 +205,12 @@ export default [
         label: "[교섭 판정] 비상 시 서로의 관할 구역과 인맥을 열어 주기로 묵계를 맺는다",
         check: { stat: "Fel", diff: 0 },
         success: {
-          text: "두 사람의 공조 덕분에 함선과 성소의 복잡한 난제들이 일사천리로 풀리기 시작했다.",
+          text: "{bond_void_companion:와/과} 손발을 맞춘 덕분에 함선과 성소의 복잡한 난제들이 일사천리로 풀리기 시작했다.",
           stats: { Fel: 4, Int: 4, Inf: 3 },
           addTags: ["bond_void_companion"]
         },
         fail: {
-          text: "관할 배분에서 다소 양보하며 체면을 조금 구겼지만, 위급할 때 믿고 부를 수 있는 이름을 하나 얻었다.",
+          text: "관할 배분에서 다소 양보하며 체면을 조금 구겼지만, 위급할 때 믿고 부를 수 있는 {bond_void_companion:이란/란} 이름을 얻었다.",
           stats: { Int: 3, Inf: -1 },
           addTags: ["bond_void_companion"]
         }
@@ -250,13 +250,13 @@ export default [
         label: "[민첩 판정] 은밀한 접선 암호를 정하고 전리품과 비밀을 나누는 혈맹을 맺는다",
         check: { stat: "Ag", diff: 0 },
         success: {
-          text: "집행대의 포위망을 뚫고 완벽한 공범 관계를 구축했다. 지하 세계의 지분이 빠르게 불어났다.",
+          text: "집행대의 포위망을 뚫고 {bond_heretic_pact:와/과} 완벽한 공범 관계를 구축했다. 지하 세계의 지분이 빠르게 불어났다.",
           stats: { Ag: 4, Inf: 5, Fel: 3 },
           addTags: ["bond_heretic_pact"],
           align: { ruthless: 5 }
         },
         fail: {
-          text: "단속망을 빠져나오다 가벼운 상처를 입었지만, 경계심을 늦추지 않은 채 위태로운 동맹을 시작했다.",
+          text: "단속망을 빠져나오다 가벼운 상처를 입었지만, 경계심을 늦추지 않은 채 {bond_heretic_pact:와/과} 위태로운 동맹을 시작했다.",
           wounds: -5,
           stats: { WP: 2, Inf: 3 },
           addTags: ["bond_heretic_pact"],
@@ -292,27 +292,27 @@ export default [
     },
     reqLabel: "유년기 소꿉친구 보유 · 20세+ · 크리그·야만 행성·초인·최고위 제외",
     weight: 38,
-    text: "긴 세월이 흐른 뒤, 임무 중에 마주친 낯익은 얼굴이 품에서 반쪽짜리 금속 인식표를 꺼내 보였다. 어릴 적 폐허에서 빵을 나누던 소꿉친구였다! 하지만 상대는 지금 제국의 수배령이 떨어진 지하 밀수꾼 신세이며, 숨겨 달라고 애원하고 있다.",
+    text: "긴 세월이 흐른 뒤, 임무 중에 마주친 낯익은 얼굴이 품에서 반쪽짜리 금속 인식표를 꺼내 보였다. 어릴 적 폐허에서 빵을 나누던 소꿉친구 {bond_childhood_friend:이/가} 눈앞에 서 있었다! 하지만 상대는 지금 제국의 수배령이 떨어진 지하 밀수꾼 신세이며, 숨겨 달라고 애원하고 있다.",
     choices: [
       {
-        label: "[교섭 판정] 옛 정을 외면하지 않고 신분을 세탁해 안전 구역으로 빼돌려 준다",
+        label: "[교섭 판정] 옛 정을 외면하지 않고 {bond_childhood_friend}의 신분을 세탁해 안전 구역으로 빼돌려 준다",
         check: { stat: "Fel", diff: -5 },
         critSuccess: {
-          text: "들키지 않고 완벽하게 탈출로를 열어 주었다! 며칠 뒤 옛 친구가 몰래 남긴 귀한 정보와 감사의 서신이 도착해 큰 도움이 되었다.",
+          text: "들키지 않고 완벽하게 탈출로를 열어 주었다! 며칠 뒤 {bond_childhood_friend:이/가} 몰래 남긴 귀한 정보와 감사의 서신이 도착해 큰 도움이 되었다.",
           stats: { Fel: 6, Inf: 5 },
           removeTags: ["bond_childhood_friend"],
           addTags: ["bond_oath_fulfilled"],
           align: { humane: 8 }
         },
         success: {
-          text: "위험을 무릅쓰고 옛 친구를 무사히 피신시켰다. 세월이 흘러도 인간다움을 잃지 않았다는 안도감이 남았다.",
+          text: "위험을 무릅쓰고 {bond_childhood_friend:을/를} 무사히 피신시켰다. 세월이 흘러도 인간다움을 잃지 않았다는 안도감이 남았다.",
           stats: { Fel: 4, WP: 3 },
           removeTags: ["bond_childhood_friend"],
           addTags: ["bond_oath_fulfilled"],
           align: { humane: 6 }
         },
         fail: {
-          text: "도주를 도운 정황이 상부의 의심을 사 거액의 벌금과 감봉 처분을 떠안았다.",
+          text: "{bond_childhood_friend}의 도주를 도운 정황이 상부의 의심을 사 거액의 벌금과 감봉 처분을 떠안았다.",
           stats: { Inf: -4 },
           removeTags: ["bond_childhood_friend"],
           addTags: ["imperial_debt"],
@@ -320,9 +320,9 @@ export default [
         }
       },
       {
-        label: "제국의 법과 임무가 우선이라며 냉정히 상대를 구속해 상부에 넘긴다",
+        label: "제국의 법과 임무가 우선이라며 냉정히 {bond_childhood_friend:을/를} 구속해 상부에 넘긴다",
         effect: {
-          text: "인식표를 땅에 떨어뜨린 채 체포되는 옛 친구의 뒷모습을 외면하고 공적을 보고했다.",
+          text: "인식표를 땅에 떨어뜨린 채 체포되는 {bond_childhood_friend}의 뒷모습을 외면하고 공적을 보고했다.",
           stats: { Inf: 5, WP: 3 },
           removeTags: ["bond_childhood_friend"],
           align: { dogmatic: 6, ruthless: 4 }
@@ -368,7 +368,7 @@ export default [
           align: { humane: 8 }
         },
         success: {
-          text: "치명상을 막아 내진 못했으나 안전한 곳으로 옮겨 아포세카리에게 진시드와 유품을 온전히 인계했다. 형제는 마지막 맹세를 남기고 영면했다.",
+          text: "치명상을 막아 내진 못했으나 안전한 곳으로 옮겨 아포세카리에게 진시드와 유품을 온전히 인계했다. {bond_fallen_comrade:은/는} 마지막 맹세를 남기고 영면했다.",
           wounds: -10,
           stats: { WP: 5, T: 3 },
           removeTags: ["bond_guard_comrade", "bond_battle_brother", "bond_ordo_partner", "bond_void_companion"],
@@ -376,7 +376,7 @@ export default [
           align: { humane: 6 }
         },
         fail: {
-          text: "포화에 휩쓸려 함께 쓰러졌다가 겨우 정신을 차렸을 때, 전투 형제는 이미 싸늘하게 식은 채 유품만 손에 쥐여 있었다.",
+          text: "포화에 휩쓸려 함께 쓰러졌다가 겨우 정신을 차렸을 때, {bond_fallen_comrade:은/는} 이미 싸늘하게 식은 채 유품만 손에 쥐여 있었다.",
           wounds: -18,
           stats: { WP: 3 },
           removeTags: ["bond_guard_comrade", "bond_battle_brother", "bond_ordo_partner", "bond_void_companion"],
@@ -395,7 +395,7 @@ export default [
           align: { humane: 8 }
         },
         success: {
-          text: "치명상을 막아 내진 못했으나 안전한 곳으로 옮겨 마지막 가는 길을 지켰다. 전우는 고맙다는 말과 함께 유품을 남겼다.",
+          text: "치명상을 막아 내진 못했으나 안전한 곳으로 옮겨 마지막 가는 길을 지켰다. {bond_fallen_comrade:은/는} 고맙다는 말과 함께 유품을 남겼다.",
           wounds: -10,
           stats: { WP: 5, T: 3 },
           removeTags: ["bond_guard_comrade", "bond_battle_brother", "bond_ordo_partner", "bond_void_companion"],
@@ -403,7 +403,7 @@ export default [
           align: { humane: 6 }
         },
         fail: {
-          text: "포화에 휩쓸려 함께 쓰러졌다가 겨우 정신을 차렸을 때, 동료는 이미 싸늘하게 식은 채 유품만 손에 쥐여 있었다.",
+          text: "포화에 휩쓸려 함께 쓰러졌다가 겨우 정신을 차렸을 때, {bond_fallen_comrade:은/는} 이미 싸늘하게 식은 채 유품만 손에 쥐여 있었다.",
           wounds: -18,
           stats: { WP: 3 },
           removeTags: ["bond_guard_comrade", "bond_battle_brother", "bond_ordo_partner", "bond_void_companion"],
@@ -413,7 +413,7 @@ export default [
       {
         label: "전우의 희생을 헛되이 하지 않기 위해 유품을 품고 지휘선으로 복귀한다",
         effect: {
-          text: "비통함을 억누른 채 동료의 유품을 가슴에 품고 남은 대열을 수습해 임무를 완수했다.",
+          text: "비통함을 억누른 채 {bond_fallen_comrade}의 유품을 가슴에 품고 남은 대열을 수습해 임무를 완수했다.",
           stats: { WP: 3 },
           removeTags: ["bond_guard_comrade", "bond_battle_brother", "bond_ordo_partner", "bond_void_companion"],
           addTags: ["bond_fallen_comrade"],
@@ -445,19 +445,19 @@ export default [
     reqLabel: "전선 분대 전우 보유 · 밀리타룸·방위군·사이온 · 세그멘툼 파시피쿠스 · 20세+ · 765~799.M41 · 크리그·야만 행성 제외",
     weight: 38,
     characters: ["gaunt"],
-    text: "전선이 무너지는 와중에 명령을 어기고 고립된 분대 전우를 구출해 복귀했다. 군법회의의 서슬 퍼런 시선 속에서, 타니스 퍼스트 앤드 온리의 이브람 건트 대령-커미사르가 직접 그대와 전우 앞에 걸음을 멈췄다.",
+    text: "전선이 무너지는 와중에 명령을 어기고 고립된 분대 전우 {bond_guard_comrade:을/를} 구출해 복귀했다. 군법회의의 서슬 퍼런 시선 속에서, 타니스 퍼스트 앤드 온리의 이브람 건트 대령-커미사르가 직접 그대와 전우 앞에 걸음을 멈췄다.",
     choices: [
       {
         label: "[교섭 판정] 전우를 버리는 부대는 결코 승리할 수 없다며 당당히 소신을 밝힌다",
         check: { stat: "Fel", diff: -5 },
         success: {
-          text: "건트는 잠시 침묵하더니 '병사를 아끼지 않는 지휘관은 검을 쥘 자격이 없다'며 훈계를 명예 표창으로 바꿨다!",
+          text: "건트는 잠시 침묵하더니 '병사를 아끼지 않는 지휘관은 검을 쥘 자격이 없다'며 {bond_guard_comrade:을/를} 구한 항명을 명예 표창으로 바꿨다!",
           stats: { Fel: 6, WP: 5, Inf: 7 },
           addTags: ["met_gaunt", "bond_oath_fulfilled"],
           align: { humane: 7 }
         },
         fail: {
-          text: "건트는 규율 위반을 엄중히 꾸짖으며 경징계를 내렸으나, 사적으로 전우의 생존을 다행으로 여기는 눈빛을 남겼다.",
+          text: "건트는 규율 위반을 엄중히 꾸짖으며 경징계를 내렸으나, 사적으로 {bond_guard_comrade}의 생존을 다행으로 여기는 눈빛을 남겼다.",
           wounds: -6,
           stats: { WP: 4 },
           addTags: ["met_gaunt"]
@@ -466,7 +466,7 @@ export default [
       {
         label: "어떤 처벌이든 달게 받겠다며 묵묵히 차렷 자세를 유지한다",
         effect: {
-          text: "건트는 군율에 따른 가벼운 노역을 명하면서도, 전우애를 지킨 두 병사의 이름을 기억해 두었다.",
+          text: "건트는 군율에 따른 가벼운 노역을 명하면서도, {bond_guard_comrade:와/과} 전우애를 지킨 두 병사의 이름을 기억해 두었다.",
           stats: { WP: 4, Inf: 3 },
           addTags: ["met_gaunt"],
           align: { dogmatic: 5 }
@@ -492,19 +492,19 @@ export default [
     reqLabel: "배틀 브라더 보유 · 아스타르테스 · 30세+ · 700.M41+ · 테라·화성·그레이 나이트·드레드노트 제외",
     weight: 38,
     characters: ["dante"],
-    text: "끝없는 적의 물결 속에서 탄약이 말라 가던 최후의 방어선, 천여 년을 싸워 온 블러드 엔젤 챕터 마스터 단테의 황금빛 갑주가 전장 위에서 강하했다. 단테가 이끄는 반격의 창끝에서, 오랜 배틀 브라더와 함께 돌격할 때가 왔다.",
+    text: "끝없는 적의 물결 속에서 탄약이 말라 가던 최후의 방어선, 천여 년을 싸워 온 블러드 엔젤 챕터 마스터 단테의 황금빛 갑주가 전장 위에서 강하했다. 단테가 이끄는 반격의 창끝에서, {bond_battle_brother:와/과} 나란히 돌격할 때가 왔다.",
     choices: [
       {
-        label: "[백병 판정] 배틀 브라더와 측면 호흡을 맞춰 단테의 돌파로를 열어젖힌다",
+        label: "[백병 판정] {bond_battle_brother:와/과} 측면 호흡을 맞춰 단테의 돌파로를 열어젖힌다",
         check: { stat: "WS", diff: -8 },
         success: {
-          text: "두 형제의 완벽한 연격이 적 지휘관을 베어 넘기며 돌파구를 열었다! 단테가 황금 데스마스크 너머로 고개를 끄덕이며 치하했다.",
+          text: "{bond_battle_brother:와/과} 맞춘 완벽한 연격이 적 지휘관을 베어 넘기며 돌파구를 열었다! 단테가 황금 데스마스크 너머로 고개를 끄덕이며 치하했다.",
           stats: { WS: 6, WP: 5, Inf: 8 },
           addTags: ["met_dante", "bond_oath_fulfilled"],
           align: { dogmatic: 6 }
         },
         fail: {
-          text: "치열한 난전 속에서 부상을 입었으나, 단테와 배틀 브라더의 엄호 아래 끝까지 방어선을 지켜 냈다.",
+          text: "치열한 난전 속에서 부상을 입었으나, 단테와 {bond_battle_brother}의 엄호 아래 끝까지 방어선을 지켜 냈다.",
           wounds: -12,
           stats: { T: 4, WP: 3 },
           addTags: ["met_dante"]
@@ -513,7 +513,7 @@ export default [
       {
         label: "후위 보급선과 부상당한 형제들을 지키는 임무를 자처한다",
         effect: {
-          text: "전방의 영광 대신 후방 형제들을 지켜 내며 단테의 진격이 무너지지 않게 받쳐 주었다.",
+          text: "전방의 영광 대신 {bond_battle_brother:와/과} 후위 방어선을 지켜 내며 단테의 진격이 무너지지 않게 받쳐 주었다.",
           stats: { WP: 4, T: 3 },
           addTags: ["met_dante"],
           align: { humane: 5 }
@@ -542,20 +542,20 @@ export default [
     },
     reqLabel: "배교 혈맹 동료 3년+ 보유 · 22세+ · 이단 영역 또는 오염 10+ · 초인·야만 행성·크리그 제외",
     weight: 36,
-    text: "함께 금단의 어둠을 공유하던 혈맹 동료가 제국 심문대의 포위망과 지하 파벌의 권력 다툼에 몰리자, 모든 배교와 밀거래의 죄를 그대에게 뒤집어씌우고 달아나려 한다. 선수를 쳐서 입을 막지 않으면 파멸이 닥친다.",
+    text: "함께 금단의 어둠을 공유하던 혈맹 동료 {bond_heretic_pact:이/가} 제국 심문대의 포위망과 지하 파벌의 권력 다툼에 몰리자, 모든 배교와 밀거래의 죄를 그대에게 뒤집어씌우고 달아나려 한다. 선수를 쳐서 입을 막지 않으면 파멸이 닥친다.",
     choices: [
       {
-        label: "[권위 판정] 조직의 은밀한 세력을 동원해 배신자를 먼저 숙청하고 이득을 독차지한다",
+        label: "[권위 판정] 조직의 은밀한 세력을 동원해 배신자 {bond_heretic_pact:을/를} 먼저 숙청하고 이득을 독차지한다",
         check: { stat: "Inf", diff: -5 },
         success: {
-          text: "배신자가 혀를 놀리기 전에 완벽히 침묵시켰다. 오히려 배신자의 자산까지 흡수해 세력이 커졌다.",
+          text: "{bond_heretic_pact:이/가} 혀를 놀리기 전에 완벽히 침묵시켰다. 오히려 배신자의 자산까지 흡수해 세력이 커졌다.",
           stats: { Inf: 6, Ag: 3 },
           removeTags: ["bond_heretic_pact"],
           addTags: ["notorious_ruthless"],
           align: { ruthless: 8 }
         },
         fail: {
-          text: "교전 끝에 배신자를 물리쳤으나 그 과정에서 깊은 상처와 악명을 떠안았다.",
+          text: "교전 끝에 {bond_heretic_pact:을/를} 물리쳤으나 그 과정에서 깊은 상처와 악명을 떠안았다.",
           wounds: -16,
           removeTags: ["bond_heretic_pact"],
           align: { ruthless: 5 }
@@ -564,7 +564,7 @@ export default [
       {
         label: "정면 대결을 피하고 흔적을 지운 채 다른 구역으로 잠적한다",
         effect: {
-          text: "모든 거처를 버리고 몸을 숨겨 당장의 위기를 비껴갔다.",
+          text: "{bond_heretic_pact}의 밀고를 피해 모든 거처를 버리고 몸을 숨겨 당장의 위기를 비껴갔다.",
           stats: { Ag: 3, Inf: -3 },
           removeTags: ["bond_heretic_pact"]
         }

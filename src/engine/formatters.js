@@ -2,7 +2,60 @@
 // Astro 정적 페이지(/codex/*, /hall/)와 핵심 시뮬레이션 엔진(createEngine.js)이 단일 정본을 공유해
 // 코덱스·전당 페이지에 4,100줄 규모의 전체 시뮬레이션 엔진이 번들링되지 않도록 분리한다.
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
+
+export const BOND_TAG_KEYS = [
+  "bond_childhood_friend",
+  "bond_comrade",
+  "bond_guard_comrade",
+  "bond_battle_brother",
+  "bond_ordo_partner",
+  "bond_void_companion",
+  "bond_heretic_pact",
+  "bond_mentor",
+  "bond_rival",
+  "bond_family",
+  "bond_heir",
+  "bond_fallen_comrade",
+  "bond_mentor_legacy",
+  "bond_rival_resolved",
+  "bond_oath_fulfilled"
+];
+export const BOND_TAG_KEY_SET = new Set(BOND_TAG_KEYS);
+export const BOND_ALLOWED_JOSA_PAIRS = [
+  "이/가",
+  "은/는",
+  "을/를",
+  "와/과",
+  "과/와",
+  "으로/로",
+  "이라/라",
+  "이나/나",
+  "이란/란",
+  "아/야"
+];
+export const BOND_ALLOWED_JOSA_SET = new Set(BOND_ALLOWED_JOSA_PAIRS);
+
+export function formatBondTagLabel(tag, bonds, tagLabels, style = "colon") {
+  const base =
+    tagLabels && Object.prototype.hasOwnProperty.call(tagLabels, tag) ? tagLabels[tag] : tag;
+  const person =
+    bonds &&
+    typeof bonds === "object" &&
+    Object.prototype.hasOwnProperty.call(bonds, tag) &&
+    typeof bonds[tag] === "string" &&
+    bonds[tag].trim()
+      ? bonds[tag].trim()
+      : "";
+  if (!person) return base;
+  return style === "paren" ? `${base}(${person})` : `${base}: ${person}`;
+}
+
+export const PEACEFUL_DEATH_RE = /퇴임|영면|은퇴|안식|승화|합일/;
+export const NON_VIOLENT_DEATH_RE = /노환|고령|수명|퇴임|영면|은퇴|안식|승화|합일/;
+export function isNonViolentDeathCause(cause) {
+  return NON_VIOLENT_DEATH_RE.test(cause || "");
+}
 
 export const ALIGNMENT_KEYS = ["humane", "dogmatic", "ruthless"];
 
@@ -588,6 +641,7 @@ export function josa(word, pair = "이/가") {
     case "으로/로":
       return has && !isRieul ? "으로" : "로";
     case "와/과":
+    case "과/와":
       return has ? "과" : "와";
     default: {
       const parts = String(pair).split("/");
@@ -814,6 +868,8 @@ export function createCoreFormatters(DATA) {
 
   return {
     SAVE_VERSION,
+    BOND_TAG_KEYS,
+    BOND_ALLOWED_JOSA_PAIRS,
     ALIGNMENT_KEYS,
     ALIGNMENT_META,
     SOCIAL_TIER_ORDER,
@@ -854,6 +910,7 @@ export function createCoreFormatters(DATA) {
     resolveFactionEndingKey,
     formatImperialYear,
     formatImperialDate,
+    formatBondTagLabel,
     getWorldShortTag,
     hasBatchim,
     josa,

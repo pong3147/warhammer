@@ -1,4 +1,5 @@
 import type { GameState, StorageEngineView } from "../components/game/types";
+import { BOND_TAG_KEY_SET } from "../engine/formatters.js";
 
 export const STORAGE_KEY = "imperium_vita_hall_v1";
 export const ACTIVE_SAVE_KEY = "imperium_vita_active_v1";
@@ -109,6 +110,7 @@ export interface HallEntry {
   seenTimeline: string[];
   metCharacters: string[];
   tags: string[];
+  bonds?: Record<string, string>;
   highlights?: HallHighlight[];
   stats?: Record<string, number>;
   alignment?: { humane: number; dogmatic: number; ruthless: number };
@@ -291,6 +293,23 @@ export function sanitizeHallEntry(raw: unknown): HallEntry | null {
 
   const chapterRaw = asSafeText(r.chapterId, "", 80);
   const rawTags = asStringList(r.tags, 128).filter((t) => !t.startsWith("met_")).slice(0, 64);
+  const rawTagSet = new Set(rawTags);
+  let bonds: Record<string, string> | undefined;
+  if (isPlainObject(r.bonds)) {
+    const cleanBonds: Record<string, string> = {};
+    let count = 0;
+    for (const [k, v] of Object.entries(r.bonds)) {
+      if (FORBIDDEN_PROTO_KEYS.has(k) || !BOND_TAG_KEY_SET.has(k)) continue;
+      if (!rawTagSet.has(k)) continue;
+      const cleanName = asSafeText(v, "", 40);
+      if (cleanName) {
+        cleanBonds[k] = cleanName;
+        count++;
+        if (count >= 15) break;
+      }
+    }
+    if (count > 0) bonds = cleanBonds;
+  }
   const highlights = sanitizeHighlights(r.highlights, 35);
 
   return {
@@ -311,6 +330,7 @@ export function sanitizeHallEntry(raw: unknown): HallEntry | null {
     seenTimeline: asStringList(r.seenTimeline, 60),
     metCharacters: asStringList(r.metCharacters, 60),
     tags: rawTags,
+    ...(bonds ? { bonds } : {}),
     ...(highlights ? { highlights } : {}),
     ...(stats ? { stats } : {}),
     ...(alignment ? { alignment } : {}),
@@ -404,6 +424,7 @@ export function saveToHall(charState: GameState, engine: StorageEngineView): boo
     seenTimeline: [...(charState.seenTimeline || [])],
     metCharacters: [...(charState.metCharacters || [])],
     tags: sortedTags,
+    bonds: charState.bonds && typeof charState.bonds === "object" ? { ...charState.bonds } : undefined,
     highlights,
     stats: { ...(charState.stats || {}) },
     alignment: engine.normalizeAlignment(charState),

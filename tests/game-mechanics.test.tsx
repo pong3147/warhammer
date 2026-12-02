@@ -1602,4 +1602,206 @@ describe("Imperialis Vita — Game Mechanics, Stratification & Track A/B Regress
     expect(navEv.id).toBe("dyn_cent_void_charter");
   });
 
+  it("Stage 29-A: state.bonds lore naming, transition inheritance, SAVE_VERSION 5->6 backfill, and {bond_*:josa} resolution", () => {
+    const engine = realEngine;
+    expect(engine.SAVE_VERSION).toBe(6);
+
+    // 1. Krieg comrade designation & Vita-Womb safety
+    const kr = engine.createCharacter({
+      mode: "custom",
+      worldId: "krieg",
+      originId: "imperial_citizen",
+      traitId: "none",
+      eraId: "armageddon",
+      gender: "male"
+    });
+    kr.tags.push("bond_guard_comrade");
+    engine.migrateState(kr);
+    expect(kr.bonds.bond_guard_comrade).toMatch(/^병사 DK-\d{4}-\d{2}$/);
+    expect(kr.bonds.bond_guard_comrade).not.toBe(kr.name);
+
+    // 2. Astartes Battle-Brother male-only prefix
+    const sm = engine.createCharacter({
+      mode: "custom",
+      worldId: "macragge",
+      originId: "militarum_family",
+      traitId: "geneseed_compatible",
+      eraId: "indomitus",
+      gender: "male"
+    });
+    sm.careerId = "astartes_brother";
+    sm.tags.push("astartes", "bond_battle_brother");
+    engine.migrateState(sm);
+    expect(sm.bonds.bond_battle_brother).toMatch(/^형제 /);
+    expect(FULL_DATA.NAMES.female.some((f: string) => sm.bonds.bond_battle_brother.includes(f))).toBe(false);
+
+    // 3. SAVE_VERSION 5 -> 6 backfill + heir surname inheritance + prototype key stripping
+    const v5 = engine.createCharacter({
+      mode: "custom",
+      worldId: "generic_civilised",
+      originId: "imperial_citizen",
+      traitId: "none",
+      eraId: "armageddon",
+      gender: "male",
+      customName: "빅토르 마르텔"
+    });
+    v5.saveVersion = 5;
+    v5.tags.push("bond_family", "bond_heir", "bond_comrade", "bond_oath_fulfilled");
+    v5.bonds = { invalid_slot: "악성값" } as any;
+    engine.migrateState(v5);
+    expect(v5.saveVersion).toBe(6);
+    expect(v5.bonds.invalid_slot).toBeUndefined();
+    expect(v5.bonds.bond_heir).toMatch(/ 마르텔$/);
+    expect(v5.bonds.bond_family).toBeTruthy();
+    expect(v5.bonds.bond_oath_fulfilled).toBe(v5.bonds.bond_comrade);
+
+    // 4. Transition inheritance (bond_mentor -> bond_mentor_legacy, bond_comrade -> bond_fallen_comrade) & josa
+    const tr = engine.createCharacter({
+      mode: "custom",
+      worldId: "cadia",
+      originId: "militarum_family",
+      traitId: "none",
+      eraId: "armageddon",
+      gender: "female"
+    });
+    tr.age = 28;
+    tr.careerId = "astra_militarum";
+    tr.tags.push("bond_mentor");
+    tr.bonds = { bond_mentor: "솔로몬 베인" };
+    tr.pendingEvent = engine.resolveEventBonds(
+      {
+        id: "test_s29_mentor_legacy",
+        title: "스승 {bond_mentor}의 유언",
+        text: "{bond_mentor:은/는} 마지막 교범을 건넸다.",
+        choices: [
+          {
+            label: "{bond_mentor:과/와} 나눈 맹세를 잇는다",
+            effect: {
+              text: "{bond_mentor:을/를} 떠나보내고 {bond_mentor_legacy}의 유훈을 품었다.",
+              removeTags: ["bond_mentor"],
+              addTags: ["bond_mentor_legacy"]
+            }
+          }
+        ]
+      },
+      tr
+    );
+    // "베인" ends with batchim ㄴ -> 은, 과, 을
+    expect(tr.pendingEvent.text).toBe("솔로몬 베인은 마지막 교범을 건넸다.");
+    expect(tr.pendingEvent.choices[0].label).toBe("솔로몬 베인과 나눈 맹세를 잇는다");
+    engine.resolvePendingChoice(tr, 0);
+    expect(tr.bonds.bond_mentor_legacy).toBe("솔로몬 베인");
+    expect(tr.bonds.bond_mentor).toBeUndefined();
+    expect(tr.logs[0].text).toBe("솔로몬 베인을 떠나보내고 솔로몬 베인의 유훈을 품었다.");
+    const grade = engine.evaluateLifeGrade(tr);
+    expect(grade.verdict).toContain("솔로몬 베인");
+    expect(grade.verdict).not.toMatch(/\{bond_/);
+  });
+
+  it("Stage 29-B: dyn_youth_fatal_stand triggers 3 variants, rescues quarterly fatal wounds once, keeps non-peaceful death causes, and enforces 10-year twilight cooldown", () => {
+    const engine = realEngine;
+    const origRand = Math.random;
+
+    // 1. Krieg 21yo quarterly wounds <= 0 rescue once
+    const kr = engine.createCharacter({
+      mode: "custom",
+      worldId: "krieg",
+      originId: "imperial_citizen",
+      traitId: "none",
+      eraId: "armageddon",
+      gender: "male"
+    });
+    kr.age = 21;
+    kr.careerId = "astra_militarum";
+    kr.wounds = 0;
+    kr.quarter = 1;
+    engine.advanceQuarter(kr);
+    expect(kr.alive).toBe(true);
+    expect(kr.wounds).toBe(1);
+    expect(kr.usedYouthFatalStand).toBe(true);
+    expect(kr.youthFatalStandAge).toBe(21);
+    expect(kr.pendingEvent?.id).toBe("dyn_youth_fatal_stand");
+    expect(kr.pendingEvent?.isCrisisBrink).toBe(true);
+    expect(kr.pendingEvent?.isHonorableEnding).toBeUndefined();
+    expect(kr.pendingEvent?.text).not.toMatch(/어머니|아버지|부모님|자장가|가정식/);
+
+    // Choosing unconditional sacrifice produces non-peaceful death cause
+    engine.resolvePendingChoice(kr, 1);
+    expect(kr.alive).toBe(false);
+    expect(kr.deathCause).not.toMatch(/퇴임|영면|은퇴|안식|승화|합일/);
+
+    // 2. Frontline soldier (Cadia) with named comrade mentions comrade in field-hospital variant
+    const cad = engine.createCharacter({
+      mode: "custom",
+      worldId: "cadia",
+      originId: "militarum_family",
+      traitId: "none",
+      eraId: "armageddon",
+      gender: "female"
+    });
+    cad.age = 24;
+    cad.careerId = "astra_militarum";
+    cad.tags.push("militarum", "bond_guard_comrade");
+    cad.bonds = { bond_guard_comrade: "티투스 보스" };
+    cad.wounds = 16;
+    cad.quarter = 1;
+    engine.advanceQuarter(cad);
+    expect(cad.pendingEvent?.id).toBe("dyn_youth_fatal_stand");
+    expect(cad.pendingEvent?.title).toContain("야전 의무소");
+    expect(cad.pendingEvent?.text).toContain("티투스 보스가");
+
+    // 3. 10-year cooldown prevents back-to-back dyn_twilight_bedside at 45 after youth stand at 39
+    const cd = engine.createCharacter({
+      mode: "custom",
+      worldId: "catachan",
+      originId: "imperial_citizen",
+      traitId: "none",
+      eraId: "armageddon",
+      gender: "male"
+    });
+    cd.age = 45;
+    cd.careerId = "menial_worker";
+    cd.usedYouthFatalStand = true;
+    cd.youthFatalStandAge = 39;
+    cd.wounds = 18;
+    cd.quarter = 1;
+    Math.random = () => 0.99;
+    try {
+      engine.advanceQuarter(cd);
+      expect(cd.pendingEvent?.id).not.toBe("dyn_twilight_bedside");
+      cd.pendingEvent = null;
+      cd.age = 50;
+      cd.wounds = 18;
+      cd.quarter = 1;
+      engine.advanceQuarter(cd);
+      expect(cd.pendingEvent?.id).toBe("dyn_twilight_bedside");
+    } finally {
+      Math.random = origRand;
+    }
+
+    // 4. Skitarii@Mars routes to frontline, heretic/civilian never leak Krieg/Imperial regiment wording, and <45 quarterly death is non-peaceful
+    const sk = engine.createCharacter({ mode: "custom", worldId: "mars", originId: "mechanicus_menial", traitId: "none", eraId: "armageddon", gender: "male" });
+    sk.age = 24;
+    sk.careerId = "skitarii";
+    sk.tags.push("mechanicus", "skitarii");
+    expect(engine.createYouthFatalStandEvent(sk).title).toContain("야전 의무소");
+
+    const hc = engine.createCharacter({ mode: "custom", worldId: "krieg", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
+    hc.age = 24;
+    hc.careerId = "chaos_cultist";
+    hc.tags.push("heretic", "chaos_aligned");
+    const hcEv = engine.createYouthFatalStandEvent(hc);
+    expect(`${hcEv.title} ${hcEv.text}`).not.toMatch(/비타-움|황제의 이름으로|연대의 승리/);
+
+    const yd = engine.createCharacter({ mode: "custom", worldId: "terra", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
+    yd.age = 25;
+    yd.careerId = "menial_worker";
+    yd.usedYouthFatalStand = true;
+    yd.wounds = 0;
+    yd.quarter = 1;
+    engine.advanceQuarter(yd);
+    expect(yd.alive).toBe(false);
+    expect(engine.PEACEFUL_DEATH_RE.test(yd.deathCause || "")).toBe(false);
+  });
+
 });
