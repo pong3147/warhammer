@@ -70,11 +70,12 @@ export default function AutonomousPanel({
     state.tags.includes("noble") &&
     !state.tags.includes("schola");
   const isScholaCadet =
-    state.careerId === "child" &&
-    state.age >= 14 &&
-    state.age <= 18 &&
-    Array.isArray(state.tags) &&
-    state.tags.includes("schola");
+    state.careerId === "schola_cadet" ||
+    (state.careerId === "child" &&
+      state.age >= 14 &&
+      state.age <= 18 &&
+      Array.isArray(state.tags) &&
+      state.tags.includes("schola"));
   const isAbhuman = Array.isArray(state.tags) && state.tags.includes("abhuman");
   const isHeretic = Array.isArray(state.tags) && state.tags.includes("heretic");
 
@@ -203,8 +204,11 @@ export default function AutonomousPanel({
             <div className="ready-offer-box" role="note">
               <strong>스콜라 프로제니움 생도 ({state.age}세 / 14~18세)</strong>
               <p>
-                자격이 열린 엘리트 기관에 직접 지원할 수 있다. 만 18세까지 선택하지 않으면 적성에
-                따라 자동 배치된다.
+                {isHeretic
+                  ? "이미 이단 낙인이 찍혀 정규 제국 기관 지원이 막혔으며, 만 16세부터 지하 카오스 밀교단에 투신하거나 만 19세에 배교 이탈하게 된다."
+                  : isAbhuman
+                  ? "앱휴먼 신분으로 정규 엘리트 기관 지원이 제한된다. 방위군·민간 진로로 전환하거나 만 19세 자동 배치를 기다릴 수 있다."
+                  : "자격이 열린 엘리트 기관에 직접 지원할 수 있다. 만 19세 졸업 시까지 선택하지 않으면 적성에 따라 자동 배치된다."}
               </p>
             </div>
           )}

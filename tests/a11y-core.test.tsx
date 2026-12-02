@@ -470,7 +470,7 @@ describe("Imperialis Vita — A11y Core (Focus · Modal · SR · Pacing · Codex
     const creedCelestineXover = EVENTS.find((e: any) => e.id === "ev_s19a_xover_creed_celestine")!;
     const creedSolo = EVENTS.find((e: any) => e.id === "ev_named_creed")!;
 
-    // 1. Real advanceQuarter contract: previouslyMetCharacters must capture state BEFORE pushing into state.metCharacters
+    // 1. Real advanceQuarter contract (Phase 1B): previouslyMetCharacters uses seenCharacterSpotlights without polluting metCharacters
     const firstCadia = realEngine.createCharacter({
       mode: "custom",
       worldId: "cadia",
@@ -486,7 +486,8 @@ describe("Imperialis Vita — A11y Core (Focus · Modal · SR · Pacing · Codex
     const res1 = realEngine.advanceQuarter(firstCadia);
     expect(res1.status).toBe("event");
     expect(firstCadia.pendingEvent?.id).toBe("tl_fall_of_cadia");
-    expect(firstCadia.metCharacters).toContain("creed");
+    expect(firstCadia.seenCharacterSpotlights).toContain("creed");
+    expect(firstCadia.metCharacters).not.toContain("creed");
     expect(firstCadia.pendingEvent?.previouslyMetCharacters).toEqual([]);
 
     const repeatCadia = realEngine.createCharacter({
@@ -501,7 +502,7 @@ describe("Imperialis Vita — A11y Core (Focus · Modal · SR · Pacing · Codex
     repeatCadia.year = 999;
     repeatCadia.quarter = 1;
     repeatCadia.careerId = "astra_militarum";
-    repeatCadia.metCharacters = ["creed"];
+    repeatCadia.seenCharacterSpotlights = ["creed"];
     const res2 = realEngine.advanceQuarter(repeatCadia);
     expect(res2.status).toBe("event");
     expect(repeatCadia.pendingEvent?.id).toBe("tl_fall_of_cadia");

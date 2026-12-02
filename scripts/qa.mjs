@@ -22,11 +22,13 @@ import {
 import { CORE_DATA } from "../src/data/core/index.js";
 import { GLOSSARY_TERMS } from "../src/data/glossary.js";
 import { SUPPORTED_REQ_KEYS } from "../src/engine/reqEvaluator.js";
+import { SUPERSEDE_TAG_RULES } from "../src/engine/narrativeMemory.js";
 import { runDistBundleGate } from "./qa/distGate.mjs";
 import { runPersonaAuditGate } from "./qa/personaGate.mjs";
 import { runCareerAuditGate } from "./qa/careerGate.mjs";
 import { runStageRegressionGateS17To23 } from "./qa/regressionGate_s17_23.mjs";
 import { runStageRegressionGateS24To27 } from "./qa/regressionGate_s24_27.mjs";
+import { runV2Phase1BRegressionGate } from "./qa/regressionGate_v2_p1b.mjs";
 
 const DEEP_MODE = process.argv.includes("--deep");
 const CHECK_DIST = process.argv.includes("--check-dist");
@@ -179,8 +181,13 @@ let srLiveCount = 0;
 if (uiFiles.length === 0) {
   fail(2, `No Astro/React UI files found under ${path.join(ROOT, "src")} (ROOT=${ROOT})`);
 }
-const FORBIDDEN_STATIC_ENGINE_RE = /\bfrom\s+["'][^"']*\/engine\/(?:createEngine|reqEvaluator|stateLifecycle|careerRules|careerActions|crisisEndings|obituary|travel|statCaps|centenarianOps|narrativeMemory|outcomeChronicle)\.js["']/;
-const FORBIDDEN_DYNAMIC_ENGINE_RE = /\bimport\s*\(\s*["'][^"']*\/engine\/(?:createEngine|reqEvaluator|stateLifecycle|careerRules|careerActions|crisisEndings|obituary|travel|statCaps|centenarianOps|narrativeMemory|outcomeChronicle)\.js["']\s*\)/;
+const simEngineNames = engineFiles
+  .map((p) => path.basename(p, ".js"))
+  .filter((name) => name !== "formatters")
+  .sort();
+const simEnginePattern = simEngineNames.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+const FORBIDDEN_STATIC_ENGINE_RE = new RegExp(`\\bfrom\\s+["'][^"']*\\/engine\\/(?:${simEnginePattern})\\.js["']`);
+const FORBIDDEN_DYNAMIC_ENGINE_RE = new RegExp(`\\bimport\\s*\\(\\s*["'][^"']*\\/engine\\/(?:${simEnginePattern})\\.js["']\\s*\\)`);
 for (const f of uiFiles) {
   const src = readRel(f);
   // Single-letter keyboard shortcut ban (only Escape allowed)
@@ -858,12 +865,19 @@ const kriegCheckState = Engine.createCharacter({
   eraId: "armageddon",
   gender: "male"
 });
-// Stage 28 Gate 4 positive schema whitelist for CHRONICLES (matches exact fields consumed by outcomeChronicle.js & narrativeMemory.js)
+// Stage 28 / Phase 1B Gate 4 positive schema whitelist for CHRONICLES + SUPERSEDE_TAG_RULES key integrity
+for (const supCid of Object.keys(SUPERSEDE_TAG_RULES)) {
+  if (!careerIds.has(supCid)) {
+    fail(4, `SUPERSEDE_TAG_RULES references unknown career ID "${supCid}"`);
+  }
+}
 const VALID_CHRONICLE_KEYS = new Set([
   "id",
   "req",
   "priority",
   "once",
+  "maxRepeats",
+  "allowRepeat",
   "alignBias",
   "badge",
   "text",
@@ -1228,9 +1242,14 @@ for (const ev of DATA.EVENTS) {
     forbiddenTerms,
     forbiddenSymbols
   });
+  await runV2Phase1BRegressionGate({
+    DATA,
+    Engine,
+    fail
+  });
 }
 
-console.log(`[Gate 4] Integrity, ${DATA.CAREERS.filter((c) => c.selectable).length}-career metadata, alignment schema, tag production, describeReq, dynamic offers, migration, honorable ending & Stage 17-27 guards verified.`);
+console.log(`[Gate 4] Integrity, ${DATA.CAREERS.filter((c) => c.selectable).length}-career metadata, alignment schema, tag production, describeReq, dynamic offers, migration, honorable ending & Stage 17-27 / Phase 1B guards verified.`);
 
 // ============================================================================
 // Gate 4P: 대표 페르소나 신분·생활권·신체 정합성 & 최소 풀 하한(>= 8) 검증 (모듈 위임)
@@ -1403,6 +1422,8 @@ for (const foc of focuses) {
       if (st.age >= 19 && st.careerId === "child") {
         childStuck++;
         if (st.tags.includes("schola")) scholaStuck++;
+      } else if (st.age >= 19 && st.careerId === "schola_cadet") {
+        scholaStuck++;
       }
       while (st.alive && st.pendingEvent) {
         if ((st.pendingEvent.id || "").startsWith("ev_s8_crisis_")) s8Triggers++;

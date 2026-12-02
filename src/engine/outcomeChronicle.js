@@ -9,6 +9,7 @@ import {
 } from "./formatters.js";
 import {
   ACQUIRED_TRAIT_EFFECTS,
+  getAcquiredTraits,
   getSpecialtyStatSet,
   scalePositiveCorruption,
   scaleWoundDamage
@@ -21,6 +22,8 @@ import {
   cleanupRemovedBonds,
   computeChronicleWeight,
   extractEventPremise,
+  isChronicleAlignBlocked,
+  isChronicleLowRelevance,
   markCareerChanged,
   markWorldMoved,
   recordTagAcquisition,
@@ -54,6 +57,8 @@ export function createOutcomeChronicleModule(deps) {
     createChapterSelectionEvent,
     hasAssassinClade,
     createAssassinCladeEvent,
+    createOrdoSelectionEvent,
+    applyTrialTransit,
     applyCareerJoinEffects
   } = deps;
 
@@ -65,6 +70,18 @@ export function createOutcomeChronicleModule(deps) {
       if (chap) {
         state.chapterId = chap.id;
         state.chapterName = chap.name;
+        const targetChapWorld = chap.homeworldId || "voidborn";
+        if (state.worldId !== targetChapWorld) {
+          const cw = getWorld(targetChapWorld);
+          if (cw) {
+            state.worldId = cw.id;
+            if (!Array.isArray(state.visitedWorlds)) state.visitedWorlds = [];
+            if (!state.visitedWorlds.includes(cw.id)) state.visitedWorlds.push(cw.id);
+            if (cw.segmentum && cw.segmentum !== "random") state.segmentum = cw.segmentum;
+            if (typeof syncImperialNihilus === "function") syncImperialNihilus(state);
+            markWorldMoved(state, cw.id);
+          }
+        }
       }
     }
 
@@ -88,7 +105,13 @@ export function createOutcomeChronicleModule(deps) {
       state.wounds = clamp(state.wounds + appliedOutcomeWounds, 0, state.maxWounds);
     }
     if (outcome.faith) {
-      state.faith = clamp(state.faith + outcome.faith, 0, 100);
+      const rawFaith = outcome.faith;
+      const isSaintJoin = statSource === "join" && (state.careerId === "living_saint" || state.careerId === "saint_vessel");
+      const effFaith =
+        rawFaith > 0 && !isSaintJoin && state.faith >= 80
+          ? Math.max(1, Math.round(rawFaith * 0.6))
+          : rawFaith;
+      state.faith = clamp(state.faith + effFaith, 0, 100);
     }
     let appliedOutcomeCorr = outcome.corruption || 0;
     if (outcome.corruption) {
@@ -119,13 +142,18 @@ export function createOutcomeChronicleModule(deps) {
     let addedMilestoneTag = false;
     if (outcome.addTags) {
       if (!Array.isArray(state.directMetCharacters)) state.directMetCharacters = [];
+      if (!Array.isArray(state.metCharacters)) state.metCharacters = [];
+      if (!Array.isArray(state.seenCharacterSpotlights)) state.seenCharacterSpotlights = [];
       for (const t of outcome.addTags) {
         if (typeof t === "string" && t.startsWith("met_")) {
           const cid = t.slice(4);
           if (cid) {
             addedDirectMet = true;
-            if (!state.directMetCharacters.includes(cid)) state.directMetCharacters.push(cid);
+            const isNewMet = !state.directMetCharacters.includes(cid);
+            if (isNewMet) state.directMetCharacters.push(cid);
             if (!state.metCharacters.includes(cid)) state.metCharacters.push(cid);
+            if (!state.seenCharacterSpotlights.includes(cid)) state.seenCharacterSpotlights.push(cid);
+            if (isNewMet) state.lastNamedEncounterYear = state.year;
           }
           continue;
         }
@@ -168,13 +196,17 @@ export function createOutcomeChronicleModule(deps) {
     if ((outcome.addTags && outcome.addTags.length) || (outcome.removeTags && outcome.removeTags.length)) {
       syncBondsBeforeOutcomeText(state, outcome.addTags, outcome.removeTags, DATA && DATA.NAMES, randInt);
     }
+    if (outcome.trialTransitFor && typeof applyTrialTransit === "function") {
+      const trCareer = getCareer(outcome.trialTransitFor);
+      if (trCareer) applyTrialTransit(state, trCareer);
+    }
     if (outcome.moveWorld) {
       const nextWorld = getWorld(outcome.moveWorld);
       state.worldId = nextWorld.id;
       if (!state.visitedWorlds.includes(nextWorld.id)) state.visitedWorlds.push(nextWorld.id);
       if (nextWorld.segmentum !== "random") state.segmentum = nextWorld.segmentum;
       syncImperialNihilus(state);
-      markWorldMoved(state);
+      markWorldMoved(state, nextWorld.id);
     }
     if (outcome.warpYearShift && Number.isInteger(outcome.warpYearShift)) {
       state.year += outcome.warpYearShift;
@@ -219,7 +251,6 @@ export function createOutcomeChronicleModule(deps) {
           state.lastCareerChangeYear = state.year;
         }
         if (!state.careerHistory.includes(targetCareer.id)) state.careerHistory.push(targetCareer.id);
-        applySupersedeTags(state, targetCareer);
         if (targetCareer.tree === "chaos" && prevCareer.tree !== "chaos") {
           applyChaosAlignmentShift(state);
         }
@@ -231,6 +262,8 @@ export function createOutcomeChronicleModule(deps) {
         if (targetCareer.onJoin) {
           acceptedJoinEff = applyCareerJoinEffects(state, targetCareer.onJoin);
         }
+        // Post-Join 계급 사다리 자동 태그 치환 (onJoin.addTags 이후 실행해 하위 태그 부활 차단)
+        applySupersedeTags(state, targetCareer);
         if (grantNobleCommission && !state.tags.includes("noble_commission")) {
           state.tags.push("noble_commission");
           recordTagAcquisition(state, "noble_commission");
@@ -271,7 +304,6 @@ export function createOutcomeChronicleModule(deps) {
           state.lastCareerChangeYear = state.year;
         }
         if (!state.careerHistory.includes(targetCareer.id)) state.careerHistory.push(targetCareer.id);
-        applySupersedeTags(state, targetCareer);
         if (targetCareer.tree === "chaos" && curCareer.tree !== "chaos") {
           applyChaosAlignmentShift(state);
         }
@@ -288,6 +320,8 @@ export function createOutcomeChronicleModule(deps) {
             }
           }
         }
+        // Post-Join 계급 사다리 자동 태그 치환
+        applySupersedeTags(state, targetCareer);
       }
     }
 
@@ -398,7 +432,71 @@ export function createOutcomeChronicleModule(deps) {
     } else if ((outcome.forceCareer === "assassin_initiate" || outcome.acceptCareerOffer === "assassin_initiate") && state.careerId === "assassin_initiate" && !hasAssassinClade(state) && !state.pendingEvent) {
       const cladeEv = createAssassinCladeEvent(state);
       if (cladeEv) state.pendingEvent = cladeEv;
+    } else if (
+      ["inquisitor", "lord_inquisitor", "inquisitor_representative"].includes(state.careerId) &&
+      ["inquisitor", "lord_inquisitor", "inquisitor_representative"].includes(outcome.acceptCareerOffer || outcome.forceCareer || "") &&
+      !state.pendingEvent &&
+      typeof createOrdoSelectionEvent === "function"
+    ) {
+      const ordoEv = createOrdoSelectionEvent(state);
+      if (ordoEv) state.pendingEvent = ordoEv;
     }
+  }
+
+  // Phase 1B: 투명 이력 카운터 기반 후천 특성 생애 마일스톤 각성 (보유 긍정 2개 미만 · 생애 최대 2회 상한)
+  const MILESTONE_TRAIT_RULES = [
+    { counter: "wsWins", threshold: 4, trait: "blade_master", prose: "수차례의 근접 사투 끝에 칼끝과 호흡이 하나로 맞물리며 '검성의 경지'에 이르렀다." },
+    { counter: "bsWins", threshold: 4, trait: "deadeye_marksman", prose: "포화 속에서도 흔들리지 않는 조준 감각이 단련되어 '백발백중 명사수'의 경지에 올랐다." },
+    { counter: "intWins", threshold: 4, trait: "tactician_eye", prose: "숱한 국면 분석과 전술 판단이 쌓여 판세를 꿰뚫는 '백전노장의 전술안'이 트였다." },
+    {
+      counter: "wpWins",
+      threshold: 4,
+      trait: "iron_nerves",
+      overcome: "shell_shocked",
+      prose: "공포와 워프의 압박을 거듭 버텨 낸 끝에 흔들리지 않는 '강철의 신경'을 단련했다.",
+      overcomeProse: "공포와 워프의 압박을 거듭 버텨 낸 끝에 포탄 충격의 악몽마저 떨쳐 내고 흔들리지 않는 '강철의 신경'을 단련했다."
+    },
+    { counter: "felInfWins", threshold: 4, trait: "silver_tongue", prose: "냉혹한 교섭과 설득의 국면을 거듭 돌파하며 사람을 움직이는 '은빛 혀'를 얻었다." },
+    { counter: "severeSurvivals", threshold: 3, trait: "battle_hardened", prose: "몇 번이나 사선 너머에서 살아 돌아온 육신과 정신이 '백전의 생존자'로 단단히 굳어졌다." }
+  ];
+
+  function checkMilestoneTraitAwakening(state) {
+    if (!state || !state.alive || state.age < 18) return null;
+    const positiveCount = getAcquiredTraits(state).filter((t) => t.kind === "positive").length;
+    if (positiveCount >= 2 || (state.milestoneAwakenings || 0) >= 2) return null;
+    const mc = state.milestoneCounters;
+    if (!mc || typeof mc !== "object") return null;
+
+    for (let i = 0; i < MILESTONE_TRAIT_RULES.length; i++) {
+      const rule = MILESTONE_TRAIT_RULES[i];
+      if ((mc[rule.counter] || 0) < rule.threshold) continue;
+      if (state.tags.includes(rule.trait)) continue;
+      if (isTraitImmune(state, rule.trait, getCareer)) continue;
+      const traitMeta = ACQUIRED_TRAIT_EFFECTS[rule.trait];
+      if (!traitMeta) continue;
+
+      state.tags.push(rule.trait);
+      recordTagAcquisition(state, rule.trait);
+      state.milestoneAwakenings = (state.milestoneAwakenings || 0) + 1;
+
+      const deltaParts = [`특성 획득: ${traitMeta.name} (${traitMeta.summary})`];
+      let text = rule.prose;
+      if (rule.overcome && state.tags.includes(rule.overcome)) {
+        state.tags = state.tags.filter((t) => t !== rule.overcome);
+        const negMeta = ACQUIRED_TRAIT_EFFECTS[rule.overcome];
+        if (negMeta) {
+          deltaParts.push(`특성 극복: ${negMeta.name}`);
+          text = rule.overcomeProse || `${rule.prose} (${negMeta.name} 극복)`;
+        }
+      }
+      addLog(state, text, "success", null, {
+        badge: "특성 각성",
+        deltaText: deltaParts.join(" · "),
+        isHighlight: true
+      });
+      return rule.trait;
+    }
+    return null;
   }
 
   function resolvePendingChoice(state, choiceIndex) {
@@ -412,6 +510,7 @@ export function createOutcomeChronicleModule(deps) {
       state.globalFlags[ev.setGlobalFlag] = true;
     }
 
+    const prevWounds = state.wounds;
     let rollResult = null;
     let outcome = null;
 
@@ -458,6 +557,26 @@ export function createOutcomeChronicleModule(deps) {
     applyOutcome(state, outcome, rollResult, "event", eventContext);
     if (ev.setGlobalFlag === "greatRiftOpened") {
       syncImperialNihilus(state);
+    }
+
+    if (state.alive) {
+      if (!state.milestoneCounters || typeof state.milestoneCounters !== "object") {
+        state.milestoneCounters = { wsWins: 0, bsWins: 0, intWins: 0, wpWins: 0, felInfWins: 0, severeSurvivals: 0 };
+      }
+      if (rollResult && rollResult.success) {
+        const sk = rollResult.statKey;
+        if (sk === "WS") state.milestoneCounters.wsWins += 1;
+        else if (sk === "BS") state.milestoneCounters.bsWins += 1;
+        else if (sk === "Int") state.milestoneCounters.intWins += 1;
+        else if (sk === "WP") state.milestoneCounters.wpWins += 1;
+        else if (sk === "Fel" || sk === "Inf") state.milestoneCounters.felInfWins += 1;
+      }
+      if ((outcome && (outcome.wounds || 0) < 0 && state.wounds <= 35) || (prevWounds <= 35 && state.wounds > 0 && ev.isCrisisBrink)) {
+        state.milestoneCounters.severeSurvivals += 1;
+      }
+      if (!state.pendingEvent) {
+        checkMilestoneTraitAwakening(state);
+      }
     }
 
     return {
@@ -507,6 +626,7 @@ export function createOutcomeChronicleModule(deps) {
   function applyChronicle(state, reqCtx, opts = null) {
     const ctx = reqCtx || makeReqContext(state);
     const minReqAge = opts && Number.isFinite(opts.minReqAge) ? opts.minReqAge : 0;
+    const alignInfo = ctx.alignInfo || getAlignmentInfo(state);
     const counts = state.chronicleCounts && typeof state.chronicleCounts === "object"
       ? state.chronicleCounts
       : (state.chronicleCounts = {});
@@ -516,14 +636,20 @@ export function createOutcomeChronicleModule(deps) {
       const arr = buckets[b];
       for (let i = 0; i < arr.length; i++) {
         const ch = arr[i];
-        if (ch.once && (counts[ch.id] || 0) >= 1) continue;
+        // Phase 1B: 연대기 기본 maxRepeats: 1 (반복 명시 항목만 2) + 성향 Tier 2+ 반대 alignBias 0% 하드 차단
+        const maxRep = ch.once ? 1 : (Number.isFinite(ch.maxRepeats) ? ch.maxRepeats : (ch.allowRepeat ? 2 : 1));
+        if ((counts[ch.id] || 0) >= maxRep) continue;
+        if (isChronicleAlignBlocked(ch, alignInfo)) continue;
         if (minReqAge > 0 && !((ch.req && typeof ch.req.minAge === "number" ? ch.req.minAge : 0) >= minReqAge)) continue;
         if (checkReq(state, ch.req, ctx)) pool.push(ch);
       }
     }
     if (pool.length === 0) {
-      addLog(state, generateDailyFlavor(state), "normal", null, { badge: "일상 기록" });
-      return;
+      if (state.age < 14 || (opts && opts.forceEmitFlavor)) {
+        addLog(state, generateDailyFlavor(state), "normal", null, { badge: "일상 기록" });
+        return { emitted: true, exhausted: true };
+      }
+      return { emitted: false, exhausted: true };
     }
 
     const recent = state.recentChronicles || [];
@@ -531,6 +657,7 @@ export function createOutcomeChronicleModule(deps) {
     const shortLimit = Math.min(8, Math.max(1, pool.length - 1));
     const shortRecentSet = new Set(recent.slice(0, shortLimit));
     const curCareerObj = getCareer(state.careerId);
+    const curTree = curCareerObj ? curCareerObj.tree : null;
     const rc = state.recentContext || {};
     const yearsSinceCareer = (state.year || 0) - (rc.careerChangedAtYear ?? -999);
     const isCareerMatch = (ch) => {
@@ -538,12 +665,13 @@ export function createOutcomeChronicleModule(deps) {
       if (!rq) return false;
       if (Array.isArray(rq.anyCareers) && rq.anyCareers.includes(state.careerId)) return true;
       if (Array.isArray(rq.anyPastCareers) && rq.anyPastCareers.includes(state.careerId)) return true;
-      if (curCareerObj && Array.isArray(rq.anyTrees) && rq.anyTrees.includes(curCareerObj.tree)) return true;
+      if (curTree && Array.isArray(rq.anyTrees) && rq.anyTrees.includes(curTree)) return true;
       return false;
     };
     const fresh = [];
     const notRecentShort = [];
-    const unseenFresh = [];
+    const relevantUnseen = [];
+    const lowRelUnseen = [];
     const unseenCareer = [];
     const seenFreshCareer = [];
     for (let i = 0; i < pool.length; i++) {
@@ -553,7 +681,11 @@ export function createOutcomeChronicleModule(deps) {
       if (isFresh) {
         fresh.push(ch);
         if (isUnseen) {
-          unseenFresh.push(ch);
+          if (isChronicleLowRelevance(ch, state, curTree)) {
+            lowRelUnseen.push(ch);
+          } else {
+            relevantUnseen.push(ch);
+          }
           if (isCareerMatch(ch)) unseenCareer.push(ch);
         } else if (yearsSinceCareer <= 1 && isCareerMatch(ch)) {
           seenFreshCareer.push(ch);
@@ -561,11 +693,13 @@ export function createOutcomeChronicleModule(deps) {
       }
       if (!shortRecentSet.has(ch.id)) notRecentShort.push(ch);
     }
+    // Phase 1B: unseenFresh 적합도 컷오프 — 고적합 미출력 풀 우선, 저우선 무연고 소문의 독점 방지
+    const unseenPrimary = relevantUnseen.length > 0 ? relevantUnseen : lowRelUnseen;
     const candidates =
-      unseenFresh.length > 0
+      unseenPrimary.length > 0
         ? (yearsSinceCareer <= 1 && unseenCareer.length === 0 && seenFreshCareer.length > 0
-            ? [...unseenFresh, ...seenFreshCareer]
-            : unseenFresh)
+            ? [...unseenPrimary, ...seenFreshCareer]
+            : unseenPrimary)
         : fresh.length > 0
         ? fresh
         : notRecentShort.length > 0
@@ -573,10 +707,9 @@ export function createOutcomeChronicleModule(deps) {
         : pool;
 
     // priority 가중치 + 생애 누적 반복 감쇠(Soft Decay) + 단기 서사 기억(Momentum)
-    const alignInfo = getAlignmentInfo(state);
     const weighted = candidates.map((ch) => ({
       item: ch,
-      w: computeChronicleWeight(ch, state, alignInfo, curCareerObj ? curCareerObj.tree : null)
+      w: Math.max(0.001, computeChronicleWeight(ch, state, alignInfo, curTree))
     }));
     const picked = pickWeighted(weighted, "w").item;
 
@@ -598,7 +731,7 @@ export function createOutcomeChronicleModule(deps) {
           if (actual !== 0) appliedStats[k] = actual;
         } else {
           const isSpec = specSet.has(k);
-          const prob = isSpec ? (picked.priority === 3 ? 0.60 : 0.42) : 0.16;
+          const prob = isSpec ? (picked.priority === 3 ? 0.55 : 0.36) : 0.12;
           if (Math.random() < prob) {
             const cappedDelta = isSpec ? Math.min(delta, 2) : Math.min(delta, 1);
             const actual = applyDiminishedStatGain(state, k, cappedDelta, "passive");
@@ -614,7 +747,8 @@ export function createOutcomeChronicleModule(deps) {
       state.wounds = clamp(state.wounds + appliedChronWounds, floor, state.maxWounds);
     }
     if (eff.faith) {
-      state.faith = clamp(state.faith + eff.faith, 0, 100);
+      const effChronFaith = eff.faith > 0 && state.faith >= 80 ? Math.max(1, Math.round(eff.faith * 0.5)) : eff.faith;
+      state.faith = clamp(state.faith + effChronFaith, 0, 100);
     }
     let appliedChronCorr = eff.corruption || 0;
     if (eff.corruption) {
@@ -664,10 +798,12 @@ export function createOutcomeChronicleModule(deps) {
       deltaText,
       chronicleId: picked.id
     });
+    return { emitted: true, exhausted: false };
   }
 
   function hasUnseenFreshChronicle(state, reqCtx, minReqAge = 0) {
     const ctx = reqCtx || makeReqContext(state);
+    const alignInfo = ctx.alignInfo || getAlignmentInfo(state);
     const counts = state.chronicleCounts && typeof state.chronicleCounts === "object" ? state.chronicleCounts : {};
     const recentSet = new Set(state.recentChronicles || []);
     const buckets = getChronicleBuckets(state);
@@ -675,7 +811,9 @@ export function createOutcomeChronicleModule(deps) {
       const arr = buckets[b];
       for (let i = 0; i < arr.length; i++) {
         const ch = arr[i];
-        if (ch.once && (counts[ch.id] || 0) >= 1) continue;
+        const maxRep = ch.once ? 1 : (Number.isFinite(ch.maxRepeats) ? ch.maxRepeats : (ch.allowRepeat ? 2 : 1));
+        if ((counts[ch.id] || 0) >= maxRep) continue;
+        if (isChronicleAlignBlocked(ch, alignInfo)) continue;
         if (minReqAge > 0 && !((ch.req && typeof ch.req.minAge === "number" ? ch.req.minAge : 0) >= minReqAge)) continue;
         if (!counts[ch.id] && !recentSet.has(ch.id) && checkReq(state, ch.req, ctx)) {
           return true;
@@ -696,7 +834,7 @@ export function createOutcomeChronicleModule(deps) {
     const vIdx = (state.year + (Array.isArray(state.logs) ? state.logs.length : 0)) % 3;
     const worldTags = Array.isArray(world.tags) ? world.tags : [];
 
-    // 1. 카오스 / 배신자 아스타르테스 / 데몬 프린스 최우선 (astartes/dreadnought 태그 보유 시 충성파 오발동 차단)
+    // 1. 카오스 / 배신자 아스타르테스 / 데몬 프린스 최우선 (child + 조기 heretic 제목 가드 포함)
     const isChaosMontage =
       state.tags.includes("daemon_prince") ||
       career.tree === "chaos" ||
@@ -708,17 +846,31 @@ export function createOutcomeChronicleModule(deps) {
       const chaosPlace = world.id === "voidborn" ? "공허와 워프 변경" : `${world.name} 일대`;
       const chaosFocus = focus.id === "faith" ? "암흑 신의 교리" : fName;
       const chaosFocusObj = `'${chaosFocus}'${josa(chaosFocus, "을/를")}`;
+      const chaosRole =
+        career.id === "child"
+          ? "숨은 이단자"
+          : career.id === "schola_cadet"
+          ? "숨은 이단 생도"
+          : title;
       const variants = [
-        `${spanPrefix}${chaosPlace}의 암흑 속에서 [${title}]의 세력을 다지며 '${chaosFocus}'에 몰두했다.`,
-        `${spanPrefix}워프의 속삭임을 가다듬으며 [${title}]의 영향력을 키우고 ${chaosFocusObj} 추구했다.`,
-        `${spanPrefix}그림자 속 음모와 약탈을 이어 가며 [${title}]의 입지와 '${chaosFocus}'에 집중했다.`
+        `${spanPrefix}${chaosPlace}의 암흑 속에서 [${chaosRole}]의 세력을 다지며 '${chaosFocus}'에 몰두했다.`,
+        `${spanPrefix}워프의 속삭임을 가다듬으며 [${chaosRole}]의 영향력을 키우고 ${chaosFocusObj} 추구했다.`,
+        `${spanPrefix}그림자 속 음모와 약탈을 이어 가며 [${chaosRole}]의 입지를 넓히고 '${chaosFocus}'에 집중했다.`
       ];
       return variants[vIdx];
     }
 
     // 2. 만 14~18세 스콜라 생도 / 귀족 가문 수습생 ([제국의 유년기] 직무/경력 오출력 방지)
-    if (career.id === "child") {
-      if (state.tags.includes("schola")) {
+    if (career.id === "schola_cadet" || career.id === "child") {
+      if (career.id === "schola_cadet" || state.tags.includes("schola")) {
+        if (focus.id === "forbidden") {
+          const variants = [
+            `${spanPrefix}스콜라 프로제니움 수도원 기숙사에서 교관들의 눈을 피해 몰래 '${fName}'에 빠져들었다.`,
+            `${spanPrefix}낮에는 학업과 군사 훈련을 치르면서도 밤마다 서고 구석에서 몰래 ${fObj} 탐독했다.`,
+            `${spanPrefix}엄격한 수도원 규율의 그늘 아래 비밀리에 '${fName}'에 심취해 나갔다.`
+          ];
+          return variants[vIdx];
+        }
         const variants = [
           `${spanPrefix}스콜라 프로제니움 수도원 기숙사에서 엄격한 교리와 '${fName}'에 매진했다.`,
           `${spanPrefix}교관들의 감독 아래 학업과 군사 기초, ${fObj} 묵묵히 익혀 나갔다.`,
@@ -727,8 +879,17 @@ export function createOutcomeChronicleModule(deps) {
         return variants[vIdx];
       }
       if (state.tags.includes("noble") || state.tags.includes("rogue_trader_blood")) {
+        const nobleHome = world.id === "voidborn" ? "가문 기함의 상층 구획에서" : "가문의 저택과 첨탑에서";
+        if (focus.id === "forbidden") {
+          const variants = [
+            `${spanPrefix}${nobleHome} 원로들의 눈을 피해 비밀 서재를 뒤지며 '${fName}'에 빠져들었다.`,
+            `${spanPrefix}가문의 정무 수습 틈틈이 금지된 사본을 구해 은밀히 ${fObj} 이어 갔다.`,
+            `${spanPrefix}귀족 가문 수습의 가면 뒤에서 은밀히 '${fName}'에 집중했다.`
+          ];
+          return variants[vIdx];
+        }
         const variants = [
-          `${spanPrefix}가문의 저택과 첨탑에서 후계자 예법과 '${fName}'에 매진했다.`,
+          `${spanPrefix}${nobleHome} 후계자 예법과 '${fName}'에 매진했다.`,
           `${spanPrefix}가문 원로들의 지도 아래 정무 수습과 ${fObj} 차근히 익혔다.`,
           `${spanPrefix}귀족 가문의 수습 기간을 보내며 식견을 넓히고 '${fName}'에 집중했다.`
         ];
@@ -805,9 +966,15 @@ export function createOutcomeChronicleModule(deps) {
       return variants[vIdx];
     }
 
-    // 8. 아뎁투스 메카니쿠스 (포지 성소 / 기계령 의례)
+    // 8. 아뎁투스 메카니쿠스 (포지 성소 / 기계교 야전 성소 분기)
     if (career.tree === "mechanicus") {
-      const mechPlace = world.id === "voidborn" ? "함대 기관 성소" : `${world.name} 포지 성소`;
+      const isForgeHost = worldTags.includes("forge") || worldTags.includes("mechanicus") || world.id === "mars";
+      const mechPlace =
+        world.id === "voidborn"
+          ? "함대 기관 성소"
+          : isForgeHost
+          ? `${world.name} 포지 성소`
+          : `${world.name} 기계교 파견 성소`;
       const variants = [
         `${spanPrefix}${mechPlace}에서 기계령 의례와 [${title}]의 연산, '${fName}'에 매진했다.`,
         `${spanPrefix}데이터 사원과 작업장을 오가며 [${title}]의 소임과 ${fObj} 묵묵히 이어 갔다.`,
@@ -816,8 +983,8 @@ export function createOutcomeChronicleModule(deps) {
       return variants[vIdx];
     }
 
-    // 9. 크리그 출신 및 크리그 주둔 (외지 파견 크리그 병사 및 크리그 행성 체류 모두 속죄·참호 톤 유지)
-    if (state.homeWorldId === "krieg" || world.id === "krieg") {
+    // 9. 크리그 출신 (외지 방문 고위직이 크리그 속죄 병사로 오인되지 않도록 homeWorldId 기준)
+    if (state.homeWorldId === "krieg") {
       const kriegPlace =
         world.id === "krieg"
           ? "크리그의 참호와 지하 구획에서"
@@ -862,6 +1029,7 @@ export function createOutcomeChronicleModule(deps) {
     resolvePendingChoice,
     applyChronicle,
     hasUnseenFreshChronicle,
+    checkMilestoneTraitAwakening,
     buildQuietMontageText,
     generateDailyFlavor
   };

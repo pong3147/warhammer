@@ -32,6 +32,7 @@ export default function DossierPanel({ state, engine }: Props) {
   const maxLife = engine.computeLifeExpectancy(state);
   const glossaryRefs = getContextualGlossaryRefs(state, career, world);
   const statCaps = engine.getAllStatCaps ? engine.getAllStatCaps(state) : null;
+  const careerDoctrine = engine.getCareerDoctrine ? engine.getCareerDoctrine(state) : null;
   const acquiredTraits: AcquiredTraitSummary[] = engine.getAcquiredTraits ? engine.getAcquiredTraits(state) : [];
   const awakenedAnomalies: AwakenedAnomalySummary[] = engine.getAwakenedAnomalies
     ? engine.getAwakenedAnomalies(state)
@@ -180,11 +181,16 @@ export default function DossierPanel({ state, engine }: Props) {
         })}
       </dl>
 
-      <h3 className="sub-panel-title">모성 특전 · 재능 · 후천 특성</h3>
+      <h3 className="sub-panel-title">모성 특전 · 교리 · 재능 · 후천 특성</h3>
       <ul id="trait-perks-list" className="trait-perks-list">
         {homeWorld && homeWorld.perk && (
           <li className="trait-perk-item">
             <strong>모성 특전({homeWorld.name})</strong>: {homeWorld.perk.name} — {homeWorld.perk.desc}
+          </li>
+        )}
+        {careerDoctrine && (
+          <li className="trait-perk-item positive">
+            <strong>직군 교리</strong>: {careerDoctrine.name} — {careerDoctrine.summary}
           </li>
         )}
         {trait && trait.talent && (

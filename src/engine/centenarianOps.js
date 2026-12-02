@@ -9,7 +9,7 @@ const TRANSHUMAN_OPS = [
     earlyCategory: "베테랑 특수 작전",
     isEligible: (ctx) => ctx.isTranshuman && !ctx.isTerraOrMars && !ctx.isLivingSaint && !ctx.isCustodes,
     build: (state, ctx) => ({
-      text: `${state.age}세의 백전 노장으로서 ${ctx.worldName} 외곽 성계의 워프 균열 경계선을 순찰하던 중, 정체불명의 이단 조난 신호가 포착되었다.`,
+      text: `${state.age >= 50 ? `${state.age}세의 백전 노장으로서` : `${state.age}세의 정예 전사로서`} ${ctx.worldName} 외곽 성계의 워프 균열 경계선을 순찰하던 중, 정체불명의 이단 조난 신호가 포착되었다.`,
       choices: [
         {
           label: `[${ctx.isGreyKnight ? "의지" : "백병"} 판정] 경계 분대를 이끌고 신호 발신지까지 강행 정찰한다`,
@@ -57,7 +57,7 @@ const TRANSHUMAN_OPS = [
     earlyCategory: "베테랑 특수 작전",
     isEligible: (ctx) => ctx.isTranshuman && !ctx.isLivingSaint && !ctx.isCustodes,
     build: (state, ctx) => ({
-      text: `수천 년을 표류한 거대 스페이스 헐크가 ${ctx.worldName} 궤도 근처로 출현했다. ${state.age}세의 노련한 전사인 그대에게 선봉 정찰 지휘가 맡겨졌다.`,
+      text: `수천 년을 표류한 거대 스페이스 헐크가 ${ctx.worldName} 궤도 근처로 출현했다. ${state.age >= 50 ? `${state.age}세의 노련한 전사인` : `${state.age}세의 정예 전사인`} 그대에게 선봉 정찰 지휘가 맡겨졌다.`,
       choices: [
         {
           label: "[강인 판정] 고대 함선 잔해 깊숙이 침투해 외계 둥지와 데이터 코어를 확보한다",
@@ -135,7 +135,9 @@ const TRANSHUMAN_OPS = [
     earlyCategory: "베테랑 특수 작전",
     isEligible: (ctx) => ctx.isTranshuman && !ctx.isDreadnought && !ctx.isLivingSaint && !ctx.isCustodes,
     build: (state) => ({
-      text: `${state.age}세에 이른 그대 앞에 어린 신병과 수습 전사들이 도열했다. 세대가 몇 번이나 바뀐 뒤에도, 맹세를 잇는 것은 고참 전사의 몫이다.`,
+      text: state.age >= 50
+        ? `${state.age}세에 이른 그대 앞에 어린 신병과 수습 전사들이 도열했다. 세대가 몇 번이나 바뀐 뒤에도, 맹세를 잇는 것은 고참 전사의 몫이다.`
+        : `${state.age}세의 선배 전사로서 새로 입단한 신병과 수습 전사들의 훈련을 감독하게 되었다. 맹세를 잇는 것은 먼저 시련을 통과한 자의 몫이다.`,
       choices: [
         {
           label: "[백병 판정] 실전과 다름없는 가혹한 모의 전투로 후배들의 한계를 시험한다",
@@ -157,7 +159,9 @@ const TRANSHUMAN_OPS = [
         {
           label: "오래전 전사한 전우들의 이름을 들려주며 신념을 전수한다",
           effect: {
-            text: "긴 세월을 건너뛴 기억이 젊은 전사들의 가슴에 깊은 울림을 남겼다.",
+            text: state.age >= 50
+              ? "긴 세월을 건너뛴 기억이 젊은 전사들의 가슴에 깊은 울림을 남겼다."
+              : "선배 전사들의 이름과 서약이 젊은 전사들의 가슴에 깊은 울림을 남겼다.",
             stats: { WP: 1, Fel: 1 },
             faith: 2,
             align: { humane: 1 }
@@ -174,7 +178,7 @@ const TRANSHUMAN_OPS = [
     earlyCategory: "베테랑 특수 작전",
     isEligible: (ctx) => ctx.isTranshuman && !ctx.isCustodes && !ctx.isLivingSaint && !ctx.isDreadnought,
     build: (state, ctx) => ({
-      text: `제국 고위 이단심문관으로부터 ${ctx.worldName} 권역의 은밀한 합동 토벌 요청이 도착했다. ${state.age}세의 베테랑만이 감당할 수 있는 기밀 작전이다.`,
+      text: `제국 고위 이단심문관으로부터 ${ctx.worldName} 권역의 은밀한 합동 토벌 요청이 도착했다. ${state.age >= 50 ? `${state.age}세의 베테랑만이` : `${state.age}세의 정예 전사만이`} 감당할 수 있는 기밀 작전이다.`,
       choices: [
         {
           label: "[의지 판정] 작전 계획을 주도적으로 재편해 적의 지휘부를 직접 타격한다",
@@ -215,7 +219,7 @@ const TRANSHUMAN_OPS = [
       text: `${state.age}세에 이른 만 명의 수호자로서 황궁의 방어 취약점을 검증하는 극비 훈련 '혈전 유희'에 임했다. 가상 침투자가 외곽 성벽의 맹점을 노리고 황금 옥좌를 향해 잠입을 시도하고 있다.`,
       choices: [
         {
-          label: `[지성 판정] ${state.age >= 100 ? "백 년 넘게" : "오랜 세월"} 익힌 황궁 도면과 보안망을 역산해 가상 침투자의 경로를 선제 차단한다`,
+          label: `[지성 판정] ${state.age >= 100 ? "백 년 넘게" : state.age >= 50 ? "오랜 세월" : "수년간 치밀하게"} 익힌 황궁 도면과 보안망을 역산해 가상 침투자의 경로를 선제 차단한다`,
           check: {
             stat: "Int",
             diff: -12
@@ -299,7 +303,7 @@ const TRANSHUMAN_OPS = [
     earlyCategory: "살아 있는 성광 현현",
     isEligible: (ctx) => ctx.isLivingSaint,
     build: (state, ctx) => ({
-      text: `${state.age}년의 세월을 넘어 황제의 의지가 다시금 그대를 부른다. ${ctx.worldName} 방면에서 무너져 가는 제국 방어선과 신음하는 순례자들의 기도가 워프의 암흑을 뚫고 그대의 영혼에 닿았다.`,
+      text: `${state.age >= 50 ? `${state.age}년의 세월을 넘어` : "칠흑 같은 전장 너머에서"} 황제의 의지가 다시금 그대를 부른다. ${ctx.worldName} 방면에서 무너져 가는 제국 방어선과 신음하는 순례자들의 기도가 워프의 암흑을 뚫고 그대의 영혼에 닿았다.`,
       choices: [
         {
           label: "[의지 판정] 황금빛 성광을 펼쳐 적의 악마 군세를 불태우고 무너진 아군 전열을 일으켜 세운다",
@@ -949,7 +953,7 @@ export function createDynamicCentenarianEvent(state, reqCtx, helpers, options = 
     (Boolean(options.allowEarlyChaosFallback) && isChaos);
   const allowVeteranFallback =
     Boolean(options.allowVeteranFallback) &&
-    ((isTranshuman && state.age >= 50) || state.age >= 60);
+    ((isTranshuman && state.age >= 25) || state.age >= 60);
   if (state.age < 100 && !allowEarlyChaos && !allowVeteranFallback) return null;
 
   const cooldownYears = Number.isFinite(options.cooldownYears) ? options.cooldownYears : 4;

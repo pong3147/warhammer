@@ -9,15 +9,60 @@ import {
 } from "./formatters.js";
 import { ACQUIRED_TRAIT_EFFECTS, ANOMALY_TAG_EFFECTS } from "./statCaps.js";
 
-// 상위 계급 취임 시 하위 현역 직무 태그 자동 정리
+// 상위 계급 취임 시 하위 현역 직무 태그 자동 정리 (21개 세력 계급 사다리 Post-Join 정본)
 export const SUPERSEDE_TAG_RULES = {
+  // 시민 · 길드 · 암흑가
+  guild_magnate: ["guild_artisan"],
+  hive_crime_lord: ["gang_leader", "ganger_baron"],
+  // 밀리타룸
+  militarum_officer: ["sergeant"],
+  militarum_general: ["sergeant", "scion"],
+  warmaster: ["sergeant", "scion"],
+  lord_commander_militant: ["sergeant", "scion"],
+  tempestus_prime_cmd: ["sergeant"],
+  // 커미사르
+  commissar: ["commissar_cadet"],
+  lord_commissar: ["commissar_cadet"],
+  commissar_general: ["commissar_cadet"],
+  // 소로리타스
+  adepta_sororitas: ["sororitas_novitiate"],
+  sororitas_celestian: ["sororitas_novitiate"],
+  canoness: ["sororitas_novitiate"],
+  abbess_sanctorum: ["sororitas_novitiate"],
+  // 에클레시아키
+  ecclesiarchy_cardinal: ["confessor"],
+  ecclesiarch: ["confessor"],
+  // 이단심문소
+  inquisition_interrogator: ["inquisition_agent"],
   inquisitor: ["inquisition_agent", "interrogator_rank"],
   lord_inquisitor: ["inquisition_agent", "interrogator_rank"],
-  chapter_master: ["astartes_captain"],
-  canoness: ["sororitas_novitiate"],
+  inquisitor_representative: ["inquisition_agent", "interrogator_rank"],
+  // 해군
+  navy_admiral: ["navy_captain", "navy_commodore"],
+  lord_high_admiral: ["navy_captain", "navy_commodore"],
+  // 아르비테스
+  arbites_marshal: ["arbites_judge"],
+  grand_provost_marshal: ["arbites_judge"],
+  // 행정부
+  admin_departmento_head: ["admin_prefect"],
+  master_of_administratum: ["admin_prefect"],
+  // 기계교
+  fabricator_general: ["fabricator_locum"],
+  // 아스타르테스 · 쿠스토데스
+  astartes_veteran: ["astartes_sergeant"],
+  astartes_captain: ["astartes_sergeant"],
+  chapter_master: ["astartes_sergeant", "astartes_captain"],
+  custodes_shield_captain: ["custodes_warden"],
+  custodes_captain_general: ["custodes_warden", "shield_captain"],
+  // 로그 트레이더
+  rogue_trader: ["rt_seneschal"],
   rt_lord_captain: ["rt_seneschal"],
+  // 항법사
   nav_novator: ["navis_officer"],
-  knight_high_king: ["knight_scion"]
+  paternoval_envoy: ["navis_officer"],
+  // 임페리얼 나이트 · 살아 있는 성자
+  knight_high_king: ["knight_scion", "knight_freeblade"],
+  living_saint: ["saint_vessel"]
 };
 
 // 카오스 트리 전향 시 정리되는 현역 제국 직무·권위 태그 (신체·출신·선천 자질 태그는 유지, 과거 경력은 careerHistory에 보존)
@@ -70,13 +115,17 @@ export const CHAOS_REVOKED_IMPERIAL_TAGS = [
   "rogue_trader",
   "rt_seneschal",
   "rt_lord_captain",
+  "astartes_sergeant",
   "astartes_captain",
   "chapter_master",
   "navis_officer",
   "nav_novator",
   "paternoval_envoy",
   "knight_scion",
-  "knight_high_king"
+  "knight_high_king",
+  "sanctioned_psyker",
+  "psyker_primaris",
+  "saint_vessel"
 ];
 
 export function applySupersedeTags(state, career, isChaosOverride = false) {
@@ -95,7 +144,7 @@ export function applySupersedeTags(state, career, isChaosOverride = false) {
   state.tags = state.tags.filter((t) => !toRemove.has(t));
 }
 
-// 3축 도덕 성향 갱신: 자비(humane) <-> 암흑(ruthless) 완만 길항(+4 이상 시 40 초과 상대 -3), 교조(dogmatic) 양립 허용, lastAlignKey 기록
+// 3축 도덕 성향 갱신: 고구간 수확 체감(55+ 0.75배, 75+ 0.5배) + 자비 <-> 암흑 실질 길항, lastAlignKey 기록
 export function applyAlignDeltaWithOpposition(state, deltaObj) {
   if (!state || !deltaObj || typeof deltaObj !== "object") return;
   const cur = normalizeAlignment(state);
@@ -108,27 +157,34 @@ export function applyAlignDeltaWithOpposition(state, deltaObj) {
 
   for (let i = 0; i < ALIGNMENT_KEYS.length; i++) {
     const k = ALIGNMENT_KEYS[i];
-    const d = Number(deltaObj[k]) || 0;
-    if (d !== 0) {
-      cur[k] = clamp(Math.round(cur[k] + d), 0, 100);
-      if (d > 0) {
-        if (d > maxPos) {
-          maxPos = d;
+    const rawD = Number(deltaObj[k]) || 0;
+    if (rawD !== 0) {
+      let effD = rawD;
+      if (rawD > 0) {
+        if (cur[k] >= 75) effD = Math.max(1, Math.round(rawD * 0.5));
+        else if (cur[k] >= 55) effD = Math.max(1, Math.round(rawD * 0.75));
+      }
+      cur[k] = clamp(Math.round(cur[k] + effD), 0, 100);
+      if (rawD > 0) {
+        if (rawD > maxPos) {
+          maxPos = rawD;
           maxKey = k;
           tiedMax = false;
-        } else if (d === maxPos) {
+        } else if (rawD === maxPos) {
           tiedMax = true;
         }
       }
     }
   }
 
-  // 자비 <-> 암흑 완만 길항 (동시에 양수로 오르는 경우는 상호 감쇠 생략)
-  if (posHumane >= 4 && posRuthless <= 0 && cur.ruthless > 40) {
-    cur.ruthless = clamp(cur.ruthless - 3, 0, 100);
+  // 자비 <-> 암흑 실질 길항 (동시에 양수로 오르는 경우는 상호 감쇠 생략)
+  if (posHumane >= 3 && posRuthless <= 0 && cur.ruthless > 25) {
+    const drain = Math.max(2, Math.round(posHumane * 0.6));
+    cur.ruthless = clamp(cur.ruthless - drain, 0, 100);
   }
-  if (posRuthless >= 4 && posHumane <= 0 && cur.humane > 40) {
-    cur.humane = clamp(cur.humane - 3, 0, 100);
+  if (posRuthless >= 3 && posHumane <= 0 && cur.humane > 25) {
+    const drain = Math.max(2, Math.round(posRuthless * 0.6));
+    cur.humane = clamp(cur.humane - drain, 0, 100);
   }
 
   state.alignment = cur;
@@ -169,10 +225,38 @@ export function markCareerChanged(state) {
   rc.careerChangedAtYear = Number.isFinite(state.year) ? state.year : 0;
 }
 
-export function markWorldMoved(state) {
+export function recordWorldVisit(state, worldId = null, isInit = false) {
+  if (!state) return;
+  const wid = worldId || state.worldId;
+  if (!wid || typeof wid !== "string") return;
+  if (!state.worldVisits || typeof state.worldVisits !== "object" || Array.isArray(state.worldVisits)) {
+    state.worldVisits = {};
+  }
+  const yr = Number.isFinite(state.year) ? state.year : 0;
+  const q = Number.isFinite(state.quarter) ? state.quarter : 1;
+  const existing = Object.prototype.hasOwnProperty.call(state.worldVisits, wid) ? state.worldVisits[wid] : null;
+  if (existing && typeof existing === "object") {
+    state.worldVisits[wid] = {
+      firstArrivedYear: Number.isFinite(existing.firstArrivedYear) ? existing.firstArrivedYear : yr,
+      arrivedYear: yr,
+      arrivedQuarter: q,
+      visits: isInit ? Math.max(1, existing.visits || 1) : (Number.isFinite(existing.visits) ? existing.visits + 1 : 2)
+    };
+  } else {
+    state.worldVisits[wid] = {
+      firstArrivedYear: yr,
+      arrivedYear: yr,
+      arrivedQuarter: q,
+      visits: 1
+    };
+  }
+}
+
+export function markWorldMoved(state, worldId = null) {
   if (!state) return;
   const rc = ensureRecentContext(state);
   rc.movedWorldAtYear = Number.isFinite(state.year) ? state.year : 0;
+  recordWorldVisit(state, worldId || state.worldId, false);
 }
 
 const MAJOR_TAG_PREFIXES = [
@@ -283,10 +367,42 @@ export function summarizeChoiceLabel(label, overrideSummary = null) {
 
 const INJURY_RECOVERY_RE = /상처|부상|고통|통증|회복|치료|병상|후유증|붕대|의무|의체|흉터|진통/;
 
+// 도덕 성향 Tier 2+(35점+) 확립 시 반대 alignBias 패시브 연대기 0% 하드 차단 (Character Integrity Gate)
+export function isChronicleAlignBlocked(ch, alignInfo) {
+  if (!ch || !ch.alignBias || !alignInfo) return false;
+  if (alignInfo.dominant === "neutral" || (alignInfo.tier || 0) < 2) return false;
+  return ch.alignBias !== alignInfo.dominant;
+}
+
+export function isChronicleLowRelevance(ch, state, curCareerTree = null) {
+  if (!ch) return false;
+  const req = ch.req || null;
+  if (!req) return (ch.priority || 1) <= 1;
+  const hasSpecificAnchor = Boolean(
+    (Array.isArray(req.anyCareers) && req.anyCareers.length > 0) ||
+    (Array.isArray(req.anyTrees) && req.anyTrees.length > 0) ||
+    (Array.isArray(req.anyWorlds) && req.anyWorlds.length > 0) ||
+    (Array.isArray(req.anyHomeWorlds) && req.anyHomeWorlds.length > 0) ||
+    (Array.isArray(req.anyChapters) && req.anyChapters.length > 0) ||
+    (Array.isArray(req.allTags) && req.allTags.length > 0) ||
+    (Array.isArray(req.anyTags) && req.anyTags.length > 0) ||
+    (Array.isArray(req.anyPastCareers) && req.anyPastCareers.length > 0) ||
+    req.minYear !== undefined ||
+    req.maxYear !== undefined ||
+    req.difficulty === "grimdark" ||
+    ch.alignBias
+  );
+  if (hasSpecificAnchor) return false;
+  return (ch.priority || 1) <= 1;
+}
+
 export function computeChronicleWeight(ch, state, alignInfo, curCareerTree = null) {
+  if (isChronicleAlignBlocked(ch, alignInfo)) return 0;
   let w = ch.priority === 3 ? 9 : ch.priority === 2 ? 3 : 1.2;
   const req = ch.req || null;
 
+  if (req && req.anyCareers && req.anyCareers.includes(state.careerId)) w *= 1.55;
+  else if (req && curCareerTree && req.anyTrees && req.anyTrees.includes(curCareerTree)) w *= 1.3;
   if (req && req.anyWorlds && req.anyWorlds.includes(state.worldId)) w *= 1.35;
   if (req && req.anyChapters && state.chapterId && req.anyChapters.includes(state.chapterId)) w *= 1.5;
   if (req && (req.minYear !== undefined || req.maxYear !== undefined)) w *= 1.35;
@@ -296,7 +412,7 @@ export function computeChronicleWeight(ch, state, alignInfo, curCareerTree = nul
     else w *= 0.45;
   }
 
-  // 생애 누적 반복 감쇠 (Soft Decay — 장수 생애 포함 반복률 20% 이하 억제)
+  // 생애 누적 반복 감쇠 (Soft Decay — 장수 생애 포함 반복률 억제)
   const seenN = (state.chronicleCounts && state.chronicleCounts[ch.id]) || 0;
   if (seenN === 1) w *= 0.04;
   else if (seenN === 2) w *= 0.008;
@@ -344,13 +460,28 @@ export function computeChronicleWeight(ch, state, alignInfo, curCareerTree = nul
   return w;
 }
 
-// 네임드 인물 조우 가중치 체감 곡선 ("1 / 1,000조" 경외감 보존)
+// 네임드 인물 조우 희소성 예산 · 쿨다운 · 비인플레이션 체감 곡선 (Phase 1B)
+export const NAMED_COOLDOWN_YEARS = 10;
+
+export function getNamedEncounterBudget(state, career) {
+  const tags = (state && Array.isArray(state.tags)) ? state.tags : [];
+  const isEliteOrTranshuman =
+    Boolean(career && (career.isTranshuman || career.tier >= 5)) ||
+    tags.includes("astartes") ||
+    tags.includes("custodes") ||
+    tags.includes("grey_knight") ||
+    tags.includes("living_saint") ||
+    tags.includes("daemon_prince") ||
+    tags.includes("high_lord_terra");
+  return isEliteOrTranshuman ? 4 : 3;
+}
+
 export function computeNamedEncounterMultiplier(metCount) {
   const n = Number(metCount) || 0;
-  if (n <= 0) return 2.5;
-  if (n <= 3) return 1.5;
-  if (n <= 6) return 0.8;
-  return 0.35;
+  if (n <= 0) return 1.0;
+  if (n === 1) return 0.85;
+  if (n === 2) return 0.55;
+  return 0.3;
 }
 
 function hasBondTagInReq(req) {

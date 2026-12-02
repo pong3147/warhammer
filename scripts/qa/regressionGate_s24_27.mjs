@@ -490,7 +490,7 @@ export async function runStageRegressionGateS24To27({
       const alSt = Engine.createCharacter({ mode: "custom", worldId: "necromunda", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
       alSt.alignment = { humane: 50, dogmatic: 50, ruthless: 50 };
       Engine.applyAlignDelta(alSt, { ruthless: 8 });
-      if (alSt.alignment.humane !== 47 || alSt.alignment.dogmatic !== 50 || alSt.lastAlignKey !== "ruthless") {
+      if (alSt.alignment.humane !== 45 || alSt.alignment.dogmatic !== 50 || alSt.lastAlignKey !== "ruthless") {
         fail(4, `Stage 26 [B-3] humane <-> ruthless opposition / dogmatic coexistence mismatch: ${JSON.stringify(alSt.alignment)}, last=${alSt.lastAlignKey}`);
       }
       alSt.alignment = { humane: 80, dogmatic: 80, ruthless: 10 };
@@ -803,8 +803,8 @@ export async function runStageRegressionGateS24To27({
 
       // Stage 29: state.bonds lore naming, transition inheritance, SAVE_VERSION 5->6 backfill, and dyn_youth_fatal_stand
       {
-        if (Engine.SAVE_VERSION !== 6) {
-          fail(4, `Stage 29 expected SAVE_VERSION=6, got ${Engine.SAVE_VERSION}`);
+        if (Engine.SAVE_VERSION < 6) {
+          fail(4, `Stage 29 expected SAVE_VERSION>=6, got ${Engine.SAVE_VERSION}`);
         }
         // 1) Krieg designation, Astartes Battle-Brother male-only, Heir surname inheritance
         const krBond = Engine.createCharacter({ mode: "custom", worldId: "krieg", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
@@ -828,8 +828,8 @@ export async function runStageRegressionGateS24To27({
         heirBond.saveVersion = 5;
         delete heirBond.bonds;
         Engine.migrateState(heirBond);
-        if (heirBond.saveVersion !== 6 || !heirBond.bonds.bond_heir || !heirBond.bonds.bond_heir.endsWith(" 보스")) {
-          fail(4, `Stage 29 v5->v6 backfill or heir surname inheritance failed: ${JSON.stringify(heirBond.bonds)}`);
+        if (heirBond.saveVersion !== Engine.SAVE_VERSION || !heirBond.bonds.bond_heir || !heirBond.bonds.bond_heir.endsWith(" 보스")) {
+          fail(4, `Stage 29 v5->v${Engine.SAVE_VERSION} backfill or heir surname inheritance failed: ${JSON.stringify(heirBond.bonds)}`);
         }
         if (heirBond.bonds.bond_oath_fulfilled !== heirBond.bonds.bond_comrade) {
           fail(4, `Stage 29 v5->v6 backfill failed to inherit bond_oath_fulfilled from bond_comrade`);

@@ -1,15 +1,39 @@
 // 조건 평가 · 파티션 버킷 인덱싱 · 4대 직교 컨텍스트 축 · 조건부 지문 변주 모듈 (무순환 DAG · createEngine 분리)
 import {
+  ROLE_BAND_ORDER,
+  URBAN_LEVEL_ORDER,
   computeBodyClass,
   computeHabitat,
   computeLifeRealm,
   computeOriginClass,
+  computeRoleBand,
   computeSocialTier,
   getAlignmentInfo,
   normalizeAlignment
 } from "./formatters.js";
 
 export const SOCIAL_TIER_RANK = { underclass: 0, common: 1, elite: 2, apex: 3 };
+export const ROLE_BAND_RANK = Object.fromEntries(ROLE_BAND_ORDER.map((k, i) => [k, i]));
+export const URBAN_LEVEL_RANK = Object.fromEntries(URBAN_LEVEL_ORDER.map((k, i) => [k, i]));
+
+export function inferRoleBandBounds(req) {
+  if (!req || typeof req !== "object") return { min: null, max: null };
+  let min = req.minRoleBand || null;
+  let max = req.maxRoleBand || null;
+  if (!max) {
+    if (req.maxSocialTier === "underclass") max = "menial";
+    else if (req.maxCareerTier !== undefined) {
+      if (req.maxCareerTier <= 1) max = "rank_and_file";
+      else if (req.maxCareerTier === 2) max = "rank_and_file";
+      else if (req.maxCareerTier === 3) max = "specialist_officer";
+      else if (req.maxCareerTier === 4) max = "command_elite";
+    }
+  }
+  if (!min && req.minSocialTier === "apex") {
+    min = "apex_sovereign";
+  }
+  return { min, max };
+}
 
 export const SUPPORTED_REQ_KEYS = [
   "minAge",
@@ -33,6 +57,8 @@ export const SUPPORTED_REQ_KEYS = [
   "minSocialTier",
   "maxSocialTier",
   "anySocialTiers",
+  "minRoleBand",
+  "maxRoleBand",
   "anyRealms",
   "excludeRealms",
   "anyBodyClasses",
@@ -52,6 +78,9 @@ export const SUPPORTED_REQ_KEYS = [
   "anySegmenta",
   "anyFocus",
   "greatRift",
+  "sceneNeeds",
+  "maxYearsOnWorld",
+  "firstVisitOnly",
   "stats",
   "allTags",
   "anyTags",
@@ -194,6 +223,7 @@ export function createReqEvaluatorModule({ DATA, getWorld, getCareer, getLifeExp
     const tagSet = buildHydratedTagSet(state);
     return {
       socialTier: computeSocialTier(state, career, tagSet),
+      roleBand: computeRoleBand(state, career, tagSet),
       lifeRealm: computeLifeRealm(state, career, world, tagSet),
       bodyClass: computeBodyClass(state, career, tagSet),
       originClass: computeOriginClass(state, tagSet),
@@ -224,6 +254,7 @@ export function createReqEvaluatorModule({ DATA, getWorld, getCareer, getLifeExp
       alignDominant: alignInfo.dominant,
       lifeRatio,
       socialTier: computeSocialTier(state, career, tagSet),
+      roleBand: computeRoleBand(state, career, tagSet),
       lifeRealm: computeLifeRealm(state, career, world, tagSet),
       bodyClass: computeBodyClass(state, career, tagSet),
       originClass: computeOriginClass(state, tagSet),
@@ -269,6 +300,13 @@ export function createReqEvaluatorModule({ DATA, getWorld, getCareer, getLifeExp
       if (req.minSocialTier && rank < (SOCIAL_TIER_RANK[req.minSocialTier] ?? 0)) return false;
       if (req.maxSocialTier && rank > (SOCIAL_TIER_RANK[req.maxSocialTier] ?? 3)) return false;
       if (req.anySocialTiers && !req.anySocialTiers.includes(stTier)) return false;
+    }
+
+    if (req.minRoleBand || req.maxRoleBand) {
+      const rb = (ctx && ctx.roleBand) || computeRoleBand(state, (ctx && ctx.career) || getCareer(state.careerId), ctx && ctx.tagSet);
+      const rbRank = ROLE_BAND_RANK[rb] ?? 1;
+      if (req.minRoleBand && rbRank < (ROLE_BAND_RANK[req.minRoleBand] ?? 0)) return false;
+      if (req.maxRoleBand && rbRank > (ROLE_BAND_RANK[req.maxRoleBand] ?? 4)) return false;
     }
 
     if (req.anyRealms || req.excludeRealms) {
@@ -349,6 +387,55 @@ export function createReqEvaluatorModule({ DATA, getWorld, getCareer, getLifeExp
     if (req.greatRift !== undefined) {
       const opened = Boolean(state.globalFlags && state.globalFlags.greatRiftOpened);
       if (opened !== req.greatRift) return false;
+    }
+
+    if (req.sceneNeeds && typeof req.sceneNeeds === "object") {
+      const w = (ctx && ctx.world) || getWorld(state.worldId);
+      const caps = (w && w.capabilities) || {};
+      const sn = req.sceneNeeds;
+      if (sn.minUrban !== undefined) {
+        const wRank = URBAN_LEVEL_RANK[caps.urbanLevel] ?? 0;
+        const reqRank = URBAN_LEVEL_RANK[sn.minUrban] ?? 0;
+        if (wRank < reqRank) return false;
+      }
+      if (sn.hasManufactorum !== undefined && Boolean(caps.hasManufactorum) !== Boolean(sn.hasManufactorum)) {
+        return false;
+      }
+      if (sn.hasCivicMarkets !== undefined && Boolean(caps.hasCivicMarkets) !== Boolean(sn.hasCivicMarkets)) {
+        return false;
+      }
+      if (sn.hasSpaceportTraffic !== undefined && Boolean(caps.hasSpaceportTraffic) !== Boolean(sn.hasSpaceportTraffic)) {
+        return false;
+      }
+      if (sn.frontline !== undefined && Boolean(caps.isWarzone) !== Boolean(sn.frontline)) {
+        return false;
+      }
+      if (Array.isArray(sn.anyClimates) && sn.anyClimates.length > 0 && !sn.anyClimates.includes(caps.climate)) {
+        return false;
+      }
+      if (Array.isArray(sn.excludeClimates) && sn.excludeClimates.includes(caps.climate)) {
+        return false;
+      }
+    }
+
+    if (req.maxYearsOnWorld !== undefined) {
+      const visitsMap = state.worldVisits && typeof state.worldVisits === "object" ? state.worldVisits : null;
+      const entry = visitsMap ? visitsMap[state.worldId] : null;
+      const arrivedYear =
+        entry && Number.isFinite(entry.arrivedYear)
+          ? entry.arrivedYear
+          : (state.recentContext && Number.isFinite(state.recentContext.movedWorldAtYear) && state.recentContext.movedWorldAtYear >= 0
+              ? state.recentContext.movedWorldAtYear
+              : (Number.isFinite(state.year) ? state.year : 0));
+      const yearsHere = Math.max(0, (Number.isFinite(state.year) ? state.year : 0) - arrivedYear);
+      if (yearsHere > req.maxYearsOnWorld) return false;
+    }
+
+    if (req.firstVisitOnly === true) {
+      const visitsMap = state.worldVisits && typeof state.worldVisits === "object" ? state.worldVisits : null;
+      const entry = visitsMap ? visitsMap[state.worldId] : null;
+      const visitCount = entry && Number.isFinite(entry.visits) ? entry.visits : 1;
+      if (visitCount > 1) return false;
     }
 
     if (req.stats) {

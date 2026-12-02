@@ -7,9 +7,10 @@ export default [
     once: true,
     req: {
       minAge: 8,
-      maxAge: 14,
-      excludeWorlds: ["krieg", "voidborn"],
-      excludeHomeWorlds: ["krieg", "voidborn"],
+      maxAge: 13,
+      anyCareers: ["child"],
+      excludeWorlds: ["krieg", "voidborn", "baal", "catachan"],
+      excludeHomeWorlds: ["krieg", "voidborn", "baal", "catachan"],
       excludeWorldTags: ["feral", "krieg", "voidborn"],
       excludeTags: [
         "schola", "noble", "rogue_trader_blood", "navigator", "terra_elite", "knight_blood",
@@ -18,7 +19,7 @@ export default [
       ],
       or: [{ stats: { WP: 34 } }, { stats: { Int: 34 } }, { anyTags: ["military_blood", "pious"] }]
     },
-    reqLabel: "나이 8~14세 · 의지 또는 지성 34+",
+    reqLabel: "나이 8~13세 · 유년기 · 의지 또는 지성 34+",
     weight: 18,
     text: "아뎁투스 미니스토룸의 드릴-애벗이 그대의 또렷한 눈빛과 기개를 눈여겨보았다. 스콜라 프로제니움 편입 시험에 응시하면 커미사르, 소로리타스, 템페스투스 사이온, 심지어 이단심문관으로 가는 엘리트 관문이 열린다.",
     choices: [
@@ -551,9 +552,9 @@ export default [
       minAge: 14,
       maxAge: 22,
       anyCareers: ["pdf_trooper", "astra_militarum"],
-      excludeWorlds: ["krieg"],
-      excludeHomeWorlds: ["krieg"],
-      excludeWorldTags: ["krieg"],
+      excludeWorlds: ["krieg", "baal", "fenris", "generic_feral"],
+      excludeHomeWorlds: ["krieg", "baal", "fenris", "generic_feral"],
+      excludeWorldTags: ["krieg", "feral"],
       excludeTags: [
         "krieg_grenadier", "astartes", "custodes", "grey_knight", "dreadnought",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"

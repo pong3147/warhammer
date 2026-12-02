@@ -27,6 +27,7 @@ export const WORLDS = [
       desc: "권위·의지 상한 +6/+4(강인 -3), 고위 기관 입단 심사 +5%"
     },
     tags: ["hive", "shrine", "terra", "high_gothic"],
+    capabilities: { urbanLevel: "ecumenopolis", hasManufactorum: true, hasCivicMarkets: true, hasSpaceportTraffic: true, isWarzone: false, climate: "ash" },
     guardRegiment: "테라 근위 연대 (Lucifer Blacks)",
     astartesChapter: "임페리얼 피스트",
     custodesEligible: true,
@@ -52,6 +53,7 @@ export const WORLDS = [
       desc: "지성·강인 상한 +6/+3(교섭 -4), 기계교 의체 호환"
     },
     tags: ["forge", "mechanicus", "solar"],
+    capabilities: { urbanLevel: "hive", hasManufactorum: true, hasCivicMarkets: false, hasSpaceportTraffic: true, isWarzone: false, climate: "irradiated" },
     guardRegiment: "화성 스키타리 군단 (Skitarii)",
     astartesChapter: null,
     desc: "아뎁투스 메카니쿠스의 성지이자 붉은 공장 행성. 살점은 나약하고 강철은 영원하다는 교리 아래 거대한 용광로가 쉼 없이 타오른다.",
@@ -77,6 +79,7 @@ export const WORLDS = [
       desc: "사격·의지 상한 +5, 의지·워프 판정 +6, 밀리타룸 입단 심사 +5%"
     },
     tags: ["fortress", "cadian", "militarized", "eye_of_terror"],
+    capabilities: { urbanLevel: "settlement", hasManufactorum: true, hasCivicMarkets: true, hasSpaceportTraffic: true, isWarzone: true, climate: "temperate" },
     guardRegiment: "카디안 쇼크 트루퍼 (Cadian Shock Troops)",
     astartesChapter: null,
     desc: "공포의 눈 입구를 틀어막는 인류제국 최후의 방패. 모든 아이가 걸음마를 떼기도 전에 라스건 분해 조립을 배우며 자색 눈동자를 지닌다.",
@@ -101,6 +104,7 @@ export const WORLDS = [
       desc: "의지·강인 상한 +6/+5(교섭 -8), 공포·참호 의지 판정 +5, 포탄 충격 면역"
     },
     tags: ["death", "krieg", "militarized", "radiation"],
+    capabilities: { urbanLevel: "outpost", hasManufactorum: true, hasCivicMarkets: false, hasSpaceportTraffic: false, isWarzone: false, climate: "irradiated" },
     guardRegiment: "데스 코어 오브 크리그 (Death Korps of Krieg)",
     astartesChapter: null,
     desc: "500년 핵내전으로 잿더미가 된 속죄의 행성. 주민들은 이름 대신 일련번호를 부여받으며 오직 전장에서 죽음으로 과거의 반역을 씻고자 한다.",
@@ -125,6 +129,7 @@ export const WORLDS = [
       desc: "강인·사격 상한 +5/+4, 환경 위험 15% 경감"
     },
     tags: ["hive", "industrial", "armageddon", "warzone"],
+    capabilities: { urbanLevel: "hive", hasManufactorum: true, hasCivicMarkets: true, hasSpaceportTraffic: true, isWarzone: true, climate: "ash" },
     guardRegiment: "아마겟돈 스틸 리전 (Armageddon Steel Legion)",
     astartesChapter: "블랙 템플러 (성전 징병권)",
     desc: "유독성 잿빛 황무지와 거대한 산업 하이브로 이루어진 전략 요충지. 세 차례의 대격전으로 오크와 카오스의 불길이 끊이지 않는다.",
@@ -149,6 +154,7 @@ export const WORLDS = [
       desc: "민첩·백병 상한 +5/+4(권위 -3), 연간 자연 회복 +1"
     },
     tags: ["hive", "underhive", "gang", "astartes_recruit"],
+    capabilities: { urbanLevel: "hive", hasManufactorum: true, hasCivicMarkets: true, hasSpaceportTraffic: true, isWarzone: false, climate: "ash" },
     guardRegiment: "네크로문다 스파이더스 (Necromundan 8th)",
     astartesChapter: "임페리얼 피스트",
     desc: "무너져 내린 공업 생태계 위로 치솟은 첨탑 도시들. 하층 언더하이브의 갱단 항쟁은 임페리얼 피스트가 즐겨 찾는 거친 신병의 보고다.",
@@ -173,6 +179,7 @@ export const WORLDS = [
       desc: "지성·교섭·권위 상한 +5/+4/+4, 행정·전술 성장 우대"
     },
     tags: ["civilised", "ultramar", "astartes_recruit", "ordered"],
+    capabilities: { urbanLevel: "settlement", hasManufactorum: true, hasCivicMarkets: true, hasSpaceportTraffic: true, isWarzone: false, climate: "temperate" },
     guardRegiment: "울트라마 보조군 (Ultramar Auxilia)",
     astartesChapter: "울트라마린",
     desc: "로부테 길리먼의 영지 울트라마의 수도. 제국에서 보기 드문 질서와 행정 효율, 고귀한 시민 정신을 자랑하는 울트라마린의 요람이다.",
@@ -198,6 +205,7 @@ export const WORLDS = [
       desc: "강인·민첩·의지 상한 +4, 블러드 엔젤 선발 우대"
     },
     tags: ["death", "radiation", "astartes_recruit", "baal"],
+    capabilities: { urbanLevel: "none", hasManufactorum: false, hasCivicMarkets: false, hasSpaceportTraffic: false, isWarzone: false, climate: "irradiated" },
     guardRegiment: "바알 유목민 방위대",
     astartesChapter: "블러드 엔젤",
     desc: "방사능 붉은 사막과 두 위성으로 이루어진 생귀니우스의 고향. 척박한 부족민들은 하늘에서 내려오는 붉은 천사들의 시험을 갈망한다.",
@@ -223,6 +231,7 @@ export const WORLDS = [
       desc: "백병·강인 상한 +6/+5(지성 -3), 스페이스 울프 선발 우대"
     },
     tags: ["death", "feral", "astartes_recruit", "fenris"],
+    capabilities: { urbanLevel: "none", hasManufactorum: false, hasCivicMarkets: false, hasSpaceportTraffic: false, isWarzone: false, climate: "ice" },
     guardRegiment: "펜리스 카얼 보조대 (Kaerls)",
     astartesChapter: "스페이스 울프",
     desc: "얼음 대륙이 매 계절마다 화산과 해일로 갈라지는 야만의 행성. 늑대 부족의 전사들은 전장에서 장렬히 쓰러져 하늘 전사들에게 간택되기를 꿈꾼다.",
@@ -247,6 +256,7 @@ export const WORLDS = [
       desc: "강인·백병·민첩 상한 +6/+5/+4(교섭 -3), 데스월드 위험 절반 · 부상 페널티 경감"
     },
     tags: ["death", "jungle", "catachan"],
+    capabilities: { urbanLevel: "outpost", hasManufactorum: false, hasCivicMarkets: false, hasSpaceportTraffic: false, isWarzone: false, climate: "jungle" },
     guardRegiment: "카타찬 정글 파이터 (Catachan Jungle Fighters)",
     astartesChapter: null,
     desc: "풀 한 포기, 벌레 한 마리까지 인류를 잡아먹으려 드는 최악의 밀림 행성. 성인이 될 때까지 살아남은 자는 그 자체로 걸어 다니는 살인병기다.",
@@ -271,6 +281,7 @@ export const WORLDS = [
       desc: "사격·지성 상한 +5/+3, 사격 판정 +3"
     },
     tags: ["hive", "industrial", "vostroyan", "cold"],
+    capabilities: { urbanLevel: "hive", hasManufactorum: true, hasCivicMarkets: true, hasSpaceportTraffic: true, isWarzone: false, climate: "ice" },
     guardRegiment: "보스트로얀 퍼스트본 (Vostroyan Firstborn)",
     astartesChapter: null,
     desc: "만년설과 공장의 매연으로 뒤덮인 고풍스러운 산업 행성. 호루스 헤러시 시절의 징병 불이행을 속죄하고자 모든 가문의 장자를 제국군에 바친다.",
@@ -296,6 +307,7 @@ export const WORLDS = [
       desc: "강인·의지 상한 +5, 혹한·소모전 내성"
     },
     tags: ["hive", "cold", "valhallan"],
+    capabilities: { urbanLevel: "hive", hasManufactorum: true, hasCivicMarkets: true, hasSpaceportTraffic: true, isWarzone: false, climate: "ice" },
     guardRegiment: "발할라 아이스 워리어 (Valhallan Ice Warriors)",
     astartesChapter: null,
     desc: "혜성 충돌로 영구 동토가 되어 지하 도시에서 생존하는 얼음 행성. 끝없는 오크 침공을 버텨낸 끈질긴 방어전과 냉철한 인내로 이름 높다.",
@@ -321,6 +333,7 @@ export const WORLDS = [
       desc: "민첩·사격 상한 +6/+5, 민첩·사격 판정 +5"
     },
     tags: ["forest", "tanith", "sabbat"],
+    capabilities: { urbanLevel: "settlement", hasManufactorum: false, hasCivicMarkets: true, hasSpaceportTraffic: true, isWarzone: false, climate: "temperate" },
     guardRegiment: "타니스 퍼스트 앤드 온리 (Tanith First and Only)",
     astartesChapter: null,
     desc: "스스로 이동하는 거대한 날우드 숲으로 뒤덮인 안개의 행성. 주민들은 천부적인 길잡이이자 정찰병이지만, 비극적인 운명이 그림자처럼 드리워져 있다.",
@@ -345,6 +358,7 @@ export const WORLDS = [
       desc: "강인·지성·의지 상한 +5/+4/+4, 고열·공방 내성"
     },
     tags: ["death", "volcanic", "astartes_recruit", "nocturne"],
+    capabilities: { urbanLevel: "settlement", hasManufactorum: false, hasCivicMarkets: true, hasSpaceportTraffic: false, isWarzone: false, climate: "volcanic" },
     guardRegiment: "녹턴 성소 수비대",
     astartesChapter: "샐러맨더",
     desc: "용암과 지진이 주기적으로 대륙을 뒤흔드는 고중력 화산 행성. 장인 정신과 공동체애가 깊어 샐러맨더 아스타르테스의 자비로운 기풍을 낳았다.",
@@ -369,6 +383,7 @@ export const WORLDS = [
       desc: "의지·교섭 상한 +6/+4, 신앙 성장 가속 · 오염 15% 감쇠"
     },
     tags: ["shrine", "ecclesiarchy", "sororitas"],
+    capabilities: { urbanLevel: "hive", hasManufactorum: false, hasCivicMarkets: true, hasSpaceportTraffic: true, isWarzone: false, climate: "temperate" },
     guardRegiment: "오펠리아 성전 수호대",
     astartesChapter: null,
     desc: "테라 다음가는 제국 국교의 성지이자 시노드 미니스트라와 아뎁타 소로리타스 양대 본산 중 하나인 '콘벤트 상크토룸'이 자리한 행성. 행성 전체가 황금 성당과 순례 행렬, 끝없는 찬송가로 가득하다.",
@@ -395,6 +410,7 @@ export const WORLDS = [
       desc: "민첩·강인 상한 +3, 과밀 환경 적응"
     },
     tags: ["hive", "overpopulated"],
+    capabilities: { urbanLevel: "hive", hasManufactorum: true, hasCivicMarkets: true, hasSpaceportTraffic: true, isWarzone: false, climate: "ash" },
     guardRegiment: "하이브 징집 보병 연대",
     astartesChapter: null,
     desc: "인류제국 인구의 대다수가 몰려 사는 거대 첨탑 도시 행성. 상층 첨탑의 사치와 하층 언더하이브의 독성 폐기물이 수직으로 쌓여 있다.",
@@ -419,6 +435,7 @@ export const WORLDS = [
       desc: "강인·의지 상한 +5/+3, 기대수명 +5년"
     },
     tags: ["agri", "rural"],
+    capabilities: { urbanLevel: "settlement", hasManufactorum: false, hasCivicMarkets: true, hasSpaceportTraffic: true, isWarzone: false, climate: "temperate" },
     guardRegiment: "아그리 월드 민병 연대",
     astartesChapter: null,
     desc: "행성 지표의 85% 이상이 하이브 월드를 먹여 살릴 거대 농장과 화학 비료 평야로 덮인 식량 보급 행성. 비교적 평온하나 고된 노동이 이어진다.",
@@ -443,6 +460,7 @@ export const WORLDS = [
       desc: "지성·교섭 상한 +3, 전 정규 기관 입단 심사 +4%"
     },
     tags: ["civilised", "balanced"],
+    capabilities: { urbanLevel: "settlement", hasManufactorum: true, hasCivicMarkets: true, hasSpaceportTraffic: true, isWarzone: false, climate: "temperate" },
     guardRegiment: "제국 표준 방위 연대",
     astartesChapter: null,
     desc: "제국에서 가장 흔한 표준 기술·도시 수준의 행성. 나름의 대륙과 도시, 행성 방위군(PDF)이 균형을 이루며 십일조를 바친다.",
@@ -467,6 +485,7 @@ export const WORLDS = [
       desc: "지성·강인 상한 +4/+2(교섭 -4), 기계교 기술 호환"
     },
     tags: ["forge", "mechanicus"],
+    capabilities: { urbanLevel: "hive", hasManufactorum: true, hasCivicMarkets: false, hasSpaceportTraffic: true, isWarzone: false, climate: "irradiated" },
     guardRegiment: "포지 월드 스키타리 군단",
     astartesChapter: null,
     desc: "기계교의 붉은 로브 아래 모든 자연이 쇳물과 공장으로 대체된 행성. 일반 노동자는 소모품에 불과하지만 기술에 눈뜬 자는 성직으로 오른다.",
@@ -491,6 +510,7 @@ export const WORLDS = [
       desc: "백병·강인 상한 +6/+5(지성 -4), 아스타르테스 선발 우대"
     },
     tags: ["feral", "astartes_recruit"],
+    capabilities: { urbanLevel: "none", hasManufactorum: false, hasCivicMarkets: false, hasSpaceportTraffic: false, isWarzone: false, climate: "temperate" },
     guardRegiment: "변방 기병·도검 연대",
     astartesChapter: "순회 스페이스 마린 챕터",
     desc: "기술이 중세나 석기 수준으로 퇴보한 변방 행성. 하늘의 제국을 신화로 여기는 거친 전사들은 종종 스페이스 마린 챕터의 신병 모집장이 된다.",
@@ -515,6 +535,7 @@ export const WORLDS = [
       desc: "교섭·권위 상한 +6/+5(강인·백병 -3), 기대수명 +8년"
     },
     tags: ["paradise", "wealthy"],
+    capabilities: { urbanLevel: "settlement", hasManufactorum: false, hasCivicMarkets: true, hasSpaceportTraffic: true, isWarzone: false, climate: "temperate" },
     guardRegiment: "의장 호위 연대",
     astartesChapter: null,
     desc: "제국 총독과 대귀족의 휴양을 위해 생태계가 완벽히 보존된 천국 같은 행성. 이곳에 태어났다는 사실만으로도 천문학적 행운이다.",
@@ -539,6 +560,7 @@ export const WORLDS = [
       desc: "지성·민첩·의지 상한 +4(강인 -3), 지성·민첩 판정 +6"
     },
     tags: ["voidborn", "navy"],
+    capabilities: { urbanLevel: "outpost", hasManufactorum: false, hasCivicMarkets: true, hasSpaceportTraffic: true, isWarzone: false, climate: "void" },
     guardRegiment: "임페리얼 네이비 함내 경비대",
     astartesChapter: null,
     desc: "단 한 번도 행성의 흙을 밟아 보지 못한 채 수 세대에 걸쳐 거대 우주선과 궤도 정거장에서 태어나고 죽는 별의 아이들.",
@@ -563,6 +585,7 @@ export const WORLDS = [
       desc: "백병·의지·권위 상한 +4/+4/+3, 명예 결투 우대"
     },
     tags: ["knight_world", "feudal", "noble_house"],
+    capabilities: { urbanLevel: "settlement", hasManufactorum: false, hasCivicMarkets: true, hasSpaceportTraffic: true, isWarzone: false, climate: "temperate" },
     guardRegiment: "기사 가문 시종 보병대 (Household Guard)",
     astartesChapter: null,
     desc: "기술의 암흑기 유산인 거대 보행 병기 '임페리얼 나이트'를 세습하는 기사 대가문들이 다스리는 봉건 행성. 고성 첨탑과 사크리스탄 성소가 어우러지며 명예와 기사도가 생사를 가른다.",

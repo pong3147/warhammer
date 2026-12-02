@@ -27,7 +27,10 @@ export default function ActiveEventPanel({ state, engine, onChoose }: Props) {
   const hasPrevMetList = Boolean(ev && Array.isArray(ev.previouslyMetCharacters));
   const prevMetSet = hasPrevMetList
     ? new Set<string>(ev.previouslyMetCharacters)
-    : new Set<string>(Array.isArray(state.metCharacters) ? state.metCharacters : []);
+    : new Set<string>([
+        ...(Array.isArray(state.seenCharacterSpotlights) ? state.seenCharacterSpotlights : []),
+        ...(Array.isArray(state.metCharacters) ? state.metCharacters : [])
+      ]);
   const tagSet = !hasPrevMetList
     ? new Set<string>(Array.isArray(state.tags) ? state.tags : [])
     : null;

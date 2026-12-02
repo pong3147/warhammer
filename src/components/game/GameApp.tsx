@@ -623,13 +623,23 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       persistState(cur, rt.engine);
       bump();
 
-      const top = cur.logs[0];
+      const newChoiceLogs: LogEntry[] = [];
+      for (let i = 0; i < cur.logs.length && i < 6; i++) {
+        if (cur.logs[i] === prevTopLog) break;
+        newChoiceLogs.push(cur.logs[i] as LogEntry);
+      }
+      newChoiceLogs.reverse();
       let conciseMsg = "";
-      if (top && top !== prevTopLog) {
-        const rollPrefix = top.meta
-          ? `${formatRollOutcomeLabel(top.meta)}(${top.meta.roll}/${top.meta.target}). `
-          : "";
-        conciseMsg = `${rollPrefix}${top.text}${top.deltaText ? " 변화: " + top.deltaText : ""}`;
+      if (newChoiceLogs.length > 0) {
+        conciseMsg = newChoiceLogs
+          .map((entry, idx) => {
+            const rollPrefix = entry.meta
+              ? `${formatRollOutcomeLabel(entry.meta)}(${entry.meta.roll}/${entry.meta.target}). `
+              : "";
+            const badgePrefix = idx > 0 && entry.badge ? `[${entry.badge}] ` : "";
+            return `${badgePrefix}${rollPrefix}${entry.text}${entry.deltaText ? " 변화: " + entry.deltaText : ""}`;
+          })
+          .join(" ");
       }
 
       if (!cur.pendingEvent) {
@@ -998,6 +1008,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
               <FocusGrid
                 currentFocus={state.focus}
                 focuses={runtime.engine.FOCUSES}
+                doctrine={runtime.engine.getCareerDoctrine ? runtime.engine.getCareerDoctrine(state) : null}
                 onSelectFocus={handleSelectFocus}
               />
 

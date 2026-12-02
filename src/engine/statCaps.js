@@ -375,6 +375,249 @@ export function getAllStatCaps(state, deps) {
   return caps;
 }
 
+export const CAREER_DOCTRINES = {
+  civil: {
+    key: "civil",
+    name: "제국 길드의 실무",
+    summary: "교섭 판정 +4 · 상공 길드 인맥 우대 · 특화 초점: 인맥과 출세 도모",
+    checkMods: { Fel: 4 },
+    focusId: "politics",
+    focusLabel: "길드 인맥"
+  },
+  schola_cadet: {
+    key: "schola_cadet",
+    name: "스콜라 프로제니움 규율",
+    summary: "의지 판정 +4 · 엘리트 기관 입단 심사 +8% · 특화 초점: 학문과 기계 교리",
+    checkMods: { WP: 4 },
+    focusId: "lore",
+    focusLabel: "스콜라 교과"
+  },
+  underworld: {
+    key: "underworld",
+    name: "언더하이브의 생존술",
+    summary: "민첩 판정 +4 · 환경 위험 15% 경감 · 특화 초점: 생존과 보양",
+    checkMods: { Ag: 4 },
+    hazardMult: 0.85,
+    focusId: "survival",
+    focusLabel: "지하 은신"
+  },
+  militarum: {
+    key: "militarum",
+    name: "제국의 망치",
+    summary: "사격 판정 +4 · 전선 환경 위험 15% 경감 · 특화 초점: 전투 훈련",
+    checkMods: { BS: 4 },
+    hazardMult: 0.85,
+    focusId: "combat",
+    focusLabel: "야전 실탄 훈련"
+  },
+  commissariat: {
+    key: "commissariat",
+    name: "즉결 처형과 군기",
+    summary: "의지 판정 +5 · 교조 신념 유지 · 특화 초점: 황제 신앙과 기도",
+    checkMods: { WP: 5 },
+    focusId: "faith",
+    focusLabel: "연대 군기"
+  },
+  sororitas: {
+    key: "sororitas",
+    name: "순교자의 성화",
+    summary: "의지 판정 +5 · 신앙 60+ 시 워프 오염 25% 경감 · 특화 초점: 황제 신앙과 기도",
+    checkMods: { WP: 5 },
+    faithCorrMult: 0.75,
+    focusId: "faith",
+    focusLabel: "축성 기도"
+  },
+  ecclesiarchy: {
+    key: "ecclesiarchy",
+    name: "임페리얼 크리드 설교",
+    summary: "교섭 판정 +5 · 신앙 성장 우대 · 특화 초점: 황제 신앙과 기도",
+    checkMods: { Fel: 5 },
+    focusId: "faith",
+    focusLabel: "대성당 설교"
+  },
+  astartes: {
+    key: "astartes",
+    name: "죽음의 천사 전술",
+    summary: "백병·사격 판정 +5 · 포탄 충격 면역 · 특화 초점: 전투 훈련",
+    checkMods: { WS: 5, BS: 5 },
+    focusId: "combat",
+    focusLabel: "무기고 실전"
+  },
+  grey_knights: {
+    key: "grey_knights",
+    name: "타이탄 666의 이지스",
+    summary: "의지·백병 판정 +6 · 워프 오염 완전 면역 · 특화 초점: 황제 신앙과 기도",
+    checkMods: { WP: 6, WS: 6 },
+    focusId: "faith",
+    focusLabel: "666 정화 명상"
+  },
+  custodes: {
+    key: "custodes",
+    name: "만 명의 황금 수호",
+    summary: "백병·지성 판정 +6 · 워프 오염 완전 면역 · 특화 초점: 전투 훈련",
+    checkMods: { WS: 6, Int: 6 },
+    focusId: "combat",
+    focusLabel: "황궁 연무"
+  },
+  inquisition: {
+    key: "inquisition",
+    name: "로제트의 절대 권위",
+    summary: "지성·권위 판정 +5 · 비밀 첩보망 운용 · 특화 초점: 인맥과 출세 도모",
+    checkMods: { Int: 5, Inf: 5 },
+    focusId: "politics",
+    focusLabel: "비밀 첩보망"
+  },
+  mechanicus: {
+    key: "mechanicus",
+    name: "옴니시아의 누스피어",
+    summary: "지성 판정 +5 · 기계교 의체 무료(8년 간격) · 특화 초점: 학문과 기계 교리",
+    checkMods: { Int: 5 },
+    focusId: "lore",
+    focusLabel: "누스피어 해독"
+  },
+  navy: {
+    key: "navy",
+    name: "성간 함대 포격",
+    summary: "사격·지성 판정 +4 · 보이드 항행 적응 · 특화 초점: 전투 훈련",
+    checkMods: { BS: 4, Int: 4 },
+    focusId: "combat",
+    focusLabel: "함교 포격술"
+  },
+  arbites: {
+    key: "arbites",
+    name: "렉스 임페리알리스 집행",
+    summary: "의지·백병 판정 +4 · 치안 진압 권위 · 특화 초점: 전투 훈련",
+    checkMods: { WP: 4, WS: 4 },
+    focusId: "combat",
+    focusLabel: "제국법 집행"
+  },
+  administratum: {
+    key: "administratum",
+    name: "십일조와 관료망",
+    summary: "지성·권위 판정 +4 · 제국 행정망 장악 · 특화 초점: 학문과 기계 교리",
+    checkMods: { Int: 4, Inf: 4 },
+    focusId: "lore",
+    focusLabel: "십일조 감사"
+  },
+  governor: {
+    key: "governor",
+    name: "행성 통치권",
+    summary: "권위·교섭 판정 +5 · 궁정·귀족 의회 장악 · 특화 초점: 인맥과 출세 도모",
+    checkMods: { Inf: 5, Fel: 5 },
+    focusId: "politics",
+    focusLabel: "첨탑 궁정 통치"
+  },
+  rt_seneschal: {
+    key: "rt_seneschal",
+    name: "무역 영장의 참모",
+    summary: "교섭·권위 판정 +5 · 변경 교역·외교 실무 우대 · 특화 초점: 인맥과 출세 도모",
+    checkMods: { Fel: 5, Inf: 5 },
+    focusId: "politics",
+    focusLabel: "변경 교역"
+  },
+  rogue_trader: {
+    key: "rogue_trader",
+    name: "무역 영장의 자유",
+    summary: "교섭·권위 판정 +5 · 은하 전역 즉시 출항 · 특화 초점: 인맥과 출세 도모",
+    checkMods: { Fel: 5, Inf: 5 },
+    focusId: "politics",
+    focusLabel: "변경 항로 개척"
+  },
+  psyker: {
+    key: "psyker",
+    name: "영혼 결속의 제동",
+    summary: "의지·지성 판정 +5 · 워프 폭주 저항 · 특화 초점: 학문과 기계 교리",
+    checkMods: { WP: 5, Int: 5 },
+    focusId: "lore",
+    focusLabel: "사이킥 제동"
+  },
+  navis_navigator: {
+    key: "navis_navigator",
+    name: "제3의 눈 워프 조타",
+    summary: "의지·지성 판정 +5 · 아스트로노미칸 항로 독해 · 특화 초점: 학문과 기계 교리",
+    checkMods: { WP: 5, Int: 5 },
+    focusId: "lore",
+    focusLabel: "워프 항로 측량"
+  },
+  officio_assassinorum: {
+    key: "officio_assassinorum",
+    name: "침묵의 일격",
+    summary: "민첩·사격 판정 +6 · 은밀 침투 전문 · 특화 초점: 전투 훈련",
+    checkMods: { Ag: 6, BS: 6 },
+    focusId: "combat",
+    focusLabel: "은밀 침투"
+  },
+  imperial_knight: {
+    key: "imperial_knight",
+    name: "기계령의 기사도",
+    summary: "백병·의지 판정 +5 · 기사 가문 명예 결투 우대 · 특화 초점: 전투 훈련",
+    checkMods: { WS: 5, WP: 5 },
+    focusId: "combat",
+    focusLabel: "기계령 동조"
+  },
+  saint_vessel: {
+    key: "saint_vessel",
+    name: "성광의 그릇",
+    summary: "의지·교섭 판정 +6 · 성광 승천 지향 · 특화 초점: 황제 신앙과 기도",
+    checkMods: { WP: 6, Fel: 6 },
+    focusId: "faith",
+    focusLabel: "성광 기적 순례"
+  },
+  living_saint: {
+    key: "living_saint",
+    name: "황제의 성광 현현",
+    summary: "의지·교섭 판정 +6 · 워프 오염 완전 면역 · 특화 초점: 황제 신앙과 기도",
+    checkMods: { WP: 6, Fel: 6 },
+    focusId: "faith",
+    focusLabel: "성광 기적 순례"
+  },
+  living_saint_wrath: {
+    key: "living_saint_wrath",
+    name: "심판의 성광",
+    summary: "백병·의지 판정 +8 · 워프 오염 완전 면역 · 특화 초점: 황제 신앙과 기도",
+    checkMods: { WS: 8, WP: 8 },
+    focusId: "faith",
+    focusLabel: "심판의 성광"
+  },
+  living_saint_mercy: {
+    key: "living_saint_mercy",
+    name: "자비의 성광",
+    summary: "교섭·의지 판정 +8 · 워프 오염 완전 면역 · 특화 초점: 황제 신앙과 기도",
+    checkMods: { Fel: 8, WP: 8 },
+    focusId: "faith",
+    focusLabel: "자비의 성광"
+  },
+  chaos: {
+    key: "chaos",
+    name: "암흑 신의 은총",
+    summary: "백병·의지 판정 +5 · 오염 판정 페널티 면제 · 특화 초점: 금단의 지식 탐구",
+    checkMods: { WS: 5, WP: 5 },
+    focusId: "forbidden",
+    focusLabel: "워프 의식"
+  }
+};
+
+export function getCareerDoctrine(state, career, getLivingSaintAspect = null) {
+  if (!state || !career || career.id === "child") return null;
+  if (career.id === "schola_cadet") return CAREER_DOCTRINES.schola_cadet;
+  if (career.id === "rt_seneschal") return CAREER_DOCTRINES.rt_seneschal;
+  if (career.id === "saint_vessel") return CAREER_DOCTRINES.saint_vessel;
+  if (
+    career.id === "underhive_ganger" ||
+    career.id === "underhive_boss" ||
+    career.id === "hive_crime_lord"
+  ) {
+    return CAREER_DOCTRINES.underworld;
+  }
+  if (career.tree === "living_saint") {
+    const aspect = typeof getLivingSaintAspect === "function" ? getLivingSaintAspect(state) : null;
+    if (aspect === "wrath") return CAREER_DOCTRINES.living_saint_wrath;
+    if (aspect === "mercy") return CAREER_DOCTRINES.living_saint_mercy;
+    return CAREER_DOCTRINES.living_saint;
+  }
+  return CAREER_DOCTRINES[career.tree] || CAREER_DOCTRINES.civil;
+}
+
 export function scalePositiveCorruption(state, rawCorr) {
   if (!Number.isFinite(rawCorr) || rawCorr <= 0) return rawCorr || 0;
   const tags = (state && Array.isArray(state.tags)) ? state.tags : [];
@@ -384,6 +627,13 @@ export function scalePositiveCorruption(state, rawCorr) {
   if (tags.includes("omega_pariah")) val = Math.floor(val * 0.15);
   else if (tags.includes("blank")) val = Math.floor(val * 0.5);
   if (val > 0 && homeWorldId === "ophelia7") val = Math.floor(val * 0.85);
+  if (
+    val > 0 &&
+    (state && state.faith >= 60) &&
+    (tags.includes("sororitas") || tags.includes("sororitas_novitiate") || tags.includes("canoness"))
+  ) {
+    val = Math.floor(val * 0.75);
+  }
   return Math.max(0, val);
 }
 

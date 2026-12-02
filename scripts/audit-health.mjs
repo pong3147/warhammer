@@ -47,6 +47,7 @@ const MAX_HALL_BYTES = 1024 * 1024;
 const MAX_LOG_CHARS_LIMIT = 260;
 const MAX_SR_ITEM_CHARS_LIMIT = 580;
 const MAX_CENTENARIAN_QUIET_Q_LIMIT = 18;
+const MAX_CENTENARIAN_QUIET_YEARS_LIMIT = 38;
 const readRel = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 
 function createMulberry32(seed) {
@@ -629,6 +630,9 @@ if (maxAdultQuietQ > 18) hardFailures.push(`maxAdultQuietQ=${maxAdultQuietQ}(${m
 if (maxCentenarianQuietQ > MAX_CENTENARIAN_QUIET_Q_LIMIT) {
   hardFailures.push(`maxCentenarianQuietQ=${maxCentenarianQuietQ}(${maxCentQuietCareer}@${maxCentQuietAge}) > ${MAX_CENTENARIAN_QUIET_Q_LIMIT}`);
 }
+if (maxCentenarianQuietYears > MAX_CENTENARIAN_QUIET_YEARS_LIMIT) {
+  hardFailures.push(`maxCentenarianQuietYears=${maxCentenarianQuietYears}(${maxCentQuietCareer}@${maxCentQuietAge}) > ${MAX_CENTENARIAN_QUIET_YEARS_LIMIT}`);
+}
 if (hallRoundTripFailures > 0) hardFailures.push(`hallRoundTripFailures=${hallRoundTripFailures} (${hallFailureSamples.join("; ")})`);
 if (hallBackupFailures > 0) hardFailures.push(`hallBackupFailures=${hallBackupFailures} (${hallBackupIssues.join("; ")})`);
 if (apexProbeFailures > 0) hardFailures.push(`apexProbeFailures=${apexProbeFailures} (${apexProbeIssues.join("; ")})`);
@@ -646,7 +650,7 @@ console.log(
   `0 emptyOutcomes, 0 silentChoices, 0 migrate failures, 0 unknown-ID warnings, 0 bond leaks, ` +
   `0 incorruptible leaks, retireExec=${age500RetireExecutedOK}/${age500Plus}, maxSpotlight=${maxSpotlightCards}, ` +
   `maxLog=${maxLogChars}<=${MAX_LOG_CHARS_LIMIT}, maxSr=${maxSrItemChars}<=${MAX_SR_ITEM_CHARS_LIMIT}, ` +
-  `maxAdultQ=${maxAdultQuietQ}<=18, maxCentQ=${maxCentenarianQuietQ}<=${MAX_CENTENARIAN_QUIET_Q_LIMIT}, maxCentYrs=${maxCentenarianQuietYears}, ` +
+  `maxAdultQ=${maxAdultQuietQ}<=18, maxCentQ=${maxCentenarianQuietQ}<=${MAX_CENTENARIAN_QUIET_Q_LIMIT}, maxCentYrs=${maxCentenarianQuietYears}<=${MAX_CENTENARIAN_QUIET_YEARS_LIMIT}, ` +
   `hallOK=${hallRoundTripChecked}/${hallRoundTripChecked}, hall60=${maxHallKB}KB<=1024KB, backupOK=${hallBackupCheckedCount}/${hallBackupCheckedCount}, ` +
   `apexProbes=${apexProbesOK}/${apexSpecs.length}, maxSave=${maxJsonKB}KB<=2048KB).`
 );

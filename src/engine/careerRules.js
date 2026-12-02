@@ -9,17 +9,32 @@ import {
   applyChaosAlignmentShift,
   applySupersedeTags,
   markCareerChanged,
+  markWorldMoved,
   recordTagAcquisition
 } from "./narrativeMemory.js";
 
 export const UNBOUND_CAREERS = new Set([
   "child",
+  "schola_cadet",
   "menial_worker",
   "underhive_ganger",
   "underhive_boss",
   "guild_artisan",
   "pdf_trooper"
 ]);
+
+export function getMinCareerYears(curCareer, targetCareer, isScoutOffer = false) {
+  if (!curCareer || !targetCareer) return 0;
+  if (UNBOUND_CAREERS.has(curCareer.id)) return 0;
+  if (isScoutOffer || targetCareer.isTranshuman || targetCareer.tree === "chaos" || targetCareer.id === "sanctioned_psyker") {
+    return 0;
+  }
+  const tier = curCareer.tier || 1;
+  if (tier <= 1) return 2;
+  if (tier === 2) return 3;
+  if (tier === 3) return 4;
+  return 5;
+}
 
 export const CLOSED_VOW_TREES = new Set([
   "sororitas",
@@ -84,6 +99,7 @@ export function isClosedVowCrossBlocked(curCareer, targetCareer, isDirectCrossLi
     : isDirectSuccessorReq(curCareer.id, targetCareer.req);
   return (
     !directLink &&
+    targetCareer.id !== "sanctioned_psyker" &&
     targetCareer.tree !== "inquisition" &&
     targetCareer.tree !== "living_saint" &&
     targetCareer.tree !== "chaos" &&
@@ -262,6 +278,7 @@ export function createCareerRulesModule(deps) {
     DATA,
     getWorld,
     getCareer,
+    getEventById,
     describeReq,
     applyAlignDelta,
     randInt,
@@ -273,9 +290,70 @@ export function createCareerRulesModule(deps) {
     rollD100,
     addLog,
     isIncorruptibleState,
+    syncImperialNihilus,
     applyOutcome,
     finalizeDeath
   } = deps;
+
+  function resolveTrialTransitWorldId(state, career) {
+    if (!state || !career || !career.trialTransit || !career.trialTransit.worldId) return null;
+    const rawWid = career.trialTransit.worldId;
+    if (rawWid === "chapter_homeworld") {
+      if (["macragge", "baal", "fenris", "nocturne", "terra", "armageddon"].includes(state.homeWorldId)) {
+        return state.homeWorldId;
+      }
+      if (state.homeWorldId === "necromunda") return "terra";
+      return "voidborn";
+    }
+    return rawWid;
+  }
+
+  function applyTrialTransit(state, career) {
+    const targetWid = resolveTrialTransitWorldId(state, career);
+    if (!targetWid) return null;
+    const targetWorld = getWorld(targetWid);
+    if (!targetWorld) return null;
+    const prevWorldId = state.worldId;
+    const moved = state.worldId !== targetWorld.id;
+    const destLabel = career.trialTransit.destLabel || targetWorld.name;
+    if (moved) {
+      state.worldId = targetWorld.id;
+      if (!Array.isArray(state.visitedWorlds)) state.visitedWorlds = [];
+      if (!state.visitedWorlds.includes(targetWorld.id)) state.visitedWorlds.push(targetWorld.id);
+      if (targetWorld.segmentum && targetWorld.segmentum !== "random") {
+        state.segmentum = targetWorld.segmentum;
+      }
+      if (typeof syncImperialNihilus === "function") syncImperialNihilus(state);
+      markWorldMoved(state, targetWorld.id);
+    }
+    return {
+      moved,
+      prevWorldId,
+      worldId: targetWorld.id,
+      worldName: targetWorld.name,
+      destLabel,
+      vehicleLabel: career.trialTransit.vehicleLabel || "제국 호송선",
+      routeDesc: career.trialTransit.routeDesc || `${destLabel}${josa(destLabel, "으로/로")} 이송되었다.`
+    };
+  }
+
+  function hasInquisitorOrdo(state) {
+    const tags = (state && state.tags) || [];
+    return tags.includes("ordo_hereticus") || tags.includes("ordo_xenos") || tags.includes("ordo_malleus");
+  }
+
+  function createOrdoSelectionEvent(state) {
+    if (!state || hasInquisitorOrdo(state)) return null;
+    if (!["inquisitor", "lord_inquisitor", "inquisitor_representative"].includes(state.careerId)) return null;
+    const baseEv = typeof getEventById === "function" ? getEventById("ev_inquisitor_ordo") : null;
+    if (!baseEv) return null;
+    if (!Array.isArray(state.seenEvents)) state.seenEvents = [];
+    if (state.seenEvents.includes("ev_inquisitor_ordo")) return null;
+    state.seenEvents.push("ev_inquisitor_ordo");
+    state.eventCounts = state.eventCounts || {};
+    state.eventCounts.ev_inquisitor_ordo = (state.eventCounts.ev_inquisitor_ordo || 0) + 1;
+    return Object.assign({ isTimeline: false }, baseEv);
+  }
 
   function isCareerTransitionBlocked(state, targetCareer, curCareer = null, alignInfo = null) {
     if (!state || !targetCareer) return true;
@@ -505,12 +583,14 @@ export function createCareerRulesModule(deps) {
 
     const ctx = reqCtx || makeReqContext(state);
     const cur = getCareer(state.careerId);
-    const minOfferGap = cur.id === "child" ? 1 : (cur.tier >= 5 ? 7 : 4);
-    if (!options.forceOffer && state.year - (state.lastCareerOfferYear ?? -999) < minOfferGap) return null;
+    const minOfferGap = (cur.id === "child" || cur.id === "schola_cadet") ? 1 : (cur.tier >= 5 ? 7 : 4);
+    const lastActivityYear = Math.max(state.lastCareerOfferYear ?? -999, state.lastCareerChangeYear ?? -999);
+    if (!options.forceOffer && state.year - lastActivityYear < minOfferGap) return null;
 
     const history = state.careerHistory || [state.careerId];
     const declined = state.declinedCareers || {};
     const alignInfo = getAlignmentInfo(state);
+    const yearsInCareer = Math.max(0, state.year - (Number.isFinite(state.lastCareerChangeYear) ? state.lastCareerChangeYear : state.year));
 
     const candidates = [];
     for (let i = 0; i < DATA.CAREERS.length; i++) {
@@ -531,6 +611,11 @@ export function createCareerRulesModule(deps) {
       const isScoutOffer = offerCheck.isScoutOffer;
       const isDirectCrossLink = offerCheck.isDirectCrossLink;
 
+      if (!options.forceOffer) {
+        const minYearsReq = getMinCareerYears(cur, c, isScoutOffer);
+        if (minYearsReq > 0 && yearsInCareer < minYearsReq) continue;
+      }
+
       let w = 14;
       let prob = 0.04;
       if (c.id === "daemon_prince") {
@@ -539,6 +624,9 @@ export function createCareerRulesModule(deps) {
       } else if (c.id === "living_saint") {
         w = 45;
         prob = 0.08;
+      } else if (c.id === "sanctioned_psyker") {
+        w = 55;
+        prob = 0.22;
       } else if (c.id === "saint_vessel") {
         const hasMiracleSpark = state.tags.includes("living_miracle") || state.tags.includes("saint_spark");
         w = hasMiracleSpark ? 14 : 6;
@@ -598,8 +686,9 @@ export function createCareerRulesModule(deps) {
     }
 
     const pickedEntry = options.targetCareerId
-      ? (candidates.find((x) => x.item.id === options.targetCareerId) || pickWeighted(candidates, "w"))
+      ? candidates.find((x) => x.item.id === options.targetCareerId)
       : pickWeighted(candidates, "w");
+    if (!pickedEntry) return null;
     const picked = pickedEntry.item;
     const isScoutOffer = Boolean(pickedEntry.isScoutOffer);
 
@@ -607,7 +696,7 @@ export function createCareerRulesModule(deps) {
 
     const curTitle = getCareerDisplayTitle(state, cur);
     const nextTitle = getCareerDisplayTitle(state, picked);
-    const isLateral = cur.id !== "child" && picked.tree !== cur.tree;
+    const isLateral = cur.id !== "child" && cur.id !== "schola_cadet" && picked.tree !== cur.tree;
     const category = picked.tree === "chaos"
       ? (picked.id === "daemon_prince" ? "승천의 의식" : "암흑의 부름")
       : (picked.tree === "living_saint"
@@ -626,10 +715,19 @@ export function createCareerRulesModule(deps) {
       : "";
     const bonusSummary = joinPreview ? `수명 보정 ${lifeStr} · ${joinPreview}` : `수명 보정 ${lifeStr}`;
 
+    const transitWid = resolveTrialTransitWorldId(state, picked);
+    const transitWorld = transitWid ? getWorld(transitWid) : null;
+    const needsTransit = Boolean(transitWorld && state.worldId !== transitWorld.id);
+    const destDisplay = (picked.trialTransit && picked.trialTransit.destLabel) || (transitWorld && transitWorld.name) || "";
+    const transitVehicle = (picked.trialTransit && picked.trialTransit.vehicleLabel) || "제국 호송선";
+    const transitNote = needsTransit && picked.trialTransit && destDisplay
+      ? ` 응시 시 ${transitVehicle}${josa(transitVehicle, "을/를")} 타고 ${destDisplay}${josa(destDisplay, "으로/로")} 실제 이송된다.`
+      : "";
+
     const pitch = isScoutOffer
       ? `[${curTitle}] 복무 중 쌓은 평판과 역량이 타 기관 상부에 닿아 [${nextTitle}] 직위로의 특별 초빙 · 차출 영장이 도착했다. 일반 전직 제한이나 최소 복무 대기 기간과 무관하게 즉시 전배할 수 있다.`
       : (picked.offerPitch || `그대의 능력과 이력이 상부에 닿아 [${nextTitle}] 직책이 공식 제안되었다.`);
-    const eventText = `${pitch}\n\n[제안 직책: ${nextTitle} · ${picked.faction} · Tier ${picked.tier}] ${picked.desc} (${bonusSummary})`;
+    const eventText = `${pitch}${transitNote}\n\n[제안 직책: ${nextTitle} · ${picked.faction} · Tier ${picked.tier}] ${picked.desc} (${bonusSummary})`;
 
     const choices = [];
     if (picked.trialCheck) {
@@ -639,19 +737,27 @@ export function createCareerRulesModule(deps) {
       if (tc.geneseedTrial || picked.tree === "astartes" || picked.tree === "grey_knights") {
         checkObj.geneseedTrial = true;
       }
-      const trialPhrase = tc.title.includes("시련") ? `[${tc.title}]` : `[${tc.title}] 시련`;
+      const TRIAL_NOUN_RE = /(?:시련|심사|심의|암투|논쟁|의식|시술|조율|계승식)/;
+      const trialPhrase = TRIAL_NOUN_RE.test(tc.title) ? `[${tc.title}]` : `[${tc.title}] 시련`;
+      const transitLead = needsTransit && picked.trialTransit ? `${picked.trialTransit.routeDesc} ` : "";
+      const trialSuccess = {
+        acceptCareerOffer: picked.id,
+        text: `${transitLead}${trialPhrase}${josa(trialPhrase, "을/를")} 돌파하고 마침내 [${nextTitle}] 직위에 취임했다!`
+      };
+      const trialFail = {
+        trialFailFor: picked.id,
+        wounds: -28,
+        text: `${transitLead}${trialPhrase}에서 탈락해 깊은 상처를 입었으나, 간신히 목숨을 건져 본래 머물던 [${curTitle}] 직위로 호송 복귀했다.`
+      };
+      // 성공 시에만 목적 행성에 정착 이송; 탈락·생존 시 원행성 호송 복귀로 비자격 행성 영구 좌초 방지
+      if (picked.trialTransit) {
+        trialSuccess.trialTransitFor = picked.id;
+      }
       choices.push({
         label: `[시련 도전 · ${statMeta.name} 판정] ${tc.title}에 응해 ${nextTitle} 직위에 도전한다`,
         check: checkObj,
-        success: {
-          acceptCareerOffer: picked.id,
-          text: `${trialPhrase}${josa(trialPhrase, "을/를")} 돌파하고 마침내 [${nextTitle}] 직위에 취임했다!`
-        },
-        fail: {
-          trialFailFor: picked.id,
-          wounds: -28,
-          text: `${trialPhrase}에서 탈락해 깊은 상처를 입었으나, 간신히 목숨을 건져 [${curTitle}] 직위로 복귀했다.`
-        }
+        success: trialSuccess,
+        fail: trialFail
       });
     } else {
       choices.push({
@@ -734,31 +840,42 @@ export function createCareerRulesModule(deps) {
 
     if (!checkReq(state, career.req)) return { ok: false, msg: `요구 조건 미달: ${describeReq(career.req)}` };
 
-    // 선발 시련(Trial)이 있는 특수 병종
+    // 선발 시련(Trial)이 있는 특수 병종 — 장소 고정 시련은 실제 이송(trialTransit) 선행, 탈락·생존 시 원행성 호송 복귀
     if (career.trialCheck) {
+      const prevWorldId = state.worldId;
+      const prevSeg = state.segmentum;
+      const transitRes = applyTrialTransit(state, career);
+      const transitPrefix = transitRes && transitRes.moved ? `${transitRes.routeDesc} ` : "";
       const tcTitle = career.trialCheck.title || "선발 시련";
-      const trialPhrase = tcTitle.includes("시련") ? `[${tcTitle}]` : `[${tcTitle}] 시련`;
+      const TRIAL_NOUN_RE = /(?:시련|심사|심의|암투|논쟁|의식|시술|조율|계승식)/;
+      const trialPhrase = TRIAL_NOUN_RE.test(tcTitle) ? `[${tcTitle}]` : `[${tcTitle}] 시련`;
       const roll = rollD100(state, career.trialCheck);
       state.lastRoll = roll;
       if (!roll.success) {
         const died = Math.random() < (career.trialCheck.failDeathChance || 0.25);
         if (died) {
           const cause = career.trialCheck.failDeathCause || `${tcTitle} 도중 치명적 거부 반응으로 순직`;
-          addLog(state, `${trialPhrase} 실패! 가혹한 의식을 견디지 못하고 쓰러졌다.`, "death", roll);
+          addLog(state, `${transitPrefix}${trialPhrase} 실패! 가혹한 의식을 견디지 못하고 쓰러졌다.`, "death", roll);
           finalizeDeath(state, cause);
           return { ok: false, dead: true, roll, msg: `${tcTitle}에서 실패하여 사망했다.` };
+        }
+        if (transitRes && transitRes.moved && prevWorldId && state.worldId !== prevWorldId) {
+          state.worldId = prevWorldId;
+          state.segmentum = prevSeg;
+          if (typeof syncImperialNihilus === "function") syncImperialNihilus(state);
+          markWorldMoved(state, prevWorldId);
         }
         state.wounds = clamp(state.wounds - 28, 5, state.maxWounds);
         state.careerRetryAfter = state.careerRetryAfter || {};
         state.careerRetryAfter[career.id] = state.year + 2;
-        addLog(state, `${trialPhrase}에서 탈락해 큰 부상을 입었으나 목숨은 건졌다.`, "danger", roll);
+        addLog(state, `${transitPrefix}${trialPhrase}에서 탈락해 큰 부상을 입었으나, 간신히 목숨을 건져 본래 행성으로 호송 복귀했다.`, "danger", roll);
         return { ok: false, roll, msg: `시련 탈락! (주사위 ${roll.roll} / 목표 ${roll.target}) 부상을 입었고 2년 후 재도전할 수 있다.` };
       }
       addLog(
         state,
-        tcTitle.includes("시련")
-          ? `[${tcTitle}]${josa(tcTitle, "을/를")} 극적으로 돌파했다!`
-          : `[${tcTitle}] 극악의 시련을 돌파했다!`,
+        TRIAL_NOUN_RE.test(tcTitle)
+          ? `${transitPrefix}[${tcTitle}]${josa(tcTitle, "을/를")} 극적으로 돌파했다!`
+          : `${transitPrefix}[${tcTitle}] 극악의 시련을 돌파했다!`,
         "success",
         roll
       );
@@ -813,7 +930,6 @@ export function createCareerRulesModule(deps) {
       state.lastCareerChangeYear = state.year;
     }
     if (!state.careerHistory.includes(career.id)) state.careerHistory.push(career.id);
-    applySupersedeTags(state, career);
     if (career.tree === "chaos" && prevCareer.tree !== "chaos") {
       applyChaosAlignmentShift(state);
     }
@@ -848,6 +964,8 @@ export function createCareerRulesModule(deps) {
         isHighlight: true
       });
     }
+    // Post-Join 계급 사다리 자동 태그 치환 (onJoin.addTags 적용 후 실행)
+    applySupersedeTags(state, career);
 
     if (career.id === "astartes_scout" && !state.chapterId && state.alive && !state.pendingEvent) {
       const chapEv = createChapterSelectionEvent(state);
@@ -855,6 +973,13 @@ export function createCareerRulesModule(deps) {
     } else if (career.id === "assassin_initiate" && !hasAssassinClade(state) && state.alive && !state.pendingEvent) {
       const cladeEv = createAssassinCladeEvent(state);
       if (cladeEv) state.pendingEvent = cladeEv;
+    } else if (
+      ["inquisitor", "lord_inquisitor", "inquisitor_representative"].includes(career.id) &&
+      state.alive &&
+      !state.pendingEvent
+    ) {
+      const ordoEv = createOrdoSelectionEvent(state);
+      if (ordoEv) state.pendingEvent = ordoEv;
     }
 
     const topLog = Array.isArray(state.logs) ? state.logs[0] : null;
@@ -957,6 +1082,7 @@ export function createCareerRulesModule(deps) {
     UNBOUND_CAREERS,
     CLOSED_VOW_TREES,
     NOBLE_HIDDEN_LOW_CAREERS,
+    getMinCareerYears,
     isUnboundCareer,
     isParachuteNobleOfficer,
     isDirectSuccessorReq,
@@ -965,6 +1091,10 @@ export function createCareerRulesModule(deps) {
     isManualCareerAllowed,
     getPrimaryAdmissionStat,
     getAdmissionPreview,
+    resolveTrialTransitWorldId,
+    applyTrialTransit,
+    hasInquisitorOrdo,
+    createOrdoSelectionEvent,
     createChapterSelectionEvent,
     hasAssassinClade,
     createAssassinCladeEvent,

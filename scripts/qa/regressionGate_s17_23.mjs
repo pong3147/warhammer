@@ -74,13 +74,13 @@ export async function runStageRegressionGateS17To23({
     if (snt.careerId !== "living_saint" || !snt.tags.includes("living_saint") || !snt.tags.includes("transhuman")) {
       fail(4, `Resolving living_saint offer did not transition cleanly via applyCareerJoinEffects`);
     }
-    // Check explicit wrath tag beats humane dominant across title, action, and obituary
+    // Check explicit wrath tag beats humane dominant across title, doctrine, and obituary
     snt.tags.push("saint_wrath_aspect");
     const wrathTitle = Engine.getCareerDisplayTitle(snt);
-    const wrathAct = Engine.getCareerAction(snt);
+    const wrathDoc = Engine.getCareerDoctrine(snt);
     const wrathGrade = Engine.evaluateLifeGrade(snt);
-    if (!wrathTitle.includes("심판의 성광") || !wrathAct.name.includes("심판의 성광") || !wrathGrade.title.includes("심판의 불꽃")) {
-      fail(4, `Living Saint aspect priority mismatch: title="${wrathTitle}", act="${wrathAct && wrathAct.name}", obit="${wrathGrade.title}"`);
+    if (!wrathTitle.includes("심판의 성광") || !wrathDoc || !wrathDoc.name.includes("심판의 성광") || !wrathGrade.title.includes("심판의 불꽃")) {
+      fail(4, `Living Saint aspect priority mismatch: title="${wrathTitle}", doc="${wrathDoc && wrathDoc.name}", obit="${wrathGrade.title}"`);
     }
     snt.tags = snt.tags.filter((t) => t !== "saint_wrath_aspect");
     snt.tags.push("saint_mercy_aspect");
@@ -196,9 +196,9 @@ export async function runStageRegressionGateS17To23({
       fail(4, `Terra high-blood kid should pass elite/civilian/mortal stratification check`);
     }
 
-    // Stage 19-S2 / Stage 26 / Stage 29: SAVE_VERSION 6, 14-17 noble apprenticeship, admission exam & cooldowns, sworn lock & scout offer, canAccessWorld & forced travel lock, diminished growth & computeCheckPreview
-    if (Engine.SAVE_VERSION !== 6) {
-      fail(4, `Expected SAVE_VERSION === 6 for Stage 29, got ${Engine.SAVE_VERSION}`);
+    // Stage 19-S2 / Stage 26 / Stage 29 / Phase 1B: SAVE_VERSION >= 6 migration check
+    if (Engine.SAVE_VERSION < 6) {
+      fail(4, `Expected SAVE_VERSION >= 6, got ${Engine.SAVE_VERSION}`);
     }
     const legV3 = Engine.createCharacter({ mode: "custom", worldId: "necromunda", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
     delete legV3.careerRetryAfter;
@@ -430,12 +430,12 @@ export async function runStageRegressionGateS17To23({
     chkSt.tags.push("inquisitor", "imperial_nihilus"); // 임페리움 니힐루스 -5
     chkSt.stats.Int = 95;
     const prevCheck = Engine.computeCheckPreview(chkSt, { stat: "Int", diff: 0 });
-    if (prevCheck.modifiers.length !== 4 || prevCheck.target !== 65) {
+    if (prevCheck.modifiers.length !== 5 || prevCheck.target !== 70 || !prevCheck.modText.includes("교리")) {
       fail(4, `computeCheckPreview situational modifiers mismatch (Tier 5): ${JSON.stringify(prevCheck)}`);
     }
-    chkSt.careerId = "inquisition_interrogator"; // Tier 4 -> 고위 난제 -5
+    chkSt.careerId = "inquisition_interrogator"; // Tier 4 -> 고위 난제 -5 (+ 교리 +5 => raw 74, compressed 72)
     const prevCheckT4 = Engine.computeCheckPreview(chkSt, { stat: "Int", diff: 0 });
-    if (prevCheckT4.modifiers.length !== 4 || prevCheckT4.target !== 69) {
+    if (prevCheckT4.modifiers.length !== 5 || prevCheckT4.target !== 72 || !prevCheckT4.modText.includes("교리")) {
       fail(4, `computeCheckPreview situational modifiers mismatch (Tier 4): ${JSON.stringify(prevCheckT4)}`);
     }
     // Chaos Lord at high corruption must NOT receive corruption penalty
@@ -678,7 +678,7 @@ export async function runStageRegressionGateS17To23({
       }
     });
 
-    // Stage 19-D: previouslyMetCharacters capture contract, arcs_focus -> focus/origins_tags split, careers 4-way barrel & careerRules SSOT
+    // Stage 19-D + Phase 1B: previouslyMetCharacters uses seenCharacterSpotlights without polluting metCharacters on dispatch
     const d1First = Engine.createCharacter({ mode: "custom", worldId: "cadia", originId: "imperial_citizen", traitId: "none", eraId: "cadia_rift", gender: "male" });
     d1First.age = 20;
     d1First.year = 999;
@@ -691,16 +691,18 @@ export async function runStageRegressionGateS17To23({
       d1First.pendingEvent.id !== "tl_fall_of_cadia" ||
       !Array.isArray(d1First.pendingEvent.previouslyMetCharacters) ||
       d1First.pendingEvent.previouslyMetCharacters.length !== 0 ||
-      !d1First.metCharacters.includes("creed")
+      !Array.isArray(d1First.seenCharacterSpotlights) ||
+      !d1First.seenCharacterSpotlights.includes("creed") ||
+      d1First.metCharacters.includes("creed")
     ) {
-      fail(4, "Stage 19-D1 first-encounter previouslyMetCharacters capture contract failed on tl_fall_of_cadia");
+      fail(4, "Stage 19-D1 / Phase 1B first-encounter spotlight capture contract failed on tl_fall_of_cadia");
     }
     const d1Repeat = Engine.createCharacter({ mode: "custom", worldId: "cadia", originId: "imperial_citizen", traitId: "none", eraId: "cadia_rift", gender: "male" });
     d1Repeat.age = 20;
     d1Repeat.year = 999;
     d1Repeat.quarter = 1;
     d1Repeat.careerId = "astra_militarum";
-    d1Repeat.metCharacters = ["creed"];
+    d1Repeat.seenCharacterSpotlights = ["creed"];
     const d1RepeatRes = Engine.advanceQuarter(d1Repeat);
     if (
       d1RepeatRes.status !== "event" ||
@@ -709,7 +711,7 @@ export async function runStageRegressionGateS17To23({
       !Array.isArray(d1Repeat.pendingEvent.previouslyMetCharacters) ||
       d1Repeat.pendingEvent.previouslyMetCharacters.join(",") !== "creed"
     ) {
-      fail(4, "Stage 19-D1 repeat-encounter previouslyMetCharacters capture contract failed on tl_fall_of_cadia");
+      fail(4, "Stage 19-D1 / Phase 1B repeat-encounter spotlight capture contract failed on tl_fall_of_cadia");
     }
     if (eventFiles.includes("src/data/events/themes/arcs_focus.js")) {
       fail(4, "Stage 19-D2 legacy src/data/events/themes/arcs_focus.js should have been split into focus.js + origins_tags.js");

@@ -774,7 +774,7 @@ export const GLOSSARY_TERMS = [
     inGameNote: "선택지 버튼 옆에 실제 최종 성공률·상황 보정·획득 또는 치유 가능한 후천 특성이 투명하게 미리 표시되며, 판정 결과는 직후 배너와 실시간 연대기에 기록된다.",
     relatedGlossaryIds: ["alignment_faith_corruption", "career_tiers_transit"],
     relatedCodexLinks: [
-      { label: "91종 직군 해금 조건 보기", href: "/codex/careers/" }
+      { label: "92종 직군 해금 조건 보기", href: "/codex/careers/" }
     ],
     source: "Dark Heresy / Imperium Maledictum / Imperialis Vita 규칙서"
   },
@@ -798,12 +798,12 @@ export const GLOSSARY_TERMS = [
     term: "진로 계급(Tier 1~6) · 입단 심사 · 발탁 · 성간 이동",
     en: "Career Tiers, Admission Exam, Offers & Transit",
     category: "game_systems",
-    summary: "21개 세력 91종 직군의 서약·입단 심사·특별 초빙 구조와, 행성 출입 자격 및 계급별 파견·출항 규칙.",
+    summary: "21개 세력 92종 직군의 서약·입단 심사·특별 초빙 구조와, 행성 출입 자격 및 계급별 파견·출항 규칙.",
     body: "우측 자율 선택 패널에는 현재 지원할 수 있는 입문·승급 직군만 표시된다. 민간이나 초년 신분에서 정규 서약 기관에 처음 입단할 때는 비치명적 d100 입단 심사(그림다크 모드에서는 -12% 장벽 강화)와 2년 최소 복무·재지원 대기가 적용되며, 한 번 정규 기관에 서약하면 같은 기관 승급을 중심으로 나아가되 명성과 성향이 쌓이면 타 기관의 특별 초빙·차출 사건이 찾아온다. 장군, 챕터 마스터, 행성 총독, 로그 트레이더, 테라의 하이 로드 12석, 살아 있는 성인, 데몬 프린스 같은 상위·최고위 계급은 조건 달성 시 동적 임명·발탁 사건으로 제안된다. 성간 이동 역시 말단 병사는 상부 명령에 따른 강제 파견으로만 움직이며, 아스타르테스 모성·테라·화성 등 특수 행성은 소속과 자격에 따라 출입이 엄격히 제한된다.",
     inGameNote: "그림다크 모드에서는 하층민 출생 비중과 공략형 불운·부조리 사건이 강화되며, 100세 이상 초장수기에는 진영별 장수기 동적 작전과 직군별 고증 명예 마감 엔딩이 열린다.",
     relatedGlossaryIds: ["eight_stats_d100", "high_lords_of_terra", "imperium_of_man"],
     relatedCodexLinks: [
-      { label: "21개 세력 91종 계급도", href: "/codex/careers/" },
+      { label: "21개 세력 92종 계급도", href: "/codex/careers/" },
       { label: "23개 제국 행성", href: "/codex/worlds/" }
     ],
     source: "Imperialis Vita 시스템 규칙서"

@@ -219,6 +219,14 @@ export function createStateLifecycleModule(deps) {
       worldId: world.id,
       homeWorldId: world.id,
       visitedWorlds: [world.id],
+      worldVisits: {
+        [world.id]: {
+          firstArrivedYear: birthYear,
+          arrivedYear: birthYear,
+          arrivedQuarter: 1,
+          visits: 1
+        }
+      },
       segmentum,
       originId: origin.id,
       traitId: trait.id,
@@ -245,11 +253,22 @@ export function createStateLifecycleModule(deps) {
       lastCareerOfferYear: -999,
       lastCareerChangeYear: -999,
       lastCentenarianOpYear: -999,
+      lastNamedEncounterYear: -999,
+      lastEnvHazardYear: -999,
       recentCentenarianOps: [],
       quietAdultQuarters: 0,
       consecutiveDailyQuarters: 0,
       quietCompressedCount: 0,
       childEventsSeen: 0,
+      milestoneCounters: {
+        wsWins: 0,
+        bsWins: 0,
+        intWins: 0,
+        wpWins: 0,
+        felInfWins: 0,
+        severeSurvivals: 0
+      },
+      milestoneAwakenings: 0,
       careerRetryAfter: {},
       declinedCareers: {},
       tags,
@@ -269,6 +288,7 @@ export function createStateLifecycleModule(deps) {
       },
       metCharacters: [],
       directMetCharacters: [],
+      seenCharacterSpotlights: [],
       bonds: {},
       usedCorruptionBrink: false,
       usedTwilightBedside: false,
@@ -411,12 +431,30 @@ export function createStateLifecycleModule(deps) {
     st.lastCareerActionYear = Number.isFinite(st.lastCareerActionYear) ? st.lastCareerActionYear : -999;
     st.lastCareerOfferYear = Number.isFinite(st.lastCareerOfferYear) ? st.lastCareerOfferYear : -999;
     st.lastCareerChangeYear = Number.isFinite(st.lastCareerChangeYear) ? st.lastCareerChangeYear : -999;
+    const prevSaveVer = Number.isFinite(Number(st.saveVersion)) ? Number(st.saveVersion) : 1;
     st.lastCentenarianOpYear = Number.isFinite(st.lastCentenarianOpYear) ? st.lastCentenarianOpYear : -999;
+    st.lastNamedEncounterYear = Number.isFinite(st.lastNamedEncounterYear) ? st.lastNamedEncounterYear : -999;
+    st.lastEnvHazardYear = Number.isFinite(st.lastEnvHazardYear) ? st.lastEnvHazardYear : -999;
     if (!Array.isArray(st.recentCentenarianOps)) st.recentCentenarianOps = [];
     st.quietAdultQuarters = Number.isFinite(st.quietAdultQuarters) && st.quietAdultQuarters >= 0 ? Math.floor(st.quietAdultQuarters) : 0;
     st.consecutiveDailyQuarters = Number.isFinite(st.consecutiveDailyQuarters) && st.consecutiveDailyQuarters >= 0 ? Math.floor(st.consecutiveDailyQuarters) : 0;
     st.quietCompressedCount = Number.isFinite(st.quietCompressedCount) && st.quietCompressedCount >= 0 ? Math.floor(st.quietCompressedCount) : 0;
     st.childEventsSeen = Number.isFinite(st.childEventsSeen) && st.childEventsSeen >= 0 ? Math.floor(st.childEventsSeen) : 0;
+
+    // SAVE_VERSION 6 -> 7: 생애 마일스톤 각성 카운터 정규화
+    const rawMc = st.milestoneCounters && typeof st.milestoneCounters === "object" && !Array.isArray(st.milestoneCounters)
+      ? st.milestoneCounters
+      : {};
+    st.milestoneCounters = {
+      wsWins: Number.isFinite(rawMc.wsWins) && rawMc.wsWins >= 0 ? Math.floor(rawMc.wsWins) : 0,
+      bsWins: Number.isFinite(rawMc.bsWins) && rawMc.bsWins >= 0 ? Math.floor(rawMc.bsWins) : 0,
+      intWins: Number.isFinite(rawMc.intWins) && rawMc.intWins >= 0 ? Math.floor(rawMc.intWins) : 0,
+      wpWins: Number.isFinite(rawMc.wpWins) && rawMc.wpWins >= 0 ? Math.floor(rawMc.wpWins) : 0,
+      felInfWins: Number.isFinite(rawMc.felInfWins) && rawMc.felInfWins >= 0 ? Math.floor(rawMc.felInfWins) : 0,
+      severeSurvivals: Number.isFinite(rawMc.severeSurvivals) && rawMc.severeSurvivals >= 0 ? Math.floor(rawMc.severeSurvivals) : 0
+    };
+    st.milestoneAwakenings = Number.isFinite(st.milestoneAwakenings) && st.milestoneAwakenings >= 0 ? Math.floor(st.milestoneAwakenings) : 0;
+
     if (!st.careerRetryAfter || typeof st.careerRetryAfter !== "object" || Array.isArray(st.careerRetryAfter)) st.careerRetryAfter = {};
     if (!st.declinedCareers || typeof st.declinedCareers !== "object" || Array.isArray(st.declinedCareers)) st.declinedCareers = {};
     if (!st.eventCounts || typeof st.eventCounts !== "object" || Array.isArray(st.eventCounts)) st.eventCounts = {};
@@ -424,6 +462,41 @@ export function createStateLifecycleModule(deps) {
       st.globalFlags = { greatRiftOpened: st.year >= 999 };
     }
     if (!Array.isArray(st.visitedWorlds) || !st.visitedWorlds.length) st.visitedWorlds = [st.worldId];
+    if (!st.visitedWorlds.includes(st.worldId)) st.visitedWorlds.push(st.worldId);
+
+    // SAVE_VERSION 6 -> 7: 행성 체류 원장(worldVisits) 새니타이징 및 백필
+    const rawVisits = st.worldVisits && typeof st.worldVisits === "object" && !Array.isArray(st.worldVisits)
+      ? st.worldVisits
+      : {};
+    const cleanVisits = {};
+    for (const wid of st.visitedWorlds) {
+      if (typeof wid !== "string" || !WORLD_BY_ID.has(wid)) continue;
+      const v = Object.prototype.hasOwnProperty.call(rawVisits, wid) ? rawVisits[wid] : null;
+      const fallbackArr =
+        wid === st.homeWorldId
+          ? st.birthYear
+          : (wid === st.worldId && st.recentContext && Number.isFinite(st.recentContext.movedWorldAtYear) && st.recentContext.movedWorldAtYear >= 0
+              ? st.recentContext.movedWorldAtYear
+              : st.year);
+      if (v && typeof v === "object") {
+        const arrY = Number.isFinite(v.arrivedYear) ? Math.floor(v.arrivedYear) : fallbackArr;
+        cleanVisits[wid] = {
+          firstArrivedYear: Number.isFinite(v.firstArrivedYear) ? Math.floor(v.firstArrivedYear) : arrY,
+          arrivedYear: arrY,
+          arrivedQuarter: Number.isFinite(v.arrivedQuarter) ? clamp(Math.floor(v.arrivedQuarter), 1, 3) : 1,
+          visits: Number.isFinite(v.visits) && v.visits >= 1 ? Math.floor(v.visits) : 1
+        };
+      } else {
+        cleanVisits[wid] = {
+          firstArrivedYear: fallbackArr,
+          arrivedYear: fallbackArr,
+          arrivedQuarter: wid === st.worldId ? st.quarter : 1,
+          visits: 1
+        };
+      }
+    }
+    st.worldVisits = cleanVisits;
+
     if (!Array.isArray(st.careerHistory) || !st.careerHistory.length) st.careerHistory = [st.careerId];
     if (!Array.isArray(st.tags)) st.tags = [];
     if (!Array.isArray(st.seenEvents)) st.seenEvents = [];
@@ -432,7 +505,9 @@ export function createStateLifecycleModule(deps) {
     if (!Array.isArray(st.heardNews)) st.heardNews = [];
     if (!Array.isArray(st.recentChronicles)) st.recentChronicles = [];
     if (!Array.isArray(st.metCharacters)) st.metCharacters = [];
-    if (!Array.isArray(st.directMetCharacters)) st.directMetCharacters = [];
+    const hadDirectMetArray = Array.isArray(st.directMetCharacters);
+    if (!hadDirectMetArray) st.directMetCharacters = [];
+    if (!Array.isArray(st.seenCharacterSpotlights)) st.seenCharacterSpotlights = [];
 
     // SAVE_VERSION 4 -> 5: state.tags에 남아 있던 met_* raw ID를 directMetCharacters/metCharacters로 무손실 이관
     const cleanedTags = [];
@@ -444,12 +519,34 @@ export function createStateLifecycleModule(deps) {
         if (cid) {
           if (!st.directMetCharacters.includes(cid)) st.directMetCharacters.push(cid);
           if (!st.metCharacters.includes(cid)) st.metCharacters.push(cid);
+          if (!st.seenCharacterSpotlights.includes(cid)) st.seenCharacterSpotlights.push(cid);
         }
       } else if (!cleanedTags.includes(t)) {
         cleanedTags.push(t);
       }
     }
     st.tags = cleanedTags;
+
+    // SAVE_VERSION 6 -> 7: seenCharacterSpotlights 분리 및 metCharacters = directMetCharacters 단일 정본화
+    // 주의: v5~v6 세이브에서 directMetCharacters가 명시적으로 []이고 metCharacters에 TIMELINE 유령 인물만 있던 경우는
+    // seenCharacterSpotlights로만 이관하고 directMetCharacters로 역승격하지 않는다.
+    for (let i = 0; i < st.metCharacters.length; i++) {
+      const cid = st.metCharacters[i];
+      if (typeof cid === "string" && cid && !st.seenCharacterSpotlights.includes(cid)) {
+        st.seenCharacterSpotlights.push(cid);
+      }
+    }
+    if (prevSaveVer < 5 && !hadDirectMetArray && st.directMetCharacters.length === 0 && st.metCharacters.length > 0) {
+      st.directMetCharacters = Array.from(new Set(st.metCharacters.filter((x) => typeof x === "string" && x)));
+    }
+    st.directMetCharacters = Array.from(new Set(st.directMetCharacters.filter((x) => typeof x === "string" && x)));
+    st.metCharacters = [...st.directMetCharacters];
+    st.seenCharacterSpotlights = Array.from(
+      new Set([
+        ...st.seenCharacterSpotlights.filter((x) => typeof x === "string" && x),
+        ...st.directMetCharacters
+      ])
+    );
 
     if (!st.chronicleCounts || typeof st.chronicleCounts !== "object" || Array.isArray(st.chronicleCounts)) {
       st.chronicleCounts = {};

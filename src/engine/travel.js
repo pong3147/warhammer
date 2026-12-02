@@ -170,12 +170,42 @@ export function createTravelModule(deps) {
       };
     }
 
+    if (career.id === "schola_cadet") {
+      return {
+        canAttempt: false,
+        forcedLock: true,
+        authority: "스콜라 프로제니움 기숙 통제 (수동 이동 잠금)",
+        reason: "스콜라 생도는 졸업 또는 정규 기관 배속 전까지 기숙 수도원을 임의로 벗어날 수 없다.",
+        autoApprove: false,
+        baseChance: 0,
+        scope: "none"
+      };
+    }
+
     if (tt === "forced") {
+      const curWorld = getWorld(state.worldId);
+      const wCaps = (curWorld && curWorld.capabilities) || {};
+      if (
+        career.id === "pdf_trooper" &&
+        (!wCaps.hasSpaceportTraffic ||
+          ["baal", "fenris", "macragge", "nocturne", "generic_feral", "catachan"].includes(state.worldId))
+      ) {
+        return {
+          canAttempt: false,
+          forcedLock: true,
+          authority: "행성 토착 방위 주둔 (성간 이동 불가)",
+          reason: "행성 방위·토착 전사 신분은 모행성을 벗어날 수 없다. 아스트라 밀리타룸·챕터 선발 등 성간 기관으로 진로를 열면 성계 밖으로 나아간다.",
+          autoApprove: false,
+          baseChance: 0,
+          scope: "none"
+        };
+      }
       const forcedAuth =
         career.id === "skitarii" ? "누스피어 명령 전속 (수동 이동 잠금)" :
         career.id === "inquisition_acolyte" ? "이단심문관 직속 지령 (수동 이동 잠금)" :
         career.id === "assassin_initiate" ? "암살청 사원 통제 (수동 이동 잠금)" :
         career.id === "sanctioned_psyker" ? "아스트라 텔레파티카 호송 통제 (수동 이동 잠금)" :
+        career.id === "pdf_trooper" ? "행성 방위군 주둔 명령 (수동 이동 잠금)" :
         "상급 지휘부 배치 전속 (수동 이동 잠금)";
       return {
         canAttempt: false,
@@ -579,11 +609,21 @@ export function createTravelModule(deps) {
   }
 
   function createDynamicTransitEvent(state) {
+    const c = state.careerId;
+    const career = getCareer(c);
+    const originWorld = getWorld(state.worldId);
+    const originCaps = (originWorld && originWorld.capabilities) || {};
+    if (c === "schola_cadet") return null;
+    if (
+      c === "pdf_trooper" &&
+      (!originCaps.hasSpaceportTraffic ||
+        ["baal", "fenris", "macragge", "nocturne", "generic_feral", "catachan"].includes(state.worldId))
+    ) {
+      return null;
+    }
     const pair = pickHotspotOrNearbyWorlds(state);
     if (pair.length < 2) return null;
     const [w1, w2] = pair;
-    const c = state.careerId;
-    const career = getCareer(c);
     const tt = career.transitTier || "civilian";
     const isHeretic = tt === "heretic" || career.tree === "chaos" || state.tags.includes("heretic") || state.tags.includes("chaos_aligned");
 

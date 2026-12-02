@@ -62,26 +62,20 @@ export function runDistBundleGate({ rootDir, readRel, fail, coreData, glossaryTe
     return [...visited];
   };
 
-  // Identify narrative, simulation engine (13 split modules; formatters.js allowed on static pages), and glossary chunks inside dist/_astro/
+  // Identify narrative, simulation engine (auto-derived from src/engine/*.js excluding formatters.js), and glossary chunks inside dist/_astro/
   const astroDir = path.join(distDir, "_astro");
   const astroJsFiles = fs.existsSync(astroDir)
     ? fs.readdirSync(astroDir).filter((f) => f.endsWith(".js")).map((f) => `dist/_astro/${f}`)
     : [];
   const narrativeChunks = new Set(astroJsFiles.filter((f) => path.basename(f).startsWith("narrative.")));
-  const ENGINE_CHUNK_PREFIXES = [
-    "createEngine.",
-    "reqEvaluator.",
-    "stateLifecycle.",
-    "careerRules.",
-    "careerActions.",
-    "crisisEndings.",
-    "obituary.",
-    "travel.",
-    "statCaps.",
-    "centenarianOps.",
-    "narrativeMemory.",
-    "outcomeChronicle."
-  ];
+  const engineDir = path.join(rootDir, "src/engine");
+  const ENGINE_CHUNK_PREFIXES = fs.existsSync(engineDir)
+    ? fs
+        .readdirSync(engineDir)
+        .filter((f) => f.endsWith(".js") && f !== "formatters.js")
+        .map((f) => `${path.basename(f, ".js")}.`)
+        .sort()
+    : [];
   const ENGINE_CHUNK_SIGNATURES = [
     "createDynamicCareerOfferEvent",
     "createDynamicTransitEvent",
@@ -89,8 +83,9 @@ export function runDistBundleGate({ rootDir, readRel, fail, coreData, glossaryTe
     "createObituaryModule",
     "createStateLifecycleModule",
     "createOutcomeChronicleModule",
+    "createTimeStepperModule",
     "computeChronicleWeight",
-    "getCareerAction",
+    "CAREER_DOCTRINES",
     "UNBOUND_CAREERS",
     "CLOSED_VOW_TREES",
     "buildPoolIndex",

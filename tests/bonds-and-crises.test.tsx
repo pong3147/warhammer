@@ -509,7 +509,7 @@ describe("Imperialis Vita — Stage 25~29 Regressions, Bonds & Youth/Crisis Guar
 
   it("Stage 29-A: state.bonds lore naming, transition inheritance, SAVE_VERSION 5->6 backfill, and {bond_*:josa} resolution", () => {
     const engine = realEngine;
-    expect(engine.SAVE_VERSION).toBe(6);
+    expect(engine.SAVE_VERSION).toBeGreaterThanOrEqual(6);
 
     // 1. Krieg comrade designation & Vita-Womb safety
     const kr = engine.createCharacter({
@@ -554,7 +554,7 @@ describe("Imperialis Vita — Stage 25~29 Regressions, Bonds & Youth/Crisis Guar
     v5.tags.push("bond_family", "bond_heir", "bond_comrade", "bond_oath_fulfilled");
     v5.bonds = { invalid_slot: "악성값" } as any;
     engine.migrateState(v5);
-    expect(v5.saveVersion).toBe(6);
+    expect(v5.saveVersion).toBe(engine.SAVE_VERSION);
     expect(v5.bonds.invalid_slot).toBeUndefined();
     expect(v5.bonds.bond_heir).toMatch(/ 마르텔$/);
     expect(v5.bonds.bond_family).toBeTruthy();

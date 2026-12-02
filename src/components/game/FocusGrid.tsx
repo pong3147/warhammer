@@ -1,9 +1,10 @@
 import React from "react";
-import type { FocusMeta } from "./types";
+import type { CareerDoctrineSummary, FocusMeta } from "./types";
 
 interface Props {
   currentFocus: string;
   focuses: Record<string, FocusMeta>;
+  doctrine?: CareerDoctrineSummary | null;
   onSelectFocus: (focusId: string) => void;
 }
 
@@ -24,7 +25,7 @@ function renderDescWithHiddenAbbrs(desc: string): React.ReactNode[] {
   );
 }
 
-export default function FocusGrid({ currentFocus, focuses, onSelectFocus }: Props) {
+export default function FocusGrid({ currentFocus, focuses, doctrine = null, onSelectFocus }: Props) {
   return (
     <>
       <h3 className="sub-panel-title" style={{ marginTop: 0 }}>
@@ -34,18 +35,25 @@ export default function FocusGrid({ currentFocus, focuses, onSelectFocus }: Prop
         {Object.entries(focuses).map(([key, f]) => {
           const focusId = f.id || key;
           const active = currentFocus === focusId;
+          const isDoctrineMatch = Boolean(doctrine && doctrine.focusId === focusId);
           return (
             <button
               key={focusId}
               type="button"
-              className={`focus-card${active ? " active" : ""}${focusId === "forbidden" ? " forbidden" : ""}`}
+              className={`focus-card${active ? " active" : ""}${focusId === "forbidden" ? " forbidden" : ""}${isDoctrineMatch ? " doctrine-match" : ""}`}
               data-focus={focusId}
               aria-pressed={active}
               onClick={() => onSelectFocus(focusId)}
             >
-              <span className="focus-title">{f.name}</span>
+              <span className="focus-title">
+                {f.name}
+                {isDoctrineMatch && <span className="focus-synergy-tag"> (직군 특화)</span>}
+              </span>
               <span className="sr-only">: </span>
-              <span className="focus-desc">{renderDescWithHiddenAbbrs(f.desc)}</span>
+              <span className="focus-desc">
+                {renderDescWithHiddenAbbrs(f.desc)}
+                {isDoctrineMatch ? " · 직군 사건·전공 우대" : ""}
+              </span>
             </button>
           );
         })}

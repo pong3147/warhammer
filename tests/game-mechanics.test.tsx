@@ -134,17 +134,18 @@ describe("Imperialis Vita — Game Mechanics, Stratification & Track A/B Regress
 
     const btns = Array.from(container.querySelectorAll(".choice-btn")) as HTMLButtonElement[];
     expect(btns).toHaveLength(2);
-    // Int 80 - 8(부상) - 5(임페리움 니힐루스) - 9(Tier 5 고위 난제) = 58%
-    expect(btns[0].textContent).toContain("위기를 분석한다 지성 성공률 58%");
+    // Int 80 - 8(부상) - 5(임페리움 니힐루스) - 9(Tier 5 고위 난제) + 5(교리: 로제트의 절대 권위) = 63%
+    expect(btns[0].textContent).toContain("위기를 분석한다 지성 성공률 63%");
     expect(btns[0].textContent).toContain("부상 -8");
     expect(btns[0].textContent).toContain("임페리움 니힐루스 -5");
     expect(btns[0].textContent).toContain("고위 난제 -9");
+    expect(btns[0].textContent).toContain("교리(로제트의 절대 권위) +5");
     // WP 100 + 35 - 22 = 113 -> compressed 91.5 -> capped at 90% (상한)
     expect(btns[1].textContent).toContain("의지 성공률 90% (상한)");
 
     fireEvent.click(btns[0]);
     const banner = container.querySelector("#roll-banner")!;
-    expect(banner.textContent).toContain("목표 58");
+    expect(banner.textContent).toContain("목표 63");
   });
 
 

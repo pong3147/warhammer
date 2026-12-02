@@ -126,6 +126,25 @@ export interface SegmentumSummary {
   desc?: string;
 }
 
+export interface CareerDoctrineSummary {
+  key: string;
+  name: string;
+  summary: string;
+  checkMods?: Record<string, number>;
+  focusId?: string;
+  focusLabel?: string;
+  hazardMult?: number;
+}
+
+export interface WorldCapabilities {
+  urbanLevel?: string;
+  hasManufactorum?: boolean;
+  hasCivicMarkets?: boolean;
+  hasSpaceportTraffic?: boolean;
+  isWarzone?: boolean;
+  climate?: string;
+}
+
 export interface WorldSummary {
   id: string;
   name: string;
@@ -140,6 +159,7 @@ export interface WorldSummary {
   desc?: string;
   source?: string;
   tags?: string[];
+  capabilities?: WorldCapabilities;
   perk?: PerkMeta | null;
 }
 
@@ -334,6 +354,13 @@ export interface CharacterSummaryState {
   logs?: LogEntry[];
 }
 
+export interface WorldVisitRecord {
+  firstArrivedYear: number;
+  arrivedYear: number;
+  arrivedQuarter: number;
+  visits: number;
+}
+
 export interface GameState extends CharacterSummaryState {
   id: string;
   mode: string;
@@ -348,6 +375,12 @@ export interface GameState extends CharacterSummaryState {
   bonds?: Record<string, string>;
   usedYouthFatalStand?: boolean;
   youthFatalStandAge?: number | null;
+  worldVisits?: Record<string, WorldVisitRecord>;
+  seenCharacterSpotlights?: string[];
+  lastNamedEncounterYear?: number;
+  lastEnvHazardYear?: number;
+  milestoneCounters?: Record<string, number>;
+  milestoneAwakenings?: number;
   logs: LogEntry[];
   pendingEvent: PendingEvent | null;
   lastRoll?: RollMeta | null;
@@ -450,6 +483,8 @@ export interface ChronicleEngineView {
   getAlignmentInfo: (state: CharacterSummaryState) => AlignmentInfo;
   evaluateLifeGrade: (state: CharacterSummaryState) => LifeGrade;
   getAcquiredTraits?: (state: CharacterSummaryState) => AcquiredTraitSummary[];
+  getCareerDoctrine?: (state: CharacterSummaryState) => CareerDoctrineSummary | null;
+  computeRoleBand?: (state: CharacterSummaryState) => string;
   computeLifeExpectancy?: (state: CharacterSummaryState) => number;
   formatImperialYear: (year: number) => string;
   formatImperialDate: (year: number, quarter: number) => string;
@@ -467,12 +502,14 @@ export interface ImperiumEngine extends ChronicleEngineView, StorageEngineView {
   TAG_LABELS: Record<string, string>;
   ALIGNMENT_META?: Record<string, AlignmentMetaItem>;
   ACQUIRED_TRAIT_EFFECTS?: Record<string, AcquiredTraitSummary>;
+  CAREER_DOCTRINES?: Record<string, CareerDoctrineSummary>;
   getTrait: (id: string) => TraitSummary;
   clamp: (value: number, min: number, max: number) => number;
   computeLifeExpectancy: (state: CharacterSummaryState) => number;
   getAllStatCaps?: (state: GameState) => Record<string, number>;
   getAwakenedAnomalies?: (state: GameState) => AwakenedAnomalySummary[];
   isTraitImmune?: (state: GameState, traitKey: string) => boolean;
+  canUseBlackShipSurrender?: (state: GameState) => { ok: boolean; reason?: string };
   checkReq: (state: GameState, req?: Record<string, unknown> | null) => boolean;
   describeReq: (req?: Record<string, unknown> | null) => string;
   computeCheckPreview?: (state: GameState, check: EventCheck) => CheckPreview;

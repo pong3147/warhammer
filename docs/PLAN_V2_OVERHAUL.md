@@ -1,7 +1,7 @@
 # 1 / QUADRILLION : IMPERIALIS VITA — v2.0 근본 아키텍처 개편 마스터 계획서 (`PLAN_V2_OVERHAUL.md`)
 
-> **상태:** `[활성 · Session 1 (Phase 1A) 완료 · Session 2 (Phase 1B) 예정]` (Phase 1A 완료 아카이브: [`docs/archive/ROADMAP_V2_PHASE1A.md`](./archive/ROADMAP_V2_PHASE1A.md))
-> **목적:** 실전 50년 플레이로그(`네리사 울프슨`)와 전체 코드베이스(현 13개 엔진 모듈 · 899개 사건 · 1,085개 연대기 · 8대 QA 게이트) 전수 감사에서 드러난 **5대 구조적 결함**을 땜질이 아닌 **엔진 법칙·상태 모델·서사 합성·QA 불변량 차원**에서 근본 재설계한다.
+> **상태:** `[활성 · Session 1 (Phase 1A) · Session 2 (Phase 1B) 완료 · Session 3 (Phase 2) 예정]` (아카이브: [`ROADMAP_V2_PHASE1A.md`](./archive/ROADMAP_V2_PHASE1A.md) · [`ROADMAP_V2_PHASE1B.md`](./archive/ROADMAP_V2_PHASE1B.md))
+> **목적:** 실전 50년 플레이로그(`네리사 울프슨`)와 전체 코드베이스(현 14개 엔진 모듈 · 92선택 직군 · 899개 사건 · 1,085개 연대기 · 8대 QA 게이트) 전수 감사에서 드러난 **5대 구조적 결함**을 땜질이 아닌 **엔진 법칙·상태 모델·서사 합성·QA 불변량 차원**에서 근본 재설계한다.
 > **절대 전제 (Hard Invariants):** [`AGENTS.md`](../AGENTS.md) 2장의 정적 SSG/GitHub Pages 아키텍처, 시각장애인 스크린 리더 접근성(최우선), 소프트락 0건, IP 안전 원칙 및 **기존 수작업 서사 자산(899사건 + 1,085연대기) 폐기율 0%(도달성 100% 보존)**을 반드시 준수한다.
 
 ---
@@ -187,29 +187,16 @@
 * **완료 요약:** `endings.js` 2분할(`crisisEndings.js`+`obituary.js`, 13모듈 격리) 및 `game-mechanics.test.tsx` 도메인 분할(`bonds-and-crises.test.tsx`, `phase1a-overhaul.test.tsx`), 선택 후 자동 재개(`#chk-auto-resume`, 4배속+ 2.5초 낭독 유예), 포커스 선이동 + 80ms 지연 `#sr-live` 낭독 및 2단계 알림 모드(`"major"`/`"all"`), `lifeRatio` 장 구분·히스테리시스·`minLifeRatio`/`maxLifeRatio` 개방, 5구간 동적 시간 압축(`0세` 첫 틱 보존 + 드라마 줌인 + 조용한 분기 몽타주), 완결형 `LogEntry` v2(`eventPremise` 전 4화면 출력 · 2,816 선택지 0% 절단 · SR 친화 `.txt`/복사 & 필터 연동) 완료. `npm run verify && npm run qa:deep && npm run coverage` **0오류**, Vitest **51/51 PASS**, 독립 3인 감사 Round 2 만장일치 **`PASS`**.
 * **상세 명세 · 확정 인터뷰 · 감사 기록:** [`docs/archive/ROADMAP_V2_PHASE1A.md`](./archive/ROADMAP_V2_PHASE1A.md)
 
-### Session 2 — Phase 1B: 엔진 물리 법칙 교체 (`SAVE_VERSION 6 -> 7`, `L4` · `[예정]`)
-* **선제 분할 & 용량/마이그레이션 가드 (Phase 1A 감사 이관 필수 선결):**
-  * **`src/engine/createEngine.js` (`1,806줄 / 68.2KB`, 경고 `1,950줄`까지 144줄 잔여) 선제 분할:** Phase 1B 로직 추가 직전 `shouldZoomInQuarter` · `runAnnualSettlement` · `evaluateBeatTriggers` · `advanceQuarter`를 `src/engine/timeStepper.js`로 분리하고 Gate 2/8 번들 격리 목록을 **13→14모듈**로 동시 갱신. 분리와 동시에 `150세+` `yearsElapsed === 2` 단일 연도 몽타주 라벨 중복(`501.M41 ~ 501.M41` -> `501.M41`) 보정.
-  * **`scripts/qa.mjs` (`1,696줄 / 77.7KB`) 분산:** Phase 1B 이후 신규 회귀 검증은 별도 `scripts/qa/*.mjs` 모듈로 배치(`regressionGate_s24_27.mjs` 네이밍 정리 포함).
-  * **Hall 60명 용량 예산(`562.1KB / 1,024KB`) & 구 테스트 전환:** `SAVE_VERSION 6 -> 7`(`worldVisits`, `seenCharacterSpotlights`, `namedBudget`) 및 Phase 2 상태 확장에 앞서 60명 장수 생애 포화 시 Hall JSON 상한 정책을 고정하고, `tests/a11y-core.test.tsx:473-500` 및 `scripts/qa/regressionGate_s17_23.mjs`의 구 `metCharacters` 선등록 단언을 `directMetCharacters`·`seenCharacterSpotlights` 분리 모델에 맞춰 동시 교정.
-  * **`audit-health.mjs` `maxCentenarianQuietYears` 하드 상한 승격:** 현재 계측(`maxCentYrs=19`) 중인 초장수 침묵 연수에 `<= 38년` 하드 실패 게이트 승격.
-* **선언적 능력·품격·성향·체류 계약:**
-  * 23개 행성 `world.capabilities` 선언(`src/data/core/worlds.js`) + `reqEvaluator.js` `sceneNeeds` / `roleBand`(자동 추론 + 명시 오버라이드) / `maxYearsOnWorld` / `firstVisitOnly` 지원 (`minLifeRatio`/`maxLifeRatio`는 Phase 1A 선행 반영).
-  * 도덕 성향 Tier 2+(35점+) 반대 `alignBias` 패시브 연대기 하드 차단 + `unseenFresh` 적합도 컷오프 완화 + 연대기 기본 `maxRepeats: 1`.
-  * `state.worldVisits` 도착 원장 구축 + 카타찬 등 데스 월드 14세 토착 편입 경로 추가.
-* **공간 연속성 · 전직·네임드 진실성:**
-  * `directMetCharacters` 단일화 & `seenCharacterSpotlights` 분리(유령 크레딧 영구 제거) + 네임드 조우 예산(필멸 최대 3명 · 10년 쿨다운, 초인 4명).
-  * `trialTransit` 장소 고정 시련 여정화(블랙 쉽 -> 테라 영혼 결속 등) + `schola_cadet` 직군 신설(14~18세 `child` + 조기 `heretic` 몽타주 제목 가드 동시 해소) + 승급 `Math.max(lastCareerOfferYear, lastCareerChangeYear)` & `minCareerYears` + `inquisitor` 취임 직후 오르도 선택 즉석 체이닝 + 직군 계급 사다리 Post-Join 자동 태그 치환.
-* **RPG 경제 정상화:**
-  * 연간 패시브 성장 곡선 리밸런싱(50세 만렙 포화 차단) + `faith`/성향 고구간 체감 및 상반 갈등.
-  * 캡 인식·비자해 `careerActions`(전 스탯 캡 시 대체 효용 자동 전환, 순손해 0건) + `[환경 위험]` 4년 쿨다운/회피/같은 분기 연대기 중복 방지 + 후천 특성 생애 마일스톤 각성.
-* **DoD:** `SAVE_VERSION 6 -> 7` 마이그레이션 왕복 테스트 포함 `npm run verify && npm run qa:deep` 0오류 + Vitest 전량 통과 + 독립 3인 감사 `PASS`.
+### Session 2 — Phase 1B: 엔진 물리 법칙 교체 (`SAVE_VERSION 6 -> 7`, `L4` · `[완료]`)
+* **완료 요약:** `createEngine.js` -> `src/engine/timeStepper.js` 선제 분할(**14모듈** Gate 2/8 동적 격리), `SAVE_VERSION 6 -> 7` 마이그레이션, `world.capabilities`(23행성)·`roleBand` 5단계·`worldVisits` 선언적 계약, `trialTransit` 2단 여정화(미인가 사이커 `블랙 쉽 자진 출두`·테라 영혼 결속·실패 생존 출발지 복귀), `schola_cadet` 정식 신설(**92선택 직군**)·데스 월드 14세 토착 편입·승급 연한·`ev_inquisitor_ordo` 즉시 체이닝, `metCharacters`=`directMetCharacters` 단일화·`seenCharacterSpotlights` 분리·네임드 예산/10년 쿨다운, 21세력 `SUPERSEDE_TAG_RULES` Post-Join 치환, 성향 Tier 2+ 반대 연대기 0% 하드 락 & 연대기 기본 `maxRepeats: 1`(`chronDup=0.0%`), 4년 스탯 자판기 `career_action` 폐지 -> **21세력 `CAREER_DOCTRINES` + 특화 초점 시너지**, 6축 생애 마일스톤 후천 특성 각성(`posTraitLifePct=51%`, `#sr-live` 동시 병합), 영혼의 전당 24건 컴팩트(`hall60=480.2KB`), `[환경 위험]` 4년 쿨다운/`T`·`Ag` 경감 및 `maxCentQuietYrs <= 38` 하드 게이트 승격 완료. `npm run verify && npm run qa:deep` **0오류**, Vitest **56/56 PASS**, 독립 3인 감사 Round 2 만장일치 **`PASS`**.
+* **상세 명세 · 확정 7대 분기 · 감사 기록:** [`docs/archive/ROADMAP_V2_PHASE1B.md`](./archive/ROADMAP_V2_PHASE1B.md)
 
 ### Session 3 — Phase 2: 절차적 서사 합성 엔진 & 상태 기반 서사 디렉터 가동 (`L4` · `[예정]`)
-* **신규 엔진 모듈 (모두 Gate 2/8 번들 격리 등록, 110KB 상한 준수):**
-  * `src/engine/proseSynthesizer.js`: 2문장 완전 분리 조합형 문맥 연대기 + 시네마틱 몽타주 + 계급별 `career_action` 변주.
-  * `src/engine/storyletEngine.js`: 전 연령·전 직군·전 행성 파라미터 동적 사건 15~20종 + `030.M42+` 동적 은하 위기 사이클 6종(기존 `centenarianOps.js` 통합·승격).
-  * `src/engine/narrativeDirector.js`: `state.activeArcs[]`, `state.scheduledEvents[]`, `state.actors{}`(공간·수명·overdue 결말 연동), `state.memoryHooks[]`(리드+판정 콜백), `state.worldLedger{}` + `career_action` 사건부 연동.
+* **신규 엔진 모듈 (모두 110KB 상한 준수, `qa.mjs`/`distGate.mjs` 파일명 격리는 자동 산출되나 인라인 번들 방어를 위해 `distGate.mjs` `ENGINE_CHUNK_SIGNATURES`에 대표 심볼 반드시 병기):**
+  * `src/engine/proseSynthesizer.js`: 2문장 완전 분리 조합형 문맥 연대기 + 시네마틱 몽타주. (**Phase 1B 이관 P2 포함:** `quietCompressedCount` 카운터를 `quietStartYear` 단일 원장으로 통합해 80~149세 줌인↔줌아웃 경계 연도 표기를 100% 정확화.)
+  * `src/engine/storyletEngine.js`: 전 연령·전 직군·전 행성 파라미터 동적 사건 15~20종 + `030.M42+` 동적 은하 위기 사이클 6종(기존 `centenarianOps.js` 통합·승격) + **21세력 능동 호출형 「직군 권한 · 임무 발동」(클릭 시 현재 행성·시대·계급·인연에 맞는 3지선다 선택지·리스크·아크 연동 미니 드라마 오픈 — Phase 1B에서 폐지한 스탯 자판기 버튼의 서사적 부활)**.
+  * `src/engine/narrativeDirector.js`: `state.activeArcs[]`, `state.scheduledEvents[]`, `state.actors{}`(공간·수명·overdue 결말 연동), `state.memoryHooks[]`(리드+판정 콜백), `state.worldLedger{}` + 능동 직군 임무 사건부 연동.
+* **QA 모듈화 이관 제약 (Phase 1B 레드팀 승격):** `scripts/qa.mjs`가 `78.2KB / 1,717줄`(경고 `95KB / 1,950줄`)에 근접해 있으므로 Phase 2 신규 회귀 검증은 반드시 별도 `scripts/qa/regressionGate_v2_p2.mjs`로 분리 배치한다. (경량 보강 선택: `qa.mjs`의 `SUPERSEDE_TAG_RULES` 키 검증을 값 배열 태그의 `TAG_LABELS` 존재 여부 검증까지 ~3줄 확장.)
 * **대표 멀티-스텝 아크 시범 연결:** 이단심문소(이단 세포 수사 3막 + 총독 실각/익스터미나투스 여파), 가드맨/군(전선 전역 3막), 로그 트레이더(개척 원정 3막), 기계교(고대 유물 발굴 3막), 카오스(지하 세포 봉기 3막).
 * **DoD:** 250세 리주버냇·450세 아스타르테스·60세 필멸자 시뮬레이션에서 빈 사막 0건, 조사 오류 0건, 인연 실종 0건, `npm run verify && npm run qa:deep` 0오류.
 
@@ -222,6 +209,6 @@
 * **DoD:** `Gate 7B` 도달성 **100%(폐기율 0%)**, 독립 3인 감사(`iv_lore_auditor`, `iv_prose_a11y_critic`, `iv_redteam_reviewer`) 전원 `PASS`.
 
 ### Session 5 — Phase 4: `Gate 9` 전면 가동 · 실전 블라인드 로그 검수 · 마감 (`L3` · `[예정]`)
-* `scripts/qa/coherenceGate.mjs`(`Gate 9A ~ 9I`) 신설 및 `npm run verify` / GitHub Actions CI 상시 승격(`regressionGate_s17_23.mjs`의 구 유령 `metCharacters` 테스트 교정 포함).
+* `scripts/qa/coherenceGate.mjs`(`Gate 9A ~ 9I`) 신설 및 `npm run verify` / GitHub Actions CI 상시 승격(신규 로직은 반드시 별도 모듈로 분리해 `scripts/qa.mjs` 95KB/1,950줄 상한 여유 유지).
 * **UX 보류 정비(선택):** `GameApp.tsx`의 미추적 `window.setTimeout(..., 0)` 포커스 타이머 5곳을 단일 ref로 통합하고 `handleFastForward` SR·포커스 순서를 `handleChooseEvent` 규약과 일원화.
 * **실전 블라인드 로그 6종 추출·검수:** ① 카타찬 사이커→심문관(50세 재현 대조), ② 크리그 가드맨(단명 전선), ③ 오펠리아 VII 수녀/성직자, ④ 네크로문다 하층민→갱단/카오스, ⑤ 마크라그 귀족→리주버냇 고위직(220세), ⑥ 아스타르테스(400세 초장수·`M42+` 포스트 캐논) — 6개 전체 로그에서 **0모순 · 0텔레포트 · 0중복 루프 · 0자해 행동 · 0절단**을 직접 확인 후 `PROJECT_GUIDE.md`/`README.md` 동기화 및 아카이브 마감.

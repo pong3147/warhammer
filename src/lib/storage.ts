@@ -162,12 +162,38 @@ function asSafeText(val: unknown, fallback = "", maxLen = 600): string {
   return val.trim().slice(0, maxLen);
 }
 
-function sanitizeHighlights(val: unknown, maxLen = 35): HallHighlight[] | undefined {
+export const HALL_MAX_HIGHLIGHTS = 24;
+
+function scoreHallHighlightPriority(h: HallHighlight): number {
+  const badge = h.badge || "";
+  if (h.kind === "birth" || h.kind === "death") return 4;
+  if (
+    badge.includes("역사") ||
+    badge.includes("특성 각성") ||
+    badge.includes("챕터") ||
+    badge.includes("승천") ||
+    badge.includes("성녀")
+  ) {
+    return 3;
+  }
+  if (
+    h.kind === "career" ||
+    badge.includes("직군") ||
+    badge.includes("진로") ||
+    badge.includes("네임드") ||
+    badge.includes("오르도")
+  ) {
+    return 2;
+  }
+  return 1;
+}
+
+function sanitizeHighlights(val: unknown, maxLen = HALL_MAX_HIGHLIGHTS): HallHighlight[] | undefined {
   if (!Array.isArray(val) || val.length === 0) return undefined;
   const out: HallHighlight[] = [];
   for (const rawItem of val) {
     if (!isPlainObject(rawItem)) continue;
-    const text = asSafeText(rawItem.text, "", 420);
+    const text = asSafeText(rawItem.text, "", 280);
     if (!text) continue;
     const entry: HallHighlight = {
       year: asSafeText(rawItem.year, "", 40),
@@ -175,13 +201,13 @@ function sanitizeHighlights(val: unknown, maxLen = 35): HallHighlight[] | undefi
       text,
       kind: asSafeText(rawItem.kind, "event", 32) || "event"
     };
-    const badge = asSafeText(rawItem.badge, "", 80);
+    const badge = asSafeText(rawItem.badge, "", 60);
     if (badge) entry.badge = badge;
-    const eventTitle = asSafeText(rawItem.eventTitle, "", 160);
+    const eventTitle = asSafeText(rawItem.eventTitle, "", 120);
     if (eventTitle) entry.eventTitle = eventTitle;
-    const eventPremise = asSafeText(rawItem.eventPremise, "", 180);
+    const eventPremise = asSafeText(rawItem.eventPremise, "", 120);
     if (eventPremise) entry.eventPremise = eventPremise;
-    const choiceSummary = asSafeText(rawItem.choiceSummary, "", 110);
+    const choiceSummary = asSafeText(rawItem.choiceSummary, "", 96);
     if (choiceSummary) entry.choiceSummary = choiceSummary;
     out.push(entry);
     if (out.length >= maxLen) break;
@@ -189,7 +215,7 @@ function sanitizeHighlights(val: unknown, maxLen = 35): HallHighlight[] | undefi
   return out.length > 0 ? out : undefined;
 }
 
-export function extractHallHighlights(logs: unknown, maxLen = 35): HallHighlight[] {
+export function extractHallHighlights(logs: unknown, maxLen = HALL_MAX_HIGHLIGHTS): HallHighlight[] {
   if (!Array.isArray(logs) || logs.length === 0) return [];
   const asc = [...logs].reverse();
   const picked: HallHighlight[] = [];
@@ -205,36 +231,56 @@ export function extractHallHighlights(logs: unknown, maxLen = 35): HallHighlight
       badge.includes("역사") ||
       badge.includes("챕터") ||
       badge.includes("직군") ||
-      badge.includes("진로");
+      badge.includes("진로") ||
+      badge.includes("특성 각성") ||
+      badge.includes("네임드");
     if (!isHl) continue;
     picked.push({
       year: asSafeText(item.year, "", 40),
       age: asFiniteNumber(item.age, 0, 0, 100000),
-      text: asSafeText(item.text, "", 420),
+      text: asSafeText(item.text, "", 280),
       kind,
-      ...(badge ? { badge: asSafeText(badge, "", 80) } : {}),
+      ...(badge ? { badge: asSafeText(badge, "", 60) } : {}),
       ...(typeof item.eventTitle === "string" && item.eventTitle.trim()
-        ? { eventTitle: asSafeText(item.eventTitle, "", 160) }
+        ? { eventTitle: asSafeText(item.eventTitle, "", 120) }
         : {}),
       ...(typeof item.eventPremise === "string" && item.eventPremise.trim()
-        ? { eventPremise: asSafeText(item.eventPremise, "", 180) }
+        ? { eventPremise: asSafeText(item.eventPremise, "", 120) }
         : {}),
       ...(typeof item.choiceSummary === "string" && item.choiceSummary.trim()
-        ? { choiceSummary: asSafeText(item.choiceSummary, "", 110) }
+        ? { choiceSummary: asSafeText(item.choiceSummary, "", 96) }
         : {})
     });
   }
   if (picked.length <= maxLen) return picked;
-  // 첫 탄생(0)과 최후 사망(말미)을 보존하고 중간 구간을 균등 샘플링
-  const out: HallHighlight[] = [picked[0]];
-  const innerCount = maxLen - 2;
-  const span = picked.length - 2;
-  for (let i = 0; i < innerCount; i++) {
-    const idx = 1 + Math.floor((i * span) / innerCount);
-    out.push(picked[idx]);
+  if (maxLen <= 2) return [picked[0], picked[picked.length - 1]].slice(0, maxLen);
+
+  // 첫 탄생(0)과 최후 사망(말미)을 보존하고, 중간 구간은 우선순위 버킷별 균등 샘플링 후 연대순 복원
+  const chosenIdx = new Set<number>([0, picked.length - 1]);
+  const innerBudget = maxLen - 2;
+  const buckets: Record<number, number[]> = { 3: [], 2: [], 1: [] };
+  for (let i = 1; i < picked.length - 1; i++) {
+    const prio = Math.min(3, Math.max(1, scoreHallHighlightPriority(picked[i])));
+    buckets[prio].push(i);
   }
-  out.push(picked[picked.length - 1]);
-  return out;
+  let remaining = innerBudget;
+  for (const prio of [3, 2, 1]) {
+    if (remaining <= 0) break;
+    const list = buckets[prio];
+    if (list.length <= remaining) {
+      for (const idx of list) chosenIdx.add(idx);
+      remaining -= list.length;
+    } else {
+      for (let j = 0; j < remaining; j++) {
+        const pickAt = Math.floor((j * list.length) / remaining);
+        chosenIdx.add(list[pickAt]);
+      }
+      remaining = 0;
+    }
+  }
+  return Array.from(chosenIdx)
+    .sort((a, b) => a - b)
+    .map((idx) => picked[idx]);
 }
 
 export function sanitizeHallEntry(raw: unknown): HallEntry | null {
@@ -322,7 +368,7 @@ export function sanitizeHallEntry(raw: unknown): HallEntry | null {
     }
     if (count > 0) bonds = cleanBonds;
   }
-  const highlights = sanitizeHighlights(r.highlights, 35);
+  const highlights = sanitizeHighlights(r.highlights, HALL_MAX_HIGHLIGHTS);
 
   return {
     id,
@@ -417,7 +463,7 @@ export function saveToHall(charState: GameState, engine: StorageEngineView): boo
     engine && typeof engine.sortTagsByImportance === "function"
       ? engine.sortTagsByImportance(charState.tags || [], 64)
       : [...(charState.tags || [])].filter((t: string) => typeof t === "string" && !t.startsWith("met_")).slice(0, 64);
-  const highlights = extractHallHighlights(charState.logs || [], 35);
+  const highlights = extractHallHighlights(charState.logs || [], HALL_MAX_HIGHLIGHTS);
   const clean = sanitizeHallEntry({
     id: charState.id,
     name: charState.name,

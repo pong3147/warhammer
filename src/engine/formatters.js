@@ -2,7 +2,7 @@
 // Astro 정적 페이지(/codex/*, /hall/)와 핵심 시뮬레이션 엔진(createEngine.js)이 단일 정본을 공유해
 // 코덱스·전당 페이지에 4,100줄 규모의 전체 시뮬레이션 엔진이 번들링되지 않도록 분리한다.
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 export const BOND_TAG_KEYS = [
   "bond_childhood_friend",
@@ -142,6 +142,49 @@ export const HABITAT_LABELS = {
   cloister: "폐쇄 성소·수도원"
 };
 
+export const ROLE_BAND_ORDER = [
+  "menial",
+  "rank_and_file",
+  "specialist_officer",
+  "command_elite",
+  "apex_sovereign"
+];
+
+export const ROLE_BAND_LABELS = {
+  menial: "하층·노역",
+  rank_and_file: "사병·실무",
+  specialist_officer: "장교·전문직",
+  command_elite: "고위 지휘·심문자",
+  apex_sovereign: "최고위·초인·통치자"
+};
+
+export const URBAN_LEVEL_ORDER = [
+  "none",
+  "outpost",
+  "settlement",
+  "hive",
+  "ecumenopolis"
+];
+
+export const URBAN_LEVEL_LABELS = {
+  none: "미개척·야생",
+  outpost: "전초·기지",
+  settlement: "정착지·문명 도시",
+  hive: "하이브 도시",
+  ecumenopolis: "왕좌 행성급 대도시"
+};
+
+export const CLIMATE_LABELS = {
+  jungle: "밀림",
+  ash: "잿빛 공업",
+  ice: "혹한·빙하",
+  desert: "사막",
+  void: "우주 함선",
+  temperate: "온대",
+  irradiated: "방사능 황무지",
+  volcanic: "화산"
+};
+
 const APEX_SOCIAL_TAGS = [
   "astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "daemon_prince",
   "high_lord_terra", "warmaster", "chapter_master", "sector_lord", "planetary_governor",
@@ -261,6 +304,34 @@ export function computeSocialTier(state, career, tagSet) {
   return "common";
 }
 
+export function computeRoleBand(state, career, tagSet) {
+  const tags = tagSet || new Set((state && state.tags) || []);
+  const c = career || null;
+  const cid = (c && c.id) || (state && state.careerId) || "child";
+  const tier = (c && Number.isFinite(c.tier)) ? c.tier : 0;
+  if (
+    tier >= 5 ||
+    (c && c.isTranshuman) ||
+    tags.has("astartes") ||
+    tags.has("custodes") ||
+    tags.has("grey_knight") ||
+    tags.has("dreadnought") ||
+    tags.has("living_saint") ||
+    tags.has("daemon_prince") ||
+    tags.has("high_lord_terra")
+  ) {
+    return "apex_sovereign";
+  }
+  if (tier === 4) return "command_elite";
+  if (tier === 3) return "specialist_officer";
+  if (tier === 2) return "rank_and_file";
+  if (cid === "pdf_trooper" || cid === "schola_cadet") return "rank_and_file";
+  if (cid === "child" && !tags.has("lowborn") && (tags.has("noble") || tags.has("schola") || tags.has("terra_elite"))) {
+    return "rank_and_file";
+  }
+  return "menial";
+}
+
 export function computeOriginClass(state, tagSet) {
   const tags = tagSet || new Set((state && state.tags) || []);
   const oid = (state && state.originId) || "";
@@ -308,6 +379,7 @@ export function computeHabitat(state, career, world, tagSet) {
     tree === "ecclesiarchy" ||
     cid === "sanctioned_psyker" ||
     cid === "master_of_astronomicum" ||
+    cid === "schola_cadet" ||
     (cid === "child" && (tags.has("schola") || tags.has("navigator")))
   ) {
     return "cloister";
@@ -349,7 +421,8 @@ export function computeLifeRealm(state, career, world, tagSet) {
     tree === "ecclesiarchy" ||
     tree === "inquisition" ||
     cid === "sanctioned_psyker" ||
-    cid === "master_of_astronomicum"
+    cid === "master_of_astronomicum" ||
+    cid === "schola_cadet"
   ) {
     return "cloistered";
   }
@@ -803,6 +876,15 @@ export function createCoreFormatters(DATA) {
     if (req.anySocialTiers && req.anySocialTiers.length) {
       parts.push("신분 계층: " + req.anySocialTiers.map((k) => SOCIAL_TIER_LABELS[k] || k).join("/"));
     }
+    if (req.minRoleBand && req.maxRoleBand) {
+      const minLbl = ROLE_BAND_LABELS[req.minRoleBand] || req.minRoleBand;
+      const maxLbl = ROLE_BAND_LABELS[req.maxRoleBand] || req.maxRoleBand;
+      parts.push(req.minRoleBand === req.maxRoleBand ? `직급 대역: ${minLbl}` : `직급 대역: ${minLbl}~${maxLbl}`);
+    } else if (req.minRoleBand) {
+      parts.push(`직급 대역: ${ROLE_BAND_LABELS[req.minRoleBand] || req.minRoleBand} 이상`);
+    } else if (req.maxRoleBand) {
+      parts.push(`직급 대역: ${ROLE_BAND_LABELS[req.maxRoleBand] || req.maxRoleBand} 이하`);
+    }
     if (req.anyRealms && req.anyRealms.length) {
       parts.push("생활권: " + req.anyRealms.map((k) => LIFE_REALM_LABELS[k] || k).join("/"));
     }
@@ -857,6 +939,32 @@ export function createCoreFormatters(DATA) {
     }
     if (req.anyWorldTags && req.anyWorldTags.length) {
       parts.push("행성 유형: " + req.anyWorldTags.map((wt) => WORLD_TAG_LABELS[wt] || wt).join("/"));
+    }
+    if (req.sceneNeeds && typeof req.sceneNeeds === "object") {
+      const sn = req.sceneNeeds;
+      const snParts = [];
+      if (sn.minUrban) snParts.push(`${URBAN_LEVEL_LABELS[sn.minUrban] || sn.minUrban} 이상`);
+      if (sn.hasManufactorum === true) snParts.push("공장 지대");
+      else if (sn.hasManufactorum === false) snParts.push("비공업 지대");
+      if (sn.hasCivicMarkets === true) snParts.push("민간 시장");
+      else if (sn.hasCivicMarkets === false) snParts.push("민간 시장 없음");
+      if (sn.hasSpaceportTraffic === true) snParts.push("우주항");
+      else if (sn.hasSpaceportTraffic === false) snParts.push("우주항 없음");
+      if (sn.frontline === true) snParts.push("분쟁 전선");
+      else if (sn.frontline === false) snParts.push("비전선");
+      if (Array.isArray(sn.anyClimates) && sn.anyClimates.length) {
+        snParts.push(sn.anyClimates.map((c) => CLIMATE_LABELS[c] || c).join("/"));
+      }
+      if (Array.isArray(sn.excludeClimates) && sn.excludeClimates.length) {
+        snParts.push(`${sn.excludeClimates.map((c) => CLIMATE_LABELS[c] || c).join("/")} 기후 제외`);
+      }
+      if (snParts.length) parts.push(`현장 환경: ${snParts.join(", ")}`);
+    }
+    if (req.maxYearsOnWorld !== undefined) {
+      parts.push(`현재 행성 체류 ${req.maxYearsOnWorld}년 이내`);
+    }
+    if (req.firstVisitOnly === true) {
+      parts.push("행성 첫 방문");
     }
     if (req.anySegmenta && req.anySegmenta.length) {
       parts.push(
@@ -925,6 +1033,11 @@ export function createCoreFormatters(DATA) {
     ALIGNMENT_META,
     SOCIAL_TIER_ORDER,
     SOCIAL_TIER_LABELS,
+    ROLE_BAND_ORDER,
+    ROLE_BAND_LABELS,
+    URBAN_LEVEL_ORDER,
+    URBAN_LEVEL_LABELS,
+    CLIMATE_LABELS,
     LIFE_REALM_KEYS,
     LIFE_REALM_LABELS,
     BODY_CLASS_KEYS,
@@ -954,6 +1067,7 @@ export function createCoreFormatters(DATA) {
     getChapter,
     getCareerShortName,
     computeSocialTier,
+    computeRoleBand,
     computeLifeRealm,
     computeBodyClass,
     isImmortalBodyClass,
