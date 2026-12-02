@@ -164,7 +164,7 @@ export default [
     id: "ch_s21_wt_21",
     badge: "필멸자의 노화",
     priority: 2,
-    req: { minAge: 52, excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "rejuvenat", "living_saint", "saint_vessel", "daemon_prince"] },
+    req: { minAge: 52, minLifeRatio: 0.72, excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "rejuvenat", "living_saint", "saint_vessel", "daemon_prince"] },
     text: "쉰을 넘긴 관절에서 삐걱거리는 소리가 잦아지고, 얕은 상처도 예전처럼 빠르게 아물지 않는다. 세월의 무게가 필멸자의 육신을 천천히 깎아 내리고 있다.",
     effect: { stats: { Ag: -1 }, wounds: -4 }
   },
@@ -172,7 +172,7 @@ export default [
     id: "ch_s21_wt_22",
     badge: "황혼기의 쇠약",
     priority: 3,
-    req: { minAge: 68, excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "rejuvenat", "living_saint", "saint_vessel", "daemon_prince"] },
+    req: { minAge: 45, minLifeRatio: 0.85, excludeRealms: ["mechanicus"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"], excludeWorldTags: ["krieg", "feral"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "rejuvenat", "living_saint", "saint_vessel", "daemon_prince", "mechanicus", "magos", "fabricator_locum", "fabricator_general"] },
     text: "계단 몇 층만 올라도 숨이 가쁘고 서늘한 기운에 뼈마디가 시리다. 노쇠한 육신은 이제 작은 감기나 피로에도 위태롭게 흔들린다.",
     effect: { stats: { T: -1, WS: -1 }, wounds: -5 }
   },

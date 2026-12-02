@@ -51,11 +51,14 @@ export interface LogEntry {
   badge?: string | null;
   deltaText?: string | null;
   chronicleId?: string | null;
-  // Stage 26 확장 (선택 필드 — v4 세이브 100% 하위 호환)
+  // Stage 26 / Phase 1A 확장 (선택 필드 — v4~v6 세이브 100% 하위 호환)
   eventId?: string | null;
   eventTitle?: string | null;
+  eventPremise?: string | null;
   choiceSummary?: string | null;
+  lifeChapter?: string | null;
   isHighlight?: boolean;
+  isEpochMontage?: boolean;
 }
 
 export interface AlignmentScores {
@@ -233,6 +236,7 @@ export interface EventCheck {
 
 export interface EventChoice {
   label: string;
+  logSummary?: string;
   req?: Record<string, unknown> | null;
   check?: EventCheck | null;
   effect?: EventOutcome | null;
@@ -246,6 +250,7 @@ export interface PendingEvent {
   id: string;
   title: string;
   text: string;
+  logPremise?: string;
   isTimeline?: boolean;
   year?: number;
   category?: string;
@@ -295,6 +300,9 @@ export interface ActionResult {
   msg?: string;
   reason?: string;
   status?: string;
+  isNewYear?: boolean;
+  yearsElapsed?: number;
+  quietCompressed?: boolean;
   event?: PendingEvent;
   outcome?: EventOutcome;
   [key: string]: unknown;
@@ -442,6 +450,7 @@ export interface ChronicleEngineView {
   getAlignmentInfo: (state: CharacterSummaryState) => AlignmentInfo;
   evaluateLifeGrade: (state: CharacterSummaryState) => LifeGrade;
   getAcquiredTraits?: (state: CharacterSummaryState) => AcquiredTraitSummary[];
+  computeLifeExpectancy?: (state: CharacterSummaryState) => number;
   formatImperialYear: (year: number) => string;
   formatImperialDate: (year: number, quarter: number) => string;
   formatBondTagLabel?: (
@@ -460,7 +469,7 @@ export interface ImperiumEngine extends ChronicleEngineView, StorageEngineView {
   ACQUIRED_TRAIT_EFFECTS?: Record<string, AcquiredTraitSummary>;
   getTrait: (id: string) => TraitSummary;
   clamp: (value: number, min: number, max: number) => number;
-  computeLifeExpectancy: (state: GameState) => number;
+  computeLifeExpectancy: (state: CharacterSummaryState) => number;
   getAllStatCaps?: (state: GameState) => Record<string, number>;
   getAwakenedAnomalies?: (state: GameState) => AwakenedAnomalySummary[];
   isTraitImmune?: (state: GameState, traitKey: string) => boolean;
@@ -472,7 +481,7 @@ export interface ImperiumEngine extends ChronicleEngineView, StorageEngineView {
   getWorldShortTag: (world: TravelWorldOption) => string;
   getContextualOptions: (state: GameState) => ContextualOptions;
   createCharacter: (config: StartConfig) => GameState;
-  advanceQuarter: (state: GameState, options?: { fastChildhood?: boolean }) => ActionResult;
+  advanceQuarter: (state: GameState, options?: { fastChildhood?: boolean; forceQuarterly?: boolean }) => ActionResult;
   resolvePendingChoice: (state: GameState, choiceIdx: number) => ActionResult | null;
   attemptCareerChange: (state: GameState, careerId: string) => ActionResult;
   performAction: (state: GameState, actionId: string, arg?: string) => ActionResult;

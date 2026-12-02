@@ -247,20 +247,36 @@ export function recordTagAcquisition(state, tag) {
   }
 }
 
-export function summarizeChoiceLabel(label) {
+export function extractEventPremise(text, overridePremise = null) {
+  if (typeof overridePremise === "string" && overridePremise.trim().length > 0) {
+    return overridePremise.replace(/\s+/g, " ").trim();
+  }
+  if (typeof text !== "string") return "";
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (!clean) return "";
+  // 마침표/느낌표/물음표 뒤 공백 또는 문장 끝에서 첫 완결 문장만 추출 (999.M41 연도 및 영문 이니셜 E. 보호)
+  const match = clean.match(/^.+?(?<![A-Z])[.!?](?:["'”’)\]]*)(?=\s|$)/);
+  return match ? match[0].trim() : clean;
+}
+
+export function summarizeChoiceLabel(label, overrideSummary = null) {
+  if (typeof overrideSummary === "string" && overrideSummary.trim().length > 0) {
+    return overrideSummary.replace(/\s+/g, " ").trim();
+  }
   if (typeof label !== "string") return "";
   let clean = label.trim();
   // 선두 [의지 판정], [근접전 · 난제] 등 판정 브래킷 제거 (전체가 괄호로만 이루어진 경우는 보존)
   const stripped = clean.replace(/^(?:\[[^\]]+\]\s*)+/, "").trim();
   if (stripped.length >= 4) clean = stripped;
-  // 말미 보정·부연 괄호가 길어지면 압축
-  if (clean.length > 42) {
-    const noTailParen = clean.replace(/\s*\([^)]{8,}\)\s*$/, "").trim();
+  // 85자를 넘을 때만 말미 수치·부연 괄호 정리 (전 코퍼스 2,816선택지 100% 어절 절단 0건)
+  if (clean.length > 85) {
+    const noTailParen = clean.replace(/\s*\([^)]{6,}\)\s*$/, "").trim();
     if (noTailParen.length >= 6) clean = noTailParen;
   }
   clean = clean.replace(/\s+/g, " ").trim();
-  if (clean.length > 42) {
-    clean = `${clean.slice(0, 40).trim()}...`;
+  if (clean.length > 96) {
+    const cutAt = clean.lastIndexOf(" ", 95);
+    clean = cutAt >= 48 ? clean.slice(0, cutAt).trim() : clean.slice(0, 96).trim();
   }
   return clean;
 }

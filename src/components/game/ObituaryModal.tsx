@@ -275,7 +275,7 @@ export default function ObituaryModal({
             전체 인생 기록서 읽기
           </button>
           <button id="btn-obit-copy" type="button" className="btn-ghost" onClick={onCopyObituary}>
-            부고·기록 복사
+            부고·핵심 전기 복사
           </button>
           <button id="btn-obit-random" type="button" className="btn-primary" onClick={onRestartRandom}>
             새 운명으로 다시 태어나기

@@ -1,8 +1,10 @@
 import React from "react";
 import { withBase } from "../../lib/links";
-import type { UserPrefs } from "../../lib/storage";
+import type { SrAnnounceMode, UserPrefs } from "../../lib/storage";
 import { SPEED_OPTIONS } from "./types";
 import YearProgressBar from "./YearProgressBar";
+
+export type BooleanPrefKey = "srAnnounce" | "autoResumeAfterEvent" | "careerAlert";
 
 interface Props {
   speed: number;
@@ -11,10 +13,12 @@ interface Props {
   activeView: boolean;
   prefs: UserPrefs;
   progressResetToken: number;
+  breatherUntil?: number;
   onSetSpeed: (speed: number) => void;
   onStepQuarter: () => void;
   onFastForward: () => void;
-  onTogglePref: (key: keyof UserPrefs, checked: boolean) => void;
+  onTogglePref: (key: BooleanPrefKey, checked: boolean) => void;
+  onChangeSrAnnounceMode: (mode: SrAnnounceMode) => void;
   onStatusSummary: () => void;
   onNewLife: () => void;
   onQuarterElapsed: () => void;
@@ -27,10 +31,12 @@ export default function TimeControlPanel({
   activeView,
   prefs,
   progressResetToken,
+  breatherUntil = 0,
   onSetSpeed,
   onStepQuarter,
   onFastForward,
   onTogglePref,
+  onChangeSrAnnounceMode,
   onStatusSummary,
   onNewLife,
   onQuarterElapsed
@@ -102,14 +108,27 @@ export default function TimeControlPanel({
               />
               <span>새 기록 자동 알림</span>
             </label>
+            <span className="live-toggle sr-mode-wrap">
+              <select
+                id="sel-sr-announce-mode"
+                className="sr-mode-select"
+                aria-label="자동 알림 범위"
+                value={prefs.srAnnounceMode}
+                disabled={!prefs.srAnnounce}
+                onChange={(e) => onChangeSrAnnounceMode(e.target.value === "all" ? "all" : "major")}
+              >
+                <option value="major">중대 기록 중심</option>
+                <option value="all">모든 일상 포함</option>
+              </select>
+            </span>
             <label className="live-toggle">
               <input
                 type="checkbox"
-                id="chk-fast-childhood"
-                checked={prefs.fastChildhood}
-                onChange={(e) => onTogglePref("fastChildhood", e.target.checked)}
+                id="chk-auto-resume"
+                checked={prefs.autoResumeAfterEvent}
+                onChange={(e) => onTogglePref("autoResumeAfterEvent", e.target.checked)}
               />
-              <span>유년기 빠른 진행 (0~13세 연 1분기)</span>
+              <span>사건 선택 후 자동 진행 재개</span>
             </label>
             <label className="live-toggle">
               <input
@@ -129,6 +148,7 @@ export default function TimeControlPanel({
           hasPendingEvent={hasPendingEvent}
           alive={alive}
           resetToken={progressResetToken}
+          breatherUntil={breatherUntil}
           onQuarterElapsed={onQuarterElapsed}
         />
       </div>

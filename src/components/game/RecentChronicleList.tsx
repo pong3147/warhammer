@@ -65,13 +65,12 @@ export default function RecentChronicleList({ logs, onOpenFullChronicle }: Props
                 </span>
               ) : null}
             </div>
-            {(item.eventTitle || item.choiceSummary) && (
+            {(item.eventTitle || item.eventPremise || item.choiceSummary) && (
               <div className="log-context">
                 {item.eventTitle ? <strong className="log-event-title">[{item.eventTitle}]</strong> : null}
+                {item.eventPremise ? <div className="log-premise">상황: {item.eventPremise}</div> : null}
                 {item.choiceSummary ? (
-                  <span className="log-choice-summary">
-                    {item.eventTitle ? " " : ""}선택: "{item.choiceSummary}"
-                  </span>
+                  <div className="log-choice-summary">선택: "{item.choiceSummary}"</div>
                 ) : null}
               </div>
             )}

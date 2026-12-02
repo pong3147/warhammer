@@ -179,8 +179,8 @@ let srLiveCount = 0;
 if (uiFiles.length === 0) {
   fail(2, `No Astro/React UI files found under ${path.join(ROOT, "src")} (ROOT=${ROOT})`);
 }
-const FORBIDDEN_STATIC_ENGINE_RE = /\bfrom\s+["'][^"']*\/engine\/(?:createEngine|reqEvaluator|stateLifecycle|careerRules|careerActions|endings|travel|statCaps|centenarianOps|narrativeMemory|outcomeChronicle)\.js["']/;
-const FORBIDDEN_DYNAMIC_ENGINE_RE = /\bimport\s*\(\s*["'][^"']*\/engine\/(?:createEngine|reqEvaluator|stateLifecycle|careerRules|careerActions|endings|travel|statCaps|centenarianOps|narrativeMemory|outcomeChronicle)\.js["']\s*\)/;
+const FORBIDDEN_STATIC_ENGINE_RE = /\bfrom\s+["'][^"']*\/engine\/(?:createEngine|reqEvaluator|stateLifecycle|careerRules|careerActions|crisisEndings|obituary|travel|statCaps|centenarianOps|narrativeMemory|outcomeChronicle)\.js["']/;
+const FORBIDDEN_DYNAMIC_ENGINE_RE = /\bimport\s*\(\s*["'][^"']*\/engine\/(?:createEngine|reqEvaluator|stateLifecycle|careerRules|careerActions|crisisEndings|obituary|travel|statCaps|centenarianOps|narrativeMemory|outcomeChronicle)\.js["']\s*\)/;
 for (const f of uiFiles) {
   const src = readRel(f);
   // Single-letter keyboard shortcut ban (only Escape allowed)
@@ -585,6 +585,15 @@ function validateReq(req, owner) {
   (req.excludeTrees || []).forEach((t) => { if (!careerTreeSet.has(t)) fail(4, `Unknown excludeTree "${t}" in ${owner}`); });
   if (req.maxCareerTier !== undefined && (typeof req.maxCareerTier !== "number" || req.maxCareerTier < 0 || req.maxCareerTier > 6)) {
     fail(4, `Invalid maxCareerTier "${req.maxCareerTier}" in ${owner}`);
+  }
+  if (req.minLifeRatio !== undefined && (typeof req.minLifeRatio !== "number" || !Number.isFinite(req.minLifeRatio) || req.minLifeRatio < 0 || req.minLifeRatio > 3)) {
+    fail(4, `Invalid minLifeRatio "${req.minLifeRatio}" in ${owner}`);
+  }
+  if (req.maxLifeRatio !== undefined && (typeof req.maxLifeRatio !== "number" || !Number.isFinite(req.maxLifeRatio) || req.maxLifeRatio < 0 || req.maxLifeRatio > 3)) {
+    fail(4, `Invalid maxLifeRatio "${req.maxLifeRatio}" in ${owner}`);
+  }
+  if (typeof req.minLifeRatio === "number" && typeof req.maxLifeRatio === "number" && req.minLifeRatio > req.maxLifeRatio) {
+    fail(4, `Contradictory minLifeRatio ${req.minLifeRatio} > maxLifeRatio ${req.maxLifeRatio} in ${owner}`);
   }
   if (req.minSocialTier && !socialTierSet.has(req.minSocialTier)) fail(4, `Unknown minSocialTier "${req.minSocialTier}" in ${owner}`);
   if (req.maxSocialTier && !socialTierSet.has(req.maxSocialTier)) fail(4, `Unknown maxSocialTier "${req.maxSocialTier}" in ${owner}`);
@@ -1343,6 +1352,7 @@ let scholaStuck = 0;
 let childStuck = 0;
 let s8Triggers = 0;
 let youthFatalStandTriggers = 0;
+let age0InfTriggers = 0;
 let unreplacedBondPlaceholders = 0;
 let careerOfferTriggers = 0;
 let resolvedEventChecks = 0;
@@ -1423,7 +1433,12 @@ for (const foc of focuses) {
     }
     for (let li = 0; li < (st.logs || []).length; li++) {
       const le = st.logs[li];
-      if (le && typeof le.text === "string" && RAW_BOND_LEAK_RE.test(le.text)) {
+      if (
+        le &&
+        ((typeof le.text === "string" && RAW_BOND_LEAK_RE.test(le.text)) ||
+          (typeof le.eventPremise === "string" && RAW_BOND_LEAK_RE.test(le.eventPremise)) ||
+          (typeof le.choiceSummary === "string" && RAW_BOND_LEAK_RE.test(le.choiceSummary)))
+      ) {
         unreplacedBondPlaceholders++;
       }
     }
@@ -1436,9 +1451,10 @@ for (const foc of focuses) {
     const lifeChronCounts = st.chronicleCounts || {};
     let lc = 0;
     let ld = 0;
-    for (const cnt of Object.values(lifeChronCounts)) {
+    for (const [cid, cnt] of Object.entries(lifeChronCounts)) {
       lc += cnt;
       if (cnt > 1) ld += cnt - 1;
+      if (cid.startsWith("ch_s26_inf0_")) age0InfTriggers += cnt;
     }
     totalLifeChronicles += lc;
     dupLifeChronicles += ld;
@@ -1505,6 +1521,7 @@ if (nihilusMismatch > 0) fail(6, `imperial_nihilus mismatch detected in ${nihilu
 if (scholaStuck > 0) fail(6, `schola career remained child past age 18 in ${scholaStuck} quarters`);
 if (childStuck > 0) fail(6, `character remained child past age 18 in ${childStuck} quarters`);
 if (careerOfferTriggers === 0) fail(6, `No dynamic career offers triggered across ${totalSimLives} simulated lives`);
+if (age0InfTriggers === 0) fail(6, `No age-0 infant chronicles (ch_s26_inf0_*) triggered across ${totalSimLives} simulated lives`);
 if (missingEventTitleLogs > 0) fail(6, `Event outcome logs missing eventTitle: ${missingEventTitleLogs}/${resolvedEventChecks}`);
 if (unreplacedBondPlaceholders > 0) fail(6, `Unreplaced {bond_*} placeholder detected at runtime: ${unreplacedBondPlaceholders}`);
 if (perLifeChronDupRate > 28) fail(6, `Per-life mean chronicle repeat rate ${perLifeChronDupRate.toFixed(1)}% exceeded 28%`);
@@ -1527,7 +1544,7 @@ const benchMs = performance.now() - t0;
 
 console.log(
   `[Gate 6${DEEP_MODE ? "/7C" : ""}] ${totalSimLives} lives complete: maxRepeat=${maxRepeat}, nihilusMismatch=${nihilusMismatch}, ` +
-  `childStuck=${childStuck}, careerOffers=${careerOfferTriggers}, youthStands=${youthFatalStandTriggers}, bondLeaks=${unreplacedBondPlaceholders}, reachedCareers=${reachedCareers.size}/${selectableCareers.length}, ` +
+  `childStuck=${childStuck}, careerOffers=${careerOfferTriggers}, youthStands=${youthFatalStandTriggers}, age0Inf=${age0InfTriggers}, bondLeaks=${unreplacedBondPlaceholders}, reachedCareers=${reachedCareers.size}/${selectableCareers.length}, ` +
   `eventTitlePreserved=${eventTitleRate.toFixed(1)}%, chronDup(perLife=${perLifeChronDupRate.toFixed(1)}%, mortal=${mortalChronDupRate.toFixed(1)}%, raw=${rawChronDupRate.toFixed(1)}%), ` +
   `s8Crises=${s8Triggers} (avg ${(s8Triggers / totalSimLives).toFixed(1)}/life), 1000q=${benchMs.toFixed(1)}ms`
 );

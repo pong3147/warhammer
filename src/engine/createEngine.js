@@ -21,6 +21,7 @@ import {
   STAT_META,
   clamp,
   computeBodyClass,
+  computeLifeChapterLabel,
   createCoreFormatters,
   formatBondTagLabel,
   formatImperialDate,
@@ -28,6 +29,7 @@ import {
   getAlignmentInfo,
   getWorldShortTag,
   hasBatchim,
+  isImmortalBodyClass,
   isNonViolentDeathCause,
   josa,
   normalizeAlignment,
@@ -35,7 +37,8 @@ import {
 } from "./formatters.js";
 import { createReqEvaluatorModule } from "./reqEvaluator.js";
 import { createStateLifecycleModule } from "./stateLifecycle.js";
-import { createEndingsModule } from "./endings.js";
+import { createCrisisEndingsModule } from "./crisisEndings.js";
+import { createObituaryModule } from "./obituary.js";
 import { createTravelModule } from "./travel.js";
 import {
   UNBOUND_CAREERS,
@@ -66,6 +69,7 @@ import {
   applySupersedeTags,
   buildQuarterlyWoundsDeathCause,
   computeNamedEncounterMultiplier,
+  extractEventPremise,
   isBondFollowUpEvent,
   markCareerChanged,
   markWorldMoved,
@@ -123,7 +127,13 @@ export function createImperiumEngine(DATA) {
     return items[items.length - 1];
   }
 
-  const reqEvalMod = createReqEvaluatorModule({ DATA, getWorld, getCareer });
+  let computeLifeExpectancyRef = null;
+  const reqEvalMod = createReqEvaluatorModule({
+    DATA,
+    getWorld,
+    getCareer,
+    getLifeExpectancy: (st) => (typeof computeLifeExpectancyRef === "function" ? computeLifeExpectancyRef(st) : 70)
+  });
   const {
     EVENT_BY_ID,
     getEventBuckets,
@@ -386,9 +396,18 @@ export function createImperiumEngine(DATA) {
 
   const MAX_LOGS = 2400;
   const PRUNABLE_LOG_KINDS = new Set(["chronicle", "chronicle-grim", "normal"]);
+  const MORTAL_CHAPTER_RANK = {
+    "청년과 입문기": 2,
+    "전성기와 전선": 3,
+    "연장된 전성기 (리주버냇)": 4,
+    "노년과 관록": 5,
+    "한계와 소모기": 6,
+    "황혼기": 6
+  };
 
   function addLog(state, text, kind = "normal", meta = null, extra = null) {
     const badge = extra && extra.badge ? extra.badge : null;
+    const logAge = extra && Number.isFinite(extra.ageOverride) ? extra.ageOverride : state.age;
     const isHighlight = Boolean(
       (extra && extra.isHighlight) ||
       kind === "birth" ||
@@ -397,8 +416,8 @@ export function createImperiumEngine(DATA) {
       badge === "유아기 역사 목격"
     );
     const entry = {
-      year: formatImperialDate(state.year, state.quarter || 1),
-      age: state.age,
+      year: (extra && extra.yearLabel) || formatImperialDate(state.year, state.quarter || 1),
+      age: logAge,
       text,
       kind
     };
@@ -408,7 +427,41 @@ export function createImperiumEngine(DATA) {
     if (extra && extra.chronicleId) entry.chronicleId = extra.chronicleId;
     if (extra && extra.eventId) entry.eventId = extra.eventId;
     if (extra && extra.eventTitle) entry.eventTitle = extra.eventTitle;
+    if (extra && extra.eventPremise) entry.eventPremise = extra.eventPremise;
     if (extra && extra.choiceSummary) entry.choiceSummary = extra.choiceSummary;
+    if (extra && extra.isEpochMontage) entry.isEpochMontage = true;
+    if (logAge >= 14) {
+      const lifeExpNow = typeof computeLifeExpectancyRef === "function" ? computeLifeExpectancyRef(state) : 70;
+      const lifeRatioNow = logAge / Math.max(1, lifeExpNow);
+      const careerNow = getCareer(state.careerId);
+      const bodyClassNow = computeBodyClass(state, careerNow);
+      let chapterLabel = computeLifeChapterLabel(logAge, {
+        lifeRatio: lifeRatioNow,
+        lifeExpectancy: lifeExpNow,
+        bodyClass: bodyClassNow,
+        rejuvenatCount: state.rejuvenatCount || 0
+      });
+      const prevChapter =
+        Array.isArray(state.logs) && state.logs.length > 0 && typeof state.logs[0].lifeChapter === "string"
+          ? state.logs[0].lifeChapter
+          : null;
+      if (
+        prevChapter &&
+        MORTAL_CHAPTER_RANK[prevChapter] !== undefined &&
+        MORTAL_CHAPTER_RANK[chapterLabel] !== undefined &&
+        MORTAL_CHAPTER_RANK[chapterLabel] < MORTAL_CHAPTER_RANK[prevChapter]
+      ) {
+        const recentRejuvenat =
+          chapterLabel === "연장된 전성기 (리주버냇)" &&
+          lifeRatioNow < 0.68 &&
+          Number.isFinite(state.lastRejuvenatAge) &&
+          logAge - state.lastRejuvenatAge <= 2;
+        if (!recentRejuvenat) {
+          chapterLabel = prevChapter;
+        }
+      }
+      entry.lifeChapter = chapterLabel;
+    }
     if (isHighlight) entry.isHighlight = true;
     state.logs.unshift(entry);
     if (state.logs.length > MAX_LOGS) {
@@ -469,6 +522,7 @@ export function createImperiumEngine(DATA) {
     createCharacter,
     migrateState
   } = stateLifecycleMod;
+  computeLifeExpectancyRef = computeLifeExpectancy;
 
   function formatDeltaText(eff) {
     if (!eff) return "";
@@ -517,16 +571,12 @@ export function createImperiumEngine(DATA) {
     return isTraitImmunePure(state, traitTag, getCareer);
   }
 
-  const endingsMod = createEndingsModule({
+  const crisisEndingsMod = createCrisisEndingsModule({
     getWorld,
     getCareer,
-    getCharacter,
-    getCareerShortName,
     describeReq,
-    getLivingSaintAspect,
     getCareerDisplayTitle,
     computeLifeExpectancy,
-    addLog,
     getContextualOptions: (st) => getContextualOptions(st)
   });
   const {
@@ -535,10 +585,21 @@ export function createImperiumEngine(DATA) {
     createCorruptionBrinkEvent,
     createTwilightBedsideEvent,
     createYouthFatalStandEvent,
-    buildStatusSummary,
+    buildStatusSummary
+  } = crisisEndingsMod;
+
+  const obituaryMod = createObituaryModule({
+    getWorld,
+    getCareer,
+    getCharacter,
+    getCareerShortName,
+    getLivingSaintAspect,
+    addLog
+  });
+  const {
     evaluateLifeGrade,
     finalizeDeath
-  } = endingsMod;
+  } = obituaryMod;
 
   const travelMod = createTravelModule({
     DATA,
@@ -616,205 +677,245 @@ export function createImperiumEngine(DATA) {
     applyOutcome,
     resolvePendingChoice,
     applyChronicle,
+    hasUnseenFreshChronicle,
+    buildQuietMontageText,
     generateDailyFlavor
   } = outcomeChronicleMod;
 
-  function advanceQuarter(state, options = {}) {
-    if (!state.alive || state.pendingEvent) return { status: "blocked" };
-
-    // 1년 = 3분기(상반기/중반기/하반기). 선택형 유년기 빠른 진행 활성화 시 0~13세 구간은 연 1분기(새해 즉시 진행)!
-    let isNewYear = false;
-    const fastKid = Boolean(options && options.fastChildhood && state.age < 13);
-    if (fastKid || !state.quarter || state.quarter >= 3) {
-      state.quarter = 1;
-      state.age += 1;
-      state.year += 1;
-      isNewYear = true;
-    } else {
-      state.quarter += 1;
+  function hasTimelineWindowAtYear(state, targetYear) {
+    const seen = state.seenTimeline || [];
+    const heard = state.heardNews || [];
+    const reqCtx = makeReqContext(state);
+    for (let i = 0; i < DATA.TIMELINE.length; i++) {
+      const tl = DATA.TIMELINE[i];
+      const maxYear = tl.exactYear ? tl.year : (tl.endYear || tl.year + 1);
+      if (targetYear < tl.year || targetYear > maxYear) continue;
+      if (!seen.includes(tl.id) && checkReq(state, tl.filter, reqCtx)) return true;
+      if (tl.dispatchText && targetYear === tl.year && !heard.includes(tl.id)) return true;
     }
+    return false;
+  }
 
+  function shouldZoomInQuarter(state, options) {
+    if (options && options.forceQuarterly) return true;
+    if (state.age >= 14 && state.age < 80) return true;
+    if (state.age < 14) return false;
+    if (state.wounds <= 30 || state.corruption >= 85) return true;
+    if (
+      state.wounds <= 38 &&
+      state.tags.includes("astartes") &&
+      !state.tags.includes("dreadnought") &&
+      !state.seenEvents.includes("ev_dreadnought_choice")
+    ) {
+      return true;
+    }
+    const career = getCareer(state.careerId);
+    const bodyClass = computeBodyClass(state, career);
+    if (!isImmortalBodyClass(bodyClass)) {
+      const lifeExp = Math.max(1, computeLifeExpectancy(state));
+      if (state.age / lifeExp >= 0.88 && lifeExp - state.age <= 12) return true;
+    }
+    if (hasTimelineWindowAtYear(state, state.year) || hasTimelineWindowAtYear(state, state.year + 1)) {
+      return true;
+    }
+    return false;
+  }
+
+  function flushQuietMontage(state, yearsElapsed = 1, yearLabel = null, ageOverride = null) {
+    const montageText = buildQuietMontageText(state, yearsElapsed);
+    addLog(state, montageText, "normal", null, {
+      badge: "세월의 기록",
+      yearLabel: yearLabel || undefined,
+      ageOverride: Number.isFinite(ageOverride) ? ageOverride : undefined,
+      isEpochMontage: yearsElapsed >= 2
+    });
+    state.quietCompressedCount = 0;
+    state.consecutiveDailyQuarters = 0;
+  }
+
+  function runAnnualSettlement(state, { allowHazard = true } = {}) {
     const world = getWorld(state.worldId);
     const focus = FOCUSES[state.focus] || FOCUSES.survival;
+    let hazardLogged = false;
 
-    if (isNewYear) {
-      // 14세 도달 시 출신 배경에 맞는 자연스러운 첫 직무 편입
-      if (state.age === 14 && state.careerId === "child") {
-        const knightSquireCareer = getCareer("knight_squire");
-        if (state.tags.includes("navigator")) {
-          state.careerId = "nav_apprentice";
-          state.lastCareerChangeYear = state.year;
-          state.careerHistory.push("nav_apprentice");
-          if (!state.tags.includes("voidborn")) state.tags.push("voidborn");
-          addLog(state, "14세가 되어 나비스 노빌리테 가문의 항법탑에 올라 견습 항법사로 첫 성간 항로를 배웠다.", "career", null, { badge: "직무 편입" });
-        } else if (state.tags.includes("knight_blood") && knightSquireCareer && checkReq(state, knightSquireCareer.req)) {
-          state.careerId = "knight_squire";
-          state.lastCareerChangeYear = state.year;
-          state.careerHistory.push("knight_squire");
-          if (!state.tags.includes("imperial_knight")) state.tags.push("imperial_knight");
-          if (!state.tags.includes("imperial_military")) state.tags.push("imperial_military");
-          addLog(state, "14세가 되어 기사 가문의 종자 서약을 올리고 아미저 보행 병기의 헬름 메카니쿰 훈련에 돌입했다.", "career", null, { badge: "직무 편입" });
-        } else if (
-          state.tags.includes("mechanicus_blood") &&
+    // 14세 도달 시 출신 배경에 맞는 자연스러운 첫 직무 편입
+    if (state.age === 14 && state.careerId === "child") {
+      const knightSquireCareer = getCareer("knight_squire");
+      if (state.tags.includes("navigator")) {
+        state.careerId = "nav_apprentice";
+        state.lastCareerChangeYear = state.year;
+        state.careerHistory.push("nav_apprentice");
+        if (!state.tags.includes("voidborn")) state.tags.push("voidborn");
+        addLog(state, "14세가 되어 나비스 노빌리테 가문의 항법탑에 올라 견습 항법사로 첫 성간 항로를 배웠다.", "career", null, { badge: "직무 편입" });
+      } else if (state.tags.includes("knight_blood") && knightSquireCareer && checkReq(state, knightSquireCareer.req)) {
+        state.careerId = "knight_squire";
+        state.lastCareerChangeYear = state.year;
+        state.careerHistory.push("knight_squire");
+        if (!state.tags.includes("imperial_knight")) state.tags.push("imperial_knight");
+        if (!state.tags.includes("imperial_military")) state.tags.push("imperial_military");
+        addLog(state, "14세가 되어 기사 가문의 종자 서약을 올리고 아미저 보행 병기의 헬름 메카니쿰 훈련에 돌입했다.", "career", null, { badge: "직무 편입" });
+      } else if (
+        state.tags.includes("mechanicus_blood") &&
+        !state.tags.includes("abhuman") &&
+        !state.tags.includes("psyker") &&
+        !state.tags.includes("navigator")
+      ) {
+        state.careerId = "skitarii";
+        state.lastCareerChangeYear = state.year;
+        state.careerHistory.push("skitarii");
+        if (!state.tags.includes("mechanicus")) state.tags.push("mechanicus");
+        if (!state.tags.includes("bionic")) state.tags.push("bionic");
+        addLog(state, "14세가 되어 기계교 견습 과정을 마치고 스키타리 예비대에 편입되었다.", "career", null, { badge: "직무 편입" });
+      } else if (state.tags.includes("noble") && !state.tags.includes("disowned_noble")) {
+        addLog(
+          state,
+          "14세가 되어 귀족 가문의 수습 기간에 들어갔다. 만 18세 성년 결단 전까지 행정부·해군·국교·아르비테스 등 정규 기관에 지원하거나, 만 18세부터 위관 장교 낙하산 임관·세네샬 승계·가문 의절 중 운명을 고를 수 있다.",
+          "career",
+          null,
+          { badge: "가문 수습" }
+        );
+      } else if (
+        (state.homeWorldId === "krieg" || state.worldId === "krieg") &&
+        !state.tags.includes("heretic") &&
+        !state.tags.includes("schola")
+      ) {
+        state.careerId = "astra_militarum";
+        state.lastCareerChangeYear = state.year;
+        state.careerHistory.push("astra_militarum");
+        if (!state.tags.includes("militarum")) state.tags.push("militarum");
+        if (!state.tags.includes("imperial_military")) state.tags.push("imperial_military");
+        addLog(state, "14세가 되어 크리그 지하 훈련소의 실탄 사격 시험을 마치고 데스 코어 오브 크리그 정식 보병으로 배치되었다.", "career", null, { badge: "직무 편입" });
+      } else if (state.tags.includes("military_blood")) {
+        state.careerId = "pdf_trooper";
+        state.careerHistory.push("pdf_trooper");
+        addLog(state, "14세가 되어 가문의 전통에 따라 행성 방위군(PDF) 소년병으로 입대했다.", "career", null, { badge: "직무 편입" });
+      } else if (!state.tags.includes("schola")) {
+        state.careerId = "menial_worker";
+        state.careerHistory.push("menial_worker");
+        addLog(state, "성년 노동 연령에 도달해 제국 시민으로서 첫 작업 배치를 받았다. 스탯을 키워 다양한 병종에 지원할 수 있다.", "career", null, { badge: "직무 편입" });
+      }
+      if (state.careerId !== "child") {
+        markCareerChanged(state);
+      }
+    }
+
+    // 19세 진입 시 스콜라 프로제니움 · 귀족 가문 수습 종료 안전망 자동 배치 (영구 child 고착 방지)
+    if (state.age >= 19 && state.careerId === "child") {
+      let gradCareerId = "pdf_trooper";
+      let gradMsg = "스콜라 프로제니움 과정을 수료하고 행성 방위군(PDF) 기간병으로 배치되었다. 이제 커미사르·사이온·소로리타스·심문소 등 상위 진로를 노릴 수 있다.";
+      if (state.tags.includes("heretic")) {
+        gradCareerId = "chaos_cultist";
+        gradMsg = "이미 이단 낙인이 찍혀 정규 제국 기관 입단이 막히자 지하 카오스 밀교단에 몸을 의탁했다.";
+      } else if (state.tags.includes("schola")) {
+        if (
+          state.faith >= 55 &&
+          state.stats.WP >= 38 &&
           !state.tags.includes("abhuman") &&
           !state.tags.includes("psyker") &&
-          !state.tags.includes("navigator")
+          !state.tags.includes("navigator") &&
+          !state.tags.includes("mutant_sanctioned")
         ) {
-          state.careerId = "skitarii";
-          state.lastCareerChangeYear = state.year;
-          state.careerHistory.push("skitarii");
-          if (!state.tags.includes("mechanicus")) state.tags.push("mechanicus");
-          if (!state.tags.includes("bionic")) state.tags.push("bionic");
-          addLog(state, "14세가 되어 기계교 견습 과정을 마치고 스키타리 예비대에 편입되었다.", "career", null, { badge: "직무 편입" });
-        } else if (state.tags.includes("noble") && !state.tags.includes("disowned_noble")) {
-          addLog(
-            state,
-            "14세가 되어 귀족 가문의 수습 기간에 들어갔다. 만 18세 성년 결단 전까지 행정부·해군·국교·아르비테스 등 정규 기관에 지원하거나, 만 18세부터 위관 장교 낙하산 임관·세네샬 승계·가문 의절 중 운명을 고를 수 있다.",
-            "career",
-            null,
-            { badge: "가문 수습" }
-          );
-        } else if (
-          (state.homeWorldId === "krieg" || state.worldId === "krieg") &&
-          !state.tags.includes("heretic") &&
-          !state.tags.includes("schola")
-        ) {
-          state.careerId = "astra_militarum";
-          state.lastCareerChangeYear = state.year;
-          state.careerHistory.push("astra_militarum");
-          if (!state.tags.includes("militarum")) state.tags.push("militarum");
-          if (!state.tags.includes("imperial_military")) state.tags.push("imperial_military");
-          addLog(state, "14세가 되어 크리그 지하 훈련소의 실탄 사격 시험을 마치고 데스 코어 오브 크리그 정식 보병으로 배치되었다.", "career", null, { badge: "직무 편입" });
-        } else if (state.tags.includes("military_blood")) {
-          state.careerId = "pdf_trooper";
-          state.careerHistory.push("pdf_trooper");
-          addLog(state, "14세가 되어 가문의 전통에 따라 행성 방위군(PDF) 소년병으로 입대했다.", "career", null, { badge: "직무 편입" });
-        } else if (!state.tags.includes("schola")) {
-          state.careerId = "menial_worker";
-          state.careerHistory.push("menial_worker");
-          addLog(state, "성년 노동 연령에 도달해 제국 시민으로서 첫 작업 배치를 받았다. 스탯을 키워 다양한 병종에 지원할 수 있다.", "career", null, { badge: "직무 편입" });
+          gradCareerId = "ecclesiarchy_priest";
+          gradMsg = "스콜라 프로제니움 신학 과정을 우수한 성적으로 수료해 에클레시아키 사제로 서품되었다.";
+        } else if (state.stats.Int >= 38 && !state.tags.includes("abhuman")) {
+          gradCareerId = "administratum";
+          gradMsg = "스콜라 프로제니움 행정 과정을 수료해 아드미니스트라툼 서기관으로 임관했다.";
         }
-        if (state.careerId !== "child") {
-          markCareerChanged(state);
-        }
-      }
-
-      // 19세 진입 시 스콜라 프로제니움 · 귀족 가문 수습 종료 안전망 자동 배치 (영구 child 고착 방지)
-      if (state.age >= 19 && state.careerId === "child") {
-        let gradCareerId = "pdf_trooper";
-        let gradMsg = "스콜라 프로제니움 과정을 수료하고 행성 방위군(PDF) 기간병으로 배치되었다. 이제 커미사르·사이온·소로리타스·심문소 등 상위 진로를 노릴 수 있다.";
-        if (state.tags.includes("heretic")) {
-          gradCareerId = "chaos_cultist";
-          gradMsg = "이미 이단 낙인이 찍혀 정규 제국 기관 입단이 막히자 지하 카오스 밀교단에 몸을 의탁했다.";
-        } else if (state.tags.includes("schola")) {
-          if (
-            state.faith >= 55 &&
-            state.stats.WP >= 38 &&
-            !state.tags.includes("abhuman") &&
-            !state.tags.includes("psyker") &&
-            !state.tags.includes("navigator") &&
-            !state.tags.includes("mutant_sanctioned")
-          ) {
-            gradCareerId = "ecclesiarchy_priest";
-            gradMsg = "스콜라 프로제니움 신학 과정을 우수한 성적으로 수료해 에클레시아키 사제로 서품되었다.";
-          } else if (state.stats.Int >= 38 && !state.tags.includes("abhuman")) {
-            gradCareerId = "administratum";
-            gradMsg = "스콜라 프로제니움 행정 과정을 수료해 아드미니스트라툼 서기관으로 임관했다.";
-          }
-        } else if (state.tags.includes("noble") || state.tags.includes("rogue_trader_blood")) {
-          if (state.tags.includes("rogue_trader_blood") && !state.tags.includes("abhuman")) {
-            gradCareerId = "rt_seneschal";
-            gradMsg = "가문 수습 기간을 마치고 로그 트레이더 기함의 수석 참모 '세네샬'로 정규 취임했다.";
-          } else if (!state.tags.includes("abhuman")) {
-            gradCareerId = "administratum";
-            gradMsg = "가문 수습 기간을 마치고 제국 아드미니스트라툼 서기관으로 정규 임관했다.";
-          } else {
-            gradCareerId = "pdf_trooper";
-            gradMsg = "가문 수습 기간을 마치고 행성 방위군(PDF) 기간병으로 편입되었다.";
-          }
+      } else if (state.tags.includes("noble") || state.tags.includes("rogue_trader_blood")) {
+        if (state.tags.includes("rogue_trader_blood") && !state.tags.includes("abhuman")) {
+          gradCareerId = "rt_seneschal";
+          gradMsg = "가문 수습 기간을 마치고 로그 트레이더 기함의 수석 참모 '세네샬'로 정규 취임했다.";
+        } else if (!state.tags.includes("abhuman")) {
+          gradCareerId = "administratum";
+          gradMsg = "가문 수습 기간을 마치고 제국 아드미니스트라툼 서기관으로 정규 임관했다.";
         } else {
-          gradCareerId = "menial_worker";
-          gradMsg = "성년에 도달해 제국 시민으로서 정규 직무에 편입되었다.";
+          gradCareerId = "pdf_trooper";
+          gradMsg = "가문 수습 기간을 마치고 행성 방위군(PDF) 기간병으로 편입되었다.";
         }
-        const gradCareer = getCareer(gradCareerId);
-        state.careerId = gradCareer.id;
-        if (!UNBOUND_CAREERS.has(gradCareer.id)) {
-          state.lastCareerChangeYear = state.year;
-        }
-        if (!state.careerHistory.includes(gradCareer.id)) state.careerHistory.push(gradCareer.id);
-        applySupersedeTags(state, gradCareer);
-        if (gradCareer.tree === "chaos") applyChaosAlignmentShift(state);
-        markCareerChanged(state);
-        if (gradCareer.onJoin && gradCareer.onJoin.addTags) {
-          for (const t of gradCareer.onJoin.addTags) {
-            if (!state.tags.includes(t)) {
-              state.tags.push(t);
-              recordTagAcquisition(state, t);
-            }
+      } else {
+        gradCareerId = "menial_worker";
+        gradMsg = "성년에 도달해 제국 시민으로서 정규 직무에 편입되었다.";
+      }
+      const gradCareer = getCareer(gradCareerId);
+      state.careerId = gradCareer.id;
+      if (!UNBOUND_CAREERS.has(gradCareer.id)) {
+        state.lastCareerChangeYear = state.year;
+      }
+      if (!state.careerHistory.includes(gradCareer.id)) state.careerHistory.push(gradCareer.id);
+      applySupersedeTags(state, gradCareer);
+      if (gradCareer.tree === "chaos") applyChaosAlignmentShift(state);
+      markCareerChanged(state);
+      if (gradCareer.onJoin && gradCareer.onJoin.addTags) {
+        for (const t of gradCareer.onJoin.addTags) {
+          if (!state.tags.includes(t)) {
+            state.tags.push(t);
+            recordTagAcquisition(state, t);
           }
         }
-        addLog(state, gradMsg, "career", null, { badge: "졸업 배치" });
       }
+      addLog(state, gradMsg, "career", null, { badge: "졸업 배치" });
+    }
 
-      const activeCareer = getCareer(state.careerId);
+    const activeCareer = getCareer(state.careerId);
 
-      // 연간 스탯 성장 (초점 + 현재 병종 — 수확 체감 적용, 억지 하락 0건)
-      for (const key of Object.keys(STAT_META)) {
-        const fGain = (focus.statDelta && focus.statDelta[key]) || 0;
-        const cGain = (activeCareer.annualGrowth && activeCareer.annualGrowth[key]) || 0;
-        const raw = fGain + cGain;
-        if (raw > 0) {
-          applyDiminishedStatGain(state, key, raw, "passive");
-        }
+    // 연간 스탯 성장 (초점 + 현재 병종 — 수확 체감 적용, 억지 하락 0건)
+    for (const key of Object.keys(STAT_META)) {
+      const fGain = (focus.statDelta && focus.statDelta[key]) || 0;
+      const cGain = (activeCareer.annualGrowth && activeCareer.annualGrowth[key]) || 0;
+      const raw = fGain + cGain;
+      if (raw > 0) {
+        applyDiminishedStatGain(state, key, raw, "passive");
       }
+    }
 
-      // 하이브리드 체력 회복 · 노화 양극화 보정 · 선천/후천/모성 특전
-      state.lastVitalCause = null;
-      const homeWorld = getWorld(state.homeWorldId || state.worldId);
-      const lifeExp = computeLifeExpectancy(state);
-      let baseNaturalHeal = state.age <= lifeExp * 0.72 ? 3 : 0;
-      if (state.tags.includes("geneseed_compatible") && state.age <= lifeExp * 0.85) baseNaturalHeal += 1;
-      if (homeWorld.id === "necromunda" && state.age <= lifeExp * 0.8) baseNaturalHeal += 1;
-      if (state.tags.includes("chronic_toxins")) baseNaturalHeal = Math.max(0, baseNaturalHeal - 1);
-      let focusHeal = focus.woundsDelta || 0;
-      if (focusHeal > 0) {
-        if (state.age > lifeExp * 0.95) focusHeal = 0;
-        else if (state.age > lifeExp * 0.82) focusHeal = Math.floor(focusHeal * 0.5);
+    // 하이브리드 체력 회복 · 노화 양극화 보정 · 선천/후천/모성 특전
+    state.lastVitalCause = null;
+    const homeWorld = getWorld(state.homeWorldId || state.worldId);
+    const lifeExp = computeLifeExpectancy(state);
+    let baseNaturalHeal = state.age <= lifeExp * 0.72 ? 3 : 0;
+    if (state.tags.includes("geneseed_compatible") && state.age <= lifeExp * 0.85) baseNaturalHeal += 1;
+    if (homeWorld.id === "necromunda" && state.age <= lifeExp * 0.8) baseNaturalHeal += 1;
+    if (state.tags.includes("chronic_toxins")) baseNaturalHeal = Math.max(0, baseNaturalHeal - 1);
+    let focusHeal = focus.woundsDelta || 0;
+    if (focusHeal > 0) {
+      if (state.age > lifeExp * 0.95) focusHeal = 0;
+      else if (state.age > lifeExp * 0.82) focusHeal = Math.floor(focusHeal * 0.5);
+    }
+    const prevWoundsBeforeFocus = state.wounds;
+    state.wounds = clamp(state.wounds + baseNaturalHeal + focusHeal, 0, state.maxWounds);
+    if (focus.id === "forbidden" && state.wounds < prevWoundsBeforeFocus) {
+      state.lastVitalCause = "forbidden";
+    }
+    const faithGain = (focus.faithDelta || 0) + (homeWorld.id === "ophelia7" && (focus.faithDelta || 0) > 0 ? 1 : 0);
+    state.faith = clamp(state.faith + faithGain, 0, 100);
+    const rawCorrDelta = (focus.corruptionDelta || 0) + (state.tags.includes("warp_scarred") ? 1 : 0);
+    if (rawCorrDelta > 0) {
+      const cappedRaw = state.age < 12 ? Math.min(rawCorrDelta, 2) : rawCorrDelta;
+      let effCorrDelta = scalePositiveCorruption(state, cappedRaw);
+      if (state.tags.includes("heretic") || state.tags.includes("chaos_aligned")) {
+        if (state.corruption >= 92) effCorrDelta = 0;
+        else if (state.corruption >= 80) effCorrDelta = Math.min(effCorrDelta, 2);
       }
-      const prevWoundsBeforeFocus = state.wounds;
-      state.wounds = clamp(state.wounds + baseNaturalHeal + focusHeal, 0, state.maxWounds);
-      if (focus.id === "forbidden" && state.wounds < prevWoundsBeforeFocus) {
-        state.lastVitalCause = "forbidden";
-      }
-      const faithGain = (focus.faithDelta || 0) + (homeWorld.id === "ophelia7" && (focus.faithDelta || 0) > 0 ? 1 : 0);
-      state.faith = clamp(state.faith + faithGain, 0, 100);
-      const rawCorrDelta = (focus.corruptionDelta || 0) + (state.tags.includes("warp_scarred") ? 1 : 0);
-      if (rawCorrDelta > 0) {
-        const cappedRaw = state.age < 12 ? Math.min(rawCorrDelta, 2) : rawCorrDelta;
-        let effCorrDelta = scalePositiveCorruption(state, cappedRaw);
-        if (state.tags.includes("heretic") || state.tags.includes("chaos_aligned")) {
-          if (state.corruption >= 92) effCorrDelta = 0;
-          else if (state.corruption >= 80) effCorrDelta = Math.min(effCorrDelta, 2);
-        }
-        if (effCorrDelta > 0) state.corruption = clamp(state.corruption + effCorrDelta, 0, 100);
-      } else if (rawCorrDelta < 0) {
-        state.corruption = clamp(state.corruption + rawCorrDelta, 0, 100);
-      }
+      if (effCorrDelta > 0) state.corruption = clamp(state.corruption + effCorrDelta, 0, 100);
+    } else if (rawCorrDelta < 0) {
+      state.corruption = clamp(state.corruption + rawCorrDelta, 0, 100);
+    }
 
-      if (state.year >= 999 && !state.globalFlags.greatRiftOpened) {
-        state.globalFlags.greatRiftOpened = true;
-        syncImperialNihilus(state);
-      }
+    if (state.year >= 999 && !state.globalFlags.greatRiftOpened) {
+      state.globalFlags.greatRiftOpened = true;
+      syncImperialNihilus(state);
+    }
 
-      // 노화 처리 (기대수명 0.78 초과 시 점진적 비선형 노화, 초인은 절반 속도)
-      if (state.age > lifeExp * 0.78) {
-        const overRatio = (state.age - lifeExp * 0.78) / Math.max(10, lifeExp * 0.28);
-        const isTranshuman = state.tags.includes("transhuman");
-        const ageDamage = Math.max(1, Math.round((2.6 * overRatio + 3.2 * overRatio * overRatio) * (isTranshuman ? 0.45 : 1.0)));
-        state.wounds = clamp(state.wounds - ageDamage, 0, state.maxWounds);
-        state.lastVitalCause = "aging";
-      }
+    // 노화 처리 (기대수명 0.78 초과 시 점진적 비선형 노화, 초인은 절반 속도)
+    if (state.age > lifeExp * 0.78) {
+      const overRatio = (state.age - lifeExp * 0.78) / Math.max(10, lifeExp * 0.28);
+      const isTranshuman = state.tags.includes("transhuman");
+      const ageDamage = Math.max(1, Math.round((2.6 * overRatio + 3.2 * overRatio * overRatio) * (isTranshuman ? 0.45 : 1.0)));
+      state.wounds = clamp(state.wounds - ageDamage, 0, state.maxWounds);
+      state.lastVitalCause = "aging";
+    }
 
+    if (allowHazard) {
       const nihilusHaz = state.tags.includes("imperial_nihilus") ? 0.008 : 0;
       let perkHazMult = 1.0;
       if (homeWorld.id === "catachan" && ((world.tags && (world.tags.includes("death") || world.tags.includes("feral"))))) perkHazMult *= 0.5;
@@ -846,8 +947,15 @@ export function createImperiumEngine(DATA) {
           badge: "환경 위험",
           deltaText: `생명력 -${dmg}`
         });
+        hazardLogged = true;
       }
     }
+
+    return { hazardLogged };
+  }
+
+  function evaluateBeatTriggers(state, isNewYear, beforeDispatch = null, isYearlyStep = false) {
+    const world = getWorld(state.worldId);
 
     function captureAndRegisterEventCharacters(ev) {
       const chars = Array.isArray(ev && ev.characters) ? ev.characters : [];
@@ -865,7 +973,17 @@ export function createImperiumEngine(DATA) {
     }
 
     const dispatchPending = (evObj) => {
+      if (typeof beforeDispatch === "function") {
+        beforeDispatch();
+      } else if ((state.quietCompressedCount || 0) >= 2) {
+        flushQuietMontage(state, 1);
+      }
       state.quietAdultQuarters = 0;
+      state.consecutiveDailyQuarters = 0;
+      state.quietCompressedCount = 0;
+      if (state.age >= 6 && state.age < 14) {
+        state.childEventsSeen = (state.childEventsSeen || 0) + 1;
+      }
       state.pendingEvent = resolveEventBonds(evObj, state);
       return { status: "event", event: state.pendingEvent };
     };
@@ -876,12 +994,14 @@ export function createImperiumEngine(DATA) {
       if (dreadEv && checkReq(state, dreadEv.req)) {
         state.seenEvents.push(dreadEv.id);
         const previouslyMetCharacters = captureAndRegisterEventCharacters(dreadEv);
-        return dispatchPending(Object.assign(
-          { isTimeline: false },
-          dreadEv,
-          { text: resolveEventText(dreadEv, state) },
-          previouslyMetCharacters ? { previouslyMetCharacters } : null
-        ));
+        return {
+          result: dispatchPending(Object.assign(
+            { isTimeline: false },
+            dreadEv,
+            { text: resolveEventText(dreadEv, state) },
+            previouslyMetCharacters ? { previouslyMetCharacters } : null
+          ))
+        };
       }
     }
 
@@ -931,21 +1051,21 @@ export function createImperiumEngine(DATA) {
         state.wounds = 1;
         state.usedYouthFatalStand = true;
         state.youthFatalStandAge = state.age;
-        return dispatchPending(createYouthFatalStandEvent(state));
+        return { result: dispatchPending(createYouthFatalStandEvent(state)) };
       }
       if (state.corruption >= 100) state.corruption = 99;
       const fKey = resolveFactionEndingKey(state, curCareerForCrisis);
       const cause = buildQuarterlyWoundsDeathCause(state, world, lifeExpNow, fKey);
       finalizeDeath(state, cause);
-      return { status: "dead" };
+      return { result: { status: "dead" } };
     }
     if (state.corruption >= 100 && !state.tags.includes("daemon_prince") && !isIncorruptibleState(state)) {
       if (!state.usedCorruptionBrink) {
         state.usedCorruptionBrink = true;
-        return dispatchPending(createCorruptionBrinkEvent(state));
+        return { result: dispatchPending(createCorruptionBrinkEvent(state)) };
       }
       finalizeDeath(state, `${world.name}에서 워프 오염이 한계를 넘어 육신이 카오스 스폰으로 붕괴됨`);
-      return { status: "dead" };
+      return { result: { status: "dead" } };
     }
 
     // 필멸자 황혼기 임종 전조 1회성 사건 (45세+ & age >= 0.78*lifeExp & wounds <= 25, 크리그·암살청 제외, 청년 치명상 후 10년 경과)
@@ -965,14 +1085,14 @@ export function createImperiumEngine(DATA) {
       !state.usedTwilightBedside
     ) {
       state.usedTwilightBedside = true;
-      return dispatchPending(createTwilightBedsideEvent(state));
+      return { result: dispatchPending(createTwilightBedsideEvent(state)) };
     }
 
     // 단명·크리그·가혹 현장 청년 치명상 임종 분기 1회성 사건 (14~44세 & wounds <= 25)
     if (state.wounds > 0 && state.wounds <= 25 && isEligibleYouthStand()) {
       state.usedYouthFatalStand = true;
       state.youthFatalStandAge = state.age;
-      return dispatchPending(createYouthFatalStandEvent(state));
+      return { result: dispatchPending(createYouthFatalStandEvent(state)) };
     }
 
     let reqCtx = makeReqContext(state);
@@ -1012,12 +1132,14 @@ export function createImperiumEngine(DATA) {
           state.seenTimeline.push(tl.id);
           if (!state.heardNews.includes(tl.id)) state.heardNews.push(tl.id);
           const previouslyMetCharacters = captureAndRegisterEventCharacters(tl);
-          return dispatchPending(Object.assign(
-            { isTimeline: true, category: "역사 사건" },
-            tl,
-            { text: resolveEventText(tl, state, reqCtx) },
-            previouslyMetCharacters ? { previouslyMetCharacters } : null
-          ));
+          return {
+            result: dispatchPending(Object.assign(
+              { isTimeline: true, category: "역사 사건" },
+              tl,
+              { text: resolveEventText(tl, state, reqCtx) },
+              previouslyMetCharacters ? { previouslyMetCharacters } : null
+            ))
+          };
         }
       }
       if (
@@ -1054,21 +1176,31 @@ export function createImperiumEngine(DATA) {
       const comeEv = createComingOfAgeEvent(state);
       if (comeEv) {
         state.seenEvents.push("dyn_coming_of_age_noble");
-        return dispatchPending(comeEv);
+        return { result: dispatchPending(comeEv) };
       }
     }
 
     // 1.5순위: 동적 승급 · 평행 횡단 · 최고위 추대 진로 제안 이벤트
     if (state.age >= 10) {
-      const offerEv = createDynamicCareerOfferEvent(state, reqCtx);
+      const offerEv = createDynamicCareerOfferEvent(state, reqCtx, { yearlyStep: isYearlyStep });
       if (offerEv) {
-        return dispatchPending(offerEv);
+        return { result: dispatchPending(offerEv) };
       }
     }
 
-    // 2순위: 동적 조건 이벤트(EVENTS) 발동 — 0~5세 영아기 원천 차단 + 성인기 완만 피티(10Q 이후 점증, 빈 풀 은폐 금지)
+    // 2순위: 동적 조건 이벤트(EVENTS) 발동 — 0~5세 차단 + 6~13세 2~4건 성장 보장 + 성인기 완만 피티
     const adultQuietQ = state.age >= 14 ? (state.quietAdultQuarters || 0) : 0;
-    const baseEventChance = state.age >= 12 && state.age <= 18 ? 0.34 : 0.28;
+    const childEvents = state.childEventsSeen || 0;
+    const baseEventChance =
+      state.age >= 6 && state.age <= 13
+        ? childEvents < 2 && state.age >= 11
+          ? 0.78
+          : childEvents < 2 && state.age >= 8
+            ? 0.48
+            : 0.34
+        : state.age >= 14 && state.age <= 18
+          ? 0.34
+          : 0.28;
     const eventChance =
       adultQuietQ >= 15
         ? 1.0
@@ -1142,12 +1274,14 @@ export function createImperiumEngine(DATA) {
         state.eventCounts[picked.id] = (state.eventCounts[picked.id] || 0) + 1;
         state.recentEvents = [picked.id, ...recentEvs].slice(0, 14);
         const previouslyMetCharacters = captureAndRegisterEventCharacters(picked);
-        return dispatchPending(Object.assign(
-          { isTimeline: false },
-          picked,
-          { text: resolveEventText(picked, state, reqCtx) },
-          previouslyMetCharacters ? { previouslyMetCharacters } : null
-        ));
+        return {
+          result: dispatchPending(Object.assign(
+            { isTimeline: false },
+            picked,
+            { text: resolveEventText(picked, state, reqCtx) },
+            previouslyMetCharacters ? { previouslyMetCharacters } : null
+          ))
+        };
       }
     }
 
@@ -1192,7 +1326,7 @@ export function createImperiumEngine(DATA) {
         }
       );
       if (centEv) {
-        return dispatchPending(centEv);
+        return { result: dispatchPending(centEv) };
       }
     }
 
@@ -1205,18 +1339,178 @@ export function createImperiumEngine(DATA) {
       const transitEv = createDynamicTransitEvent(state);
       if (transitEv) {
         state.lastTravelYear = state.year;
-        return dispatchPending(transitEv);
+        return { result: dispatchPending(transitEv) };
       }
     }
 
-    // 3순위: 본인 행성·직업·신분·시대에 딱 맞는 일상·부조리 연대기 기록 (유아기 역사 목격 발생 분기에는 최상단 로그 보호를 위해 생략)
-    if (!infantWitnessLogged) {
-      applyChronicle(state, reqCtx);
+    return { result: null, reqCtx, infantWitnessLogged };
+  }
+
+  function advanceQuarter(state, options = {}) {
+    if (!state.alive || state.pendingEvent) return { status: "blocked" };
+
+    // 5구간 동적 시간 압축 (Phase 1A):
+    // 0세 첫 틱(0세 전용 연대기 소화) + 1~5세 연 1틱 / 6~13세 반기 1틱(연 2틱) / 14~79세 분기 1틱 / 80~149세 연 1틱 / 150세+ 3~5년 에포크 틱
+    // 단 역사 대사건·위기·임종·승급 해에는 분기 단위로 자동 줌인한다.
+    const zoomedIn = shouldZoomInQuarter(state, options);
+
+    // 150세+ 초장수·영원기: 평시 3~5년 에포크 점프 (연도별 정산 + 수작업 100+ 마일스톤 우선 + 드라마 줌인 즉시 정지)
+    if (state.age >= 150 && !zoomedIn) {
+      const targetSpan = randInt(3, 5);
+      const epochStartYear = state.year + 1;
+      let yearsElapsed = 0;
+      let hazardUsed = false;
+
+      for (let stepY = 0; stepY < targetSpan; stepY++) {
+        state.quarter = 1;
+        state.age += 1;
+        state.year += 1;
+        yearsElapsed += 1;
+
+        const settle = runAnnualSettlement(state, { allowHazard: !hazardUsed });
+        if (settle.hazardLogged) hazardUsed = true;
+
+        const beat = evaluateBeatTriggers(
+          state,
+          true,
+          () => {
+            if (yearsElapsed >= 3) {
+              flushQuietMontage(
+                state,
+                yearsElapsed - 1,
+                `${formatImperialYear(epochStartYear)} ~ ${formatImperialYear(state.year - 1)}`,
+                state.age - 1
+              );
+            }
+          },
+          true
+        );
+        if (beat.result) {
+          return Object.assign({ isNewYear: true, yearsElapsed }, beat.result);
+        }
+        // 미출력 100세+ 수작업 마일스톤 연대기(150/160/170/180/240/320/420세 등)가 열리면 에포크 몽타주보다 우선 출력
+        if (!beat.infantWitnessLogged && hasUnseenFreshChronicle(state, beat.reqCtx, 100)) {
+          if (yearsElapsed >= 2) {
+            flushQuietMontage(
+              state,
+              yearsElapsed - 1,
+              `${formatImperialYear(epochStartYear)} ~ ${formatImperialYear(state.year - 1)}`,
+              state.age - 1
+            );
+          }
+          applyChronicle(state, beat.reqCtx, { minReqAge: 100 });
+          state.quietAdultQuarters = (state.quietAdultQuarters || 0) + 1;
+          return { status: "ok", isNewYear: true, yearsElapsed, quietCompressed: false };
+        }
+        // 에포크 도중 위기/역사 줌인 조건에 진입하면 정확히 그 해에 멈춘다
+        if (shouldZoomInQuarter(state, options)) {
+          break;
+        }
+      }
+
+      // 같은 해에 [환경 위험] 중상으로 즉시 줌인 탈출(yearsElapsed === 1)한 경우 "큰 사건 없이" 몽타주 중첩 차단
+      if (!(hazardUsed && yearsElapsed === 1)) {
+        const spanLabel =
+          yearsElapsed > 1
+            ? `${formatImperialYear(epochStartYear)} ~ ${formatImperialYear(state.year)}`
+            : formatImperialDate(state.year, state.quarter || 1);
+        flushQuietMontage(state, yearsElapsed, spanLabel);
+      }
+      state.quietAdultQuarters = (state.quietAdultQuarters || 0) + 1;
+      return { status: "ok", isNewYear: true, yearsElapsed, quietCompressed: false };
     }
+
+    let isNewYear = false;
+    let isYearlyStep = false;
+    const fastKid = Boolean(options && options.fastChildhood && state.age < 13);
+
+    if (state.age === 0 && (state.quarter || 1) === 1) {
+      // 0세 첫 틱: 0세 신생아 전용 연대기(12종)와 출생 연도 유아 목격 로그를 1회 소화한다
+      state.quarter = 3;
+    } else if (state.age < 6 || fastKid) {
+      // 유아기(1~5세) 및 fastChildhood 호환: 연 1틱
+      state.quarter = 1;
+      state.age += 1;
+      state.year += 1;
+      isNewYear = true;
+      isYearlyStep = true;
+    } else if (state.age < 14) {
+      // 아동기(6~13세): 반기 1틱 (상반기 q=1 -> 하반기 q=3 -> 다음 해 q=1)
+      if (!state.quarter || state.quarter >= 2) {
+        state.quarter = 1;
+        state.age += 1;
+        state.year += 1;
+        isNewYear = true;
+      } else {
+        state.quarter = 3;
+      }
+    } else if (state.age >= 80 && !zoomedIn) {
+      // 장수기(80~149세) 평시: 연 1틱
+      state.quarter = 1;
+      state.age += 1;
+      state.year += 1;
+      isNewYear = true;
+      isYearlyStep = true;
+    } else {
+      // 성인기(14~79세) 및 80세+ 드라마 줌인: 분기 1틱 (연 3분기)
+      if (!state.quarter || state.quarter >= 3) {
+        state.quarter = 1;
+        state.age += 1;
+        state.year += 1;
+        isNewYear = true;
+      } else {
+        state.quarter += 1;
+      }
+    }
+
+    let hazardThisTick = false;
+    if (isNewYear) {
+      const settle = runAnnualSettlement(state, { allowHazard: true });
+      hazardThisTick = Boolean(settle && settle.hazardLogged);
+    }
+
+    const beat = evaluateBeatTriggers(state, isNewYear, null, isYearlyStep);
+    if (beat.result) {
+      return Object.assign({ isNewYear, yearsElapsed: isNewYear ? 1 : 0 }, beat.result);
+    }
+
+    // 3순위: 일상·부조리 연대기 기록 및 성인기 조용한 분기 압축
+    let quietCompressed = false;
+    if (!beat.infantWitnessLogged) {
+      if (state.age < 14) {
+        applyChronicle(state, beat.reqCtx);
+      } else {
+        const hasFresh = hasUnseenFreshChronicle(state, beat.reqCtx);
+        if ((state.consecutiveDailyQuarters || 0) < 2 && hasFresh) {
+          applyChronicle(state, beat.reqCtx);
+          state.consecutiveDailyQuarters = (state.consecutiveDailyQuarters || 0) + 1;
+          state.quietCompressedCount = 0;
+        } else {
+          state.quietCompressedCount = (state.quietCompressedCount || 0) + 1;
+          if (isYearlyStep) {
+            if (!hazardThisTick && state.quietCompressedCount >= 2) {
+              const qYears = state.quietCompressedCount;
+              flushQuietMontage(
+                state,
+                qYears,
+                `${formatImperialYear(state.year - qYears + 1)} ~ ${formatImperialYear(state.year)}`
+              );
+            } else {
+              quietCompressed = !hazardThisTick;
+            }
+          } else if (state.quarter === 3 && state.quietCompressedCount >= 2) {
+            flushQuietMontage(state, 1);
+          } else {
+            quietCompressed = true;
+          }
+        }
+      }
+    }
+
     if (state.age >= 14) {
       state.quietAdultQuarters = (state.quietAdultQuarters || 0) + 1;
     }
-    return { status: "ok", isNewYear };
+    return { status: "ok", isNewYear, yearsElapsed: isNewYear ? 1 : 0, quietCompressed };
   }
 
 
@@ -1490,7 +1784,10 @@ export function createImperiumEngine(DATA) {
     createTwilightBedsideEvent,
     createYouthFatalStandEvent,
     sortTagsByImportance,
+    extractEventPremise,
     summarizeChoiceLabel,
+    computeLifeChapterLabel,
+    isImmortalBodyClass,
     resolveFactionEndingKey: (state, career) => resolveFactionEndingKey(state, career || (state ? getCareer(state.careerId) : null)),
     buildStatusSummary,
     evaluateLifeGrade,

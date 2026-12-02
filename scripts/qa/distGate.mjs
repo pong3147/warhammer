@@ -62,7 +62,7 @@ export function runDistBundleGate({ rootDir, readRel, fail, coreData, glossaryTe
     return [...visited];
   };
 
-  // Identify narrative, simulation engine (12 split modules; formatters.js allowed on static pages), and glossary chunks inside dist/_astro/
+  // Identify narrative, simulation engine (13 split modules; formatters.js allowed on static pages), and glossary chunks inside dist/_astro/
   const astroDir = path.join(distDir, "_astro");
   const astroJsFiles = fs.existsSync(astroDir)
     ? fs.readdirSync(astroDir).filter((f) => f.endsWith(".js")).map((f) => `dist/_astro/${f}`)
@@ -74,7 +74,8 @@ export function runDistBundleGate({ rootDir, readRel, fail, coreData, glossaryTe
     "stateLifecycle.",
     "careerRules.",
     "careerActions.",
-    "endings.",
+    "crisisEndings.",
+    "obituary.",
     "travel.",
     "statCaps.",
     "centenarianOps.",
@@ -85,6 +86,7 @@ export function runDistBundleGate({ rootDir, readRel, fail, coreData, glossaryTe
     "createDynamicCareerOfferEvent",
     "createDynamicTransitEvent",
     "createHonorableEndingEvent",
+    "createObituaryModule",
     "createStateLifecycleModule",
     "createOutcomeChronicleModule",
     "computeChronicleWeight",
@@ -113,7 +115,7 @@ export function runDistBundleGate({ rootDir, readRel, fail, coreData, glossaryTe
     fail(8, "Could not locate built lazy narrative.*.js chunk in dist/_astro/");
   }
   if (engineChunks.size === 0) {
-    fail(8, "Could not locate built engine chunk(s) (createEngine/reqEvaluator/stateLifecycle/careerRules/careerActions/endings/travel) in dist/_astro/");
+    fail(8, "Could not locate built engine chunk(s) (createEngine/reqEvaluator/stateLifecycle/careerRules/careerActions/crisisEndings/obituary/travel) in dist/_astro/");
   }
 
   // 1. /codex/index.html must ship 0 <script> tags and 0 <astro-island> tags

@@ -5,15 +5,20 @@ export const STORAGE_KEY = "imperium_vita_hall_v1";
 export const ACTIVE_SAVE_KEY = "imperium_vita_active_v1";
 export const PREFS_KEY = "imperium_vita_prefs_v1";
 
+export type SrAnnounceMode = "major" | "all";
+
 export interface UserPrefs {
   srAnnounce: boolean;
-  fastChildhood: boolean;
+  srAnnounceMode: SrAnnounceMode;
+  autoResumeAfterEvent: boolean;
   careerAlert: boolean;
+  fastChildhood?: boolean;
 }
 
 export const DEFAULT_PREFS: UserPrefs = {
   srAnnounce: true,
-  fastChildhood: false,
+  srAnnounceMode: "major",
+  autoResumeAfterEvent: true,
   careerAlert: false
 };
 
@@ -24,7 +29,8 @@ export function loadPrefs(): UserPrefs {
     if (saved && typeof saved === "object") {
       return {
         srAnnounce: saved.srAnnounce !== false,
-        fastChildhood: Boolean(saved.fastChildhood),
+        srAnnounceMode: saved.srAnnounceMode === "all" ? "all" : "major",
+        autoResumeAfterEvent: saved.autoResumeAfterEvent !== false,
         careerAlert: Boolean(saved.careerAlert)
       };
     }
@@ -89,6 +95,7 @@ export interface HallHighlight {
   kind: string;
   badge?: string | null;
   eventTitle?: string | null;
+  eventPremise?: string | null;
   choiceSummary?: string | null;
 }
 
@@ -172,7 +179,9 @@ function sanitizeHighlights(val: unknown, maxLen = 35): HallHighlight[] | undefi
     if (badge) entry.badge = badge;
     const eventTitle = asSafeText(rawItem.eventTitle, "", 160);
     if (eventTitle) entry.eventTitle = eventTitle;
-    const choiceSummary = asSafeText(rawItem.choiceSummary, "", 100);
+    const eventPremise = asSafeText(rawItem.eventPremise, "", 180);
+    if (eventPremise) entry.eventPremise = eventPremise;
+    const choiceSummary = asSafeText(rawItem.choiceSummary, "", 110);
     if (choiceSummary) entry.choiceSummary = choiceSummary;
     out.push(entry);
     if (out.length >= maxLen) break;
@@ -207,8 +216,11 @@ export function extractHallHighlights(logs: unknown, maxLen = 35): HallHighlight
       ...(typeof item.eventTitle === "string" && item.eventTitle.trim()
         ? { eventTitle: asSafeText(item.eventTitle, "", 160) }
         : {}),
+      ...(typeof item.eventPremise === "string" && item.eventPremise.trim()
+        ? { eventPremise: asSafeText(item.eventPremise, "", 180) }
+        : {}),
       ...(typeof item.choiceSummary === "string" && item.choiceSummary.trim()
-        ? { choiceSummary: asSafeText(item.choiceSummary, "", 100) }
+        ? { choiceSummary: asSafeText(item.choiceSummary, "", 110) }
         : {})
     });
   }
@@ -519,7 +531,8 @@ export function applyImportedBackup(rawText: string, engine: StorageEngineView):
     const p = data.prefs as Record<string, unknown>;
     preparedPrefs = {
       srAnnounce: p.srAnnounce !== false,
-      fastChildhood: Boolean(p.fastChildhood),
+      srAnnounceMode: p.srAnnounceMode === "all" ? "all" : "major",
+      autoResumeAfterEvent: p.autoResumeAfterEvent !== false,
       careerAlert: Boolean(p.careerAlert)
     };
   }

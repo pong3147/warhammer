@@ -397,12 +397,20 @@
 }
 
 .log-event-title {
+  display: block;
   color: var(--gold-bright, #e6c678);
   font-weight: 700;
 }
 
-.log-choice-summary {
+.log-premise {
   color: var(--text-sub);
+  margin-top: 2px;
+  line-height: 1.48;
+}
+
+.log-choice-summary {
+  color: var(--gold);
+  margin-top: 2px;
 }
 
 .chron-toc {

@@ -197,8 +197,8 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
     if (!b) return Object.assign({}, a);
     const out = Object.assign({}, a);
 
-    const maxKeys = ["minAge", "minYear", "minFaith", "minCorruption", "minWounds"];
-    const minKeys = ["maxAge", "maxYear", "maxFaith", "maxCorruption", "maxWounds", "maxCareerTier"];
+    const maxKeys = ["minAge", "minLifeRatio", "minYear", "minFaith", "minCorruption", "minWounds"];
+    const minKeys = ["maxAge", "maxLifeRatio", "maxYear", "maxFaith", "maxCorruption", "maxWounds", "maxCareerTier"];
     for (const k of maxKeys) {
       if (b[k] !== undefined) out[k] = out[k] !== undefined ? Math.max(out[k], b[k]) : b[k];
     }
@@ -585,6 +585,15 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
               greatRiftOpened: cl.greatRift !== undefined ? cl.greatRift : year >= 999
             }
           };
+          if (cl.minLifeRatio !== undefined || cl.maxLifeRatio !== undefined) {
+            const lifeExp = Math.max(1, Engine.computeLifeExpectancy(candidateState));
+            const lrMinAge = cl.minLifeRatio !== undefined ? Math.ceil(cl.minLifeRatio * lifeExp) : minAge;
+            const lrMaxAge = cl.maxLifeRatio !== undefined ? Math.floor(cl.maxLifeRatio * lifeExp) : maxAge;
+            const effMin = Math.max(minAge, lrMinAge);
+            const effMax = Math.min(maxAge, lrMaxAge);
+            if (effMin > effMax) continue;
+            candidateState.age = effMin;
+          }
           if (!stratReqOnly || Engine.checkReq(candidateState, stratReqOnly)) {
             return candidateState;
           }

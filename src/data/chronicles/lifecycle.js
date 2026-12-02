@@ -4,7 +4,7 @@ export default [
     id: "ch_s2_elder_mortal_1",
     badge: "노년기 회고",
     priority: 3,
-    req: { minAge: 55, excludeRealms: ["mechanicus"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "rejuvenat", "living_saint", "saint_vessel", "daemon_prince", "mechanicus", "magos", "fabricator_locum", "fabricator_general"] },
+    req: { minAge: 55, minLifeRatio: 0.72, excludeRealms: ["mechanicus"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "rejuvenat", "living_saint", "saint_vessel", "daemon_prince", "mechanicus", "magos", "fabricator_locum", "fabricator_general"] },
     text: "습한 날이면 수십 년 전 얻은 흉터와 무릎이 묵직하게 쑤신다. 그래도 은하계의 숱한 전란을 버티고 쉰다섯을 넘긴 노구로 오늘도 새벽을 맞았다.",
     effect: { stats: { WP: 1, Int: 1 } }
   },
@@ -12,7 +12,7 @@ export default [
     id: "ch_s2_elder_mortal_2",
     badge: "노년기 회고",
     priority: 3,
-    req: { minAge: 60, excludeRealms: ["heretic", "mechanicus"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "rejuvenat", "living_saint", "saint_vessel", "daemon_prince", "mechanicus", "magos", "fabricator_locum", "fabricator_general"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"] },
+    req: { minAge: 45, minLifeRatio: 0.72, excludeRealms: ["heretic", "mechanicus"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "rejuvenat", "living_saint", "saint_vessel", "daemon_prince", "mechanicus", "magos", "fabricator_locum", "fabricator_general"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"] },
     text: "서툴게 경례를 올리는 어린 신참들의 얼굴에서 수십 년 전 자신의 젊은 날이 겹쳐 보였다. 말없이 어깨를 두드려 주며 생존의 요령을 일러 주었다.",
     effect: { stats: { Fel: 1, WP: 1 } }
   },
@@ -467,8 +467,9 @@ export default [
     badge: "절제의 습관",
     priority: 3,
     req: {
-      minAge: 52,
-      maxAge: 65,
+      minAge: 36,
+      minLifeRatio: 0.65,
+      maxLifeRatio: 0.92,
       excludeRealms: ["heretic", "mechanicus"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeWorlds: ["krieg"],
@@ -486,6 +487,7 @@ export default [
     req: {
       minAge: 66,
       maxAge: 100,
+      minLifeRatio: 0.72,
       minSocialTier: "common",
       excludeRealms: ["heretic", "mechanicus"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
@@ -503,13 +505,14 @@ export default [
     priority: 3,
     req: {
       minAge: 66,
-      maxAge: 100,
+      maxAge: 78,
+      minLifeRatio: 0.72,
       excludeRealms: ["heretic", "mechanicus"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
-      excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince"]
+      excludeTags: ["rejuvenat", "astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince"]
     },
     text: "새벽 종소리가 울리기 전 일찍 눈을 떠 따뜻한 찻잔을 데우며 지나온 일흔 해 가까운 세월을 차분히 되짚었다. 한때 세상을 뒤흔들 것 같던 원한과 욕심도 세월 너머로 가라앉고, 오늘 하루를 무사히 맞았다는 감사만이 남았다.",
     effect: { stats: { WP: 2 }, faith: 2 }
@@ -519,8 +522,9 @@ export default [
     badge: "남겨 둘 기록",
     priority: 3,
     req: {
-      minAge: 66,
+      minAge: 45,
       maxAge: 100,
+      minLifeRatio: 0.78,
       minSocialTier: "common",
       excludeRealms: ["heretic", "mechanicus"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],

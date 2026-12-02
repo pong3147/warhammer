@@ -14,6 +14,8 @@ export const SOCIAL_TIER_RANK = { underclass: 0, common: 1, elite: 2, apex: 3 };
 export const SUPPORTED_REQ_KEYS = [
   "minAge",
   "maxAge",
+  "minLifeRatio",
+  "maxLifeRatio",
   "minYear",
   "maxYear",
   "difficulty",
@@ -98,7 +100,7 @@ export function buildPoolIndex(items) {
   return { count: items.length, byChapter, byWorld, byCareer, byTag, general };
 }
 
-export function createReqEvaluatorModule({ DATA, getWorld, getCareer }) {
+export function createReqEvaluatorModule({ DATA, getWorld, getCareer, getLifeExpectancy }) {
   const WORLD_TAG_SET_BY_ID = new Map((DATA.WORLDS || []).map((w) => [w.id, new Set(w.tags || [])]));
   const EVENT_BY_ID = new Map((DATA.EVENTS || []).map((e) => [e.id, e]));
 
@@ -199,12 +201,18 @@ export function createReqEvaluatorModule({ DATA, getWorld, getCareer }) {
     };
   }
 
+  function computeLifeRatio(state) {
+    const exp = typeof getLifeExpectancy === "function" ? getLifeExpectancy(state) : 70;
+    return (state && Number.isFinite(state.age) ? state.age : 0) / Math.max(1, Number.isFinite(exp) ? exp : 70);
+  }
+
   function makeReqContext(state) {
     const world = getWorld(state.worldId);
     const career = getCareer(state.careerId);
     const tagSet = buildHydratedTagSet(state);
     const align = normalizeAlignment(state);
     const alignInfo = getAlignmentInfo(state);
+    const lifeRatio = computeLifeRatio(state);
     return {
       world,
       career,
@@ -214,6 +222,7 @@ export function createReqEvaluatorModule({ DATA, getWorld, getCareer }) {
       align,
       alignInfo,
       alignDominant: alignInfo.dominant,
+      lifeRatio,
       socialTier: computeSocialTier(state, career, tagSet),
       lifeRealm: computeLifeRealm(state, career, world, tagSet),
       bodyClass: computeBodyClass(state, career, tagSet),
@@ -227,6 +236,11 @@ export function createReqEvaluatorModule({ DATA, getWorld, getCareer }) {
 
     if (req.minAge !== undefined && state.age < req.minAge) return false;
     if (req.maxAge !== undefined && state.age > req.maxAge) return false;
+    if (req.minLifeRatio !== undefined || req.maxLifeRatio !== undefined) {
+      const lr = ctx && Number.isFinite(ctx.lifeRatio) ? ctx.lifeRatio : computeLifeRatio(state);
+      if (req.minLifeRatio !== undefined && lr < req.minLifeRatio) return false;
+      if (req.maxLifeRatio !== undefined && lr > req.maxLifeRatio) return false;
+    }
     if (req.minYear !== undefined && state.year < req.minYear) return false;
     if (req.maxYear !== undefined && state.year > req.maxYear) return false;
     if (req.difficulty && (state.difficulty || "standard") !== req.difficulty) return false;

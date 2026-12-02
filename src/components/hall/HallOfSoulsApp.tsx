@@ -522,11 +522,14 @@ export default function HallOfSoulsApp() {
                   lines.push("", "[핵심 생애 연대기]");
                   for (const h of highlights) {
                     const ctxTitle = h.eventTitle ? ` [${h.eventTitle}]` : h.badge ? ` [${h.badge}]` : "";
-                    const ctxChoice = h.choiceSummary ? ` 선택: "${h.choiceSummary}"` : "";
-                    lines.push(`- ${h.year}, ${h.age}세${ctxTitle}${ctxChoice}: ${h.text}`);
+                    lines.push(`${h.year}, ${h.age}세${ctxTitle}`);
+                    if (h.eventPremise) lines.push(`상황: ${h.eventPremise}`);
+                    if (h.choiceSummary) lines.push(`선택: "${h.choiceSummary}"`);
+                    lines.push(h.eventPremise || h.choiceSummary ? `결과: ${h.text}` : h.text);
+                    lines.push("");
                   }
                 }
-                const ok = await copyTextWithFallback(lines.join("\n"));
+                const ok = await copyTextWithFallback(lines.join("\n").trimEnd());
                 showToast(
                   ok
                     ? `${item.name}의 생애 요약을 클립보드에 복사했다.`
@@ -629,17 +632,21 @@ export default function HallOfSoulsApp() {
                               <ul className="hall-highlight-list">
                                 {highlights.map((h, hIdx) => (
                                   <li key={hIdx}>
-                                    <span className="hall-hl-meta">
+                                    <div className="hall-hl-meta">
                                       {h.year}, {h.age}세
                                       {h.eventTitle
                                         ? ` [${h.eventTitle}]`
                                         : h.badge
                                         ? ` [${h.badge}]`
                                         : ""}
-                                      {h.choiceSummary ? ` 선택: "${h.choiceSummary}"` : ""}
-                                    </span>
-                                    {" — "}
-                                    {h.text}
+                                    </div>
+                                    {h.eventPremise ? (
+                                      <div className="hall-hl-premise">상황: {h.eventPremise}</div>
+                                    ) : null}
+                                    {h.choiceSummary ? (
+                                      <div className="hall-hl-choice">선택: "{h.choiceSummary}"</div>
+                                    ) : null}
+                                    <div className="hall-hl-text">{h.text}</div>
                                   </li>
                                 ))}
                               </ul>

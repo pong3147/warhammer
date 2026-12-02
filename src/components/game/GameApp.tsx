@@ -1,7 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CORE_DATA, coreEngine, loadFullGameRuntime } from "../../data/index.js";
 import { formatRollOutcomeLabel } from "../../engine/formatters.js";
-import { buildPlainTextChronicle, copyTextWithFallback } from "../../lib/chronicleText";
+import {
+  CHRONICLE_SCOPE_LABELS,
+  buildPlainTextChronicle,
+  copyTextWithFallback,
+  type ChronicleExportScope
+} from "../../lib/chronicleText";
 import {
   clearActiveState,
   downloadTextFile,
@@ -10,6 +15,7 @@ import {
   saveActiveState,
   savePrefs,
   saveToHall,
+  type SrAnnounceMode,
   type UserPrefs
 } from "../../lib/storage";
 import ActiveEventPanel from "./ActiveEventPanel";
@@ -20,7 +26,7 @@ import FullChronicleView, { type ChronicleFilter } from "./FullChronicleView";
 import ObituaryModal from "./ObituaryModal";
 import RecentChronicleList from "./RecentChronicleList";
 import StartScreen from "./StartScreen";
-import TimeControlPanel from "./TimeControlPanel";
+import TimeControlPanel, { type BooleanPrefKey } from "./TimeControlPanel";
 import type {
   ActionResult,
   ContextualCareerOption,
@@ -44,6 +50,39 @@ export interface GameAppProps {
   narrativeCounts?: NarrativeCounts;
 }
 
+const CHOICE_ANNOUNCE_DELAY_MS = 80;
+const HIGH_SPEED_BREATHER_MS = 2500;
+
+function isMajorAutoLog(l: LogEntry): boolean {
+  return Boolean(
+    l.isHighlight ||
+      l.isEpochMontage ||
+      l.kind === "death" ||
+      l.kind === "career" ||
+      l.kind === "danger" ||
+      l.kind === "event" ||
+      (typeof l.badge === "string" &&
+        (l.badge === "유아기 역사 목격" ||
+          l.badge === "은하 속보" ||
+          l.badge === "성역 속보" ||
+          l.badge.includes("역사") ||
+          l.badge.includes("챕터") ||
+          l.badge.includes("직군") ||
+          l.badge.includes("진로")))
+  );
+}
+
+function logPriorityRank(l: LogEntry): number {
+  if (l.kind === "death") return 4;
+  if (l.kind === "career" || l.badge === "유아기 역사 목격") return 3;
+  if (l.isEpochMontage) return 3;
+  if (l.kind === "danger") return 2;
+  if (l.kind === "event" || l.badge === "은하 속보" || l.badge === "성역 속보") {
+    return 1;
+  }
+  return 0;
+}
+
 export default function GameApp({ engineOverride, dataOverride, narrativeCounts }: GameAppProps = {}) {
   const [runtime, setRuntime] = useState<GameRuntime | null>(() =>
     engineOverride && dataOverride ? { engine: engineOverride, data: dataOverride } : null
@@ -53,6 +92,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
   const [state, setState] = useState<GameState | null>(null);
   const [renderRev, setRenderRev] = useState(0);
   const [speed, setSpeedState] = useState<number>(0);
+  const [breatherUntil, setBreatherUntil] = useState<number>(0);
   const [viewMode, setViewMode] = useState<"play" | "chronicle">("play");
   const [chronicleInitialFilter, setChronicleInitialFilter] = useState<ChronicleFilter>("all");
   const [obitOpen, setObitOpen] = useState(false);
@@ -75,17 +115,30 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
   const startHeadingRef = useRef<HTMLHeadingElement>(null);
   const announceSeqRef = useRef(0);
   const toastTimerRef = useRef<number | null>(null);
+  const choiceAnnounceTimerRef = useRef<number | null>(null);
+  const resumeSpeedRef = useRef<number>(0);
   const storageWarnedRef = useRef(false);
   const knownUnlockedRef = useRef<Set<string>>(new Set());
 
   const bump = useCallback(() => setRenderRev((n) => n + 1), []);
 
-  const announce = useCallback((msg: string) => {
-    if (!msg) return;
-    announceSeqRef.current += 1;
-    const suffix = announceSeqRef.current % 2 === 0 ? "\u200B" : "";
-    setLiveMsg(msg + suffix);
+  const clearChoiceAnnounceTimer = useCallback(() => {
+    if (choiceAnnounceTimerRef.current !== null) {
+      window.clearTimeout(choiceAnnounceTimerRef.current);
+      choiceAnnounceTimerRef.current = null;
+    }
   }, []);
+
+  const announce = useCallback(
+    (msg: string) => {
+      if (!msg) return;
+      clearChoiceAnnounceTimer();
+      announceSeqRef.current += 1;
+      const suffix = announceSeqRef.current % 2 === 0 ? "\u200B" : "";
+      setLiveMsg(msg + suffix);
+    },
+    [clearChoiceAnnounceTimer]
+  );
 
   const showToast = useCallback(
     (msg: string, speak = true) => {
@@ -104,8 +157,9 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
         window.clearTimeout(toastTimerRef.current);
         toastTimerRef.current = null;
       }
+      clearChoiceAnnounceTimer();
     };
-  }, []);
+  }, [clearChoiceAnnounceTimer]);
 
   const persistState = useCallback(
     (charState: GameState | null, eng: ImperiumEngine) => {
@@ -232,6 +286,10 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
         showToast("이미 종료된 생애다.", true);
         return;
       }
+      if (nextSpeed === 0) {
+        resumeSpeedRef.current = 0;
+      }
+      setBreatherUntil(0);
       setSpeedState(nextSpeed);
       setProgressResetToken((t) => t + 1);
       if (nextSpeed === 0 && cur && runtimeRef.current) {
@@ -243,6 +301,9 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
 
   const handleDeath = useCallback(
     (charState: GameState, eng: ImperiumEngine) => {
+      clearChoiceAnnounceTimer();
+      resumeSpeedRef.current = 0;
+      setBreatherUntil(0);
       setSpeedState(0);
       clearActiveState();
       const saved = saveToHall(charState, eng);
@@ -257,84 +318,104 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       }
       announce(deathSummary);
     },
-    [announce, showToast]
+    [announce, clearChoiceAnnounceTimer, showToast]
   );
 
-  const stepOneQuarter = useCallback(() => {
-    const cur = stateRef.current;
-    const rt = runtimeRef.current;
-    if (!cur || !rt || !cur.alive) {
-      setSpeedState(0);
-      return;
-    }
-    if (cur.pendingEvent) {
-      setSpeedState(0);
-      return;
-    }
-
-    const { engine } = rt;
-    const prevTopLog = cur.logs[0] || null;
-    const res = engine.advanceQuarter(cur, { fastChildhood: prefsRef.current.fastChildhood });
-    setProgressResetToken((t) => t + 1);
-
-    if (res.status === "dead" || !cur.alive) {
-      bump();
-      handleDeath(cur, engine);
-      return;
-    }
-
-    const newlyUnlocked = detectNewCareerUnlocks(cur, engine);
-    const shouldPersist = res.status === "event" || Boolean(res.isNewYear);
-
-    if (res.status === "event" && cur.pendingEvent) {
-      setSpeedState(0);
-      persistState(cur, engine);
-      bump();
-      return;
-    }
-
-    if (newlyUnlocked.length > 0 && prefsRef.current.careerAlert) {
-      setSpeedState(0);
-      persistState(cur, engine);
-      bump();
-      showToast(
-        `새 진로 해금: ${newlyUnlocked.map((c) => c.name).join(", ")}. 자율 선택에서 확인하라.`,
-        true
-      );
-      return;
-    }
-
-    if (shouldPersist) persistState(cur, engine);
-    bump();
-
-    if (prefsRef.current.srAnnounce && cur.logs[0] && cur.logs[0] !== prevTopLog) {
-      const newLogs: LogEntry[] = [];
-      for (let i = 0; i < cur.logs.length && i < 12; i++) {
-        if (cur.logs[i] === prevTopLog) break;
-        newLogs.push(cur.logs[i] as LogEntry);
+  const stepOneQuarter = useCallback(
+    (isManual = false) => {
+      const cur = stateRef.current;
+      const rt = runtimeRef.current;
+      if (!cur || !rt || !cur.alive) {
+        resumeSpeedRef.current = 0;
+        setBreatherUntil(0);
+        setSpeedState(0);
+        return;
       }
-      const kindRank = (l: LogEntry): number => {
-        if (l.kind === "death") return 4;
-        if (l.kind === "career" || l.badge === "유아기 역사 목격") return 3;
-        if (l.kind === "danger") return 2;
-        if (l.kind === "event") return 1;
-        return 0;
-      };
-      let targetLog: LogEntry | undefined = newLogs[0];
-      let bestRank = targetLog ? kindRank(targetLog) : -1;
-      for (let i = 1; i < newLogs.length; i++) {
-        const r = kindRank(newLogs[i]);
-        if (r > bestRank) {
-          bestRank = r;
-          targetLog = newLogs[i];
+      if (cur.pendingEvent) {
+        setBreatherUntil(0);
+        setSpeedState(0);
+        return;
+      }
+
+      const { engine } = rt;
+      const prevTopLog = cur.logs[0] || null;
+      const res = engine.advanceQuarter(cur);
+      setProgressResetToken((t) => t + 1);
+
+      if (res.status === "dead" || !cur.alive) {
+        bump();
+        handleDeath(cur, engine);
+        return;
+      }
+
+      const newlyUnlocked = detectNewCareerUnlocks(cur, engine);
+      const shouldPersist = res.status === "event" || Boolean(res.isNewYear);
+
+      if (res.status === "event" && cur.pendingEvent) {
+        clearChoiceAnnounceTimer();
+        if (speedRef.current > 0) {
+          resumeSpeedRef.current = speedRef.current;
+        }
+        setBreatherUntil(0);
+        setSpeedState(0);
+        persistState(cur, engine);
+        bump();
+        return;
+      }
+
+      if (newlyUnlocked.length > 0 && prefsRef.current.careerAlert) {
+        resumeSpeedRef.current = 0;
+        setBreatherUntil(0);
+        setSpeedState(0);
+        persistState(cur, engine);
+        bump();
+        showToast(
+          `새 진로 해금: ${newlyUnlocked.map((c) => c.name).join(", ")}. 자율 선택에서 확인하라.`,
+          true
+        );
+        return;
+      }
+
+      if (shouldPersist) persistState(cur, engine);
+      bump();
+
+      if (isManual || prefsRef.current.srAnnounce) {
+        const newLogs: LogEntry[] = [];
+        if (cur.logs[0] && cur.logs[0] !== prevTopLog) {
+          for (let i = 0; i < cur.logs.length && i < 12; i++) {
+            if (cur.logs[i] === prevTopLog) break;
+            newLogs.push(cur.logs[i] as LogEntry);
+          }
+        }
+        if (newLogs.length > 0) {
+          const candidates =
+            !isManual && prefsRef.current.srAnnounceMode === "major"
+              ? newLogs.filter(isMajorAutoLog)
+              : newLogs;
+          if (candidates.length > 0) {
+            let targetLog: LogEntry = candidates[0];
+            let bestRank = logPriorityRank(targetLog);
+            for (let i = 1; i < candidates.length; i++) {
+              const r = logPriorityRank(candidates[i]);
+              if (r > bestRank) {
+                bestRank = r;
+                targetLog = candidates[i];
+              }
+            }
+            const badgePrefix = targetLog.badge ? `[${targetLog.badge}] ` : "";
+            announce(`${targetLog.year}, ${targetLog.age}세: ${badgePrefix}${targetLog.text}`);
+          }
+        } else if (isManual && res.quietCompressed) {
+          announce(`${engine.formatImperialDate(cur.year, cur.quarter)}, ${cur.age}세: 평온하게 지나갔다.`);
         }
       }
-      if (targetLog) {
-        const badgePrefix = targetLog.badge ? `[${targetLog.badge}] ` : "";
-        announce(`${targetLog.year}, ${targetLog.age}세: ${badgePrefix}${targetLog.text}`);
-      }
-    }
-  }, [announce, bump, detectNewCareerUnlocks, handleDeath, persistState, showToast]);
+    },
+    [announce, bump, clearChoiceAnnounceTimer, detectNewCareerUnlocks, handleDeath, persistState, showToast]
+  );
+
+  const handleAutoQuarterElapsed = useCallback(() => {
+    stepOneQuarter(false);
+  }, [stepOneQuarter]);
 
   const handleFastForward = useCallback(() => {
     const cur = stateRef.current;
@@ -348,13 +429,14 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       return;
     }
     const { engine } = rt;
+    clearChoiceAnnounceTimer();
+    resumeSpeedRef.current = 0;
+    setBreatherUntil(0);
     setSpeedState(0);
-    let advanced = 0;
     let unlockedNames: string[] = [];
 
     for (let i = 0; i < 30; i++) {
-      const res = engine.advanceQuarter(cur, { fastChildhood: prefsRef.current.fastChildhood });
-      advanced++;
+      const res = engine.advanceQuarter(cur);
       if (res.status === "dead" || !cur.alive) {
         bump();
         handleDeath(cur, engine);
@@ -372,20 +454,21 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
     setProgressResetToken((t) => t + 1);
     bump();
 
+    const dateLabel = `${engine.formatImperialDate(cur.year, cur.quarter)}, ${cur.age}세`;
     if (cur.pendingEvent) {
-      announce(`${advanced}분기 진행 후 사건 발생`);
+      announce(`${dateLabel}: 사건 발생`);
     } else if (unlockedNames.length > 0) {
-      showToast(`${advanced}분기 진행 후 새 진로 해금: ${unlockedNames.join(", ")}`, true);
+      showToast(`${dateLabel}: 새 진로 해금 — ${unlockedNames.join(", ")}`, true);
     } else {
-      showToast(
-        `${advanced}분기 진행 완료 (${engine.formatImperialDate(cur.year, cur.quarter)}, ${cur.age}세). 특별한 분기 사건은 없었다.`,
-        true
-      );
+      showToast(`${dateLabel}까지 진행 완료. 특별한 분기 사건은 없었다.`, true);
     }
-  }, [announce, bump, detectNewCareerUnlocks, handleDeath, persistState, showToast]);
+  }, [announce, bump, clearChoiceAnnounceTimer, detectNewCareerUnlocks, handleDeath, persistState, showToast]);
 
   const startWithRuntime = useCallback(
     (rt: GameRuntime, config: StartConfig) => {
+      clearChoiceAnnounceTimer();
+      resumeSpeedRef.current = 0;
+      setBreatherUntil(0);
       const charState = rt.engine.createCharacter(config);
       stateRef.current = charState;
       setState(charState);
@@ -410,7 +493,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
         }
       }, 0);
     },
-    [announce, bump, persistState, syncKnownUnlocked]
+    [announce, bump, clearChoiceAnnounceTimer, persistState, syncKnownUnlocked]
   );
 
   const handleStartGame = useCallback(
@@ -436,6 +519,9 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
         showToast("이어할 수 있는 저장본이 없다.", true);
         return;
       }
+      clearChoiceAnnounceTimer();
+      resumeSpeedRef.current = 0;
+      setBreatherUntil(0);
       stateRef.current = restored;
       setState(restored);
       setObitOpen(false);
@@ -455,7 +541,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
         }
       }, 0);
     },
-    [bump, showToast, syncKnownUnlocked]
+    [bump, clearChoiceAnnounceTimer, showToast, syncKnownUnlocked]
   );
 
   const handleResumeSaved = useCallback(() => {
@@ -482,6 +568,9 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
   const handleNewLife = useCallback(() => {
     const cur = stateRef.current;
     const rt = runtimeRef.current;
+    clearChoiceAnnounceTimer();
+    resumeSpeedRef.current = 0;
+    setBreatherUntil(0);
     setSpeedState(0);
     if (cur && cur.alive && rt) {
       persistState(cur, rt.engine);
@@ -497,7 +586,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
     window.setTimeout(() => {
       startHeadingRef.current?.focus();
     }, 0);
-  }, [announce, persistState]);
+  }, [announce, clearChoiceAnnounceTimer, persistState]);
 
   const handleSelectFocus = useCallback(
     (focusId: string) => {
@@ -518,6 +607,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       const cur = stateRef.current;
       const rt = runtimeRef.current;
       if (!cur || !rt || !cur.pendingEvent) return;
+      clearChoiceAnnounceTimer();
       const prevTopLog = cur.logs[0];
       const res = rt.engine.resolvePendingChoice(cur, choiceIdx);
       if (!res) {
@@ -532,21 +622,48 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       syncKnownUnlocked(cur, rt.engine);
       persistState(cur, rt.engine);
       bump();
+
       const top = cur.logs[0];
+      let conciseMsg = "";
       if (top && top !== prevTopLog) {
         const rollPrefix = top.meta
           ? `${formatRollOutcomeLabel(top.meta)}(${top.meta.roll}/${top.meta.target}). `
           : "";
-        announce(`${rollPrefix}${top.text}${top.deltaText ? " 변화: " + top.deltaText : ""}`);
+        conciseMsg = `${rollPrefix}${top.text}${top.deltaText ? " 변화: " + top.deltaText : ""}`;
       }
+
       if (!cur.pendingEvent) {
-        window.setTimeout(() => {
-          const target = document.getElementById("recent-chronicle-heading");
-          if (target instanceof HTMLElement) target.focus();
-        }, 0);
+        // 포커스를 먼저 이동하고 ~80ms 뒤 라이브 영역에 결과를 송출해 스크린 리더 발화 잘림을 방지한다.
+        const target = document.getElementById("recent-chronicle-heading");
+        if (target instanceof HTMLElement) target.focus();
+
+        if (conciseMsg) {
+          choiceAnnounceTimerRef.current = window.setTimeout(() => {
+            choiceAnnounceTimerRef.current = null;
+            announce(conciseMsg);
+          }, CHOICE_ANNOUNCE_DELAY_MS);
+        }
+
+        const savedSpeed = resumeSpeedRef.current;
+        resumeSpeedRef.current = 0;
+        if (prefsRef.current.autoResumeAfterEvent && savedSpeed > 0) {
+          const nextBreather = savedSpeed >= 4 ? performance.now() + HIGH_SPEED_BREATHER_MS : 0;
+          setBreatherUntil(nextBreather);
+          setSpeedState(savedSpeed);
+          setProgressResetToken((t) => t + 1);
+        }
+      } else {
+        // 연쇄 사건 발생: ActiveEventPanel 헤딩 포커스 직후 직전 선택 결과를 짧게 송출한다.
+        setBreatherUntil(0);
+        if (conciseMsg) {
+          choiceAnnounceTimerRef.current = window.setTimeout(() => {
+            choiceAnnounceTimerRef.current = null;
+            announce(conciseMsg);
+          }, CHOICE_ANNOUNCE_DELAY_MS);
+        }
       }
     },
-    [announce, bump, handleDeath, persistState, showToast, syncKnownUnlocked]
+    [announce, bump, clearChoiceAnnounceTimer, handleDeath, persistState, showToast, syncKnownUnlocked]
   );
 
   const formatActionFeedback = (
@@ -562,6 +679,15 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
     }
     return fallback;
   };
+
+  const pauseForTriggeredEvent = useCallback(() => {
+    clearChoiceAnnounceTimer();
+    if (speedRef.current > 0) {
+      resumeSpeedRef.current = speedRef.current;
+    }
+    setBreatherUntil(0);
+    setSpeedState(0);
+  }, [clearChoiceAnnounceTimer]);
 
   const handleApplyCareer = useCallback(
     (careerId: string) => {
@@ -589,12 +715,12 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       persistState(cur, rt.engine);
       bump();
       if (cur.pendingEvent) {
-        setSpeedState(0);
+        pauseForTriggeredEvent();
       } else {
         showToast(formatActionFeedback(res, cur, prevTopLog, "전직을 완료했다."), true);
       }
     },
-    [bump, handleDeath, persistState, showToast, syncKnownUnlocked]
+    [bump, handleDeath, pauseForTriggeredEvent, persistState, showToast, syncKnownUnlocked]
   );
 
   const handlePerformAction = useCallback(
@@ -623,12 +749,12 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       persistState(cur, rt.engine);
       bump();
       if (cur.pendingEvent) {
-        setSpeedState(0);
+        pauseForTriggeredEvent();
       } else {
         showToast(formatActionFeedback(res, cur, prevTopLog, "행동을 완료했다."), true);
       }
     },
-    [bump, handleDeath, persistState, showToast, syncKnownUnlocked]
+    [bump, handleDeath, pauseForTriggeredEvent, persistState, showToast, syncKnownUnlocked]
   );
 
   const handleAttemptTravel = useCallback(
@@ -657,25 +783,44 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       persistState(cur, rt.engine);
       bump();
       if (cur.pendingEvent) {
-        setSpeedState(0);
+        pauseForTriggeredEvent();
       } else {
         showToast(formatActionFeedback(res, cur, prevTopLog, "성간 이동을 마쳤다."), true);
       }
     },
-    [bump, handleDeath, persistState, showToast, syncKnownUnlocked]
+    [bump, handleDeath, pauseForTriggeredEvent, persistState, showToast, syncKnownUnlocked]
   );
 
   const handleTogglePref = useCallback(
-    (key: keyof UserPrefs, checked: boolean) => {
-      const next = { ...prefsRef.current, [key]: checked };
+    (key: BooleanPrefKey, checked: boolean) => {
+      const next: UserPrefs = { ...prefsRef.current, [key]: checked };
       prefsRef.current = next;
       setPrefs(next);
       savePrefs(next);
+      if (key === "autoResumeAfterEvent" && !checked) {
+        resumeSpeedRef.current = 0;
+        setBreatherUntil(0);
+      }
       if (key === "careerAlert" && checked && stateRef.current && runtimeRef.current) {
         syncKnownUnlocked(stateRef.current, runtimeRef.current.engine);
       }
     },
     [syncKnownUnlocked]
+  );
+
+  const handleChangeSrAnnounceMode = useCallback(
+    (mode: SrAnnounceMode) => {
+      const next: UserPrefs = { ...prefsRef.current, srAnnounceMode: mode };
+      prefsRef.current = next;
+      setPrefs(next);
+      savePrefs(next);
+      announce(
+        mode === "major"
+          ? "자동 알림 범위를 중대 기록 중심으로 변경했다."
+          : "자동 알림 범위를 모든 일상 포함으로 변경했다."
+      );
+    },
+    [announce]
   );
 
   const handleStatusSummary = useCallback(() => {
@@ -688,36 +833,55 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
     announce(rt.engine.buildStatusSummary(cur));
   }, [announce]);
 
-  const handleCopyChronicle = useCallback(async () => {
-    const cur = stateRef.current;
-    const rt = runtimeRef.current;
-    if (!cur || !rt) return;
-    const text = buildPlainTextChronicle(cur, rt.engine, rt.data);
-    const ok = await copyTextWithFallback(text);
-    showToast(ok ? "전체 생애 기록서를 클립보드에 복사했다." : "클립보드 복사에 실패했다.", true);
-  }, [showToast]);
+  const handleCopyChronicle = useCallback(
+    async (scope: ChronicleExportScope = "all") => {
+      const cur = stateRef.current;
+      const rt = runtimeRef.current;
+      if (!cur || !rt) return;
+      const scopeLabel = CHRONICLE_SCOPE_LABELS[scope] || "전체 기록";
+      const text = buildPlainTextChronicle(cur, rt.engine, rt.data, { filter: scope });
+      const ok = await copyTextWithFallback(text);
+      showToast(ok ? `${scopeLabel} 텍스트를 클립보드에 복사했다.` : "클립보드 복사에 실패했다.", true);
+    },
+    [showToast]
+  );
 
-  const handleExportTxt = useCallback(() => {
-    const cur = stateRef.current;
-    const rt = runtimeRef.current;
-    if (!cur || !rt) return;
-    const text = buildPlainTextChronicle(cur, rt.engine, rt.data);
-    const safeName = (cur.name || "imperial_soul").replace(/[^가-힣a-zA-Z0-9_-]/g, "_");
-    downloadTextFile(`imperialis_vita_${safeName}_${cur.age}yr.txt`, text);
-    showToast("생애 기록서 텍스트 파일을 저장했다.", true);
-  }, [showToast]);
+  const handleExportTxt = useCallback(
+    (scope: ChronicleExportScope = "all") => {
+      const cur = stateRef.current;
+      const rt = runtimeRef.current;
+      if (!cur || !rt) return;
+      const scopeLabel = CHRONICLE_SCOPE_LABELS[scope] || "전체 기록";
+      const text = buildPlainTextChronicle(cur, rt.engine, rt.data, { filter: scope });
+      const safeName = (cur.name || "imperial_soul").replace(/[^가-힣a-zA-Z0-9_-]/g, "_");
+      const suffix = scope === "all" ? "" : `_${scope}`;
+      downloadTextFile(`imperialis_vita_${safeName}_${cur.age}yr${suffix}.txt`, text);
+      showToast(`${scopeLabel} 텍스트 파일을 저장했다.`, true);
+    },
+    [showToast]
+  );
+
+  const handleCopyObituary = useCallback(() => {
+    void handleCopyChronicle("highlights");
+  }, [handleCopyChronicle]);
 
   const contextualOptions = useMemo<ContextualOptions | null>(() => {
     if (!state || !runtime) return null;
     return runtime.engine.getContextualOptions(state);
   }, [state, runtime, renderRev]);
 
-  const openChronicleView = useCallback((initialFilter: ChronicleFilter = "all") => {
-    if (speedRef.current > 0) setSpeedState(0);
-    setChronicleInitialFilter(initialFilter);
-    setObitOpen(false);
-    setViewMode("chronicle");
-  }, []);
+  const openChronicleView = useCallback(
+    (initialFilter: ChronicleFilter = "all") => {
+      clearChoiceAnnounceTimer();
+      resumeSpeedRef.current = 0;
+      setBreatherUntil(0);
+      if (speedRef.current > 0) setSpeedState(0);
+      setChronicleInitialFilter(initialFilter);
+      setObitOpen(false);
+      setViewMode("chronicle");
+    },
+    [clearChoiceAnnounceTimer]
+  );
 
   const handleOpenRecentChronicle = useCallback(() => {
     openChronicleView("all");
@@ -739,7 +903,8 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       showToast("먼저 현재 사건의 선택지를 결정하라.", true);
       return;
     }
-    stepOneQuarter();
+    setBreatherUntil(0);
+    stepOneQuarter(true);
   }, [showToast, stepOneQuarter]);
 
   const handleBackToGame = useCallback(() => {
@@ -819,13 +984,15 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
                 activeView={viewMode === "play"}
                 prefs={prefs}
                 progressResetToken={progressResetToken}
+                breatherUntil={breatherUntil}
                 onSetSpeed={handleSetSpeed}
                 onStepQuarter={handleManualStepQuarter}
                 onFastForward={handleFastForward}
                 onTogglePref={handleTogglePref}
+                onChangeSrAnnounceMode={handleChangeSrAnnounceMode}
                 onStatusSummary={handleStatusSummary}
                 onNewLife={handleNewLife}
-                onQuarterElapsed={stepOneQuarter}
+                onQuarterElapsed={handleAutoQuarterElapsed}
               />
 
               <FocusGrid
@@ -861,7 +1028,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
         engine={runtime?.engine || coreEngine}
         data={runtime?.data || CORE_DATA}
         onOpenChronicle={handleOpenObituaryChronicle}
-        onCopyObituary={handleCopyChronicle}
+        onCopyObituary={handleCopyObituary}
         onRestartRandom={handleRestartRandom}
         onRestartCustom={handleNewLife}
         onClose={handleCloseObituary}

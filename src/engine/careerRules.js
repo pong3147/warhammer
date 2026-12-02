@@ -592,8 +592,9 @@ export function createCareerRulesModule(deps) {
     if (!candidates.length) return null;
 
     if (!options.forceOffer) {
-      const maxProb = candidates.reduce((m, x) => Math.max(m, x.prob), 0);
-      if (Math.random() >= maxProb) return null;
+      const rawMaxProb = candidates.reduce((m, x) => Math.max(m, x.prob), 0);
+      const effProb = options.yearlyStep ? 1 - Math.pow(1 - rawMaxProb, 3) : rawMaxProb;
+      if (Math.random() >= effProb) return null;
     }
 
     const pickedEntry = options.targetCareerId

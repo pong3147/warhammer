@@ -1,6 +1,6 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import GameApp from "../src/components/game/GameApp";
 import FullChronicleView from "../src/components/game/FullChronicleView";
 import RecentChronicleList from "../src/components/game/RecentChronicleList";
@@ -388,7 +388,7 @@ describe("Imperialis Vita — Chronicle Reading, Hall of Souls & Backup/Restore"
   });
 
 
-  it("opens FullChronicleView with 'all' from gameplay and 'highlights' from ObituaryModal, and keeps #sr-live concise after event choice", () => {
+  it("opens FullChronicleView with 'all' from gameplay and 'highlights' from ObituaryModal, and keeps #sr-live concise after event choice", async () => {
     const { data, engine } = createTestRuntime();
     const lethalEvent = {
       id: "ev_s26_ui_probe",
@@ -424,11 +424,14 @@ describe("Imperialis Vita — Chronicle Reading, Hall of Souls & Backup/Restore"
     render(<GameApp engineOverride={engine} dataOverride={data} />);
     fireEvent.click(document.getElementById("btn-resume-saved") as HTMLButtonElement);
 
-    // 1) 사건 선택 직후 #sr-live는 간결해야 하며 방금 클릭한 제목/선택 요약을 중복 낭독하지 않는다
+    // 1) 사건 선택 직후 포커스가 먼저 #recent-chronicle-heading으로 이동한 뒤 ~80ms 후 #sr-live가 간결하게 송출된다
     const choice0Btn = screen.getByRole("button", { name: /끝까지 방벽을 지킨다/ });
     fireEvent.click(choice0Btn);
+    expect(document.activeElement?.id).toBe("recent-chronicle-heading");
     const srLive = document.getElementById("sr-live");
-    expect(srLive?.textContent || "").toContain("방벽을 사수했다.");
+    await waitFor(() => {
+      expect(srLive?.textContent || "").toContain("방벽을 사수했다.");
+    });
     expect(srLive?.textContent || "").not.toContain("[성벽 최후의 결전]");
     expect(srLive?.textContent || "").not.toContain('선택: "끝까지 방벽을 지킨다"');
 

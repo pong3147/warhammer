@@ -190,6 +190,50 @@ export function computeBodyClass(state, career, tagSet) {
   return "mortal";
 }
 
+export function isImmortalBodyClass(bodyClass) {
+  return bodyClass === "transhuman" || bodyClass === "dreadnought" || bodyClass === "daemonic";
+}
+
+export function computeLifeChapterLabel(age, opts = {}) {
+  const safeAge = Number.isFinite(age) ? Math.max(0, Math.floor(age)) : 0;
+  if (safeAge <= 5) return "유아기 (0~5세)";
+  if (safeAge <= 13) return "아동기 (6~13세)";
+  const bodyClass = opts && opts.bodyClass ? opts.bodyClass : "mortal";
+  const lifeExpectancy = Math.max(
+    24,
+    Number.isFinite(opts && opts.lifeExpectancy) ? opts.lifeExpectancy : 70
+  );
+  if (isImmortalBodyClass(bodyClass)) {
+    if (safeAge < 100) return "제1세기 · 초월의 시대";
+    const century = Math.floor(safeAge / 100) + 1;
+    const startAge = (century - 1) * 100;
+    const endAge = century * 100 - 1;
+    return `제${century}세기 (${startAge}~${endAge}세)`;
+  }
+  if (safeAge >= 100 && lifeExpectancy >= 220) {
+    const century = Math.floor(safeAge / 100) + 1;
+    const startAge = (century - 1) * 100;
+    const endAge = century * 100 - 1;
+    return `제${century}세기 (${startAge}~${endAge}세)`;
+  }
+  const lifeRatio =
+    opts && Number.isFinite(opts.lifeRatio) ? opts.lifeRatio : safeAge / lifeExpectancy;
+  const rejuvenatCount = opts && Number.isFinite(opts.rejuvenatCount) ? opts.rejuvenatCount : 0;
+  if (safeAge >= 45 && lifeRatio >= 0.88) return "황혼기";
+  if (safeAge >= 30 && safeAge < 45 && lifeRatio >= 0.88) return "한계와 소모기";
+  if (safeAge >= 40 && lifeRatio >= 0.72) return "노년과 관록";
+  if (safeAge <= 25) return "청년과 입문기";
+  if (
+    rejuvenatCount > 0 &&
+    safeAge >= 50 &&
+    lifeRatio < 0.72 &&
+    !(bodyClass === "augmetic" && lifeExpectancy >= 220)
+  ) {
+    return "연장된 전성기 (리주버냇)";
+  }
+  return "전성기와 전선";
+}
+
 export function computeSocialTier(state, career, tagSet) {
   const tags = tagSet || new Set((state && state.tags) || []);
   const c = career || null;
@@ -701,6 +745,13 @@ export function createCoreFormatters(DATA) {
     } else if (req.maxAge !== undefined) {
       parts.push(`${req.maxAge}세 이하`);
     }
+    if (req.minLifeRatio !== undefined && req.maxLifeRatio !== undefined) {
+      parts.push(`생애 비율 ${Math.round(req.minLifeRatio * 100)}~${Math.round(req.maxLifeRatio * 100)}%`);
+    } else if (req.minLifeRatio !== undefined) {
+      parts.push(`생애 비율 ${Math.round(req.minLifeRatio * 100)}%+`);
+    } else if (req.maxLifeRatio !== undefined) {
+      parts.push(`생애 비율 ${Math.round(req.maxLifeRatio * 100)}% 이하`);
+    }
     if (req.minYear !== undefined && req.maxYear !== undefined) {
       parts.push(`${formatImperialYear(req.minYear)}~${formatImperialYear(req.maxYear)}`);
     } else if (req.minYear !== undefined) {
@@ -905,6 +956,8 @@ export function createCoreFormatters(DATA) {
     computeSocialTier,
     computeLifeRealm,
     computeBodyClass,
+    isImmortalBodyClass,
+    computeLifeChapterLabel,
     computeOriginClass,
     computeHabitat,
     resolveFactionEndingKey,

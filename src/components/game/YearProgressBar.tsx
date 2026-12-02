@@ -7,6 +7,7 @@ interface Props {
   hasPendingEvent: boolean;
   alive: boolean;
   resetToken: number;
+  breatherUntil?: number;
   onQuarterElapsed: () => void;
 }
 
@@ -21,6 +22,7 @@ export default function YearProgressBar({
   hasPendingEvent,
   alive,
   resetToken,
+  breatherUntil = 0,
   onQuarterElapsed
 }: Props) {
   const fillRef = useRef<HTMLDivElement>(null);
@@ -30,49 +32,62 @@ export default function YearProgressBar({
   const cbRef = useRef(onQuarterElapsed);
   cbRef.current = onQuarterElapsed;
 
-  const paint = (elapsedMs: number) => {
+  const paint = (elapsedMs: number, breatherRemainMs = 0) => {
     const duration = SPEED_MS[speed] || SPEED_MS[1];
-    const clamped = Math.min(duration, Math.max(0, elapsedMs));
-    const pct = speed > 0 ? Math.min(100, (clamped / duration) * 100) : 0;
+    const inBreather = breatherRemainMs > 0 && alive && !hasPendingEvent && speed > 0;
+    const clamped = inBreather ? 0 : Math.min(duration, Math.max(0, elapsedMs));
+    const pct = speed > 0 && !inBreather ? Math.min(100, (clamped / duration) * 100) : 0;
     if (fillRef.current) fillRef.current.style.width = `${pct.toFixed(1)}%`;
     if (secRef.current) {
-      const decimals = duration % 100 !== 0 ? 2 : 1;
-      secRef.current.textContent = `${(clamped / 1000).toFixed(decimals)} / ${(duration / 1000).toFixed(decimals)}초`;
+      if (inBreather) {
+        secRef.current.textContent = `${(breatherRemainMs / 1000).toFixed(1)}초 후 재개`;
+      } else {
+        const decimals = duration % 100 !== 0 ? 2 : 1;
+        secRef.current.textContent = `${(clamped / 1000).toFixed(decimals)} / ${(duration / 1000).toFixed(decimals)}초`;
+      }
     }
     if (labelRef.current) {
       if (!alive) labelRef.current.textContent = "생애 종료";
       else if (hasPendingEvent) labelRef.current.textContent = "사건 선택 대기 중";
       else if (speed === 0) labelRef.current.textContent = "일시정지됨";
+      else if (inBreather) labelRef.current.textContent = "결과 확인 유예 중";
       else labelRef.current.textContent = `${speed}배속 자동 진행 중`;
     }
   };
 
   useEffect(() => {
     elapsedRef.current = 0;
-    paint(0);
-  }, [resetToken, speed, alive, hasPendingEvent]);
+    const rem = breatherUntil > 0 ? Math.max(0, breatherUntil - performance.now()) : 0;
+    paint(0, rem);
+  }, [resetToken, speed, alive, hasPendingEvent, breatherUntil]);
 
   useEffect(() => {
     if (!active || !alive || hasPendingEvent || speed <= 0) {
-      paint(elapsedRef.current);
+      paint(elapsedRef.current, 0);
       return;
     }
     const duration = SPEED_MS[speed] || SPEED_MS[1];
     let lastNow = performance.now();
     const id = window.setInterval(() => {
       const now = performance.now();
+      if (breatherUntil > 0 && now < breatherUntil) {
+        lastNow = now;
+        elapsedRef.current = 0;
+        paint(0, breatherUntil - now);
+        return;
+      }
       elapsedRef.current += Math.max(0, now - lastNow);
       lastNow = now;
       if (elapsedRef.current >= duration) {
         elapsedRef.current = 0;
-        paint(0);
+        paint(0, 0);
         cbRef.current();
       } else {
-        paint(elapsedRef.current);
+        paint(elapsedRef.current, 0);
       }
     }, 50);
     return () => window.clearInterval(id);
-  }, [speed, active, alive, hasPendingEvent]);
+  }, [speed, active, alive, hasPendingEvent, breatherUntil]);
 
   return (
     <div className="year-progress-wrap" aria-hidden="true">

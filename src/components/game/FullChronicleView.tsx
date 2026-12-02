@@ -1,16 +1,21 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { formatRollOutcomeLabel } from "../../engine/formatters.js";
-import { getLifeChapter } from "../../lib/chronicleText";
+import {
+  CHRONICLE_SCOPE_LABELS,
+  filterChronicleLogs,
+  groupLogsByLifeChapter,
+  type ChronicleExportScope
+} from "../../lib/chronicleText";
 import type { CharacterSummaryState, ChronicleEngineView, LogEntry } from "./types";
 
-export type ChronicleFilter = "highlights" | "all" | "major" | "chronicle";
+export type ChronicleFilter = ChronicleExportScope;
 
 interface Props {
   state: CharacterSummaryState;
   engine: ChronicleEngineView;
   initialFilter?: ChronicleFilter;
-  onCopyChronicle: () => void;
-  onExportTxt: () => void;
+  onCopyChronicle: (scope: ChronicleExportScope) => void;
+  onExportTxt: (scope: ChronicleExportScope) => void;
   onBackToGame: () => void;
   onAnnounce: (msg: string) => void;
 }
@@ -37,43 +42,19 @@ export default function FullChronicleView({
   }, []);
 
   const filteredLogs = useMemo(() => {
-    let logs: LogEntry[] = [...(state.logs || [])];
-    if (order === "asc") logs.reverse();
-    const isDaily = (kind: string) => kind === "chronicle" || kind === "chronicle-grim";
-    const isHighlightLog = (l: LogEntry) =>
-      Boolean(l.isHighlight) ||
-      l.kind === "birth" ||
-      l.kind === "career" ||
-      l.kind === "death" ||
-      (typeof l.badge === "string" &&
-        (l.badge.includes("역사") ||
-          l.badge.includes("챕터") ||
-          l.badge.includes("직군") ||
-          l.badge.includes("진로")));
-    if (filter === "highlights") logs = logs.filter(isHighlightLog);
-    else if (filter === "chronicle") logs = logs.filter((l) => isDaily(l.kind));
-    else if (filter === "major") logs = logs.filter((l) => !isDaily(l.kind));
-    return logs;
-  }, [state.logs, order, filter]);
+    const logs: LogEntry[] = [...(state.logs || [])];
+    return filterChronicleLogs(logs, filter);
+  }, [state.logs, filter]);
 
   const chapters = useMemo(() => {
-    const groups: { id: string; title: string; items: LogEntry[] }[] = [];
-    let current: { id: string; title: string; items: LogEntry[] } | null = null;
-    for (const item of filteredLogs) {
-      const ch = getLifeChapter(item.age);
-      if (!current || current.title !== ch) {
-        current = { id: `chron-chap-${groups.length}`, title: ch, items: [] };
-        groups.push(current);
-      }
-      current.items.push(item);
-    }
-    return groups;
-  }, [filteredLogs]);
+    return groupLogsByLifeChapter(filteredLogs, order, state, engine);
+  }, [filteredLogs, order, state, engine]);
 
   const homeWorld = engine.getWorld(state.homeWorldId);
   const curWorld = engine.getWorld(state.worldId);
   const alignInfo = engine.getAlignmentInfo(state);
   const finalGrade = !state.alive ? state.finalGrade || engine.evaluateLifeGrade(state) : null;
+  const scopeLabel = CHRONICLE_SCOPE_LABELS[filter] || "전체 기록";
 
   const handleToggleOrder = () => {
     const next = order === "asc" ? "desc" : "asc";
@@ -124,11 +105,21 @@ export default function FullChronicleView({
             <button id="btn-chron-order" type="button" className="btn-gold" onClick={handleToggleOrder}>
               {order === "asc" ? "정렬: 출생순 (0세부터)" : "정렬: 최신순 (현재부터)"}
             </button>
-            <button id="btn-copy-chronicle" type="button" className="btn-ghost" onClick={onCopyChronicle}>
-              기록 텍스트 복사
+            <button
+              id="btn-copy-chronicle"
+              type="button"
+              className="btn-ghost"
+              onClick={() => onCopyChronicle(filter)}
+            >
+              {scopeLabel} 복사
             </button>
-            <button id="btn-export-chronicle" type="button" className="btn-ghost" onClick={onExportTxt}>
-              .txt 파일 저장
+            <button
+              id="btn-export-chronicle"
+              type="button"
+              className="btn-ghost"
+              onClick={() => onExportTxt(filter)}
+            >
+              {scopeLabel} .txt 저장
             </button>
             <button id="btn-back-to-game" type="button" className="btn-ghost" onClick={onBackToGame}>
               시뮬레이션으로 복귀
@@ -228,13 +219,12 @@ export default function FullChronicleView({
                           </span>
                         ) : null}
                       </div>
-                      {(item.eventTitle || item.choiceSummary) && (
+                      {(item.eventTitle || item.eventPremise || item.choiceSummary) && (
                         <div className="log-context">
                           {item.eventTitle ? <strong className="log-event-title">[{item.eventTitle}]</strong> : null}
+                          {item.eventPremise ? <div className="log-premise">상황: {item.eventPremise}</div> : null}
                           {item.choiceSummary ? (
-                            <span className="log-choice-summary">
-                              {item.eventTitle ? " " : ""}선택: "{item.choiceSummary}"
-                            </span>
+                            <div className="log-choice-summary">선택: "{item.choiceSummary}"</div>
                           ) : null}
                         </div>
                       )}

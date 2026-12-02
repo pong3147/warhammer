@@ -529,7 +529,8 @@ export function createCareerActionsModule(deps) {
       const deltaText = deltaParts.join(" · ");
       addLog(state, `막대한 재력과 인맥을 동원해 리주버냇 수명 연장 시술(${state.rejuvenatCount}/3회)을 받았다.`, "success", null, {
         badge: "수명 연장",
-        deltaText
+        deltaText,
+        isHighlight: true
       });
       return { ok: true, msg: `리주버냇 수명 연장 시술(${state.rejuvenatCount}/3회)을 완료했다. 변화: ${deltaText}` };
     }
@@ -568,7 +569,8 @@ export function createCareerActionsModule(deps) {
       const via = chk.isMech ? "기계교 성소의 교리 의례로" : "막대한 비용과 계급 특권을 들여";
       addLog(state, `${via} 생체 의체 개조(${state.augmeticsCount}/3단계)를 시술받았다.`, "success", null, {
         badge: "의체 개조",
-        deltaText
+        deltaText,
+        isHighlight: true
       });
       return { ok: true, msg: `생체 의체 개조(${state.augmeticsCount}/3단계)를 마쳤다. 변화: ${deltaText}` };
     }

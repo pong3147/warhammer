@@ -45,7 +45,7 @@ const SEED = seedFlag
 const MAX_SAVE_BYTES = 2 * 1024 * 1024;
 const MAX_HALL_BYTES = 1024 * 1024;
 const MAX_LOG_CHARS_LIMIT = 260;
-const MAX_SR_ITEM_CHARS_LIMIT = 400;
+const MAX_SR_ITEM_CHARS_LIMIT = 580;
 const MAX_CENTENARIAN_QUIET_Q_LIMIT = 18;
 const readRel = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 
@@ -115,6 +115,7 @@ let maxAdultQuietQ = 0;
 let maxQuietCareer = "none";
 let maxQuietAge = 0;
 let maxCentenarianQuietQ = 0;
+let maxCentenarianQuietYears = 0;
 let maxCentQuietCareer = "none";
 let maxCentQuietAge = 0;
 let centenarianLives = 0;
@@ -146,6 +147,7 @@ const sampleNewLogs = (st, prevTop) => {
     if (
       RAW_BOND_TOKEN_RE.test(txt) ||
       (entry.eventTitle && RAW_BOND_TOKEN_RE.test(entry.eventTitle)) ||
+      (entry.eventPremise && RAW_BOND_TOKEN_RE.test(entry.eventPremise)) ||
       (entry.choiceSummary && RAW_BOND_TOKEN_RE.test(entry.choiceSummary))
     ) {
       unreplacedBondLeaks++;
@@ -157,9 +159,13 @@ const sampleNewLogs = (st, prevTop) => {
       `${entry.year || ""}, ${entry.age ?? 0}세` +
       (entry.badge ? ` ${entry.badge}` : "") +
       (entry.meta ? ` d100 ${entry.meta.roll}/${entry.meta.target} ${formatRollOutcomeLabel(entry.meta)}` : "");
-    const ctxPart =
-      `${entry.eventTitle ? `[${entry.eventTitle}]` : ""}` +
-      `${entry.choiceSummary ? `${entry.eventTitle ? " " : ""}선택: "${entry.choiceSummary}"` : ""}`;
+    const ctxPart = [
+      entry.eventTitle ? `[${entry.eventTitle}]` : "",
+      entry.eventPremise ? `상황: ${entry.eventPremise}` : "",
+      entry.choiceSummary ? `선택: "${entry.choiceSummary}"` : ""
+    ]
+      .filter(Boolean)
+      .join(" ");
     const domSrText = [headPart, ctxPart, txt, entry.deltaText || ""].filter(Boolean).join(" ");
     const srLen = domSrText.length;
     if (srLen > maxSrItemChars) {
@@ -242,6 +248,7 @@ for (let i = 0; i < FUZZ_LIVES; i++) {
     let testedRetireAt500 = false;
     let quietStreak = 0;
     let centQuietStreak = 0;
+    let centQuietYears = 0;
     let countedCentenarian = false;
 
     let steps = 0;
@@ -319,7 +326,7 @@ for (let i = 0; i < FUZZ_LIVES; i++) {
 
       if (st.alive && !st.pendingEvent) {
         const prevTop = (st.logs && st.logs[0]) || null;
-        Engine.advanceQuarter(st);
+        const advRes = Engine.advanceQuarter(st);
         sampleNewLogs(st, prevTop);
         if (st.age >= 14 && st.age <= 100) {
           if (st.pendingEvent) {
@@ -339,12 +346,17 @@ for (let i = 0; i < FUZZ_LIVES; i++) {
           }
           if (st.pendingEvent) {
             centQuietStreak = 0;
+            centQuietYears = 0;
           } else {
             centQuietStreak++;
+            centQuietYears += (advRes && Number.isFinite(advRes.yearsElapsed) ? advRes.yearsElapsed : 0);
             if (centQuietStreak > maxCentenarianQuietQ) {
               maxCentenarianQuietQ = centQuietStreak;
               maxCentQuietCareer = st.careerId;
               maxCentQuietAge = st.age;
+            }
+            if (centQuietYears > maxCentenarianQuietYears) {
+              maxCentenarianQuietYears = centQuietYears;
             }
           }
         }
@@ -564,7 +576,7 @@ console.log(
   `[Listening Rhythm] avgLogChars=${avgLogChars}, maxLogChars=${maxLogChars}(<=${MAX_LOG_CHARS_LIMIT}), ` +
   `maxSrItemChars=${maxSrItemChars}(${maxSrSample || "none"}<=${MAX_SR_ITEM_CHARS_LIMIT}), ` +
   `maxAdultQuietQ=${maxAdultQuietQ}(${maxQuietCareer}@${maxQuietAge}), ` +
-  `maxCentenarianQuietQ=${maxCentenarianQuietQ}(${maxCentQuietCareer}@${maxCentQuietAge}<=${MAX_CENTENARIAN_QUIET_Q_LIMIT}), ` +
+  `maxCentenarianQuietQ=${maxCentenarianQuietQ}(${maxCentQuietCareer}@${maxCentQuietAge}<=${MAX_CENTENARIAN_QUIET_Q_LIMIT}, maxCentQuietYrs=${maxCentenarianQuietYears}), ` +
   `namedSpotlights=${namedSpotlightEvents}(repeat=${repeatSpotlightEvents}, missingPrevMet=${missingPrevMetSpotlights}), maxSpotlightCards=${maxSpotlightCards}, ` +
   `timelineMultiSpotlights=${timelineMultiSpotlights}, apexProbesOK=${apexProbesOK}/${apexSpecs.length}, ` +
   `hallRoundTripOK=${hallRoundTripChecked - hallRoundTripFailures}/${hallRoundTripChecked}`
@@ -634,7 +646,7 @@ console.log(
   `0 emptyOutcomes, 0 silentChoices, 0 migrate failures, 0 unknown-ID warnings, 0 bond leaks, ` +
   `0 incorruptible leaks, retireExec=${age500RetireExecutedOK}/${age500Plus}, maxSpotlight=${maxSpotlightCards}, ` +
   `maxLog=${maxLogChars}<=${MAX_LOG_CHARS_LIMIT}, maxSr=${maxSrItemChars}<=${MAX_SR_ITEM_CHARS_LIMIT}, ` +
-  `maxAdultQ=${maxAdultQuietQ}<=18, maxCentQ=${maxCentenarianQuietQ}<=${MAX_CENTENARIAN_QUIET_Q_LIMIT}, ` +
+  `maxAdultQ=${maxAdultQuietQ}<=18, maxCentQ=${maxCentenarianQuietQ}<=${MAX_CENTENARIAN_QUIET_Q_LIMIT}, maxCentYrs=${maxCentenarianQuietYears}, ` +
   `hallOK=${hallRoundTripChecked}/${hallRoundTripChecked}, hall60=${maxHallKB}KB<=1024KB, backupOK=${hallBackupCheckedCount}/${hallBackupCheckedCount}, ` +
   `apexProbes=${apexProbesOK}/${apexSpecs.length}, maxSave=${maxJsonKB}KB<=2048KB).`
 );
