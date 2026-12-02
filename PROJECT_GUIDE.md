@@ -2,7 +2,7 @@
 
 > 본 문서는 프로젝트의 기획 의도, 디렉토리 구조, 파일별 콘텐츠 수록 현황, 게임 시스템·엔진 스키마 레퍼런스, **완료 로드맵 아카이브 인덱스 및 차기 검토 보류 후보**를 기록하는 현행 기준 문서다.
 > 새 세션의 문서·코드 읽기 순서와 탐색 범위는 [`STRUCTURE.md`](./STRUCTURE.md), AI 에이전트가 준수해야 할 불변 규칙·스크린 리더 접근성·고증/표기 표준·QA/아카이브 규약은 [`AGENTS.md`](./AGENTS.md)를 정본으로 삼는다.
-> 100% 완료된 과거 단계(Stage 1 ~ Stage 27)의 상세 계획·보고서 및 감사 체크리스트는 [`docs/archive/`](./docs/archive/)에 무손실 보관한다.
+> 100% 완료된 과거 단계(Stage 1 ~ Stage 28)의 상세 계획·보고서 및 감사 체크리스트는 [`docs/archive/`](./docs/archive/)에 무손실 보관한다.
 
 ---
 
@@ -31,24 +31,24 @@ warhammer/
 ├── AGENTS.md                         # AI 에이전트 작업 방향 · 불변 규칙 · 고증/표기 표준 · QA/아카이브 게이트
 ├── PROJECT_GUIDE.md                  # (본 문서) 현행 아키텍처 · 파일별 수록 현황 · 스키마 · 아카이브 인덱스 · 보류 후보
 ├── docs/
-│   └── archive/                      # 완료 단계 무손실 아카이브 (현재 활성 PLAN_*.md 없음 · ROADMAP_STAGE01_18_6 ~ STAGE27 + AUDIT_STAGE21_23 + PLAN_STAGE25_27_OVERHAUL)
+│   └── archive/                      # 완료 단계 무손실 아카이브 (현재 활성 PLAN_*.md 없음 · ROADMAP_STAGE01_18_6 ~ STAGE28 + AUDIT_STAGE21_23 + PLAN_STAGE25_27_OVERHAUL + PLAN_STAGE28_HARDENING)
 ├── .github/workflows/
 │   ├── qa.yml                        # PR·수동 자동 검증 (qa.mjs + audit-health.mjs --lives=100 + typecheck + npm test + astro build + qa:dist)
 │   └── deploy.yml                    # main 브랜치 자동 검증 + GitHub Pages 정적 배포
 ├── scripts/
 │   ├── _loadNodeData.mjs             # Node.js용 ESM 데이터·엔진 공통 로더 (fileURLToPath 크로스플랫폼 ROOT + 0건 로드 즉시 실패 가드)
-│   ├── qa.mjs                        # 상설 자동 QA 검증 스위트 (7대 게이트 + Gate 1 전 파일·스크립트·테스트 110KB 통일 + Gate 2 12모듈 격리 + Gate 3 표기·기호·어색 조사 스캔 + Gate 4 `SUPPORTED_REQ_KEYS`·데드 필드·동적 생성기 검증 + Gate 6 이중 중복률 + --deep 1,500+300생애 감사)
-│   ├── qa/                           # QA 게이트 분리 모듈 5종 (`distGate.mjs` Gate 8 12모듈 격리 · `personaGate.mjs` Gate 4P 22페르소나×2난이도 + 500조합 퍼저 · `careerGate.mjs` Gate 7A/7B/7D/7E `TIMELINE` filter 포함 · `regressionGate_s17_23.mjs` · `regressionGate_s24_27.mjs` 동적 작전 21종 2-변형 린터 포함)
-│   ├── audit-health.mjs              # 200생애(standard 100 + grimdark 100) 결정론적 퍼징 · `maxAdultQuietQ <= 18` 하드 게이트 · 실 SR 길이/Hall 왕복 무손실 검증 · 저장 크기·초인 오염 면역·명예 마감·전 파일/스크립트/테스트 용량 감시
+│   ├── qa.mjs                        # 상설 자동 QA 검증 스위트 (7대 게이트 + Gate 1 전 파일·스크립트·테스트 110KB & 연대기/CSS 70KB 통일·`@import` 차단 + Gate 2 12모듈 격리 + Gate 3 표기·기호·어색 조사 스캔 + Gate 4 `SUPPORTED_REQ_KEYS`·`CHRONICLES` 9+6키 긍정 화이트리스트·데드 필드·동적 생성기 검증 + Gate 6 이중 중복률 + --deep 1,500+300생애 감사)
+│   ├── qa/                           # QA 게이트 분리 모듈 5종 (`distGate.mjs` Gate 8 12모듈 격리 · `personaGate.mjs` Gate 4P 22페르소나×2난이도 + 500조합 퍼저 · `careerGate.mjs` Gate 7A/7B/7D/7E `TIMELINE` filter 포함 · `regressionGate_s17_23.mjs` · `regressionGate_s24_27.mjs` 동적 작전 21종 2-변형 린터 + Stage 28 크리그/야만 궤도 프로브 포함)
+│   ├── audit-health.mjs              # 200생애(standard 100 + grimdark 100) 결정론적 퍼징 · `maxAdultQuietQ <= 18` & `maxCentenarianQuietQ <= 18` 하드 게이트 · 실 DOM 근사 SR `<li> <= 400` · 60-soul 누적 Hall 용량(`<= 1,024KB`)·백업/복원 무손실 왕복 · 저장 크기·초인 오염 면역·명예 마감·전 파일/스타일/스크립트/테스트 용량 감시
 │   └── coverage-report.mjs           # 직군·행성·챕터·연령대·성향·네임드·시대(`endYear` 반영) 7축 콘텐츠 밀도 매트릭스
 ├── tests/
 │   ├── setup.ts · _helpers.ts        # Testing Library jest-dom 셋업 + 공용 테스트 헬퍼
 │   ├── a11y-core.test.tsx            # 스크린 리더 접근성·포커스·1~16배속·개념 사전·5섹션 코덱스 링크 Vitest 스위트 (13개 테스트)
-│   ├── game-mechanics.test.tsx       # 시뮬레이션 규칙·Stage 19~27 회귀·동적 작전 21종·성인 피티 Vitest 스위트 (18개 테스트)
-│   └── chronicle-hall.test.tsx       # 연대기 문맥·전기 완독·가상 met_* 버킷·임종/오염 가드·영혼의 전당 보존 회귀 스위트 (8개 테스트)
+│   ├── game-mechanics.test.tsx       # 시뮬레이션 규칙·Stage 19~28 회귀·동적 작전 21종(크리그 고위/야만 궤도 포함)·성인 피티 Vitest 스위트 (19개 테스트)
+│   └── chronicle-hall.test.tsx       # 연대기 문맥·전기 완독·가상 met_* 버킷·임종/오염 가드·60-soul 누적 영혼의 전당/백업 왕복 회귀 스위트 (9개 테스트)
 └── src/
     ├── layouts/
-    │   └── BaseLayout.astro          # 공통 HTML 셸 · 병렬 웹폰트 · 스킵 링크 · 상단 내비게이션(4대 메뉴) · 푸터
+    │   └── BaseLayout.astro          # 공통 HTML 셸 · 병렬 웹폰트 · CSS 4모듈 순서 ESM 로드(`@import` 0건) · 스킵 링크 · 상단 내비게이션(4대 메뉴) · 푸터
     ├── pages/                        # 9개 정적 SSG 라우트 (정적 도감·사전은 narrative.js 0KB 격리)
     │   ├── index.astro               # 생애 시뮬레이션 메인 (GameApp client:load)
     │   ├── glossary/index.astro      # 워해머 40k 개념 사전 48종 정적 페이지 (GlossaryExplorer client:load)
@@ -61,7 +61,7 @@ warhammer/
     │       ├── timeline.astro        # M41~M42 29대 역사 연표 도감 (`client:load`)
     │       └── characters.astro      # 28인 네임드 인물 도감 (`client:load`)
     ├── components/
-    │   ├── game/                     # 생애 시뮬레이션 React 아일랜드 11모듈 (GameApp, StartScreen, TimeControlPanel, YearProgressBar, DossierPanel, FocusGrid, ActiveEventPanel, RecentChronicleList, FullChronicleView, AutonomousPanel, ObituaryModal, types.ts[`LogEntry`/`ContextualOptions` 등 엔진 계약])
+    │   ├── game/                     # 생애 시뮬레이션 React 아일랜드 11모듈 + `types.ts` 완전 타이핑(`any` 0건 — `GameState`/`PendingEvent`/`ImperiumEngine`/`StorageEngineView`/`ContextualOptions`)
     │   ├── glossary/GlossaryExplorer.tsx  # 개념 사전 카테고리·키워드 필터 + 디바운스 #sr-live + 초기/변경 해시 헤딩 포커스 + 고유 외부 링크 라벨
     │   ├── codex/                    # CodexSubnav.astro + CodexExplorer.tsx (5대 도감 필터·아코디언·초기 해시 포커스 안전 가드·고유 외부 링크 라벨)
     │   └── hall/HallOfSoulsApp.tsx   # 영혼의 전당 · 91종 직군 수집 현황 · 추모 비문·핵심 연대기·고유 SR 요약 복사 · 2단계 초기화 · JSON 백업/복원
@@ -69,18 +69,20 @@ warhammer/
     │   ├── codexMeta.ts              # 21개 세력 TREE_ORDER · groupCareersByTree · CODEX_COUNTS 단일 정본
     │   ├── contextualGlossary.js     # 좌측 인물 상태 패널용 경량 상황별 개념 사전 매핑 (31종 · 21세력 완비)
     │   ├── links.ts                  # GitHub Pages base("/warhammer") 안전 경로 헬퍼
-    │   ├── storage.ts                # localStorage 3키 하위 호환 저장/복원 · 64태그 중요도 보존 · 35건 `highlights` · `lastAlignKey` · 공용 3단계 `QuotaExceededError` 폴백 · JSON 백업/복원
-    │   └── chronicleText.ts          # 순수 텍스트 생애 기록서 생성(사건명·선택 요약 포함)·복사·.txt 다운로드
-    ├── styles/
-    │   ├── global.css                # 고딕 데이터슬레이트 테마 · 3대 성향 게이지 · 연대기 문맥/장 목차/전환점 · 고대비 포커스 링 · 반응형 그리드
-    │   └── astro-pages.css           # 정적 페이지(개념 사전 · 코덱스 · 영혼의 전당 추모 비문/하이라이트 · 상단 내비) 전용 스타일
+    │   ├── storage.ts                # localStorage 3키 하위 호환 저장/복원(`any` 0건 · `import type` 전용) · 64태그 중요도 보존 · 35건 `highlights` · `lastAlignKey` · 공용 3단계 `QuotaExceededError` 폴백 · JSON 백업/복원
+    │   └── chronicleText.ts          # 순수 텍스트 생애 기록서 생성(`any` 0건 · 사건명·선택 요약 포함)·복사·.txt 다운로드
+    ├── styles/                       # 도메인 분할 CSS 4모듈 (전 파일 <= 19.6KB / <= 1,013줄 · `@import` 0건 · Gate 1/`[Size Watch]` 상시 감시)
+    │   ├── global.css                # 토큰 · 리셋 · `.sr-only` · 고대비 금색 `:focus-visible` 링 · 헤더 · 뷰 전환 · 시작 화면 · 공용 버튼 (472줄 · 8.7KB)
+    │   ├── game-panels.css           # 3단 그리드 · 좌측 인물 상태 · 중앙 컨트롤/초점/사건 카드/네임드 스포트라이트/연대기 · 우측 자율 선택 · 전체 기록서 (1,013줄 · 19.6KB)
+    │   ├── game-modals.css           # 코덱스/출처 · 사망 부고 모달 · 영혼의 전당 도감 · 계급 트리 · Stage 26 장 목차/전환점 · 스크롤바 · 반응형 `@media` (520줄 · 10.0KB)
+    │   └── astro-pages.css           # 정적 페이지(개념 사전 · 코덱스 · 영혼의 전당 추모 비문/하이라이트 · 상단 내비) 전용 스타일 (390줄 · 7.0KB)
     ├── engine/                       # 시뮬레이션 엔진 ESM 12모듈 (전 파일 <= 70.4KB / <= 1,451줄)
     │   ├── formatters.js             # 경량 공통 포매터 · `SAVE_VERSION = 5` · 한국어 조사 헬퍼(`hasBatchim`/`josa`) · 메타 상수 · 4대 직교 축 · `lastAlignKey` 동점 타이브레이커 · `minTagAge` 포함 `describeReq` (SSOT)
-    │   ├── statCaps.js               # 종족·계급·전공·23모성·12재능·12후천특성 이중 스탯 상한 · 각성 특이점 · 오염/부상 감쇠 · 특성 면역 SSOT (Stage 21 · 23.5)
+    │   ├── statCaps.js               # 종족·계급·전공·23모성·12재능·12후천특성 이중 스탯 상한(`getAllStatCaps` JSDoc 타입 동기화) · 각성 특이점 · 오염/부상 감쇠 · 특성 면역 SSOT (Stage 21 · 23.5 · 28)
     │   ├── narrativeMemory.js        # 서사 기억(Momentum)·반복 감쇠·네임드 체감·인연 부스트·`SUPERSEDE_TAG_RULES`·`CHAOS_REVOKED_IMPERIAL_TAGS`(55종)·성향 길항·환경 위험 정밀 변주·세력/연령 정합 사인 생성·전당 태그 중요도 정렬 무순환 모듈 (Stage 26)
     │   ├── reqEvaluator.js           # 파티션 버킷 인덱싱(`buildPoolIndex`) · 가상 `met_*` 태그/버킷 합류(`directMetCharacters`) · `minTagAge` 평가 · 4대 직교 계층 산출 · `makeReqContext` · `checkReq` · `resolveEventText`
     │   ├── stateLifecycle.js         # `ERA_PRESETS` · 이름 생성 · 기대 수명 · `createCharacter`(크리그/귀족/스콜라/로그트레이더 앱휴먼 배제, `quietAdultQuarters`) · `migrateState`(`SAVE_VERSION 4 -> 5` `met_*` 무손실 이관)
-    │   ├── centenarianOps.js         # 초장수(100세+) 및 조기 승천(`daemon_prince`)/고위 전용 동적 작전 풀 21종 (명시적 `earlyTitle`/`earlyCategory`, 비테라 쿠스토데스·암살청·카오스 비밀 결사·`isGrandMasterAssassins`/`isUnderworld` 정밀 가드)
+    │   ├── centenarianOps.js         # 초장수(100세+) 및 조기 승천(`daemon_prince`)/고위 전용 동적 작전 풀 21종 (명시적 `earlyTitle`/`earlyCategory`, 비테라 쿠스토데스·암살청·카오스 비밀 결사·`isGrandMasterAssassins`/`isUnderworld`/`isOnKrieg`·크리그 비타-움/오그린/솔 성계 정밀 분기)
     │   ├── outcomeChronicle.js       # `applyOutcome` 결과 적용 · `applyChronicle` 패시브 연대기 선택/적용 무순환 모듈 (Stage 27 분리)
     │   ├── createEngine.js           # 코어 시뮬레이션 엔진 팩토리 (createImperiumEngine · 희소 `addLog` 및 중반기 정리 · d100 판정 · 사건 문맥 전달 · 성인 완만 피티 `quietAdultQuarters` · 승리 직후 사망 전이 · 임종/오염 위기 연동 · 진행 루프)
     │   ├── careerRules.js            # 직군 서약 격리 · 입단 심사(의절 귀족 2중 가드) · `supersedeTags`/카오스 성향 감쇠 · `createComingOfAgeEvent` · 동적 발탁/스카우트 · 수동 전직(`kind: "career"`) (QA Gate 7A SSOT)
@@ -120,17 +122,17 @@ warhammer/
   * `TimeControlPanel.tsx` · `YearProgressBar.tsx` · `FocusGrid.tsx`: 1배속~16배속 5단계 배속, `performance.now()` 50ms 고정밀 진행 바(`aria-hidden="true"`), `.focus-title`/`.focus-desc` 블록 분리 + SR 구분자.
   * `AutonomousPanel.tsx`: React 안정 키 기반 DOM 보존 + 포커스 안전 복원, `ContextualOptions` 타입 계약 연동, 14~18세 귀족 하위 직군 필터, 비치명적 입단 심사, 21개 세력 트리 그룹화, 성간 이동 자격·승인율 표기.
   * `ActiveEventPanel.tsx` & `ObituaryModal.tsx`: `#active-event-heading` 포커스 이동, `computeCheckPreview` SSOT 성공률/특성 예고, 네임드 스포트라이트 `<details>` 초회 전개/재조우 접힘, 부고 모달 `3줄 핵심 전환점 요약`(`<ul aria-label>`)·후천 특성·인연 목록·챕터명 2중 낭독 차단·`inert`/트랩/`#recent-chronicle-heading` 복원.
-* **`src/styles/global.css` (1,991줄 · `37.6KB`) & `src/styles/astro-pages.css` (390줄 · `7.0KB`):**
-  * 황동·검정·진홍·코지테이터 녹색의 제국 데이터슬레이트 테마, `.sr-only`, 고대비 금색 `:focus-visible` 포커스 링, 3대 성향 막대, `.log-context`/`.chron-toc`/`.obit-turning-points`/`.hall-epitaph`/`.hall-highlight-list` 스타일, `prefers-reduced-motion` 대응.
+* **`src/styles/` 4개 도메인 모듈 (`global.css` 472줄 · `8.7KB`, `game-panels.css` 1,013줄 · `19.6KB`, `game-modals.css` 520줄 · `10.0KB`, `astro-pages.css` 390줄 · `7.0KB`):**
+  * 황동·검정·진홍·코지테이터 녹색의 제국 데이터슬레이트 테마, `.sr-only`, 고대비 금색 `:focus-visible` 포커스 링(폼 컨트롤 `:focus:not(:focus-visible)` 복원), 3대 성향 막대, `.log-context`/`.chron-toc`/`.obit-turning-points`/`.hall-epitaph`/`.hall-highlight-list` 스타일, `prefers-reduced-motion` 대응. `BaseLayout.astro`에서 순서대로 ESM 로드(`@import` 0건, 전 파일 `<= 19.6KB / 1,013줄`).
 * **`src/engine/**` (12개 ESM 모듈 · 전 파일 `<= 70.4KB / <= 1,451줄`):**
   * **경량 공통 포매터(`formatters.js` 864줄 · `30.1KB`):** `SAVE_VERSION = 5`, 공용 한국어 조사 헬퍼(`hasBatchim`·`josa`), 4대 직교 계층 축, `lastAlignKey` 동점 타이브레이커 포함 `getAlignmentInfo`, `minTagAge` 포함 `describeReq`, `resolveFactionEndingKey` SSOT.
-  * **이중 스탯 상한 · 후천 특성 · 면역/감쇠 SSOT(`statCaps.js` 422줄 · `14.0KB`).**
+  * **이중 스탯 상한 · 후천 특성 · 면역/감쇠 SSOT(`statCaps.js` 424줄 · `14.1KB`).**
   * **서사 기억 · 반복 감쇠 · 정체성 · 환경/사인 변주(`narrativeMemory.js` 628줄 · `22.4KB`):** 무순환 DAG 모듈 — `computeChronicleWeight`(Soft Decay + 전직/이동/태그 Momentum + 중상 회복 우대), `computeNamedEncounterMultiplier`, `isBondFollowUpEvent`, `SUPERSEDE_TAG_RULES`, `CHAOS_REVOKED_IMPERIAL_TAGS`(55종), `applyAlignDeltaWithOpposition`, `applyChaosAlignmentShift`, `pickEnvHazardText`, `buildDynamicWoundsDeathCause`, `buildQuarterlyWoundsDeathCause`, `sortTagsByImportance`.
-  * **조건·버킷·지문 변주(`reqEvaluator.js` 473줄 · `15.9KB`) + 생애 생성·마이그레이션(`stateLifecycle.js` 514줄 · `22.5KB`) + 동적 작전(`centenarianOps.js` 1,037줄 · `43.7KB`, 21종) + 결과/연대기 적용(`outcomeChronicle.js` 610줄 · `22.9KB`) + 코어 엔진(`createEngine.js` 1,451줄 · `55.6KB`) + 4대 도메인 모듈(`careerRules.js` 975줄 · `42.5KB`, `careerActions.js` 706줄 · `34.0KB`, `endings.js` 1,188줄 · `70.4KB`, `travel.js` 1,143줄 · `52.1KB`).**
+  * **조건·버킷·지문 변주(`reqEvaluator.js` 473줄 · `15.9KB`) + 생애 생성·마이그레이션(`stateLifecycle.js` 514줄 · `22.5KB`) + 동적 작전(`centenarianOps.js` 1,049줄 · `44.9KB`, 21종 · Stage 28 크리그 외부 고위/오그린/솔 성계/야만 궤도 분기) + 결과/연대기 적용(`outcomeChronicle.js` 610줄 · `22.9KB`) + 코어 엔진(`createEngine.js` 1,451줄 · `55.6KB`) + 4대 도메인 모듈(`careerRules.js` 975줄 · `42.5KB`, `careerActions.js` 706줄 · `34.0KB`, `endings.js` 1,188줄 · `70.4KB`, `travel.js` 1,143줄 · `52.1KB`).**
   * **분기 진행 파이프라인 (`advanceQuarter`):** 분기 증가 -> 새해 정산(14세 자동 편입, 19세 미선택 수습 배치, 수확 체감 성장, 하이브리드 회복·0.78 노화·`lastVitalCause` 추적, 연령/신체/영역별 환경 위험) -> 드레드노트 긴급 체크 -> 데몬/면역 오염 클램프 선처리 -> 사망/오염 임계(`dyn_corruption_brink`)/45세+ 황혼의 병상(`dyn_twilight_bedside`) -> 1순위 `TIMELINE` 29종 -> 1.2순위 18세 성년 결단 -> 1.5순위 동적 승급·발탁 -> 2순위 `EVENTS` 870종(네임드 체감 · 인연 부스트 `x6.5` · 성인 완만 피티 `quietAdultQuarters`) & 동적 작전 21종 -> 2.5순위 성간 이동/파견 -> 3순위 `applyChronicle` 1,071종(`once: true` · 미출력 우선 · Soft Decay · Momentum, `MAX_LOGS = 2,400` 중반기 우선 정리).
-* **`scripts/qa.mjs` (1,526줄 · `70.2KB`) · `scripts/qa/{distGate,personaGate,careerGate,regressionGate_s17_23,regressionGate_s24_27}.mjs` · `scripts/audit-health.mjs` (489줄 · `22.2KB`) · `scripts/coverage-report.mjs` (149줄 · `8.0KB`) · `tests/{_helpers,a11y-core,game-mechanics,chronicle-hall}.test.tsx` (39개 테스트) & `.github/workflows/{qa,deploy}.yml`:**
-  * `node scripts/qa.mjs`: 7대 게이트 + Gate 1(전 파일·스크립트·테스트 110KB/70KB 통일) + Gate 2(12모듈 격리) + Gate 3(5대 오표기·기호·어색 조사·변주 스캔) + Gate 4(`SUPPORTED_REQ_KEYS` 화이트리스트·데드 필드·동적 생성기 7종 + 동적 작전 21종 2-변형 린터 + Stage 17~27 회귀) + Gate 4G(개념 사전) + Gate 4P(22페르소나 × 2난이도 + 500조합 퍼저) + Gate 6(연대기 이중 중복률 `perLife <= 28%` AND `mortal <= 22%`) + Gate 7A/7B/7D/7E(`2,452 req`, 120 승급 간선 0데드락, `TIMELINE` `filter` 누수 검증) + Gate 8(`dist/` 12모듈 격리).
-  * `npm test`: `tests/a11y-core.test.tsx`(13개) + `tests/game-mechanics.test.tsx`(18개) + `tests/chronicle-hall.test.tsx`(8개) = **총 39개 테스트** (stderr 경고 0건).
+* **`scripts/qa.mjs` (1,561줄 · `71.7KB`) · `scripts/qa/{distGate,personaGate,careerGate,regressionGate_s17_23,regressionGate_s24_27}.mjs` · `scripts/audit-health.mjs` (599줄 · `27.3KB`) · `scripts/coverage-report.mjs` (149줄 · `8.0KB`) · `tests/{_helpers,a11y-core,game-mechanics,chronicle-hall}.test.tsx` (41개 테스트) & `.github/workflows/{qa,deploy}.yml`:**
+  * `node scripts/qa.mjs`: 7대 게이트 + Gate 1(전 파일·스크립트·테스트 110KB/연대기·CSS 70KB 통일 + 전 CSS `@import` 차단) + Gate 2(12모듈 격리) + Gate 3(5대 오표기·기호·어색 조사·변주 스캔) + Gate 4(`SUPPORTED_REQ_KEYS` 화이트리스트 · `CHRONICLES` 9+6키 긍정 화이트리스트 · 데드 필드 · 동적 생성기 7종 + 동적 작전 21종 2-변형 린터 + Stage 17~28 회귀) + Gate 4G(개념 사전) + Gate 4P(22페르소나 × 2난이도 + 500조합 퍼저) + Gate 6(연대기 이중 중복률 `perLife <= 28%` AND `mortal <= 22%`) + Gate 7A/7B/7D/7E(`2,452 req`, 120 승급 간선 0데드락, `TIMELINE` `filter` 누수 검증) + Gate 8(`dist/` 12모듈 격리).
+  * `npm test`: `tests/a11y-core.test.tsx`(13개) + `tests/game-mechanics.test.tsx`(19개) + `tests/chronicle-hall.test.tsx`(9개) = **총 41개 테스트** (stderr 경고 0건).
 
 ### 3.2 데이터 파일별 수록 내용
 | 파일 | 건수 | 수록 내용 요약 |
@@ -175,9 +177,9 @@ warhammer/
 
 ---
 
-## 5. 완료 로드맵 아카이브 인덱스 (Stage 1 ~ Stage 27 · 100% 달성)
+## 5. 완료 로드맵 아카이브 인덱스 (Stage 1 ~ Stage 28 · 100% 달성)
 
-> 100% 완료·검증·`main` 병합까지 마감된 Stage 1 ~ Stage 27의 모든 상세 설계 명세, 단계별 완료 보고서 및 감사 체크리스트는 아래 아카이브 문서에 무손실 보관되어 있다.
+> 100% 완료·검증·`main` 병합까지 마감된 Stage 1 ~ Stage 28의 모든 상세 설계 명세, 단계별 완료 보고서 및 감사 체크리스트는 아래 아카이브 문서에 무손실 보관되어 있다.
 
 ### 5.1 아카이브 문서 목록
 * **[`docs/archive/ROADMAP_STAGE01_18_6.md`](./docs/archive/ROADMAP_STAGE01_18_6.md):** Stage 1 ~ Stage 18.6 상세 로드맵 및 완료 보고서 (1~5차 서사·시스템 대확장, 91직군 풀 계급도, 3대 도덕 성향, Astro 7 + React 19 SSG 전환, 개념 사전 48종 · 정적 코덱스 · Gate 8 번들 격리).
@@ -188,8 +190,9 @@ warhammer/
 * **[`docs/archive/ROADMAP_STAGE26.md`](./docs/archive/ROADMAP_STAGE26.md):** Stage 26 (트랙 B: 인생 연대기 연계성 · 정서적 여운 구조 대수술 `B-1~B-5` + Stage 25 이관 4건) 완료 보고서, 400생애 KPI 전/후 실측 비교, 3인 독립 읽기 전용 감사 Round 1~3 전량 해소·최종 `PASS` 기록.
 * **[`docs/archive/ROADMAP_STAGE27.md`](./docs/archive/ROADMAP_STAGE27.md):** Stage 27 (트랙 C: QA·테스트·엔진 분할 · 상시 게이트 승격 & 콘텐츠 공백 보강 `C-1~C-3`) 합의 결정, 구현 내역, 800생애 최악 시드 검증, 3인 독립 읽기 전용 감사 Round 1~3 전량 해소·최종 `PASS` 기록.
 * **[`docs/archive/PLAN_STAGE25_27_OVERHAUL.md`](./docs/archive/PLAN_STAGE25_27_OVERHAUL.md):** Stage 25~27 3트랙 마스터 실행 계획서 원본(전 트랙 100% 완료 후 무손실 이관).
+* **[`docs/archive/ROADMAP_STAGE28.md`](./docs/archive/ROADMAP_STAGE28.md) · [`docs/archive/PLAN_STAGE28_HARDENING.md`](./docs/archive/PLAN_STAGE28_HARDENING.md):** Stage 28 (기술·타입·CSS·QA·장수기 안정화 마감 `28-A ~ 28-D`) 합의 결정, 구현 내역, 6시드 1,200생애 검증, 3인 독립 읽기 전용 감사 만장일치 `PASS` 기록 및 원본 계획서.
 
-### 5.2 단계별 누적 달성 요약표 (Stage 1 ~ Stage 27)
+### 5.2 단계별 누적 달성 요약표 (Stage 1 ~ Stage 28)
 
 | 단계 | 상태 | 핵심 달성 내역 | 상세 아카이브 |
 | --- | :---: | --- | --- |
@@ -209,31 +212,40 @@ warhammer/
 | **Stage 25** (트랙 A · `L3`) | `[완료]` | `P0` 8건 + `P1` 17건 + 연계 `P2` 고증/문체 전량 해소(`ObituaryModal`/`FocusGrid`/코덱스·사전 링크·해시 포커스·`#sr-live` 중복 제거 및 구체 피드백, 공용 `josa`/`hasBatchim` 헬퍼, 드레드노트 `req`·카오스 노환사·대균열 전/후 공포의 눈·겔러 초인/면역 분기, 펜리스 상크투스/발할라 니힐루스, 쿠스토데스/챕터마스터/워마스터/하이로드/5대 통일 오표기, `disowned_noble`·Tier 4+ 컬티스트·`saveToHall` 순서 교정), Stage 25 QA 8단언 + Vitest 32/32 PASS + 독립 3인 감사 전원 `PASS` | [Stage 25](./docs/archive/ROADMAP_STAGE25.md) |
 | **Stage 26** (트랙 B · `L4`) | `[완료]` | `B-1~B-5` 코어 + Stage 25 이관 4건 전량 달성(`SAVE_VERSION = 5`, `narrativeMemory.js` 11모듈 분리, 사건 문맥 100% 보존·전기 4종 필터/장 목차/하단 부고, 0세 전용·모순 패치 +41연대기, 서사 기억·반복 감쇠·네임드 체감·인연 부스트, 가상 `met_*` 버킷 합류, 인연 13종 상태 전이·`minTagAge`, `dyn_corruption_brink`/`dyn_twilight_bedside`, 4층 다층 부고·일반 제국 8직군/템페스투스/기계교/암흑가 확장 부고, 영혼의 전당 64태그/`highlights`/`lastAlignKey` 보존, 희소 `addLog` `maxSave` 62% 절감), 400생애 KPI 검증 + Vitest 37/37 PASS + 독립 3인 감사 전원 `PASS` | [Stage 26](./docs/archive/ROADMAP_STAGE26.md) |
 | **Stage 27** (트랙 C · `L3`) | `[완료]` | `C-1~C-3` 100% 달성(`outcomeChronicle.js` 12모듈 분리, `regressionGate_s17_23`/`s24_27` 2분할 및 스크립트/테스트 용량 감시, Vitest 3분할 39/39 PASS, `types.ts` 계약 정합화, `SUPPORTED_REQ_KEYS`·데드 필드·Gate 7E `TIMELINE` `filter`·Gate 6 이중 중복률·`maxAdultQuietQ <= 18`·Hall 왕복·동적 작전 21종 2-변형 린터 승격, `centenarianOps.js` 21종 + 성인 피티 `quietAdultQuarters`, `chaos_ranks.js` 2분할, **+62사건 / +60연대기** + `leadVariants` 16건, `TAG_LABELS` 230 동결), 4시드 800생애 최악 스트레스(`maxAdultQuietQ <= 14`) + 독립 3인 감사 Round 1~3 전원 `PASS` | [Stage 27](./docs/archive/ROADMAP_STAGE27.md) · [Plan](./docs/archive/PLAN_STAGE25_27_OVERHAUL.md) |
+| **Stage 28** (기술·QA 경화 · `L3`) | `[완료]` | `28-A ~ 28-D` 100% 달성(`centenarianOps.js` 101세+ 크리그 외부 고위/오그린/솔 성계/야만 궤도 사각지대 보정, Gate 1 전 CSS 70KB/1,400L·`@import` 감시, Gate 4 `CHRONICLES` 9+6키 긍정 화이트리스트, `audit-health.mjs` `maxCentenarianQuietQ <= 18`·실 DOM 근사 SR `<li> <= 400`·60-soul 누적 Hall 용량/백업 왕복 하드 게이트 승격, `types.ts` 계약 완결 및 게임 아일랜드/스토리지/기록서 `any` 0건, `global.css` 3도메인 분할·`:focus-visible` 복원, Vitest 41/41 PASS), 6시드 1,200생애 검증(`maxCentQ <= 14`) + 독립 3인 감사 전원 `PASS` | [Stage 28](./docs/archive/ROADMAP_STAGE28.md) · [Plan](./docs/archive/PLAN_STAGE28_HARDENING.md) |
 
-### 5.3 최신 완료 기준선 스냅샷 (Stage 27 마감 기준)
-* **누적 코퍼스:** `WORLDS=23`, `ORIGINS=11`, `TRAITS=12`, `CAREERS=91 (+child)`, `CHAPTERS=9`, `CHARACTERS=28 (100% 커버)`, `TIMELINE=29`, `EVENTS=870 (역사 포함 899)`, `CHRONICLES=1,071`, `GLOSSARY=48`, `TAG_LABELS=230`, `WORLD_TAG_LABELS=49`, `SAVE_VERSION = 5`, 엔진 **12모듈**(`maxEngine=70.4KB`, `createEngine.js=1,451줄 / 55.6KB`), 코어 **15파일**(`maxCore=67.2KB`), 사건 **71파일**(`maxEv=79.4KB`), 연대기 **31파일**(`maxCh=50.5KB`), 스크립트 **9파일**(`maxQaTest=70.2KB`), 테스트 **5파일**(`Vitest 39/39 PASS`, stderr 경고 0건), 동적 작전 **21종**.
-* **최종 통합 검증 (`npm run verify`, 3-시드 최악 스트레스, `npm run qa:deep`, `npm run coverage`):** 전 항목 **0오류 · 0경고** (QA 6/7게이트, `Gate 4P` 22페르소나 × 2난이도 + 500조합 퍼저 `collisions=0, fuzzLeaks=0, minChroniclePool=12 >= 8`, `audit` 4시드 800생애 0결함 · `maxAdultQuietQ = 13~14 <= 18` · `maxLogChars <= 217 <= 260` · `maxSrItemChars <= 223 <= 360` · `nearLimit=0` · `hallRoundTripOK=200/200` · `apexProbesOK=8/8`, `qa:deep` 1,500 표준 + 300 그림다크 · `2,452 req` 도달성 · 120 승급 간선 0데드락 · 강화 Gate 7E `18 forceCareer / 4 closedVow / 96 variants` 0오류 · `chronDup(perLife=12.1%, mortal=9.7%, raw=22.8%)` · `eventTitlePreserved=100.0%`, Astro 9페이지 빌드 0경고 + Gate 8 12모듈 번들 격리 0오류 · `codexOverviewJS=0KB`).
-* **독립 3인 읽기 전용 최종 감사:** `iv_redteam_reviewer` Round-3 `PASS`(`P0=0, P1=0`), `iv_lore_auditor` Round-3 `PASS`(`P0=0, P1=0, P2=0`), `iv_prose_a11y_critic` Round-3 `PASS`(`P0=0, P1=0, P2=0`).
+### 5.3 최신 완료 기준선 스냅샷 (Stage 28 마감 기준)
+* **누적 코퍼스:** `WORLDS=23`, `ORIGINS=11`, `TRAITS=12`, `CAREERS=91 (+child)`, `CHAPTERS=9`, `CHARACTERS=28 (100% 커버)`, `TIMELINE=29`, `EVENTS=870 (역사 포함 899)`, `CHRONICLES=1,071`, `GLOSSARY=48`, `TAG_LABELS=230`, `WORLD_TAG_LABELS=49`, `SAVE_VERSION = 5`, 엔진 **12모듈**(`maxEngine=70.4KB`, `createEngine.js=1,451줄 / 55.6KB`), 코어 **15파일**(`maxCore=67.2KB`), 사건 **71파일**(`maxEv=79.4KB`), 연대기 **31파일**(`maxCh=50.5KB`), 스타일 **4파일**(`maxCss=19.6KB`, `@import` 0건), 스크립트 **9파일**(`maxQaTest=72.6KB`), 테스트 **5파일**(`Vitest 41/41 PASS`, stderr 경고 0건), 게임 아일랜드/스토리지/기록서 `any` **0건**, 동적 작전 **21종**.
+* **최종 통합 검증 (`npm run verify`, 6시드 1,200생애 스트레스, `npm run qa:deep`, `npm run coverage`):** 전 항목 **0오류 · 0경고** (QA 6/7게이트, Gate 4 `CHRONICLES` 9+6키 긍정 화이트리스트, `Gate 4P` 22페르소나 × 2난이도 + 500조합 퍼저 `collisions=0, fuzzLeaks=0, minChroniclePool=12 >= 8`, `audit` 6시드 1,200생애 0결함 · `maxAdultQuietQ = 13~14 <= 18` · `maxCentenarianQuietQ = 11~14 <= 18` · `maxLogChars <= 217 <= 260` · DOM 근사 `maxSrItemChars = 295~338 <= 400` · 60-soul 누적 `hall60Max = 315.3~363.6KB <= 1,024KB` · `backupOK=60/60` · `hallRoundTripOK=200/200` · `nearLimit=0` · `apexProbesOK=8/8`, `qa:deep` 1,500 표준 + 300 그림다크 · `2,452 req` 도달성 · 120 승급 간선 0데드락 · 강화 Gate 7E `18 forceCareer / 4 closedVow / 96 variants` 0오류 · `chronDup(perLife=13.1%, mortal=10.5%, raw=28.9%)` · `eventTitlePreserved=100.0%`, Astro 9페이지 빌드 0경고 + Gate 8 12모듈 번들 격리 0오류 · `codexOverviewJS=0KB`).
+* **독립 3인 읽기 전용 최종 감사:** `iv_lore_auditor` `PASS`(`P0=0, P1=0`, P2 2건 반영), `iv_prose_a11y_critic` `PASS`(`P0=0, P1=0`, P2 4건 반영), `iv_redteam_reviewer` `PASS`(`P0=0, P1=0`).
 
 ---
 
-## 6. Stage 25 ~ 27 완료 총괄 및 차기 검토 보류 후보 `[3/3 트랙 100% 완료 · 활성 계획서 없음]`
+## 6. 최근 완료 총괄 (Stage 25 ~ 28) 및 차기 Stage 29 검토 후보 `[100% 완료 · 활성 계획서 없음]`
 
-> **운영 규약 (`AGENTS.md` 1장):** Stage 24 마감 후 착수한 **Stage 25(트랙 A) -> Stage 26(트랙 B) -> Stage 27(트랙 C)** 마스터 실행 계획이 **3/3 트랙 100% 완료**되어 원본 계획서 [`PLAN_STAGE25_27_OVERHAUL.md`](./docs/archive/PLAN_STAGE25_27_OVERHAUL.md)까지 `docs/archive/`로 무손실 이관되었다. 현재 활성 `docs/PLAN_*.md`는 없으며, 새로운 다단계 개편에 착수할 때 사용자 합의 후 신규 계획서를 작성한다.
+> **운영 규약 (`AGENTS.md` 1장):** Stage 25~27 3대 트랙과 후속 기술·QA 마감 **Stage 28**까지 모두 **100% 완료**되어 원본 계획서([`PLAN_STAGE25_27_OVERHAUL.md`](./docs/archive/PLAN_STAGE25_27_OVERHAUL.md), [`PLAN_STAGE28_HARDENING.md`](./docs/archive/PLAN_STAGE28_HARDENING.md))까지 `docs/archive/`로 무손실 이관되었다. 현재 활성 `docs/PLAN_*.md`는 없으며, 차기 Stage 29 착수 시 사용자 합의 후 신규 계획서를 작성한다.
 
-### 6.1 Stage 25 ~ Stage 27 마스터 로드맵 최종 완료표 (3/3 트랙 100% 달성)
+### 6.1 Stage 25 ~ Stage 28 최종 완료표
 
 | 단계 | 트랙명 | 상태 | 핵심 달성 내역 (100% 완료) | 완료 아카이브 |
 | --- | --- | :---: | --- | --- |
 | **Stage 25** | **트랙 A: 긴급 무결성 · 접근성 · 고증 · 문체 핫픽스** (`L3`) | `[완료]` | `P0` 8/8 + `P1` 17/17 + 연계 `P2` 고증/문체 전량 해소(38개 파일 수정), Stage 25 QA 8단언 + Gate 3 5대 오표기 차단 + Vitest 32/32 PASS + 독립 3인 감사 전원 `PASS` | [Stage 25](./docs/archive/ROADMAP_STAGE25.md) |
 | **Stage 26** | **트랙 B: 인생 연대기 연계성 · 정서적 여운 구조 대수술** (`L4`) | `[완료]` | `B-1~B-5` 코어 + Stage 25 이관 4건 전량 완료(`SAVE_VERSION = 5`, `narrativeMemory.js` 11모듈, +41연대기, 가상 `met_*` 버킷 합류, 인연 13종 상태 전이·`minTagAge`, 임종/오염 위기, 4층 다층 부고·영혼의 전당 64태그/`highlights`/`lastAlignKey` 보존, 희소 `addLog` `maxSave` 62% 절감), 400생애 KPI 달성 + Vitest 37/37 PASS + 독립 3인 감사 전원 `PASS` | [Stage 26](./docs/archive/ROADMAP_STAGE26.md) |
 | **Stage 27** | **트랙 C: QA·테스트·엔진 분할 · 상시 게이트 승격 & 콘텐츠 공백 보강** (`L3`) | `[완료]` | `C-1~C-3` 전량 완료(`outcomeChronicle.js` 12모듈, `regressionGate_s17_23`/`s24_27` 2분할, Vitest 3분할 39/39 PASS, `types.ts` 정합화, `SUPPORTED_REQ_KEYS`·데드 필드·Gate 7E `TIMELINE` `filter`·Gate 6 이중 중복률·`maxAdultQuietQ <= 18`·Hall 왕복·동적 작전 21종 2-변형 린터 승격, `centenarianOps` 21종 + 성인 피티, `chaos_ranks.js` 2분할, **+62사건/+60연대기** + `leadVariants` 16건), 4시드 800생애 최악 스트레스(`maxAdultQuietQ <= 14`) + 독립 3인 감사 Round 1~3 전원 `PASS` | [Stage 27](./docs/archive/ROADMAP_STAGE27.md) |
+| **Stage 28** | **기술 · 타입 · CSS · QA · 장수기 안정화 마감** (`L3`) | `[완료]` | `28-A ~ 28-D` + 감사 P2 6건 전량 완료(`centenarianOps.js` 101세+ 크리그 외부 고위/오그린/솔 성계/야만 궤도 보정, Gate 1 전 CSS 70KB/1,400L·`@import` 감시, Gate 4 `CHRONICLES` 9+6키 긍정 화이트리스트, `audit-health.mjs` `maxCentenarianQuietQ <= 18`·실 DOM 근사 SR `<li> <= 400`·60-soul 누적 Hall 용량/백업 왕복 승격, `types.ts` 완결 및 게임 아일랜드/스토리지/기록서 `any` 0건, `global.css` 3도메인 분할·`:focus-visible` 복원, Vitest 41/41 PASS), 6시드 1,200생애 검증 + 독립 3인 감사 전원 `PASS` | [Stage 28](./docs/archive/ROADMAP_STAGE28.md) |
 
-### 6.2 차기 검토용 `[후순위 보류 후보]` (아카이브 유실 차단 승격 목록)
-아래 5건은 Stage 25~27 계획서 3.4절과 Stage 27 Red-Team Round 2~3 감사에서 도출된 선택적 개선 후보로, 성급히 `PLAN_STAGE28`을 생성하지 않고 향후 사용자 요청 시 우선 검토할 수 있도록 본 절에 유실 없이 보존한다.
-1. **`[B-3b]` 인연 고유 이름 슬롯 (`state.bonds`):** `DATA.NAMES` 기반으로 동료·스승·배우자·자녀·정적의 고유 인명을 생성·저장(`SAVE_VERSION` 확장)하고 사건/연대기/부고 `{bond_*}` 플레이스홀더로 치환해 인물 유대감을 한 단계 심화하는 서사 확장.
-2. **단명 · 크리그 청년 전용 치명상 임종 분기:** 현재 45세+ 전용인 `dyn_twilight_bedside`와 별도로, 45세 미만 가혹 행성·크리그 단명 생애가 치명상으로 쓰러질 때 발동하는 1회성 최후 결단("야전 의무소/참호의 마지막 호흡").
-3. **연대기 미지원 필드(`ch.filter` / `ch.effect.addTags`) Gate 4 차단 통일:** 현재 `EVENTS`/`TIMELINE`에 적용된 데드 필드 가드를 `CHRONICLES`(`applyChronicle`이 소비하지 않는 `ch.filter`, `ch.effect.addTags`)까지 확장해 작성 실수 원천 차단.
-4. **프론트엔드 타입 계약 완결 & CSS 도메인 분할:** `DossierPanel.tsx` / `ActiveEventPanel.tsx`의 `any` 잔여 props를 `src/components/game/types.ts` 계약으로 완결하고, `src/styles/global.css`(1,991줄, 경고선 `1,950줄` 초과)를 레이아웃·패널·모달/접근성 도메인 CSS로 분할.
-5. **`scripts/audit-health.mjs` 확장 계측:** 101세+ 초장수 전용 `maxCentenarianQuietQ` 분리 계측, 60-soul 누적 저장 상태에서의 `saveToHall` 용량·무결성 왕복 검사, 실 DOM 렌더링에 근사한 SR `<li>` 전체 텍스트 합산 길이 검증 승격.
+### 6.2 차기 Stage 29 검토 후보 및 사전 주의 리스크 (아카이브 유실 차단 승격 목록)
+Stage 28에서 기술·QA 마감 3건이 모두 해소됨에 따라, 아래 **서사 확장 2건(Stage 29 핵심 후보)**과 Stage 28 `iv_redteam_reviewer`가 도출한 **사전 주의 구조 리스크 2건** 및 **경량 보강 후보 3건**을 유실 없이 보존한다.
+
+#### A. Stage 29 핵심 서사 확장 후보 (2건)
+1. **`[B-3b]` 인연 고유 이름 슬롯 (`state.bonds`):** `DATA.NAMES` 기반으로 동료·스승·배우자·자녀·정적의 고유 인명을 생성·저장(`SAVE_VERSION 5 -> 6` 확장)하고 사건/연대기/부고 `{bond_*}` 플레이스홀더로 치환해 인물 유대감을 한 단계 심화하는 서사 확장.
+   * **사전 주의 리스크 (Stage 28 Red-Team 승격):** (1) `scripts/qa.mjs:L257` Gate 3의 원문 `/\{bond_[a-z0-9_]*\}/gi` 즉시 차단을 **원문 플레이스홀더 문법 검증 + 런타임/출력 미치환 0건 검증**으로 분리 선행 필수. (2) `DATA.NAMES` 받침 혼재 대응 `josa()` 연동 치환기를 `ev.text`·선택지 라벨·결과 로그(`outcomeChronicle.js`)·연대기·부고(`endings.js`) 전 경로에 적용하고, `SAVE_VERSION 5 -> 6` 기존 `bond_*` 태그 백필·`storage.ts` `bonds` 새니타이징·크리그 비타-움 인식표 번호 명명 규칙을 선설계해야 한다.
+2. **단명 · 크리그 청년 전용 치명상 임종 분기 (`age < 45`):** 현재 45세+ 전용인 `dyn_twilight_bedside`와 별도로, 45세 미만 가혹 행성·크리그 단명 생애가 치명상으로 쓰러질 때 발동하는 1회성 최후 결단("야전 의무소/참호의 마지막 호흡").
+   * **사전 주의 리스크 (Stage 28 Red-Team 승격):** (1) 청년 단명 생애의 치명상은 `outcomeChronicle.js`·`createEngine.js`의 `wounds <= 0` 즉사 경로 비중이 높으므로 1회성 치명상 인터셉트 여부를 명확히 결정하고 `ev_dreadnought_choice`·`tests/game-mechanics.test.tsx`(`youthProbe`)와 비충돌 독립 ID/플래그로 격리 필수. (2) `isHonorableEnding: true` 및 `"영면"` 사인을 재사용하면 전선/참호 치명상 임종이 비폭력사로 오분류(`endings.js` `isPeacefulEnd`, `qa.mjs`)되고 45세 전후 2회 발동·과도한 회복 시 그림다크 치사율 곡선을 왜곡하므로 별도 전선 임종 플래그·사인 규칙을 분리 설계해야 한다.
+
+#### B. 경량 기술 보강 `[후순위 보류 후보]` (Stage 28 Red-Team 도출 · 선택적)
+1. **동적 작전 린터 변형 확장 + `audit-health.mjs` 자율행동 로그 계측 보완:** `regressionGate_s24_27.mjs` 2-변형 린터에 `isOgryn`·비혈전유희 `isTerraOrMars` 변형을 추가하고, `audit-health.mjs`의 자율 전직·행동·이동 직후에도 `sampleNewLogs`를 연결.
+2. **Gate 1 `BaseLayout.astro` CSS 도메인 로드 정합성 단언:** `src/styles/*.css` 전 파일의 `BaseLayout.astro` ESM 임포트 누락·캐스케이드 순서 역전 자동 차단.
+3. **비게임 정적 아일랜드 잔여 `any` 정리:** `types.ts` 코어 타입(`WorldSummary`·`CareerSummary`·`ChapterSummary`·`NamedCharacter`·`TimelineDataSummary`)을 `HallOfSoulsApp.tsx`·`CodexExplorer.tsx`·`codexMeta.ts`에 재사용해 `src/` 전체 `any` 0건 달성.
+
 

@@ -1,9 +1,10 @@
 import React, { useEffect, useRef } from "react";
 import { formatRollOutcomeLabel } from "../../engine/formatters.js";
+import type { EventChoice, EventOutcome, GameState, ImperiumEngine, NamedCharacter } from "./types";
 
 interface Props {
-  state: any;
-  engine: any;
+  state: GameState;
+  engine: ImperiumEngine;
   onChoose: (choiceIdx: number) => void;
 }
 
@@ -18,8 +19,10 @@ export default function ActiveEventPanel({ state, engine, onChoose }: Props) {
     }
   }, [ev]);
 
-  const namedChars = ev
-    ? (ev.characters || []).map((cid: string) => engine.getCharacter(cid)).filter(Boolean)
+  const namedChars: NamedCharacter[] = ev
+    ? (ev.characters || [])
+        .map((cid: string) => engine.getCharacter(cid))
+        .filter((c): c is NamedCharacter => Boolean(c))
     : [];
   const hasPrevMetList = Boolean(ev && Array.isArray(ev.previouslyMetCharacters));
   const prevMetSet = hasPrevMetList
@@ -30,7 +33,7 @@ export default function ActiveEventPanel({ state, engine, onChoose }: Props) {
     : null;
   const isRepeatEncounter =
     namedChars.length > 0 &&
-    namedChars.every((c: any) =>
+    namedChars.every((c) =>
       hasPrevMetList
         ? prevMetSet.has(c.id)
         : prevMetSet.has(c.id) || Boolean(tagSet && tagSet.has(`met_${c.id}`))
@@ -67,7 +70,7 @@ export default function ActiveEventPanel({ state, engine, onChoose }: Props) {
             <div className="event-badges">
               <span className={`ev-badge${ev.isTimeline ? " timeline" : ""}`}>
                 {ev.isTimeline
-                  ? `역사 대사건 · ${engine.formatImperialYear(ev.year)}`
+                  ? `역사 대사건 · ${engine.formatImperialYear(ev.year || state.year)}`
                   : ev.category || "분기 사건"}
               </span>
               {alignMeta && (
@@ -78,7 +81,7 @@ export default function ActiveEventPanel({ state, engine, onChoose }: Props) {
               ) : ev.scope ? (
                 <span className="ev-badge">범위: {ev.scope}</span>
               ) : null}
-              {namedChars.map((c: any) => (
+              {namedChars.map((c) => (
                 <span key={c.id} className="ev-badge character" aria-hidden="true">
                   인물: {c.name}
                 </span>
@@ -96,11 +99,11 @@ export default function ActiveEventPanel({ state, engine, onChoose }: Props) {
                     {isRepeatEncounter ? "재조우 인물 소개" : "인물 소개"}
                   </span>{" "}
                   <span className="named-spotlight-names">
-                    {namedChars.map((c: any) => c.name).join(" · ")}
+                    {namedChars.map((c) => c.name).join(" · ")}
                   </span>
                 </summary>
                 <div className="named-spotlight-body">
-                  {namedChars.map((c: any) => (
+                  {namedChars.map((c) => (
                     <article key={c.id} className="named-profile-card">
                       <div className="named-profile-head">
                         <h3 className="named-profile-name">{c.name}</h3>
@@ -123,13 +126,13 @@ export default function ActiveEventPanel({ state, engine, onChoose }: Props) {
             <p className="event-text">{ev.text}</p>
 
             <div className="event-choices">
-              {(ev.choices || []).map((ch: any, idx: number) => {
+              {(ev.choices || []).map((ch: EventChoice, idx: number) => {
                 const unlocked = engine.checkReq(state, ch.req);
                 const traitMap = engine.ACQUIRED_TRAIT_EFFECTS || {};
                 const ownedTags = new Set<string>(Array.isArray(state.tags) ? state.tags : []);
                 const isImmune = (t: string) =>
                   Boolean(engine.isTraitImmune && engine.isTraitImmune(state, t));
-                const extractTraitMap = (outcome: any) => {
+                const extractTraitMap = (outcome?: EventOutcome | null) => {
                   const items: { key: string; text: string }[] = [];
                   if (!outcome) return items;
                   if (Array.isArray(outcome.removeTags)) {
@@ -153,7 +156,13 @@ export default function ActiveEventPanel({ state, engine, onChoose }: Props) {
                   }
                   return items;
                 };
-                const mergeOutcomeHints = (a: any, aLabel: string, b: any, bLabel: string, bothLabel: string) => {
+                const mergeOutcomeHints = (
+                  a: EventOutcome | null | undefined,
+                  aLabel: string,
+                  b: EventOutcome | null | undefined,
+                  bLabel: string,
+                  bothLabel: string
+                ) => {
                   const aList = extractTraitMap(a);
                   const bList = extractTraitMap(b);
                   const bKeys = new Set(bList.map((x) => x.key));

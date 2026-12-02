@@ -1,8 +1,9 @@
 import React from "react";
+import type { FocusMeta } from "./types";
 
 interface Props {
   currentFocus: string;
-  focuses: Record<string, any>;
+  focuses: Record<string, FocusMeta>;
   onSelectFocus: (focusId: string) => void;
 }
 
@@ -30,16 +31,17 @@ export default function FocusGrid({ currentFocus, focuses, onSelectFocus }: Prop
         연간 삶의 초점
       </h3>
       <div id="focus-grid" className="focus-grid" role="group" aria-label="연간 삶의 초점 선택">
-        {Object.values(focuses).map((f: any) => {
-          const active = currentFocus === f.id;
+        {Object.entries(focuses).map(([key, f]) => {
+          const focusId = f.id || key;
+          const active = currentFocus === focusId;
           return (
             <button
-              key={f.id}
+              key={focusId}
               type="button"
-              className={`focus-card${active ? " active" : ""}${f.id === "forbidden" ? " forbidden" : ""}`}
-              data-focus={f.id}
+              className={`focus-card${active ? " active" : ""}${focusId === "forbidden" ? " forbidden" : ""}`}
+              data-focus={focusId}
               aria-pressed={active}
-              onClick={() => onSelectFocus(f.id)}
+              onClick={() => onSelectFocus(focusId)}
             >
               <span className="focus-title">{f.name}</span>
               <span className="sr-only">: </span>

@@ -13,7 +13,16 @@
 import fs from "node:fs";
 import path from "node:path";
 import { collectDirFiles, loadNodeImperiumRuntime, ROOT } from "./_loadNodeData.mjs";
-import { clearHall, loadHall, sanitizeHallEntry, saveToHall } from "../src/lib/storage.ts";
+import { formatRollOutcomeLabel } from "../src/engine/formatters.js";
+import {
+  STORAGE_KEY,
+  applyImportedBackup,
+  buildBackupPayload,
+  clearHall,
+  loadHall,
+  sanitizeHallEntry,
+  saveToHall
+} from "../src/lib/storage.ts";
 
 // In-memory localStorage shim for Node.js Hall of Souls round-trip verification
 const _memStore = new Map();
@@ -34,8 +43,10 @@ const SEED = seedFlag
   : (((Date.now() & 0xffffffff) ^ ((process.pid * 2654435761) >>> 0)) >>> 0);
 
 const MAX_SAVE_BYTES = 2 * 1024 * 1024;
+const MAX_HALL_BYTES = 1024 * 1024;
 const MAX_LOG_CHARS_LIMIT = 260;
-const MAX_SR_ITEM_CHARS_LIMIT = 360;
+const MAX_SR_ITEM_CHARS_LIMIT = 400;
+const MAX_CENTENARIAN_QUIET_Q_LIMIT = 18;
 const readRel = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 
 function createMulberry32(seed) {
@@ -103,6 +114,10 @@ let maxSrSample = "";
 let maxAdultQuietQ = 0;
 let maxQuietCareer = "none";
 let maxQuietAge = 0;
+let maxCentenarianQuietQ = 0;
+let maxCentQuietCareer = "none";
+let maxCentQuietAge = 0;
+let centenarianLives = 0;
 let namedSpotlightEvents = 0;
 let repeatSpotlightEvents = 0;
 let missingPrevMetSpotlights = 0;
@@ -110,10 +125,15 @@ let maxSpotlightCards = 0;
 let timelineMultiSpotlights = 0;
 let hallRoundTripChecked = 0;
 let hallRoundTripFailures = 0;
+let maxHallBytes = 0;
+let hallBackupCheckedCount = 0;
+let hallBackupBytes = 0;
+let hallBackupFailures = 0;
 const hallFailureSamples = [];
 const ages = [];
 
 // addLog uses state.logs.unshift(...), so newest entries sit at index 0 up to prevTop
+// Measures exact DOM <li> text rendered by RecentChronicleList.tsx (head + roll + context + text + delta)
 const sampleNewLogs = (st, prevTop) => {
   const logs = st.logs || [];
   for (let li = 0; li < logs.length; li++) {
@@ -124,9 +144,15 @@ const sampleNewLogs = (st, prevTop) => {
     logCharSum += txt.length;
     logCharSamples++;
     if (txt.length > maxLogChars) maxLogChars = txt.length;
-    const titlePart = entry.eventTitle ? `[${entry.eventTitle}] ` : "";
-    const choicePart = entry.choiceSummary ? `선택: "${entry.choiceSummary}" ` : "";
-    const srLen = titlePart.length + choicePart.length + txt.length;
+    const headPart =
+      `${entry.year || ""}, ${entry.age ?? 0}세` +
+      (entry.badge ? ` ${entry.badge}` : "") +
+      (entry.meta ? ` d100 ${entry.meta.roll}/${entry.meta.target} ${formatRollOutcomeLabel(entry.meta)}` : "");
+    const ctxPart =
+      `${entry.eventTitle ? `[${entry.eventTitle}]` : ""}` +
+      `${entry.choiceSummary ? `${entry.eventTitle ? " " : ""}선택: "${entry.choiceSummary}"` : ""}`;
+    const domSrText = [headPart, ctxPart, txt, entry.deltaText || ""].filter(Boolean).join(" ");
+    const srLen = domSrText.length;
     if (srLen > maxSrItemChars) {
       maxSrItemChars = srLen;
       maxSrSample = `${entry.eventId || entry.chronicleId || entry.kind}(${srLen})`;
@@ -134,16 +160,22 @@ const sampleNewLogs = (st, prevTop) => {
   }
 };
 
+// Accumulates up to 60 souls across the entire fuzz run (tests 60-soul cap trim, payload budget, and per-soul integrity)
+clearHall();
 const verifyHallRoundTrip = (st) => {
   hallRoundTripChecked++;
-  clearHall();
   const ok = saveToHall(st, Engine);
   if (!ok) {
     hallRoundTripFailures++;
     if (hallFailureSamples.length < 5) hallFailureSamples.push(`${st.id}: saveToHall=false`);
     return;
   }
+  const rawStored = globalThis.localStorage.getItem(STORAGE_KEY) || "";
+  const storedBytes = Buffer.byteLength(rawStored, "utf8");
+  if (storedBytes > maxHallBytes) maxHallBytes = storedBytes;
+
   const loaded = loadHall();
+  const expectedHallLen = Math.min(hallRoundTripChecked, 60);
   const entry = loaded && loaded[0];
   const resanitized = entry ? sanitizeHallEntry(JSON.parse(JSON.stringify(entry))) : null;
   if (!entry || !resanitized || resanitized.id !== st.id) {
@@ -152,6 +184,9 @@ const verifyHallRoundTrip = (st) => {
     return;
   }
   const issues = [];
+  if (loaded.length !== expectedHallLen) {
+    issues.push(`hall_len(${loaded.length}!=${expectedHallLen})`);
+  }
   if (resanitized.tags.some((t) => typeof t === "string" && t.startsWith("met_"))) {
     issues.push("raw_met_tag");
   }
@@ -182,10 +217,13 @@ for (let i = 0; i < FUZZ_LIVES; i++) {
     if (difficulty === "grimdark") grimdarkLives++;
     else standardLives++;
     let st = Engine.createCharacter({ mode: "random", difficulty });
+    st.id = `audit_${SEED}_${i}`;
     const focusKeys = Object.keys(Engine.FOCUSES);
     st.focus = focusKeys[Math.floor(Math.random() * focusKeys.length)];
     let testedRetireAt500 = false;
     let quietStreak = 0;
+    let centQuietStreak = 0;
+    let countedCentenarian = false;
 
     let steps = 0;
     while (st.alive && steps < 3600) {
@@ -267,6 +305,21 @@ for (let i = 0; i < FUZZ_LIVES; i++) {
               maxAdultQuietQ = quietStreak;
               maxQuietCareer = st.careerId;
               maxQuietAge = st.age;
+            }
+          }
+        } else if (st.age >= 101) {
+          if (!countedCentenarian) {
+            centenarianLives++;
+            countedCentenarian = true;
+          }
+          if (st.pendingEvent) {
+            centQuietStreak = 0;
+          } else {
+            centQuietStreak++;
+            if (centQuietStreak > maxCentenarianQuietQ) {
+              maxCentenarianQuietQ = centQuietStreak;
+              maxCentQuietCareer = st.careerId;
+              maxCentQuietAge = st.age;
             }
           }
         }
@@ -352,6 +405,49 @@ for (let i = 0; i < FUZZ_LIVES; i++) {
   }
 }
 
+// Stage 28: 60-soul accumulated Hall of Souls backup/restore lossless round-trip check
+const hallBackupIssues = [];
+{
+  const preHall = loadHall();
+  const expectedCount = Math.min(hallRoundTripChecked, 60);
+  hallBackupCheckedCount = preHall.length;
+  if (preHall.length !== expectedCount) {
+    hallBackupFailures++;
+    hallBackupIssues.push(`preHallLen(${preHall.length}!=${expectedCount})`);
+  } else {
+    const payload = buildBackupPayload(null, Engine);
+    const rawBackup = JSON.stringify(payload);
+    hallBackupBytes = Buffer.byteLength(rawBackup, "utf8");
+    clearHall();
+    const imp = applyImportedBackup(rawBackup, Engine);
+    const postHall = loadHall();
+    if (!imp || !imp.ok) {
+      hallBackupFailures++;
+      hallBackupIssues.push(`importFailed(${imp ? imp.error : "null"})`);
+    } else if (postHall.length !== preHall.length) {
+      hallBackupFailures++;
+      hallBackupIssues.push(`postHallLen(${postHall.length}!=${preHall.length})`);
+    } else {
+      for (let hi = 0; hi < preHall.length; hi++) {
+        const a = preHall[hi];
+        const b = postHall[hi];
+        if (
+          !b ||
+          a.id !== b.id ||
+          (a.tags || []).length !== (b.tags || []).length ||
+          (a.highlights || []).length !== (b.highlights || []).length ||
+          a.lastAlignKey !== b.lastAlignKey
+        ) {
+          hallBackupFailures++;
+          if (hallBackupIssues.length < 5) {
+            hallBackupIssues.push(`soulMismatch@${hi}(${a.id})`);
+          }
+        }
+      }
+    }
+  }
+}
+
 // Stage 19-C: Deterministic listening & ending-parity probes for Stage 17-18 apex high-rank careers
 const FORBIDDEN_SYM_RE = /[★↗←✓↑↓]/;
 const apexSpecs = [
@@ -407,8 +503,11 @@ ages.sort((a, b) => a - b);
 const medAge = ages.length ? ages[Math.floor(ages.length / 2)] : 0;
 const avgJsonKB = jsonSamples ? (totalJsonBytes / jsonSamples / 1024).toFixed(1) : "0.0";
 const maxJsonKB = (maxJsonBytes / 1024).toFixed(1);
+const maxHallKB = (maxHallBytes / 1024).toFixed(1);
+const hallBackupKB = (hallBackupBytes / 1024).toFixed(1);
 const avgLogChars = logCharSamples ? (logCharSum / logCharSamples).toFixed(1) : "0.0";
 const saveCapExceeded = maxJsonBytes > MAX_SAVE_BYTES;
+const hallCapExceeded = maxHallBytes > MAX_HALL_BYTES;
 
 console.log(
   `[Fuzz] lives=${FUZZ_LIVES} (standard=${standardLives}, grimdark=${grimdarkLives}), crashes=${crashes}, ` +
@@ -417,7 +516,7 @@ console.log(
   `incorruptibleLeaks=${incorruptibleCorrupted}, actions=${actionsExecuted}, travels=${travelsAttempted}`
 );
 console.log(
-  `[Longevity] medAge=${medAge}, maxAge=${maxAgeSeen}, age300+=${age300Plus}, ` +
+  `[Longevity] medAge=${medAge}, maxAge=${maxAgeSeen}, age101+=${centenarianLives}, age300+=${age300Plus}, ` +
   `age500+=${age500Plus} (retireExecOK=${age500RetireExecutedOK}/${age500Plus}, fail=${age500RetireFailed}), ` +
   `age1000+=${age1000Plus}, mortalOver300=${mortalOver300}`
 );
@@ -425,25 +524,29 @@ console.log(
   `[Listening Rhythm] avgLogChars=${avgLogChars}, maxLogChars=${maxLogChars}(<=${MAX_LOG_CHARS_LIMIT}), ` +
   `maxSrItemChars=${maxSrItemChars}(${maxSrSample || "none"}<=${MAX_SR_ITEM_CHARS_LIMIT}), ` +
   `maxAdultQuietQ=${maxAdultQuietQ}(${maxQuietCareer}@${maxQuietAge}), ` +
+  `maxCentenarianQuietQ=${maxCentenarianQuietQ}(${maxCentQuietCareer}@${maxCentQuietAge}<=${MAX_CENTENARIAN_QUIET_Q_LIMIT}), ` +
   `namedSpotlights=${namedSpotlightEvents}(repeat=${repeatSpotlightEvents}, missingPrevMet=${missingPrevMetSpotlights}), maxSpotlightCards=${maxSpotlightCards}, ` +
   `timelineMultiSpotlights=${timelineMultiSpotlights}, apexProbesOK=${apexProbesOK}/${apexSpecs.length}, ` +
   `hallRoundTripOK=${hallRoundTripChecked - hallRoundTripFailures}/${hallRoundTripChecked}`
 );
 console.log(
-  `[SaveSize] avg=${avgJsonKB}KB, max=${maxJsonKB}KB / limit ${(MAX_SAVE_BYTES / 1024).toFixed(0)}KB ` +
-  `(samples=${jsonSamples})${saveCapExceeded ? " [EXCEEDED!]" : ""}`
+  `[SaveSize] activeAvg=${avgJsonKB}KB, activeMax=${maxJsonKB}KB / limit ${(MAX_SAVE_BYTES / 1024).toFixed(0)}KB ` +
+  `(samples=${jsonSamples})${saveCapExceeded ? " [EXCEEDED!]" : ""} | ` +
+  `hall60Max=${maxHallKB}KB / limit ${(MAX_HALL_BYTES / 1024).toFixed(0)}KB, ` +
+  `hallBackup=${hallBackupKB}KB (${hallBackupCheckedCount} souls, fail=${hallBackupFailures})${hallCapExceeded ? " [EXCEEDED!]" : ""}`
 );
 
 const engineFiles = collectDirFiles("src/engine", [".js"]);
 const qaScriptFiles = collectDirFiles("scripts", [".mjs"]);
 const testSuiteFiles = collectDirFiles("tests", [".ts", ".tsx"]);
+const styleFiles = collectDirFiles("src/styles", [".css"]);
 const nearLimit = [];
-for (const s of [...coreFiles, "src/data/glossary.js", ...eventFiles, ...chronFiles, ...engineFiles, ...qaScriptFiles, ...testSuiteFiles]) {
+for (const s of [...coreFiles, "src/data/glossary.js", ...eventFiles, ...chronFiles, ...engineFiles, ...styleFiles, ...qaScriptFiles, ...testSuiteFiles]) {
   if (!fs.existsSync(path.join(ROOT, s))) continue;
   const raw = readRel(s);
   const kb = Buffer.byteLength(raw, "utf8") / 1024;
   const lines = raw.split("\n").length;
-  if (s.startsWith("src/data/chronicles/")) {
+  if (s.startsWith("src/data/chronicles/") || s.startsWith("src/styles/")) {
     if (kb >= 58 || lines >= 1200) {
       nearLimit.push(`${s} (${kb.toFixed(1)}KB, ${lines}L / limit 70KB·1400L)`);
     }
@@ -464,13 +567,18 @@ if (incorruptibleCorrupted > 0) hardFailures.push(`incorruptibleLeaks=${incorrup
 if (age500RetireFailed > 0) hardFailures.push(`retireExecFailed=${age500RetireFailed}`);
 if (mortalOver300 > 0) hardFailures.push(`mortalOver300=${mortalOver300}`);
 if (saveCapExceeded) hardFailures.push(`maxSaveSize=${maxJsonKB}KB > 2048KB`);
+if (hallCapExceeded) hardFailures.push(`maxHallSize=${maxHallKB}KB > 1024KB`);
 if (timelineMultiSpotlights > 0) hardFailures.push(`timelineMultiSpotlights=${timelineMultiSpotlights}`);
 if (missingPrevMetSpotlights > 0) hardFailures.push(`missingPrevMetSpotlights=${missingPrevMetSpotlights}`);
 if (maxSpotlightCards > 2) hardFailures.push(`maxSpotlightCards=${maxSpotlightCards} > 2`);
 if (maxLogChars > MAX_LOG_CHARS_LIMIT) hardFailures.push(`maxLogChars=${maxLogChars} > ${MAX_LOG_CHARS_LIMIT}`);
 if (maxSrItemChars > MAX_SR_ITEM_CHARS_LIMIT) hardFailures.push(`maxSrItemChars=${maxSrItemChars}(${maxSrSample}) > ${MAX_SR_ITEM_CHARS_LIMIT}`);
 if (maxAdultQuietQ > 18) hardFailures.push(`maxAdultQuietQ=${maxAdultQuietQ}(${maxQuietCareer}@${maxQuietAge}) > 18`);
+if (maxCentenarianQuietQ > MAX_CENTENARIAN_QUIET_Q_LIMIT) {
+  hardFailures.push(`maxCentenarianQuietQ=${maxCentenarianQuietQ}(${maxCentQuietCareer}@${maxCentQuietAge}) > ${MAX_CENTENARIAN_QUIET_Q_LIMIT}`);
+}
 if (hallRoundTripFailures > 0) hardFailures.push(`hallRoundTripFailures=${hallRoundTripFailures} (${hallFailureSamples.join("; ")})`);
+if (hallBackupFailures > 0) hardFailures.push(`hallBackupFailures=${hallBackupFailures} (${hallBackupIssues.join("; ")})`);
 if (apexProbeFailures > 0) hardFailures.push(`apexProbeFailures=${apexProbeFailures} (${apexProbeIssues.join("; ")})`);
 
 if (hardFailures.length > 0) {
@@ -485,5 +593,7 @@ console.log(
   `0 emptyOutcomes, 0 silentChoices, 0 migrate failures, 0 unknown-ID warnings, ` +
   `0 incorruptible leaks, retireExec=${age500RetireExecutedOK}/${age500Plus}, maxSpotlight=${maxSpotlightCards}, ` +
   `maxLog=${maxLogChars}<=${MAX_LOG_CHARS_LIMIT}, maxSr=${maxSrItemChars}<=${MAX_SR_ITEM_CHARS_LIMIT}, ` +
-  `hallOK=${hallRoundTripChecked}/${hallRoundTripChecked}, apexProbes=${apexProbesOK}/${apexSpecs.length}, maxSave=${maxJsonKB}KB<=2048KB).`
+  `maxAdultQ=${maxAdultQuietQ}<=18, maxCentQ=${maxCentenarianQuietQ}<=${MAX_CENTENARIAN_QUIET_Q_LIMIT}, ` +
+  `hallOK=${hallRoundTripChecked}/${hallRoundTripChecked}, hall60=${maxHallKB}KB<=1024KB, backupOK=${hallBackupCheckedCount}/${hallBackupCheckedCount}, ` +
+  `apexProbes=${apexProbesOK}/${apexSpecs.length}, maxSave=${maxJsonKB}KB<=2048KB).`
 );

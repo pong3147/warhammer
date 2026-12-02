@@ -21,7 +21,17 @@ import ObituaryModal from "./ObituaryModal";
 import RecentChronicleList from "./RecentChronicleList";
 import StartScreen from "./StartScreen";
 import TimeControlPanel from "./TimeControlPanel";
-import type { ContextualOptions, LogEntry, StartConfig } from "./types";
+import type {
+  ActionResult,
+  ContextualCareerOption,
+  ContextualOptions,
+  GameDataBundle,
+  GameRuntime,
+  GameState,
+  ImperiumEngine,
+  LogEntry,
+  StartConfig
+} from "./types";
 
 export interface NarrativeCounts {
   events: number;
@@ -29,37 +39,37 @@ export interface NarrativeCounts {
 }
 
 export interface GameAppProps {
-  engineOverride?: any;
-  dataOverride?: any;
+  engineOverride?: ImperiumEngine;
+  dataOverride?: GameDataBundle;
   narrativeCounts?: NarrativeCounts;
 }
 
 export default function GameApp({ engineOverride, dataOverride, narrativeCounts }: GameAppProps = {}) {
-  const [runtime, setRuntime] = useState<{ engine: any; data: any } | null>(() =>
+  const [runtime, setRuntime] = useState<GameRuntime | null>(() =>
     engineOverride && dataOverride ? { engine: engineOverride, data: dataOverride } : null
   );
   const [narrativeLoading, setNarrativeLoading] = useState(false);
 
-  const [state, setState] = useState<any | null>(null);
+  const [state, setState] = useState<GameState | null>(null);
   const [renderRev, setRenderRev] = useState(0);
   const [speed, setSpeedState] = useState<number>(0);
   const [viewMode, setViewMode] = useState<"play" | "chronicle">("play");
   const [chronicleInitialFilter, setChronicleInitialFilter] = useState<ChronicleFilter>("all");
   const [obitOpen, setObitOpen] = useState(false);
   const [prefs, setPrefs] = useState<UserPrefs>(() => loadPrefs());
-  const [savedSummary, setSavedSummary] = useState<any | null>(null);
+  const [savedSummary, setSavedSummary] = useState<GameState | null>(null);
   const [liveMsg, setLiveMsg] = useState("");
   const [toastMsg, setToastMsg] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
   const [progressResetToken, setProgressResetToken] = useState(0);
 
-  const stateRef = useRef<any | null>(null);
+  const stateRef = useRef<GameState | null>(null);
   stateRef.current = state;
   const speedRef = useRef<number>(speed);
   speedRef.current = speed;
   const prefsRef = useRef<UserPrefs>(prefs);
   prefsRef.current = prefs;
-  const runtimeRef = useRef<{ engine: any; data: any } | null>(runtime);
+  const runtimeRef = useRef<GameRuntime | null>(runtime);
   runtimeRef.current = runtime;
 
   const startHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -98,7 +108,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
   }, []);
 
   const persistState = useCallback(
-    (charState: any | null, eng: any) => {
+    (charState: GameState | null, eng: ImperiumEngine) => {
       if (!charState || !eng) return;
       const ok = saveActiveState(charState, eng);
       if (!ok && !storageWarnedRef.current) {
@@ -109,12 +119,12 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
     [showToast]
   );
 
-  const ensureRuntime = useCallback(async () => {
+  const ensureRuntime = useCallback(async (): Promise<GameRuntime> => {
     if (runtimeRef.current) return runtimeRef.current;
     setNarrativeLoading(true);
     announce("제국 연대기 및 분기 사건 데이터를 불러오는 중이다.");
     try {
-      const loaded = await loadFullGameRuntime();
+      const loaded = (await loadFullGameRuntime()) as GameRuntime;
       runtimeRef.current = loaded;
       setRuntime(loaded);
       return loaded;
@@ -130,8 +140,9 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
     if (!engineOverride) {
       loadFullGameRuntime()
         .then((loaded) => {
-          runtimeRef.current = loaded;
-          setRuntime(loaded);
+          const typed = loaded as GameRuntime;
+          runtimeRef.current = typed;
+          setRuntime(typed);
         })
         .catch(() => {
           // 시작 버튼 클릭 시 재시도
@@ -179,34 +190,34 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
     }
   }, [state, runtime, renderRev]);
 
-  const getActionableUnlockedIds = useCallback((charState: any, eng: any) => {
+  const getActionableUnlockedIds = useCallback((charState: GameState, eng: ImperiumEngine): ContextualCareerOption[] => {
     const opts = eng.getContextualOptions(charState);
     const serviceLeft = opts.manualCareerCooldownLeft || 0;
     const retryMap = opts.careerRetryAfter || {};
-    return (opts.unlockedCareers || []).filter((c: any) => {
+    return (opts.unlockedCareers || []).filter((c) => {
       const retryLeft = Number.isFinite(retryMap[c.id]) ? Math.max(0, retryMap[c.id] - charState.year) : 0;
       const blockedByService = !c.isTranshuman && c.tree !== "chaos" && serviceLeft > 0;
       return retryLeft === 0 && !blockedByService;
     });
   }, []);
 
-  const syncKnownUnlocked = useCallback((charState: any, eng: any) => {
+  const syncKnownUnlocked = useCallback((charState: GameState | null, eng: ImperiumEngine) => {
     if (!charState || !charState.alive) {
       knownUnlockedRef.current = new Set();
       return;
     }
     const actionable = getActionableUnlockedIds(charState, eng);
-    knownUnlockedRef.current = new Set(actionable.map((c: any) => c.id));
+    knownUnlockedRef.current = new Set(actionable.map((c) => c.id));
   }, [getActionableUnlockedIds]);
 
-  const detectNewCareerUnlocks = useCallback((charState: any, eng: any) => {
+  const detectNewCareerUnlocks = useCallback((charState: GameState | null, eng: ImperiumEngine): ContextualCareerOption[] => {
     if (!charState || !charState.alive) return [];
     const actionable = getActionableUnlockedIds(charState, eng);
-    const newly: any[] = [];
+    const newly: ContextualCareerOption[] = [];
     for (const c of actionable) {
       if (!knownUnlockedRef.current.has(c.id)) newly.push(c);
     }
-    knownUnlockedRef.current = new Set(actionable.map((c: any) => c.id));
+    knownUnlockedRef.current = new Set(actionable.map((c) => c.id));
     return newly;
   }, [getActionableUnlockedIds]);
 
@@ -231,7 +242,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
   );
 
   const handleDeath = useCallback(
-    (charState: any, eng: any) => {
+    (charState: GameState, eng: ImperiumEngine) => {
       setSpeedState(0);
       clearActiveState();
       const saved = saveToHall(charState, eng);
@@ -374,7 +385,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
   }, [announce, bump, detectNewCareerUnlocks, handleDeath, persistState, showToast]);
 
   const startWithRuntime = useCallback(
-    (rt: { engine: any; data: any }, config: StartConfig) => {
+    (rt: GameRuntime, config: StartConfig) => {
       const charState = rt.engine.createCharacter(config);
       stateRef.current = charState;
       setState(charState);
@@ -418,7 +429,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
   );
 
   const resumeWithRuntime = useCallback(
-    (rt: { engine: any; data: any }) => {
+    (rt: GameRuntime) => {
       const restored = loadActiveState(rt.engine);
       if (!restored) {
         setSavedSummary(null);
@@ -538,7 +549,12 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
     [announce, bump, handleDeath, persistState, showToast, syncKnownUnlocked]
   );
 
-  const formatActionFeedback = (res: any, cur: any, prevTopLog: any, fallback: string) => {
+  const formatActionFeedback = (
+    res: ActionResult | null | undefined,
+    cur: GameState | null,
+    prevTopLog: LogEntry | undefined,
+    fallback: string
+  ) => {
     if (res && typeof res.msg === "string" && res.msg.trim().length > 0) return res.msg;
     const top = cur && Array.isArray(cur.logs) ? cur.logs[0] : null;
     if (top && top !== prevTopLog && top.text) {

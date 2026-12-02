@@ -1,10 +1,17 @@
 import React from "react";
 import { getContextualGlossaryRefs } from "../../lib/contextualGlossary.js";
 import { withBase } from "../../lib/links";
+import type {
+  AcquiredTraitSummary,
+  AwakenedAnomalySummary,
+  GameState,
+  ImperiumEngine,
+  StatMetaItem
+} from "./types";
 
 interface Props {
-  state: any;
-  engine: any;
+  state: GameState;
+  engine: ImperiumEngine;
 }
 
 function cleanShortOrigin(name: string): string {
@@ -25,17 +32,20 @@ export default function DossierPanel({ state, engine }: Props) {
   const maxLife = engine.computeLifeExpectancy(state);
   const glossaryRefs = getContextualGlossaryRefs(state, career, world);
   const statCaps = engine.getAllStatCaps ? engine.getAllStatCaps(state) : null;
-  const acquiredTraits = engine.getAcquiredTraits ? engine.getAcquiredTraits(state) : [];
-  const awakenedAnomalies = engine.getAwakenedAnomalies ? engine.getAwakenedAnomalies(state) : [];
+  const acquiredTraits: AcquiredTraitSummary[] = engine.getAcquiredTraits ? engine.getAcquiredTraits(state) : [];
+  const awakenedAnomalies: AwakenedAnomalySummary[] = engine.getAwakenedAnomalies
+    ? engine.getAwakenedAnomalies(state)
+    : [];
 
   const woundsPct = Math.max(0, Math.min(100, Math.round((state.wounds / Math.max(1, state.maxWounds)) * 100)));
   const faithPct = Math.max(0, Math.min(100, Math.round(state.faith)));
   const corrPct = Math.max(0, Math.min(100, Math.round(state.corruption)));
 
   const alignInfo = engine.getAlignmentInfo(state);
-  const sH = alignInfo.scores.humane;
-  const sD = alignInfo.scores.dogmatic;
-  const sR = alignInfo.scores.ruthless;
+  const alignScores = alignInfo.scores || { humane: 0, dogmatic: 0, ruthless: 0 };
+  const sH = alignScores.humane;
+  const sD = alignScores.dogmatic;
+  const sR = alignScores.ruthless;
   const sumA = sH + sD + sR;
   const pH = sumA > 0 ? (sH / sumA) * 100 : 33.3;
   const pD = sumA > 0 ? (sD / sumA) * 100 : 33.3;
@@ -149,7 +159,7 @@ export default function DossierPanel({ state, engine }: Props) {
 
       <h3 className="sub-panel-title">8대 특성치 (현재 / 상한)</h3>
       <dl id="stats-grid" className="stats-grid">
-        {Object.values(engine.STAT_META).map((m: any) => {
+        {Object.values(engine.STAT_META).map((m: StatMetaItem) => {
           const val = Math.round(state.stats[m.key] || 0);
           const cap = statCaps ? statCaps[m.key] : 100;
           const pct = Math.min(100, Math.round((val / Math.max(1, cap)) * 100));
@@ -182,12 +192,12 @@ export default function DossierPanel({ state, engine }: Props) {
             <strong>선천 재능</strong>: {trait.talent.name} — {trait.talent.desc}
           </li>
         )}
-        {awakenedAnomalies.map((an: any) => (
+        {awakenedAnomalies.map((an) => (
           <li key={an.key} className="trait-perk-item positive">
             <strong>후천 각성 특이점</strong>: {an.name} — {an.summary}
           </li>
         ))}
-        {acquiredTraits.map((at: any) => (
+        {acquiredTraits.map((at) => (
           <li
             key={at.key}
             className={`trait-perk-item ${at.kind === "negative" ? "negative" : "positive"}`}

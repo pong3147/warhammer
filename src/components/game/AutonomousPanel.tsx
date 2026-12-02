@@ -1,10 +1,10 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { groupCareersByTree } from "../../lib/codexMeta";
-import type { ContextualOptions } from "./types";
+import type { ContextualOptions, GameState, ImperiumEngine } from "./types";
 
 interface Props {
-  state: any;
-  engine: any;
+  state: GameState;
+  engine: ImperiumEngine;
   options: ContextualOptions;
   hasPendingEvent: boolean;
   onApplyCareer: (careerId: string) => void;
@@ -408,7 +408,7 @@ export default function AutonomousPanel({
               {travelEval && (
                 <p
                   id="travel-preview-text"
-                  className={`travel-odds-preview${!travelEval.autoApprove && travelEval.chance < 35 ? " low" : ""}`}
+                  className={`travel-odds-preview${!travelEval.autoApprove && typeof travelEval.chance === "number" && travelEval.chance < 35 ? " low" : ""}`}
                 >
                   {!travelEval.valid
                     ? travelEval.reason || "선택한 행성으로 이동할 수 없다."

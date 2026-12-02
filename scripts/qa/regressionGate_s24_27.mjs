@@ -643,8 +643,8 @@ export async function runStageRegressionGateS24To27({
 
         // Probe build() across real conditional branches at ages 35, 65, 120
         const probeVariants = [
-          { tag: "std", isFeral: false, isGreyKnight: false, isDaemonPrince: false, hasBionic: true, isMechanicus: false, incorruptible: false },
-          { tag: "alt", isFeral: true, isGreyKnight: true, isDaemonPrince: true, hasBionic: false, isMechanicus: false, incorruptible: true }
+          { tag: "std", isFeral: false, isGreyKnight: false, isDaemonPrince: false, hasBionic: true, isMechanicus: false, incorruptible: false, isKrieg: false },
+          { tag: "alt", isFeral: true, isGreyKnight: true, isDaemonPrince: true, hasBionic: false, isMechanicus: false, incorruptible: true, isKrieg: op.id === "dyn_cent_augmetic_tune" }
         ];
         for (const age of [35, 65, 120]) {
           for (const v of probeVariants) {
@@ -672,7 +672,8 @@ export async function runStageRegressionGateS24To27({
               isMechanicus: v.isMechanicus,
               hasRejuvenat: true,
               hasBionic: v.hasBionic,
-              isKrieg: false,
+              isKrieg: v.isKrieg,
+              isOnKrieg: false,
               isFeral: v.isFeral,
               incorruptible: v.incorruptible
             };
@@ -713,16 +714,23 @@ export async function runStageRegressionGateS24To27({
         { label: "custodes@120", worldId: "cadia", originId: "terra_high_blood", careerId: "adeptus_custodes", tags: ["custodes", "transhuman"], age: 120, opts: {} },
         { label: "assassin_op@65", worldId: "terra", originId: "schola_progenium", careerId: "assassin_operative", tags: ["assassin", "clade_vindicare"], age: 65, opts: { allowVeteranFallback: true } },
         { label: "gm_assassins@120", worldId: "terra", originId: "schola_progenium", careerId: "grand_master_of_assassins", tags: ["assassin", "grand_master_assassins", "high_lord_terra"], age: 120, opts: {} },
+        { label: "krieg_born_gma@120", homeWorldId: "krieg", worldId: "terra", originId: "imperial_citizen", careerId: "grand_master_of_assassins", tags: ["assassin", "grand_master_assassins", "high_lord_terra", "rejuvenat"], age: 120, opts: {} },
+        { label: "krieg_born_archmagos@120", homeWorldId: "krieg", worldId: "mars", originId: "imperial_citizen", careerId: "archmagos", tags: ["mechanicus", "magos", "bionic"], age: 120, opts: {} },
+        { label: "navigator_feral_orbit@120", homeWorldId: "terra", worldId: "generic_feral", originId: "navigator_house", careerId: "nav_novator", tags: ["navigator", "nav_novator"], age: 120, opts: {} },
         { label: "inquisitor@65", worldId: "terra", originId: "schola_progenium", careerId: "inquisitor", tags: ["inquisitor", "rosette"], age: 65, opts: { allowVeteranFallback: true } }
       ];
+      const KRIEG_DYNASTY_RE = /옛 일기장|젊은 날의 이름|손주 세대|어머니|아버지/;
       for (const spec of liveArchetypes) {
-        const st = Engine.createCharacter({ mode: "custom", worldId: spec.worldId, originId: spec.originId, traitId: "none", eraId: "indomitus", gender: "male" });
+        const st = Engine.createCharacter({ mode: "custom", worldId: spec.homeWorldId || spec.worldId, originId: spec.originId, traitId: "none", eraId: "indomitus", gender: "male" });
+        if (spec.homeWorldId && spec.worldId !== spec.homeWorldId) {
+          st.worldId = spec.worldId;
+        }
         st.age = spec.age;
         st.year = st.birthYear + spec.age;
         st.careerId = spec.careerId;
         st.tags = [...new Set([...st.tags, ...spec.tags])];
         let hits = 0;
-        for (let k = 0; k < 6; k++) {
+        for (let k = 0; k < 8; k++) {
           st.lastCentenarianOpYear = -999;
           const ev = createDynamicCentenarianEvent(st, null, dynHelpers, spec.opts);
           if (!ev) continue;
@@ -736,12 +744,37 @@ export async function runStageRegressionGateS24To27({
           if (spec.careerId === "chaos_champion" && ev.text.includes("필멸의 굴레")) {
             fail(4, `Stage 27 chaos_champion op "${ev.id}" used mismatched transhuman/daemon phrasing ("필멸의 굴레")`);
           }
+          if (spec.homeWorldId === "krieg") {
+            if (ev.id === "dyn_cent_dynasty_heir") {
+              fail(4, `Stage 28 Krieg-born senior "${spec.label}" leaked into dyn_cent_dynasty_heir`);
+            }
+            const blob = [ev.title, ev.text, ...(ev.choices || []).flatMap((c) => [c.label, c.effect && c.effect.text, c.success && c.success.text, c.fail && c.fail.text])].filter(Boolean).join(" ");
+            if (KRIEG_DYNASTY_RE.test(blob)) {
+              fail(4, `Stage 28 Krieg-born senior "${spec.label}" op "${ev.id}" leaked non-Krieg personal/diary wording`);
+            }
+          }
           checkDynamicText(ev.title, `${spec.label}:${ev.id}.title`);
           checkDynamicText(ev.category, `${spec.label}:${ev.id}.category`);
           checkDynamicText(ev.text, `${spec.label}:${ev.id}.text`);
         }
         if (hits === 0) {
-          fail(4, `Stage 27 live archetype ${spec.label} produced 0 dynamic ops`);
+          fail(4, `Stage 27/28 live archetype ${spec.label} produced 0 dynamic ops`);
+        }
+      }
+
+      // Stage 28 Krieg surface enlisted exclusion guard: Krieg guardsman on Krieg without bionic/rejuvenat stays out of civic/court ops
+      {
+        const krEnlisted = Engine.createCharacter({ mode: "custom", worldId: "krieg", originId: "imperial_citizen", traitId: "none", eraId: "indomitus", gender: "male" });
+        krEnlisted.age = 120;
+        krEnlisted.year = krEnlisted.birthYear + 120;
+        krEnlisted.careerId = "astra_militarum";
+        krEnlisted.tags = [...new Set([...krEnlisted.tags, "militarum"])];
+        for (let k = 0; k < 6; k++) {
+          krEnlisted.lastCentenarianOpYear = -999;
+          const ev = createDynamicCentenarianEvent(krEnlisted, null, dynHelpers, {});
+          if (ev) {
+            fail(4, `Stage 28 Krieg enlisted trooper on Krieg leaked into elder op "${ev.id}"`);
+          }
         }
       }
 

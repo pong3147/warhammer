@@ -63,13 +63,17 @@ const { DATA, Engine, coreFiles, eventFiles, chronFiles, eventSourceByIndex, chr
 const engineFiles = collectDirFiles("src/engine", [".js"]);
 const qaScriptFiles = collectDirFiles("scripts", [".mjs"]);
 const testSuiteFiles = collectDirFiles("tests", [".ts", ".tsx"]);
+const styleFiles = collectDirFiles("src/styles", [".css"]);
 
 if (coreFiles.length === 0) fail(1, `No core data files found under ${path.join(ROOT, "src/data/core")}`);
 if (eventFiles.length === 0 || DATA.EVENTS.length === 0) fail(1, `No event data loaded (files=${eventFiles.length}, events=${DATA.EVENTS.length})`);
 if (chronFiles.length === 0 || DATA.CHRONICLES.length === 0) fail(1, `No chronicle data loaded (files=${chronFiles.length}, chronicles=${DATA.CHRONICLES.length})`);
 if (engineFiles.length === 0) fail(1, `No engine files found under ${path.join(ROOT, "src/engine")}`);
+if (styleFiles.length === 0 || !styleFiles.includes("src/styles/global.css")) {
+  fail(1, `Missing required stylesheet src/styles/global.css (ROOT=${ROOT}, styleFiles=${styleFiles.length})`);
+}
 
-// Stage 19-D3 / Stage 27 unified size discipline: core/events/engine/scripts/tests = 110KB·2200L hard cap (95KB·1950L warn); chronicles = 70KB·1400L (58KB·1200L warn)
+// Stage 19-D3 / Stage 27 / Stage 28 unified size discipline: core/events/engine/scripts/tests = 110KB·2200L hard cap (95KB·1950L warn); chronicles & styles = 70KB·1400L (58KB·1200L warn)
 const STD_MAX_KB = 110;
 const STD_MAX_LINES = 2200;
 const STD_WARN_KB = 95;
@@ -78,11 +82,16 @@ const CHRON_MAX_KB = 70;
 const CHRON_MAX_LINES = 1400;
 const CHRON_WARN_KB = 58;
 const CHRON_WARN_LINES = 1200;
+const CSS_MAX_KB = 70;
+const CSS_MAX_LINES = 1400;
+const CSS_WARN_KB = 58;
+const CSS_WARN_LINES = 1200;
 let maxEvKB = 0;
 let maxChKB = 0;
 let maxCoreKB = 0;
 let maxEngineKB = 0;
 let maxQaTestKB = 0;
+let maxCssKB = 0;
 
 for (const s of [...coreFiles, "src/data/glossary.js", ...eventFiles, ...chronFiles, ...engineFiles, ...qaScriptFiles, ...testSuiteFiles]) {
   if (!fs.existsSync(path.join(ROOT, s))) continue;
@@ -119,19 +128,24 @@ for (const s of [...coreFiles, "src/data/glossary.js", ...eventFiles, ...chronFi
   }
 }
 
-const cssPath = fs.existsSync(path.join(ROOT, "src/styles/global.css")) ? "src/styles/global.css" : null;
-if (!cssPath) {
-  fail(1, `Missing required stylesheet src/styles/global.css (ROOT=${ROOT})`);
-} else {
-  const cssSrc = readRel(cssPath);
-  if (/@import\s+url\(/i.test(cssSrc)) {
-    fail(1, `Blocking @import still present in ${cssPath} (use <link> in BaseLayout.astro)`);
+for (const cssRel of styleFiles) {
+  const cssSrc = readRel(cssRel);
+  const kb = Buffer.byteLength(cssSrc, "utf8") / 1024;
+  const lineCount = cssSrc.split("\n").length;
+  if (kb > maxCssKB) maxCssKB = kb;
+  if (/@import\s+(?:url\(|["'])/i.test(cssSrc)) {
+    fail(1, `Blocking @import present in ${cssRel} (use Astro ESM import in BaseLayout.astro or <link>)`);
+  }
+  if (kb > CSS_MAX_KB || lineCount > CSS_MAX_LINES) {
+    fail(1, `Stylesheet exceeds 70KB/1400L limit: ${cssRel} (${kb.toFixed(1)}KB, ${lineCount} lines)`);
+  } else if (kb >= CSS_WARN_KB || lineCount >= CSS_WARN_LINES) {
+    warnings.push(`Near-limit stylesheet ${cssRel} (${kb.toFixed(1)}KB, ${lineCount} lines / limit 70KB·1400L)`);
   }
 }
 
 console.log(
-  `[Gate 1] ESM data verified (${coreFiles.length} core, ${eventFiles.length} events, ${chronFiles.length} chronicles, ${engineFiles.length} engine, ${qaScriptFiles.length} scripts, ${testSuiteFiles.length} tests, glossary=${DATA.GLOSSARY_TERMS.length}; ` +
-  `maxCore=${maxCoreKB.toFixed(1)}KB, maxEngine=${maxEngineKB.toFixed(1)}KB, maxEv=${maxEvKB.toFixed(1)}KB, maxCh=${maxChKB.toFixed(1)}KB, maxQaTest=${maxQaTestKB.toFixed(1)}KB).`
+  `[Gate 1] ESM data verified (${coreFiles.length} core, ${eventFiles.length} events, ${chronFiles.length} chronicles, ${engineFiles.length} engine, ${styleFiles.length} styles, ${qaScriptFiles.length} scripts, ${testSuiteFiles.length} tests, glossary=${DATA.GLOSSARY_TERMS.length}; ` +
+  `maxCore=${maxCoreKB.toFixed(1)}KB, maxEngine=${maxEngineKB.toFixed(1)}KB, maxEv=${maxEvKB.toFixed(1)}KB, maxCh=${maxChKB.toFixed(1)}KB, maxCss=${maxCssKB.toFixed(1)}KB, maxQaTest=${maxQaTestKB.toFixed(1)}KB).`
 );
 
 // ============================================================================
@@ -746,35 +760,61 @@ const kriegCheckState = Engine.createCharacter({
   eraId: "armageddon",
   gender: "male"
 });
+// Stage 28 Gate 4 positive schema whitelist for CHRONICLES (matches exact fields consumed by outcomeChronicle.js & narrativeMemory.js)
+const VALID_CHRONICLE_KEYS = new Set([
+  "id",
+  "req",
+  "priority",
+  "once",
+  "alignBias",
+  "badge",
+  "text",
+  "effect",
+  "source"
+]);
+const VALID_CHRONICLE_EFFECT_KEYS = new Set([
+  "stats",
+  "wounds",
+  "faith",
+  "corruption",
+  "align",
+  "removeTags"
+]);
 for (const ch of DATA.CHRONICLES) {
+  for (const key of Object.keys(ch)) {
+    if (!VALID_CHRONICLE_KEYS.has(key)) {
+      fail(4, `Unsupported chronicle top-level key "${key}" in ${ch.id} (allowed: ${[...VALID_CHRONICLE_KEYS].join(", ")})`);
+    }
+  }
   validateReq(ch.req, ch.id);
   if (ch.alignBias && !alignKeys.has(ch.alignBias)) {
     fail(4, `Unknown alignBias "${ch.alignBias}" on chronicle ${ch.id}`);
   }
-  if (ch.effects) {
-    fail(4, `Chronicle ${ch.id} uses plural "effects" instead of "effect"`);
-  }
-  if (ch.effect && ch.effect.align) {
-    validateAlignObj(ch.effect.align, `${ch.id}:effect.align`, true);
-  }
-  if (ch.effect && ch.effect.stats) {
-    for (const sk of Object.keys(ch.effect.stats)) {
-      if (!validStatKeys.has(sk)) {
-        fail(4, `Unknown chronicle effect.stats key "${sk}" in ${ch.id}`);
+  if (ch.effect !== undefined) {
+    if (!ch.effect || typeof ch.effect !== "object" || Array.isArray(ch.effect)) {
+      fail(4, `Chronicle ${ch.id} has non-object effect field`);
+    } else {
+      for (const ek of Object.keys(ch.effect)) {
+        if (!VALID_CHRONICLE_EFFECT_KEYS.has(ek)) {
+          fail(4, `Unsupported chronicle effect key "${ek}" in ${ch.id} (applyChronicle only consumes: ${[...VALID_CHRONICLE_EFFECT_KEYS].join(", ")})`);
+        }
       }
-    }
-  }
-  if (ch.effect && ch.effect.removeTags) {
-    for (const t of ch.effect.removeTags) {
-      if (!tagLabels[t]) {
-        fail(4, `Missing TAG_LABELS for chronicle effect.removeTags "${t}" in ${ch.id}`);
+      if (ch.effect.align) {
+        validateAlignObj(ch.effect.align, `${ch.id}:effect.align`, true);
       }
-    }
-  }
-  if (ch.effect && ch.effect.addTags) {
-    for (const t of ch.effect.addTags) {
-      if (!t.startsWith("met_") && !t.startsWith("chapter_") && !tagLabels[t]) {
-        fail(4, `Missing TAG_LABELS for chronicle effect.addTags "${t}" in ${ch.id}`);
+      if (ch.effect.stats) {
+        for (const sk of Object.keys(ch.effect.stats)) {
+          if (!validStatKeys.has(sk)) {
+            fail(4, `Unknown chronicle effect.stats key "${sk}" in ${ch.id}`);
+          }
+        }
+      }
+      if (ch.effect.removeTags) {
+        for (const t of ch.effect.removeTags) {
+          if (!tagLabels[t]) {
+            fail(4, `Missing TAG_LABELS for chronicle effect.removeTags "${t}" in ${ch.id}`);
+          }
+        }
       }
     }
   }

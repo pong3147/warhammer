@@ -58,12 +58,26 @@ export interface LogEntry {
   isHighlight?: boolean;
 }
 
+export interface AlignmentScores {
+  humane: number;
+  dogmatic: number;
+  ruthless: number;
+}
+
 export interface AlignmentInfo {
   dominant: string;
   tier: number;
   label: string;
   fullLabel: string;
   detail: string;
+  scores?: AlignmentScores;
+}
+
+export interface AlignmentMetaItem {
+  key?: string;
+  label?: string;
+  biasLabel: string;
+  [key: string]: unknown;
 }
 
 export interface LifeGrade {
@@ -85,10 +99,174 @@ export interface AcquiredTraitSummary {
   healMod?: number;
 }
 
+export interface AwakenedAnomalySummary {
+  key: string;
+  name: string;
+  summary: string;
+}
+
 export interface StatMetaItem {
   key: string;
   name: string;
   short?: string;
+  desc?: string;
+}
+
+export interface PerkMeta {
+  name: string;
+  desc: string;
+}
+
+export interface WorldSummary {
+  id: string;
+  name: string;
+  worldClass?: string;
+  segmentum?: string;
+  tags?: string[];
+  perk?: PerkMeta | null;
+}
+
+export interface OriginSummary {
+  id: string;
+  name: string;
+  desc?: string;
+}
+
+export interface TraitSummary {
+  id: string;
+  name: string;
+  desc?: string;
+  talent?: PerkMeta | null;
+}
+
+export interface CareerSummary {
+  id: string;
+  name: string;
+  faction?: string;
+  tree?: string;
+  treeName?: string;
+  tier?: number;
+  desc?: string;
+}
+
+export interface ChapterSummary {
+  id: string;
+  name: string;
+  battleCry?: string;
+  desc?: string;
+}
+
+export interface EraPreset {
+  id: string;
+  name: string;
+  desc: string;
+  minYear?: number;
+  maxYear?: number;
+}
+
+export interface NamedCharacter {
+  id: string;
+  name: string;
+  en?: string;
+  title?: string;
+  faction?: string;
+  era?: string;
+  quote?: string;
+  desc?: string;
+  source?: string;
+}
+
+export interface TimelineDataSummary {
+  id: string;
+  year: number;
+  title: string;
+  [key: string]: unknown;
+}
+
+export interface EventOutcome {
+  text?: string;
+  addTags?: string[];
+  removeTags?: string[];
+  stats?: Record<string, number>;
+  wounds?: number;
+  faith?: number;
+  corruption?: number;
+  [key: string]: unknown;
+}
+
+export interface EventCheck {
+  stat: string;
+  diff?: number;
+  [key: string]: unknown;
+}
+
+export interface EventChoice {
+  label: string;
+  req?: Record<string, unknown> | null;
+  check?: EventCheck | null;
+  effect?: EventOutcome | null;
+  success?: EventOutcome | null;
+  fail?: EventOutcome | null;
+  critSuccess?: EventOutcome | null;
+  critFail?: EventOutcome | null;
+}
+
+export interface PendingEvent {
+  id: string;
+  title: string;
+  text: string;
+  isTimeline?: boolean;
+  year?: number;
+  category?: string;
+  alignBias?: string;
+  reqLabel?: string;
+  scope?: string;
+  characters?: string[];
+  previouslyMetCharacters?: string[];
+  choices?: EventChoice[];
+  source?: string;
+  isHonorableEnding?: boolean;
+  isCrisisBrink?: boolean;
+}
+
+export interface CheckPreview {
+  statName: string;
+  target: number;
+  capped?: boolean;
+  modText?: string;
+}
+
+export interface AdmissionPreview {
+  target: number;
+  chance?: number;
+  statName?: string;
+  [key: string]: unknown;
+}
+
+export interface TravelEvaluation {
+  valid?: boolean;
+  reason?: string;
+  autoApprove?: boolean;
+  chance?: number;
+  distanceLabel?: string;
+  [key: string]: unknown;
+}
+
+export interface FocusMeta {
+  id?: string;
+  name: string;
+  desc: string;
+}
+
+export interface ActionResult {
+  ok?: boolean;
+  dead?: boolean;
+  msg?: string;
+  reason?: string;
+  status?: string;
+  event?: PendingEvent;
+  outcome?: EventOutcome;
+  [key: string]: unknown;
 }
 
 export interface CharacterSummaryState {
@@ -116,6 +294,42 @@ export interface CharacterSummaryState {
   logs?: LogEntry[];
 }
 
+export interface GameState extends CharacterSummaryState {
+  id: string;
+  mode: string;
+  gender: string;
+  traitId: string;
+  focus: string;
+  wounds: number;
+  maxWounds: number;
+  faith: number;
+  corruption: number;
+  tags: string[];
+  logs: LogEntry[];
+  pendingEvent: PendingEvent | null;
+  lastRoll?: RollMeta | null;
+  saveVersion?: number;
+  lastAlignKey?: "humane" | "dogmatic" | "ruthless" | null;
+  globalFlags?: { greatRiftOpened?: boolean; [key: string]: unknown };
+  alignment?: AlignmentScores;
+  rejuvenatCount?: number;
+  augmeticsCount?: number;
+  [key: string]: unknown;
+}
+
+export interface GameDataBundle {
+  WORLDS: WorldSummary[];
+  ORIGINS: OriginSummary[];
+  TRAITS: TraitSummary[];
+  CAREERS: CareerSummary[];
+  CHAPTERS: ChapterSummary[];
+  CHARACTERS: NamedCharacter[];
+  TIMELINE: TimelineDataSummary[];
+  EVENTS?: unknown[];
+  CHRONICLES?: unknown[];
+  [key: string]: unknown;
+}
+
 export interface ContextualCareerOption {
   id: string;
   name: string;
@@ -127,7 +341,7 @@ export interface ContextualCareerOption {
   entryMode?: "open" | "event" | string;
   isTranshuman?: boolean;
   req?: Record<string, unknown> | null;
-  trialCheck?: { stat: string; diff?: number; [key: string]: unknown } | null;
+  trialCheck?: EventCheck | null;
 }
 
 export interface ContextualActionOption {
@@ -171,18 +385,60 @@ export interface ContextualOptions {
   travelWorlds: TravelWorldOption[];
 }
 
+export interface StorageEngineView {
+  SAVE_VERSION: number;
+  migrateState: (raw: unknown) => GameState | null;
+  evaluateLifeGrade: (state: CharacterSummaryState) => LifeGrade;
+  getCareerDisplayTitle: (state: CharacterSummaryState) => string;
+  normalizeAlignment: (state: CharacterSummaryState) => AlignmentScores;
+  sortTagsByImportance?: (tags: string[], limit?: number) => string[];
+}
+
 export interface ChronicleEngineView {
   STAT_META: Record<string, StatMetaItem>;
   TAG_LABELS?: Record<string, string>;
-  getWorld: (id: string) => { id: string; name: string };
-  getOrigin: (id: string) => { id: string; name: string };
-  getCareer: (id: string) => { id: string; name: string };
-  getChapter: (id: string) => { id: string; name: string } | null;
-  getCharacter: (id: string) => { id: string; name: string } | null;
+  getWorld: (id: string) => WorldSummary;
+  getOrigin: (id: string) => OriginSummary;
+  getTrait?: (id: string) => TraitSummary;
+  getCareer: (id: string) => CareerSummary;
+  getChapter: (id: string) => ChapterSummary | null;
+  getCharacter: (id: string) => NamedCharacter | null;
   getCareerDisplayTitle: (state: CharacterSummaryState) => string;
   getAlignmentInfo: (state: CharacterSummaryState) => AlignmentInfo;
   evaluateLifeGrade: (state: CharacterSummaryState) => LifeGrade;
   getAcquiredTraits?: (state: CharacterSummaryState) => AcquiredTraitSummary[];
   formatImperialYear: (year: number) => string;
   formatImperialDate: (year: number, quarter: number) => string;
+}
+
+export interface ImperiumEngine extends ChronicleEngineView, StorageEngineView {
+  FOCUSES: Record<string, FocusMeta>;
+  ERA_PRESETS: EraPreset[];
+  TAG_LABELS: Record<string, string>;
+  ALIGNMENT_META?: Record<string, AlignmentMetaItem>;
+  ACQUIRED_TRAIT_EFFECTS?: Record<string, AcquiredTraitSummary>;
+  getTrait: (id: string) => TraitSummary;
+  clamp: (value: number, min: number, max: number) => number;
+  computeLifeExpectancy: (state: GameState) => number;
+  getAllStatCaps?: (state: GameState) => Record<string, number>;
+  getAwakenedAnomalies?: (state: GameState) => AwakenedAnomalySummary[];
+  isTraitImmune?: (state: GameState, traitKey: string) => boolean;
+  checkReq: (state: GameState, req?: Record<string, unknown> | null) => boolean;
+  describeReq: (req?: Record<string, unknown> | null) => string;
+  computeCheckPreview?: (state: GameState, check: EventCheck) => CheckPreview;
+  getAdmissionPreview?: (state: GameState, career: ContextualCareerOption) => AdmissionPreview | null;
+  evaluateTravelAttempt: (state: GameState, targetWorldId: string) => TravelEvaluation;
+  getWorldShortTag: (world: TravelWorldOption) => string;
+  getContextualOptions: (state: GameState) => ContextualOptions;
+  createCharacter: (config: StartConfig) => GameState;
+  advanceQuarter: (state: GameState, options?: { fastChildhood?: boolean }) => ActionResult;
+  resolvePendingChoice: (state: GameState, choiceIdx: number) => ActionResult | null;
+  attemptCareerChange: (state: GameState, careerId: string) => ActionResult;
+  performAction: (state: GameState, actionId: string, arg?: string) => ActionResult;
+  buildStatusSummary: (state: GameState) => string;
+}
+
+export interface GameRuntime {
+  engine: ImperiumEngine;
+  data: GameDataBundle;
 }

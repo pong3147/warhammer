@@ -2,11 +2,18 @@ import React, { useEffect, useRef, useState } from "react";
 import { CORE_DATA, coreEngine } from "../../data/index.js";
 import { CODEX_COUNTS } from "../../lib/codexMeta";
 import { withBase } from "../../lib/links";
-import type { StartConfig } from "./types";
+import type {
+  EraPreset,
+  GameState,
+  OriginSummary,
+  StartConfig,
+  TraitSummary,
+  WorldSummary
+} from "./types";
 
 interface Props {
   headingRef: React.RefObject<HTMLHeadingElement | null>;
-  savedSummary: any | null;
+  savedSummary: GameState | null;
   narrativeLoading: boolean;
   narrativeCounts?: { events: number; chronicles: number } | null;
   onStart: (config: StartConfig) => void;
@@ -182,7 +189,7 @@ export default function StartScreen({
       <fieldset
         id="difficulty-fieldset"
         style={{
-          border: "1px solid var(--border)",
+          border: "1px solid var(--border-dim)",
           borderRadius: "6px",
           padding: "10px 14px",
           marginBottom: "14px",
@@ -279,7 +286,7 @@ export default function StartScreen({
               <div className="form-group full">
                 <label htmlFor="sel-era">출생 시대</label>
                 <select id="sel-era" value={eraId} onChange={(e) => setEraId(e.target.value)}>
-                  {coreEngine.ERA_PRESETS.map((e: any) => (
+                  {coreEngine.ERA_PRESETS.map((e: EraPreset) => (
                     <option key={e.id} value={e.id}>
                       {e.name} — {e.desc}
                     </option>
@@ -289,9 +296,9 @@ export default function StartScreen({
               <div className="form-group">
                 <label htmlFor="sel-world">출생 행성</label>
                 <select id="sel-world" value={worldId} onChange={(e) => setWorldId(e.target.value)}>
-                  {CORE_DATA.WORLDS.map((w: any) => (
+                  {CORE_DATA.WORLDS.map((w: WorldSummary) => (
                     <option key={w.id} value={w.id}>
-                      {w.name} ({w.worldClass.split(" ")[0]})
+                      {w.name} ({(w.worldClass || "").split(" ")[0]})
                     </option>
                   ))}
                 </select>
@@ -299,7 +306,7 @@ export default function StartScreen({
               <div className="form-group">
                 <label htmlFor="sel-origin">출생 신분</label>
                 <select id="sel-origin" value={originId} onChange={(e) => setOriginId(e.target.value)}>
-                  {CORE_DATA.ORIGINS.map((o: any) => (
+                  {CORE_DATA.ORIGINS.map((o: OriginSummary) => (
                     <option key={o.id} value={o.id}>
                       {o.name}
                     </option>
@@ -309,7 +316,7 @@ export default function StartScreen({
               <div className="form-group">
                 <label htmlFor="sel-trait">선천 자질</label>
                 <select id="sel-trait" value={traitId} onChange={(e) => setTraitId(e.target.value)}>
-                  {CORE_DATA.TRAITS.map((t: any) => (
+                  {CORE_DATA.TRAITS.map((t: TraitSummary) => (
                     <option key={t.id} value={t.id}>
                       {t.name}
                     </option>

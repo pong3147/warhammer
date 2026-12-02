@@ -1530,4 +1530,76 @@ describe("Imperialis Vita — Game Mechanics, Stratification & Track A/B Regress
     }
   });
 
+  it("Stage 28: Krieg-born senior elders and feral-orbit navigators receive eligible centenarian ops with Vita-Womb safety while Krieg surface enlisted stay excluded", () => {
+    const engine = createImperiumEngine(FULL_DATA);
+    const helpers = {
+      getWorld: engine.getWorld,
+      getCareer: engine.getCareer,
+      isIncorruptibleState: () => false
+    };
+
+    // 1. Krieg-born Grand Master of Assassins on Terra must receive eligible elder ops (no dynasty_heir, no diary/family wording, no field assassin ops)
+    const krGma = engine.createCharacter({
+      mode: "custom",
+      worldId: "krieg",
+      originId: "imperial_citizen",
+      traitId: "none",
+      eraId: "indomitus",
+      gender: "male"
+    });
+    krGma.worldId = "terra";
+    krGma.age = 145;
+    krGma.year = krGma.birthYear + 145;
+    krGma.careerId = "grand_master_of_assassins";
+    krGma.tags.push("assassin", "grand_master_assassins", "high_lord_terra", "rejuvenat");
+    const gmaOps = new Set<string>();
+    for (let i = 0; i < 16; i++) {
+      krGma.lastCentenarianOpYear = -999;
+      const ev = createDynamicCentenarianEvent(krGma, null, helpers);
+      expect(ev).not.toBeNull();
+      gmaOps.add(ev.id);
+      expect(ev.id).not.toBe("dyn_cent_dynasty_heir");
+      expect(ev.id).not.toBe("dyn_cent_assassin_black_dossier");
+      expect(ev.id).not.toBe("dyn_cent_assassin_temple_trial");
+      const allText = [ev.title, ev.text, ...(ev.choices || []).flatMap((c: any) => [c.label, c.effect?.text])].join(" ");
+      expect(allText).not.toMatch(/옛 일기장|젊은 날의 이름|손주 세대|어머니|아버지/);
+    }
+    expect(gmaOps.size).toBeGreaterThanOrEqual(2);
+
+    // 2. Krieg enlisted guardsman stationed on Krieg without bionic/rejuvenat remains isolated from civic/court elder ops
+    const krTrooper = engine.createCharacter({
+      mode: "custom",
+      worldId: "krieg",
+      originId: "imperial_citizen",
+      traitId: "none",
+      eraId: "indomitus",
+      gender: "male"
+    });
+    krTrooper.age = 120;
+    krTrooper.year = krTrooper.birthYear + 120;
+    krTrooper.careerId = "astra_militarum";
+    krTrooper.tags.push("militarum");
+    krTrooper.lastCentenarianOpYear = -999;
+    expect(createDynamicCentenarianEvent(krTrooper, null, helpers)).toBeNull();
+
+    // 3. Void-capable Navigator orbiting a feral world still receives dyn_cent_void_charter
+    const feralNav = engine.createCharacter({
+      mode: "custom",
+      worldId: "terra",
+      originId: "navigator_house",
+      traitId: "none",
+      eraId: "indomitus",
+      gender: "male"
+    });
+    feralNav.worldId = "generic_feral";
+    feralNav.age = 130;
+    feralNav.year = feralNav.birthYear + 130;
+    feralNav.careerId = "nav_novator";
+    feralNav.tags.push("navigator", "nav_novator");
+    feralNav.lastCentenarianOpYear = -999;
+    const navEv = createDynamicCentenarianEvent(feralNav, null, helpers);
+    expect(navEv).not.toBeNull();
+    expect(navEv.id).toBe("dyn_cent_void_charter");
+  });
+
 });

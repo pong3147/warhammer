@@ -1,3 +1,5 @@
+import type { GameState, StorageEngineView } from "../components/game/types";
+
 export const STORAGE_KEY = "imperium_vita_hall_v1";
 export const ACTIVE_SAVE_KEY = "imperium_vita_active_v1";
 export const PREFS_KEY = "imperium_vita_prefs_v1";
@@ -40,7 +42,7 @@ export function savePrefs(prefs: UserPrefs): boolean {
   }
 }
 
-export function saveActiveState(state: any, engine: any): boolean {
+export function saveActiveState(state: GameState | null, engine: StorageEngineView): boolean {
   if (!state) return false;
   try {
     state.saveVersion = engine.SAVE_VERSION;
@@ -55,11 +57,11 @@ export function saveActiveState(state: any, engine: any): boolean {
   }
 }
 
-export function loadActiveState(engine: any): any | null {
+export function loadActiveState(engine: StorageEngineView): GameState | null {
   try {
     const raw = localStorage.getItem(ACTIVE_SAVE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw);
+    const parsed: unknown = JSON.parse(raw);
     const migrated = engine.migrateState(parsed);
     if (!migrated || !migrated.alive || typeof migrated.name !== "string" || migrated.name.trim().length === 0) return null;
     return migrated;
@@ -365,7 +367,17 @@ export function loadHall(): HallEntry[] {
   }
 }
 
-export function saveToHall(charState: any, engine: any): boolean {
+export interface BackupPayload {
+  app: string;
+  backupVersion: number;
+  saveVersion: number;
+  exportedAt: string;
+  prefs: UserPrefs;
+  activeState: GameState | null;
+  hall: HallEntry[];
+}
+
+export function saveToHall(charState: GameState, engine: StorageEngineView): boolean {
   const list = loadHall();
   if (list.some((x) => x.id === charState.id)) return true;
   const grade = charState.finalGrade || engine.evaluateLifeGrade(charState);
@@ -413,7 +425,7 @@ export function clearHall(): void {
   }
 }
 
-export function buildBackupPayload(activeState: any | null, engine: any): Record<string, any> {
+export function buildBackupPayload(activeState: GameState | null, engine: StorageEngineView): BackupPayload {
   const storedActive = activeState && activeState.alive ? activeState : loadActiveState(engine);
   return {
     app: "1 / QUADRILLION : IMPERIALIS VITA",
@@ -431,12 +443,12 @@ export interface ImportBackupResult {
   error?: string;
   restoredHallCount: number;
   skippedHallCount?: number;
-  restoredActive: any | null;
+  restoredActive: GameState | null;
   restoredPrefs: UserPrefs | null;
 }
 
-export function applyImportedBackup(rawText: string, engine: any): ImportBackupResult {
-  let data: any;
+export function applyImportedBackup(rawText: string, engine: StorageEngineView): ImportBackupResult {
+  let data: unknown;
   try {
     data = JSON.parse(rawText);
   } catch {
@@ -491,7 +503,7 @@ export function applyImportedBackup(rawText: string, engine: any): ImportBackupR
     };
   }
 
-  let preparedActive: any | null = null;
+  let preparedActive: GameState | null = null;
   if (hasActiveObj) {
     try {
       const migrated = engine.migrateState(data.activeState);

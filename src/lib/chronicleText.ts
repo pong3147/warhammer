@@ -1,4 +1,5 @@
 import { formatRollOutcomeLabel } from "../engine/formatters.js";
+import type { ChronicleEngineView, GameDataBundle, GameState } from "../components/game/types";
 
 export function getLifeChapter(age: number): string {
   if (age <= 5) return "제1장 · 유아기 (0~5세)";
@@ -9,12 +10,18 @@ export function getLifeChapter(age: number): string {
   return "제6장 · 초장수·전설기 (90세 이상)";
 }
 
-export function buildPlainTextChronicle(charState: any, engine: any, data: any): string {
+export function buildPlainTextChronicle(
+  charState: GameState | null,
+  engine: ChronicleEngineView,
+  data: Pick<GameDataBundle, "TIMELINE">
+): string {
   if (!charState) return "";
   const homeWorld = engine.getWorld(charState.homeWorldId);
   const curWorld = engine.getWorld(charState.worldId);
   const origin = engine.getOrigin(charState.originId);
-  const trait = engine.getTrait(charState.traitId);
+  const trait = engine.getTrait
+    ? engine.getTrait(charState.traitId)
+    : { id: charState.traitId, name: charState.traitId };
   const chap = charState.chapterId ? engine.getChapter(charState.chapterId) : null;
   const grade = charState.finalGrade || (!charState.alive ? engine.evaluateLifeGrade(charState) : null);
 
@@ -34,7 +41,7 @@ export function buildPlainTextChronicle(charState: any, engine: any, data: any):
   const alignInfo = engine.getAlignmentInfo(charState);
   lines.push(`도덕 성향: ${alignInfo.fullLabel} (${alignInfo.detail})`);
   const statStr = Object.values(engine.STAT_META)
-    .map((m: any) => `${m.name} ${Math.round(charState.stats[m.key] || 0)}`)
+    .map((m) => `${m.name} ${Math.round(charState.stats[m.key] || 0)}`)
     .join(" · ");
   lines.push(`8대 특성치: ${statStr}`);
   const careerTrail = (charState.careerHistory || [charState.careerId])
@@ -48,23 +55,23 @@ export function buildPlainTextChronicle(charState: any, engine: any, data: any):
   lines.push(`방문 행성: ${visited}`);
 
   if ((charState.metCharacters || []).length > 0) {
-    const names = charState.metCharacters
+    const names = (charState.metCharacters || [])
       .map((id: string) => engine.getCharacter(id))
-      .filter(Boolean)
-      .map((c: any) => c.name)
+      .filter((c): c is NonNullable<typeof c> => Boolean(c))
+      .map((c) => c.name)
       .join(", ");
     lines.push(`조우한 네임드 인물: ${names}`);
   }
   if ((charState.seenTimeline || []).length > 0) {
-    const tls = charState.seenTimeline
-      .map((id: string) => data.TIMELINE.find((t: any) => t.id === id))
-      .filter(Boolean)
-      .map((t: any) => `${engine.formatImperialYear(t.year)} ${t.title}`)
+    const tls = (charState.seenTimeline || [])
+      .map((id: string) => data.TIMELINE.find((t) => t.id === id))
+      .filter((t): t is NonNullable<typeof t> => Boolean(t))
+      .map((t) => `${engine.formatImperialYear(t.year)} ${t.title}`)
       .join(" / ");
     lines.push(`목격한 역사 대사건: ${tls}`);
   }
   if ((charState.tags || []).length > 0) {
-    lines.push(`보유 이력: ${charState.tags.map((t: string) => engine.TAG_LABELS[t] || t).join(", ")}`);
+    lines.push(`보유 이력: ${charState.tags.map((t: string) => (engine.TAG_LABELS && engine.TAG_LABELS[t]) || t).join(", ")}`);
   }
   if (grade) {
     lines.push("----------------------------------------------------------------");

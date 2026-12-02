@@ -11,6 +11,8 @@ import { createImperiumEngine } from "../src/engine/createEngine.js";
 import {
   ACTIVE_SAVE_KEY,
   applyImportedBackup,
+  buildBackupPayload,
+  clearHall,
   loadActiveState,
   loadHall,
   saveActiveState,
@@ -521,5 +523,53 @@ describe("Imperialis Vita — Chronicle Reading, Hall of Souls & Backup/Restore"
     expect(screen.getAllByText(/자비의 실천가/).length).toBeGreaterThan(0);
     const copyBtn = screen.getByRole("button", { name: /생애 요약 복사.*발레리우스 케른/ });
     expect(copyBtn).toBeTruthy();
+  });
+
+  it("Stage 28: enforces 60-soul Hall of Souls accumulation cap and lossless backup/restore round-trip", () => {
+    const { engine } = createTestRuntime();
+    clearHall();
+    for (let i = 0; i < 65; i++) {
+      const st = engine.createCharacter({
+        mode: "custom",
+        worldId: i % 2 === 0 ? "cadia" : "terra",
+        originId: "imperial_citizen",
+        traitId: "none",
+        eraId: "armageddon",
+        gender: i % 2 === 0 ? "male" : "female",
+        customName: `누적 영혼 ${i + 1}`
+      });
+      st.id = `stage28_soul_${i}`;
+      st.age = 35 + (i % 40);
+      st.careerId = "administratum";
+      st.lastAlignKey = i % 3 === 0 ? "humane" : i % 3 === 1 ? "dogmatic" : "ruthless";
+      st.tags.push("administratum", "iron_nerves", "met_cain");
+      st.alive = false;
+      st.deathCause = `향년 ${st.age}세, 기록 검증 중 영면`;
+      st.finalGrade = engine.evaluateLifeGrade(st);
+      expect(saveToHall(st, engine)).toBe(true);
+    }
+
+    const preHall = loadHall();
+    expect(preHall.length).toBe(60);
+    expect(preHall[0].id).toBe("stage28_soul_64");
+    expect(preHall[59].id).toBe("stage28_soul_5");
+    expect(preHall.every((e) => !e.tags.some((t) => t.startsWith("met_")))).toBe(true);
+
+    const payload = buildBackupPayload(null, engine);
+    const raw = JSON.stringify(payload);
+    expect(raw.length).toBeLessThan(1024 * 1024);
+
+    clearHall();
+    expect(loadHall().length).toBe(0);
+    const imp = applyImportedBackup(raw, engine);
+    expect(imp.ok).toBe(true);
+    expect(imp.restoredHallCount).toBe(60);
+
+    const postHall = loadHall();
+    expect(postHall.length).toBe(60);
+    expect(postHall[0].id).toBe(preHall[0].id);
+    expect(postHall[0].lastAlignKey).toBe(preHall[0].lastAlignKey);
+    expect(postHall[0].highlights?.length).toBe(preHall[0].highlights?.length);
+    expect(postHall[59].id).toBe(preHall[59].id);
   });
 });

@@ -365,7 +365,9 @@ export function getStatCap(state, statKey, deps) {
   return clamp(Math.round(total), 20, 100);
 }
 
+/** @returns {Record<string, number>} */
 export function getAllStatCaps(state, deps) {
+  /** @type {Record<string, number>} */
   const caps = {};
   for (const key of Object.keys(STAT_META)) {
     caps[key] = getStatCap(state, key, deps);

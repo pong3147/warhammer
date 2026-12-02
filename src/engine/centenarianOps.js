@@ -354,7 +354,8 @@ const MORTAL_ELDER_OPS = [
       !ctx.isTranshuman &&
       !ctx.isChaos &&
       !ctx.isFeral &&
-      !ctx.isKrieg &&
+      !ctx.isOnKrieg &&
+      (!ctx.isKrieg || ctx.careerTier >= 4 || ctx.isGrandMasterAssassins || ctx.isMechanicus) &&
       !ctx.isTerraOrMars &&
       !ctx.isUnderworld &&
       ctx.careerTier >= 3 &&
@@ -404,7 +405,8 @@ const MORTAL_ELDER_OPS = [
       !ctx.isTranshuman &&
       !ctx.isChaos &&
       !ctx.isFeral &&
-      !ctx.isKrieg &&
+      !ctx.isOnKrieg &&
+      (!ctx.isKrieg || ctx.careerTier >= 4 || ctx.isGrandMasterAssassins || ctx.isMechanicus) &&
       !ctx.isOgryn &&
       !ctx.isUnderworld &&
       (!ctx.isAssassin || ctx.isGrandMasterAssassins) &&
@@ -448,7 +450,6 @@ const MORTAL_ELDER_OPS = [
     isEligible: (ctx) =>
       !ctx.isTranshuman &&
       !ctx.isChaos &&
-      !ctx.isKrieg &&
       (ctx.hasRejuvenat || ctx.hasBionic || ctx.isMechanicus),
     build: (state, ctx) => ({
       text: `${state.age}세의 육신을 지탱하는 ${ctx.hasBionic || ctx.isMechanicus ? "기계교 의체 접합부" : "리주버냇 세포 대사"}가 주기적인 재조율을 요구하고 있다. 오래전 기억들마저 희미하게 겹쳐 보인다.`,
@@ -470,11 +471,19 @@ const MORTAL_ELDER_OPS = [
           }
         },
         {
-          label: "최소한의 안정제만 투여한 채 옛 일기장을 정리하며 휴식을 취한다",
+          label: ctx.isKrieg
+            ? "최소한의 안정제만 투여한 채 낡은 작전 교범과 전사자 인식표 기록을 점검하며 숨을 고른다"
+            : ctx.isOgryn
+              ? "최소한의 안정제만 맞은 채 낡은 훈장과 배급통을 만지작거리며 숨을 고른다"
+              : "최소한의 안정제만 투여한 채 옛 일기장을 정리하며 휴식을 취한다",
           effect: {
-            text: "사라져 가던 젊은 날의 이름들을 다시 떠올리며 마음을 다잡았다.",
-            stats: { WP: 1, Fel: 1 },
-            align: { humane: 1 }
+            text: ctx.isKrieg
+              ? "빛바랜 편제표와 인식표 번호를 차분히 대조하며 흐려지던 정신을 다시 다잡았다."
+              : ctx.isOgryn
+                ? "익숙한 훈장의 촉감에 마음을 놓으며 흐려지던 정신을 천천히 가라앉혔다."
+                : "사라져 가던 젊은 날의 이름들을 다시 떠올리며 마음을 다잡았다.",
+            stats: ctx.isKrieg ? { WP: 1, Int: 1 } : ctx.isOgryn ? { WP: 1, T: 1 } : { WP: 1, Fel: 1 },
+            align: ctx.isKrieg ? { dogmatic: 1 } : { humane: 1 }
           }
         }
       ],
@@ -535,16 +544,19 @@ const MORTAL_ELDER_OPS = [
     isEligible: (ctx) =>
       !ctx.isTranshuman &&
       !ctx.isChaos &&
-      !ctx.isFeral &&
-      !ctx.isKrieg &&
+      (!ctx.isFeral || ctx.careerTier >= 3 || ctx.isVoidHabitat) &&
+      !ctx.isOnKrieg &&
+      (!ctx.isKrieg || ctx.careerTier >= 4 || ctx.isGrandMasterAssassins || ctx.isMechanicus) &&
       !ctx.isOgryn &&
       !ctx.isInNihilus &&
       ctx.isVoidCapable,
     build: (state, ctx) => ({
-      text: `${ctx.worldName} 성계 외곽의 워프 조류가 변하면서 백 년 전 작성된 항해도가 무용지물이 되었다. ${state.age}세의 경험이 다시 필요해졌다.`,
+      text: `${ctx.isTerraOrMars ? "솔 성계" : `${ctx.worldName} 성계`} 외곽의 워프 조류가 변하면서 백 년 전 작성된 항해도가 무용지물이 되었다. ${state.age}세의 경험이 다시 필요해졌다.`,
       choices: [
         {
-          label: "[의지 판정] 직접 선단을 지휘해 아스트로노미칸의 희미한 빛을 따라 신항로를 개척한다",
+          label: ctx.isTerraOrMars
+            ? "[의지 판정] 직접 선단을 지휘해 아스트로노미칸의 등불을 기준 삼아 신항로를 개척한다"
+            : "[의지 판정] 직접 선단을 지휘해 아스트로노미칸의 희미한 빛을 따라 신항로를 개척한다",
           check: {
             stat: "WP",
             diff: -12
@@ -999,6 +1011,7 @@ export function createDynamicCentenarianEvent(state, reqCtx, helpers, options = 
     hasRejuvenat: tagSet.has("rejuvenat") || (state.rejuvenatCount || 0) > 0,
     hasBionic: tagSet.has("bionic") || (state.augmeticsCount || 0) > 0,
     isKrieg: state.homeWorldId === "krieg" || worldTags.has("krieg"),
+    isOnKrieg: worldTags.has("krieg"),
     isFeral: worldTags.has("feral"),
     incorruptible: isIncorruptibleState(state)
   };
