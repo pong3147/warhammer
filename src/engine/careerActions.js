@@ -6,6 +6,7 @@ import {
   normalizeAlignment
 } from "./formatters.js";
 import { markWorldMoved } from "./narrativeMemory.js";
+import { onWorldMovedActors } from "./narrativeDirector.js";
 
 export function createCareerActionsModule(deps) {
   const {
@@ -22,7 +23,9 @@ export function createCareerActionsModule(deps) {
     canRetireHonorably,
     createHonorableEndingEvent,
     createDynamicCareerOfferEvent,
-    evaluateTravelAttempt
+    evaluateTravelAttempt,
+    canUseFactionDuty,
+    createFactionDutyEvent
   } = deps;
 
   function canUseRejuvenat(state) {
@@ -117,13 +120,23 @@ export function createCareerActionsModule(deps) {
     return { ok: true };
   }
 
-  // Phase 1B: 4년 스탯 자판기 폐지 (호환성 유지용 null 반환, Phase 2에서 능동 선택지 직군 임무로 승격 예정)
+  // Phase 1B: 4년 스탯 자판기 폐지 (호환성 유지용 null 반환; Phase 2 능동 직군 임무는 faction_duty로 분리)
   function getCareerAction() {
     return null;
   }
 
   function performAction(state, actionId, param) {
     if (!state.alive || state.pendingEvent) return { ok: false, msg: "현재 진행 중인 사건을 먼저 해결해야 한다." };
+
+    if (actionId === "faction_duty") {
+      const chk = typeof canUseFactionDuty === "function" ? canUseFactionDuty(state) : { ok: false, reason: "직군 임무 시스템이 준비되지 않았다." };
+      if (!chk.ok) return { ok: false, msg: chk.reason };
+      const dutyEv = typeof createFactionDutyEvent === "function" ? createFactionDutyEvent(state) : null;
+      if (!dutyEv) return { ok: false, msg: "현재 수행할 수 있는 직군 임무가 없다." };
+      state.lastFactionDutyYear = state.year;
+      state.pendingEvent = dutyEv;
+      return { ok: true, openedEvent: dutyEv, msg: `${dutyEv.title} 임무를 발동했다.` };
+    }
 
     if (actionId === "black_ship_surrender") {
       const chk = canUseBlackShipSurrender(state);
@@ -292,6 +305,7 @@ export function createCareerActionsModule(deps) {
 
       syncImperialNihilus(state);
       markWorldMoved(state, target.id);
+      onWorldMovedActors(state, target.id);
 
       const authClean = String(evalRes.authority || "상급 기관 승인")
         .replace(/\s*\([^)]*\)/g, "")

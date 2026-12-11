@@ -208,8 +208,8 @@ describe("Imperialis Vita — Phase 1B Engine Physics, Doctrines, Focus Synergy 
     }
   });
 
-  it("enforces SAVE_VERSION 7, 24-highlight priority compaction, and real 150+ yearsElapsed===2 single-year montage label fix", () => {
-    expect(realEngine.SAVE_VERSION).toBe(7);
+  it("enforces SAVE_VERSION >= 7, 24-highlight priority compaction, and real 150+ yearsElapsed===2 single-year montage label fix", () => {
+    expect(realEngine.SAVE_VERSION).toBeGreaterThanOrEqual(7);
     expect(HALL_MAX_HIGHLIGHTS).toBe(24);
 
     const logs: Array<Record<string, unknown>> = [

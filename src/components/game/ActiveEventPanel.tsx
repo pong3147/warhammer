@@ -195,7 +195,7 @@ export default function ActiveEventPanel({ state, engine, onChoose }: Props) {
                   );
                 } else if (ch.check) {
                   const preview = engine.computeCheckPreview
-                    ? engine.computeCheckPreview(state, ch.check)
+                    ? engine.computeCheckPreview(state, ch.check, ev)
                     : {
                         statName:
                           (engine.STAT_META[ch.check.stat] && engine.STAT_META[ch.check.stat].name) ||

@@ -8,8 +8,8 @@ export async function runV2Phase1BRegressionGate({ DATA, Engine, fail }) {
     // -------------------------------------------------------------------------
     // Branch 7A: SAVE_VERSION === 7 & v6 -> v7 무손실 마이그레이션 (유령 metCharacters 역승격 차단 포함)
     // -------------------------------------------------------------------------
-    if (Engine.SAVE_VERSION !== 7) {
-      fail(4, `Phase 1B expected SAVE_VERSION === 7, got ${Engine.SAVE_VERSION}`);
+    if (Engine.SAVE_VERSION < 7) {
+      fail(4, `Phase 1B expected SAVE_VERSION >= 7, got ${Engine.SAVE_VERSION}`);
     }
 
     const legacyV6 = Engine.createCharacter({
@@ -32,7 +32,7 @@ export async function runV2Phase1BRegressionGate({ DATA, Engine, fail }) {
     const migV7 = Engine.migrateState(legacyV6);
     if (
       !migV7 ||
-      migV7.saveVersion !== 7 ||
+      migV7.saveVersion !== Engine.SAVE_VERSION ||
       !Array.isArray(migV7.seenCharacterSpotlights) ||
       !migV7.seenCharacterSpotlights.includes("creed") ||
       !migV7.seenCharacterSpotlights.includes("guilliman") ||
@@ -44,7 +44,7 @@ export async function runV2Phase1BRegressionGate({ DATA, Engine, fail }) {
       typeof migV7.milestoneCounters.wsWins !== "number" ||
       typeof migV7.milestoneAwakenings !== "number"
     ) {
-      fail(4, `Phase 1B SAVE_VERSION 6 -> 7 migration failed: ${JSON.stringify({
+      fail(4, `Phase 1B SAVE_VERSION 6 -> ${Engine.SAVE_VERSION} migration failed: ${JSON.stringify({
         ver: migV7 && migV7.saveVersion,
         met: migV7 && migV7.metCharacters,
         spot: migV7 && migV7.seenCharacterSpotlights,

@@ -10,6 +10,7 @@ import {
 } from "./formatters.js";
 import { getStatCap } from "./statCaps.js";
 import { sanitizeAndBackfillBonds } from "./narrativeMemory.js";
+import { sanitizePhase2State, syncActorsWithBonds } from "./narrativeDirector.js";
 
 export const ERA_PRESETS = [
   { id: "random", name: "무작위 격동기 (M41 말)", minYear: 930, maxYear: 994, desc: "아마겟돈 전쟁, 카디아 붕괴, 대균열, 인도미투스 성전을 관통하는 핵심 시대." },
@@ -259,6 +260,18 @@ export function createStateLifecycleModule(deps) {
       quietAdultQuarters: 0,
       consecutiveDailyQuarters: 0,
       quietCompressedCount: 0,
+      quietStartYear: null,
+      lastFactionDutyYear: -999,
+      lastEpochEndYear: -999,
+      activeEpoch: null,
+      activeArcs: [],
+      completedArcs: [],
+      scheduledEvents: [],
+      actors: {},
+      memoryHooks: [],
+      worldLedger: {},
+      preparedCheck: null,
+      recentStorylets: [],
       childEventsSeen: 0,
       milestoneCounters: {
         wsWins: 0,
@@ -458,7 +471,7 @@ export function createStateLifecycleModule(deps) {
     if (!st.careerRetryAfter || typeof st.careerRetryAfter !== "object" || Array.isArray(st.careerRetryAfter)) st.careerRetryAfter = {};
     if (!st.declinedCareers || typeof st.declinedCareers !== "object" || Array.isArray(st.declinedCareers)) st.declinedCareers = {};
     if (!st.eventCounts || typeof st.eventCounts !== "object" || Array.isArray(st.eventCounts)) st.eventCounts = {};
-    if (!st.globalFlags || typeof st.globalFlags !== "object") {
+    if (!st.globalFlags || typeof st.globalFlags !== "object" || Array.isArray(st.globalFlags)) {
       st.globalFlags = { greatRiftOpened: st.year >= 999 };
     }
     if (!Array.isArray(st.visitedWorlds) || !st.visitedWorlds.length) st.visitedWorlds = [st.worldId];
@@ -581,6 +594,9 @@ export function createStateLifecycleModule(deps) {
 
     // SAVE_VERSION 5 -> 6: state.bonds 새니타이징 및 기존 bond_* 태그 누락 고유 인명 자동 백필
     sanitizeAndBackfillBonds(st, DATA.NAMES, randInt);
+    // SAVE_VERSION 7 -> 8: 서사 디렉터·스토리렛·은하 위기·인연 개체(actors) 무손실 백필 및 새니타이징
+    sanitizePhase2State(st, DATA.WORLDS, randInt);
+    syncActorsWithBonds(st, randInt);
 
     st.logs = st.logs.filter(
       (entry) => entry && typeof entry === "object" && !Array.isArray(entry) && typeof entry.text === "string"

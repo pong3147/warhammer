@@ -12,6 +12,7 @@ import {
   markWorldMoved,
   recordTagAcquisition
 } from "./narrativeMemory.js";
+import { onWorldMovedActors } from "./narrativeDirector.js";
 
 export const UNBOUND_CAREERS = new Set([
   "child",
@@ -292,7 +293,8 @@ export function createCareerRulesModule(deps) {
     isIncorruptibleState,
     syncImperialNihilus,
     applyOutcome,
-    finalizeDeath
+    finalizeDeath,
+    consumeMemoryHook
   } = deps;
 
   function resolveTrialTransitWorldId(state, career) {
@@ -325,6 +327,7 @@ export function createCareerRulesModule(deps) {
       }
       if (typeof syncImperialNihilus === "function") syncImperialNihilus(state);
       markWorldMoved(state, targetWorld.id);
+      onWorldMovedActors(state, targetWorld.id);
     }
     return {
       moved,
@@ -851,6 +854,10 @@ export function createCareerRulesModule(deps) {
       const trialPhrase = TRIAL_NOUN_RE.test(tcTitle) ? `[${tcTitle}]` : `[${tcTitle}] 시련`;
       const roll = rollD100(state, career.trialCheck);
       state.lastRoll = roll;
+      if (roll && roll.usedPreparedCheck) state.preparedCheck = null;
+      if (roll && roll.usedMemoryHookId && typeof consumeMemoryHook === "function") {
+        consumeMemoryHook(state, roll.usedMemoryHookId);
+      }
       if (!roll.success) {
         const died = Math.random() < (career.trialCheck.failDeathChance || 0.25);
         if (died) {
@@ -864,6 +871,7 @@ export function createCareerRulesModule(deps) {
           state.segmentum = prevSeg;
           if (typeof syncImperialNihilus === "function") syncImperialNihilus(state);
           markWorldMoved(state, prevWorldId);
+          onWorldMovedActors(state, prevWorldId);
         }
         state.wounds = clamp(state.wounds - 28, 5, state.maxWounds);
         state.careerRetryAfter = state.careerRetryAfter || {};

@@ -26,13 +26,8 @@ import {
   resolveEventBonds
 } from "./narrativeMemory.js";
 import { createDynamicCentenarianEvent } from "./centenarianOps.js";
-
-function formatYearSpanLabel(startYear, endYear) {
-  if (!Number.isFinite(startYear) || !Number.isFinite(endYear) || startYear >= endYear) {
-    return formatImperialYear(endYear);
-  }
-  return `${formatImperialYear(startYear)} ~ ${formatImperialYear(endYear)}`;
-}
+import { formatYearSpanLabel } from "./proseSynthesizer.js";
+import { onWorldMovedActors } from "./narrativeDirector.js";
 
 function isFollowUpToAlreadyMet(ev, directMetSet) {
   const chars = Array.isArray(ev && ev.characters) ? ev.characters : [];
@@ -70,7 +65,10 @@ export function createTimeStepperModule(deps) {
     applyChronicle,
     hasUnseenFreshChronicle,
     buildQuietMontageText,
-    checkMilestoneTraitAwakening
+    emitSynthesizedChronicle,
+    checkMilestoneTraitAwakening,
+    director,
+    pickDynamicStorylet
   } = deps;
 
   function hasTimelineWindowAtYear(state, targetYear) {
@@ -109,18 +107,28 @@ export function createTimeStepperModule(deps) {
     if (hasTimelineWindowAtYear(state, state.year) || hasTimelineWindowAtYear(state, state.year + 1)) {
       return true;
     }
+    if (director && typeof director.hasScheduledBeatNearYear === "function" && director.hasScheduledBeatNearYear(state, state.year)) {
+      return true;
+    }
     return false;
   }
 
   function flushQuietMontage(state, yearsElapsed = 1, yearLabel = null, ageOverride = null) {
-    const montageText = buildQuietMontageText(state, yearsElapsed);
+    let effYears = yearsElapsed;
+    let effLabel = yearLabel;
+    if (!effLabel && Number.isFinite(state.quietStartYear) && state.quietStartYear <= state.year) {
+      effYears = Math.max(effYears, state.year - state.quietStartYear + 1);
+      effLabel = effYears > 1 ? formatYearSpanLabel(state.quietStartYear, state.year) : undefined;
+    }
+    const montageText = buildQuietMontageText(state, effYears);
     addLog(state, montageText, "normal", null, {
       badge: "세월의 기록",
-      yearLabel: yearLabel || undefined,
+      yearLabel: effLabel || undefined,
       ageOverride: Number.isFinite(ageOverride) ? ageOverride : undefined,
-      isEpochMontage: yearsElapsed >= 2
+      isEpochMontage: effYears >= 2
     });
     state.quietCompressedCount = 0;
+    state.quietStartYear = null;
     state.consecutiveDailyQuarters = 0;
   }
 
@@ -128,6 +136,13 @@ export function createTimeStepperModule(deps) {
     const world = getWorld(state.worldId);
     const focus = FOCUSES[state.focus] || FOCUSES.survival;
     let hazardLogged = false;
+
+    if (state.preparedCheck && Number.isFinite(state.preparedCheck.expiresYear) && state.year > state.preparedCheck.expiresYear) {
+      state.preparedCheck = null;
+    }
+    if (director && typeof director.tickProceduralEpoch === "function") {
+      director.tickProceduralEpoch(state);
+    }
 
     // 14세 도달 시 출신 배경 및 행성 능력(world.capabilities)에 맞는 자연스러운 첫 직무 편입
     if (state.age === 14 && state.careerId === "child") {
@@ -224,9 +239,10 @@ export function createTimeStepperModule(deps) {
       }
     }
 
-    // 79->80세 전환 시 분기 단위 압축 카운터가 연 단위 몽타주 계산에 혼입되지 않도록 초기화
+    // 79->80세 전환 시 분기 단위 압축 원장이 연 단위 몽타주 계산에 혼입되지 않도록 초기화
     if (state.age === 80) {
       state.quietCompressedCount = 0;
+      state.quietStartYear = null;
     }
 
     // 19세 진입 시 스콜라 생도(schola_cadet) · 귀족 가문 수습 종료 안전망 자동 배치 (영구 수습 고착 방지)
@@ -454,10 +470,15 @@ export function createTimeStepperModule(deps) {
       state.quietAdultQuarters = 0;
       state.consecutiveDailyQuarters = 0;
       state.quietCompressedCount = 0;
+      state.quietStartYear = null;
       if (state.age >= 6 && state.age < 14) {
         state.childEventsSeen = (state.childEventsSeen || 0) + 1;
       }
-      state.pendingEvent = resolveEventBonds(evObj, state);
+      const bondResolved = resolveEventBonds(evObj, state);
+      state.pendingEvent =
+        director && typeof director.attachMemoryLead === "function"
+          ? director.attachMemoryLead(bondResolved, state)
+          : bondResolved;
       return { status: "event", event: state.pendingEvent };
     };
 
@@ -569,6 +590,14 @@ export function createTimeStepperModule(deps) {
     }
 
     let reqCtx = makeReqContext(state);
+    const hasMatchedLeadVariant = (ev, st, ctx) =>
+      Boolean(
+        ev &&
+        Array.isArray(ev.leadVariants) &&
+        ev.leadVariants.some(
+          (lv) => lv && typeof lv.lead === "string" && lv.lead.trim() && (!lv.req || checkReq(st, lv.req, ctx))
+        )
+      );
 
     // 1순위: 역사 연표(TIMELINE) 직접 체험 (네임드 예산·쿨다운 예외) + 영아기 목격·자동 탈출 + 원격 속보
     let infantWitnessLogged = false;
@@ -593,6 +622,7 @@ export function createTimeStepperModule(deps) {
                 if (evacWorld.segmentum !== "random") state.segmentum = evacWorld.segmentum;
                 syncImperialNihilus(state);
                 markWorldMoved(state, evacWorld.id);
+                onWorldMovedActors(state, evacWorld.id);
                 reqCtx = makeReqContext(state);
               }
               addLog(state, tl.infantLog, "event", null, { badge: "유아기 역사 목격", isHighlight: true });
@@ -609,7 +639,10 @@ export function createTimeStepperModule(deps) {
             result: dispatchPending(Object.assign(
               { isTimeline: true, category: "역사 사건" },
               tl,
-              { text: resolveEventText(tl, state, reqCtx) },
+              {
+                text: resolveEventText(tl, state, reqCtx),
+                hasLeadVariant: hasMatchedLeadVariant(tl, state, reqCtx)
+              },
               previouslyMetCharacters ? { previouslyMetCharacters } : null
             ))
           };
@@ -633,6 +666,14 @@ export function createTimeStepperModule(deps) {
             badge: tl.dispatchScope === "galaxy" ? "은하 속보" : "성역 속보"
           });
         }
+      }
+    }
+
+    // 1.1순위: 서사 디렉터 예약 비트(3막 아크 후속 · 인연 예고)
+    if (state.age >= 14 && director && typeof director.popDueScheduledEvent === "function") {
+      const schedEv = director.popDueScheduledEvent(state);
+      if (schedEv) {
+        return { result: dispatchPending(schedEv) };
       }
     }
 
@@ -661,6 +702,14 @@ export function createTimeStepperModule(deps) {
       }
     }
 
+    // 1.8순위: 10~18년 지연 인연 재회·원거리 전언·숙명 결말 이벤트
+    if (state.age >= 16 && director && typeof director.checkOverdueActorEvent === "function") {
+      const actorEv = director.checkOverdueActorEvent(state);
+      if (actorEv) {
+        return { result: dispatchPending(actorEv) };
+      }
+    }
+
     // 2순위: 동적 조건 이벤트(EVENTS) 발동 — 0~5세 차단 + 6~13세 성장 보장 + 성인기 완만 피티 + 네임드 예산/쿨다운 + 직군 특화 초점 시너지
     const adultQuietQ = state.age >= 14 ? (state.quietAdultQuarters || 0) : 0;
     const childEvents = state.childEventsSeen || 0;
@@ -682,6 +731,7 @@ export function createTimeStepperModule(deps) {
           : adultQuietQ >= 10
             ? 0.52
             : baseEventChance;
+    let staticEventsExhausted = false;
     if (state.age >= 6 && Math.random() < eventChance) {
       const countsMap = state.eventCounts || {};
       const seenSet = new Set(state.seenEvents || []);
@@ -715,7 +765,9 @@ export function createTimeStepperModule(deps) {
       }
 
       const eventPool = freshEvents.length > 0 ? freshEvents : shortFreshEvents;
-      if (eventPool.length > 0) {
+      if (eventPool.length === 0) {
+        staticEventsExhausted = true;
+      } else {
         const hasChaosMark =
           reqCtx.tagSet.has("mark_khorne") ||
           reqCtx.tagSet.has("mark_tzeentch") ||
@@ -766,14 +818,17 @@ export function createTimeStepperModule(deps) {
           result: dispatchPending(Object.assign(
             { isTimeline: false },
             picked,
-            { text: resolveEventText(picked, state, reqCtx) },
+            {
+              text: resolveEventText(picked, state, reqCtx),
+              hasLeadVariant: hasMatchedLeadVariant(picked, state, reqCtx)
+            },
             previouslyMetCharacters ? { previouslyMetCharacters } : null
           ))
         };
       }
     }
 
-    // 2.2순위: 100세+ 초장수자 · 조기 승천 데몬 프린스 · 정적 풀 고갈 초인(50+)/원로(60+)/이단자 동적 작전 풀
+    // 2.2순위: 파라미터화 동적 Storylet (030.M42+ 은하 위기 · 100세+ 초장수/데몬 프린스/원로 · 풀 고갈/피티 구간 보조)
     const isDaemonPrinceNow = state.careerId === "daemon_prince" || state.tags.includes("daemon_prince");
     const isTranshumanNow =
       Boolean(curCareerForCrisis.isTranshuman) ||
@@ -797,23 +852,40 @@ export function createTimeStepperModule(deps) {
       (isChaosNow && state.age >= 14 && adultQuietQ >= 10) ||
       allowVetFallbackNow;
     const centChance = adultQuietQ >= 14 ? 1.0 : adultQuietQ >= 10 ? 0.55 : 0.25;
-    if (centEligibleNow && Math.random() < centChance) {
-      const centEv = createDynamicCentenarianEvent(
-        state,
-        reqCtx,
-        {
-          getWorld,
-          getCareer,
-          isIncorruptibleState
-        },
-        {
-          allowEarlyChaosFallback: isChaosNow && adultQuietQ >= 10,
-          allowVeteranFallback: allowVetFallbackNow,
-          cooldownYears: adultQuietQ >= 14 ? 2 : 4
-        }
-      );
-      if (centEv) {
-        return { result: dispatchPending(centEv) };
+    const shouldTryEpoch = Boolean(
+      state.activeEpoch &&
+      state.age >= 14 &&
+      (((state.activeEpoch.beatsSeen || 0) === 0 && adultQuietQ >= 2) || adultQuietQ >= 8)
+    );
+    const shouldTryCent = Boolean(centEligibleNow && Math.random() < centChance);
+    const shouldTryGeneral = Boolean(state.age >= 14 && (staticEventsExhausted || adultQuietQ >= 9));
+
+    if (shouldTryEpoch || shouldTryCent || shouldTryGeneral) {
+      const dynStoryEv =
+        typeof pickDynamicStorylet === "function"
+          ? pickDynamicStorylet(state, reqCtx, {
+              skipEpoch: !shouldTryEpoch,
+              centEligible: shouldTryCent,
+              allowEarlyChaosFallback: isChaosNow && adultQuietQ >= 10,
+              allowVeteranFallback: allowVetFallbackNow,
+              cooldownYears: adultQuietQ >= 14 ? 2 : 4,
+              quietAdultQ: adultQuietQ,
+              allowGeneral: shouldTryGeneral
+            })
+          : shouldTryCent
+            ? createDynamicCentenarianEvent(
+                state,
+                reqCtx,
+                { getWorld, getCareer, isIncorruptibleState },
+                {
+                  allowEarlyChaosFallback: isChaosNow && adultQuietQ >= 10,
+                  allowVeteranFallback: allowVetFallbackNow,
+                  cooldownYears: adultQuietQ >= 14 ? 2 : 4
+                }
+              )
+            : null;
+      if (dynStoryEv) {
+        return { result: dispatchPending(dynStoryEv) };
       }
     }
 
@@ -849,6 +921,15 @@ export function createTimeStepperModule(deps) {
 
     // 150세+ 초장수·영원기: 평시 3~5년 에포크 점프 (단일 연도 라벨 보정 포함)
     if (state.age >= 150 && !zoomedIn) {
+      if (
+        (state.quietCompressedCount || 0) >= 1 &&
+        Number.isFinite(state.quietStartYear) &&
+        state.quietStartYear < state.year
+      ) {
+        flushQuietMontage(state, state.quietCompressedCount, formatImperialYear(state.quietStartYear), state.age - 1);
+      }
+      state.quietCompressedCount = 0;
+      state.quietStartYear = null;
       const targetSpan = randInt(3, 5);
       const epochStartYear = state.year + 1;
       let yearsElapsed = 0;
@@ -960,11 +1041,12 @@ export function createTimeStepperModule(deps) {
       return Object.assign({ isNewYear, yearsElapsed: isNewYear ? 1 : 0 }, beat.result);
     }
 
-    // 3순위: 일상·부조리 연대기 기록 및 성인기 조용한 분기 압축 ([환경 위험] 발생 분기에는 일상 중복 출력 차단)
+    // 3순위: 일상·부조리 연대기 기록, 풀 고갈 시 절차적 문장 보조 및 성인기 조용한 구간 압축 (단일 연도 원장 quietStartYear)
     let quietCompressed = false;
     if (!beat.infantWitnessLogged && !hazardThisTick) {
       if (state.age < 14) {
         applyChronicle(state, beat.reqCtx);
+        state.quietStartYear = null;
       } else {
         const hasFresh = hasUnseenFreshChronicle(state, beat.reqCtx);
         if ((state.consecutiveDailyQuarters || 0) < 2 && hasFresh) {
@@ -972,24 +1054,35 @@ export function createTimeStepperModule(deps) {
           if (chronRes && chronRes.emitted) {
             state.consecutiveDailyQuarters = (state.consecutiveDailyQuarters || 0) + 1;
             state.quietCompressedCount = 0;
+            state.quietStartYear = null;
           } else {
+            if (!Number.isFinite(state.quietStartYear)) state.quietStartYear = state.year;
             state.quietCompressedCount = (state.quietCompressedCount || 0) + 1;
-            if (state.quarter === 3 && state.quietCompressedCount >= 2) {
+            if (isYearlyStep && (state.quietCompressedCount >= 2 || state.year > state.quietStartYear)) {
+              flushQuietMontage(state, Math.max(1, state.year - state.quietStartYear + 1));
+            } else if (!isYearlyStep && state.quarter === 3 && state.quietCompressedCount >= 2) {
               flushQuietMontage(state, 1);
             } else {
               quietCompressed = true;
             }
           }
+        } else if (
+          !hasFresh &&
+          !isYearlyStep &&
+          (state.consecutiveDailyQuarters || 0) === 0 &&
+          typeof emitSynthesizedChronicle === "function" &&
+          Math.random() < 0.6
+        ) {
+          emitSynthesizedChronicle(state);
+          state.consecutiveDailyQuarters = (state.consecutiveDailyQuarters || 0) + 1;
+          state.quietCompressedCount = 0;
+          state.quietStartYear = null;
         } else {
+          if (!Number.isFinite(state.quietStartYear)) state.quietStartYear = state.year;
           state.quietCompressedCount = (state.quietCompressedCount || 0) + 1;
           if (isYearlyStep) {
-            if (state.quietCompressedCount >= 2) {
-              const qYears = state.quietCompressedCount;
-              flushQuietMontage(
-                state,
-                qYears,
-                formatYearSpanLabel(state.year - qYears + 1, state.year)
-              );
+            if (state.quietCompressedCount >= 2 || state.year > state.quietStartYear) {
+              flushQuietMontage(state, Math.max(1, state.year - state.quietStartYear + 1));
             } else {
               quietCompressed = true;
             }
@@ -998,6 +1091,28 @@ export function createTimeStepperModule(deps) {
           } else {
             quietCompressed = true;
           }
+        }
+      }
+    }
+
+    if (
+      state.age >= 18 &&
+      state.age <= 78 &&
+      !isYearlyStep &&
+      director &&
+      typeof director.startArc === "function" &&
+      (!Array.isArray(state.activeArcs) || state.activeArcs.length === 0) &&
+      (!Array.isArray(state.completedArcs) || state.completedArcs.length < 2) &&
+      (state.quietAdultQuarters || 0) >= 7 &&
+      Math.random() < 0.16
+    ) {
+      if (director.startArc(state)) {
+        const opened = state.activeArcs[state.activeArcs.length - 1];
+        if (opened) {
+          addLog(state, `${opened.title}의 전조가 성계 외곽에서 암암리에 포착되었다.`, "event", null, {
+            badge: "서사 아크"
+          });
+          quietCompressed = false;
         }
       }
     }

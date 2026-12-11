@@ -179,13 +179,23 @@ export function createCrisisEndingsModule(deps) {
         retireText = "황제의 이름을 외치며 적진 한가운데로 돌격한 그대의 마지막 전투는 수천 년 동안 챕터의 서사시로 노래되었다.";
         retireCause = `향년 ${state.age}세, 최전선 최후의 성전에서 수많은 적을 쓰러뜨리고 영광스럽게 순직`;
         break;
-      case "imperial_knight":
-        title = "생애의 갈무리 — 스론 메카니쿰의 선조가 되다";
-        text = `${state.age}세에 이른 [${titleStr}]의 기사 갑주가 사크리스탄 성소로 돌아왔다. 젊은 후계자에게 고삐를 넘겨주고 스론 메카니쿰 속 선조들의 메아리로 영원히 자리 잡을 시간이다.`;
-        retireLabel = "후계자에게 기사 갑주를 물려주고 선조들의 기억 속으로 안식한다 (영혼의 전당 등재)";
-        retireText = "사크리스탄의 축성 종소리 속에 그대의 인장이 기사 갑주의 제단에 봉안되었고, 다음 세대 조종사의 정신 속에 그대의 지혜가 깃들었다.";
-        retireCause = `향년 ${state.age}세, 기사 가문 성소에 갑주를 봉납하고 스론 메카니쿰의 선조로 영면`;
+      case "imperial_knight": {
+        const isSquire = state.careerId === "knight_squire";
+        title = isSquire ? "생애의 갈무리 — 기사 가문 충성의 종자 서약" : "생애의 갈무리 — 스론 메카니쿰의 선조가 되다";
+        text = isSquire
+          ? `${state.age}세에 이른 [${titleStr}]가 가문의 아미저 헬름 메카니쿰을 반납하고 후배 기사들을 위해 명예롭게 물러날 시간이다.`
+          : `${state.age}세에 이른 [${titleStr}]의 기사 갑주가 사크리스탄 성소로 돌아왔다. 젊은 후계자에게 고삐를 넘겨주고 스론 메카니쿰 속 선조들의 메아리로 영원히 자리 잡을 시간이다.`;
+        retireLabel = isSquire
+          ? "아미저 조종석을 물려주고 가문 성소에서 안식한다 (영혼의 전당 등재)"
+          : "후계자에게 기사 갑주를 물려주고 선조들의 기억 속으로 안식한다 (영혼의 전당 등재)";
+        retireText = isSquire
+          ? "사크리스탄의 종소리 속에 가문의 충실한 종자로 기록되어 평화로운 안식에 들었다."
+          : "사크리스탄의 축성 종소리 속에 그대의 인장이 기사 갑주의 제단에 봉안되었고, 다음 세대 조종사의 정신 속에 그대의 지혜가 깃들었다.";
+        retireCause = isSquire
+          ? `향년 ${state.age}세, 아미저 조종석을 반납하고 기사 가문 성소에서 황제의 품으로 영면`
+          : `향년 ${state.age}세, 기사 가문 성소에 갑주를 봉납하고 스론 메카니쿰의 선조로 영면`;
         break;
+      }
       case "officio_assassinorum":
         title = "생애의 갈무리 — 이름 없는 정지장 관의 침묵";
         text = `${state.age}세의 세월 동안 제국의 적들을 그림자 속에서 지워 온 [${titleStr}]의 임무 장부가 마지막 줄에 다다랐다. 테라 비밀 신전의 영구 정지장 관에 몸을 눕혀 영원한 침묵으로 생애를 닫을 수 있다.`;
@@ -239,7 +249,7 @@ export function createCrisisEndingsModule(deps) {
           }
         }
       ],
-      source: "Imperialis Vita Chronicle / Eyes of the Emperor & Chapter Lore"
+      source: "Codex: Adeptus Custodes / Dark Heresy 2e: Core Rulebook"
     };
   }
 
@@ -487,6 +497,16 @@ export function createCrisisEndingsModule(deps) {
       `도덕 성향 ${alignInfo.fullLabel}, ${alignInfo.detail}.`,
       `삶의 초점: ${focus.name}.`
     ];
+    if (state.preparedCheck && Number.isFinite(state.preparedCheck.bonus) && state.preparedCheck.bonus > 0) {
+      parts.push(`준비 태세: ${state.preparedCheck.label || "사전 정비"} (+${state.preparedCheck.bonus}%).`);
+    }
+    if (Array.isArray(state.activeArcs) && state.activeArcs.length > 0) {
+      const a0 = state.activeArcs[0];
+      parts.push(`진행 중인 서사: ${a0.title} (${a0.step || 1}/3막).`);
+    }
+    if (state.activeEpoch && state.activeEpoch.shortName) {
+      parts.push(`은하 위기: ${state.activeEpoch.shortName}.`);
+    }
     if (!state.alive) {
       parts.push(`사망 상태: ${state.deathCause || "생애 종료"}.`);
       return parts.join(" ");

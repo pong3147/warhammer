@@ -290,6 +290,8 @@ export interface CheckPreview {
   target: number;
   capped?: boolean;
   modText?: string;
+  usedPreparedCheck?: boolean;
+  usedMemoryHookId?: string | null;
 }
 
 export interface AdmissionPreview {
@@ -361,6 +363,70 @@ export interface WorldVisitRecord {
   visits: number;
 }
 
+export interface ActiveArc {
+  id: string;
+  title: string;
+  step: number;
+  startedYear?: number;
+  worldId?: string;
+}
+
+export interface ScheduledEvent {
+  id: string;
+  kind: string;
+  arcId?: string | null;
+  step?: number;
+  actorKey?: string | null;
+  dueYear: number;
+  dueQuarter: number;
+}
+
+export interface ActorRecord {
+  name: string;
+  role: string;
+  worldId?: string;
+  careerTag?: string;
+  metAge?: number;
+  status: string;
+  affinity?: number;
+  nextBeatDueAge?: number;
+  lastBeatYear?: number;
+}
+
+export interface MemoryHook {
+  id: string;
+  label: string;
+  category: string;
+  statHint: string;
+  bonus: number;
+  year?: number;
+  usesLeft: number;
+  lastUsedYear?: number;
+  leadText?: string;
+}
+
+export interface WorldLedgerEntry {
+  year: number;
+  kind: string;
+  summary: string;
+}
+
+export interface ActiveEpoch {
+  id: string;
+  name: string;
+  shortName: string;
+  startYear: number;
+  endYear: number;
+  beatsSeen?: number;
+}
+
+export interface PreparedCheck {
+  label: string;
+  bonus: number;
+  grantedYear?: number;
+  expiresYear?: number;
+}
+
 export interface GameState extends CharacterSummaryState {
   id: string;
   mode: string;
@@ -381,6 +447,18 @@ export interface GameState extends CharacterSummaryState {
   lastEnvHazardYear?: number;
   milestoneCounters?: Record<string, number>;
   milestoneAwakenings?: number;
+  activeArcs?: ActiveArc[];
+  completedArcs?: string[];
+  scheduledEvents?: ScheduledEvent[];
+  actors?: Record<string, ActorRecord>;
+  memoryHooks?: MemoryHook[];
+  worldLedger?: Record<string, WorldLedgerEntry[]>;
+  activeEpoch?: ActiveEpoch | null;
+  lastEpochEndYear?: number;
+  lastFactionDutyYear?: number;
+  preparedCheck?: PreparedCheck | null;
+  quietStartYear?: number | null;
+  recentStorylets?: string[];
   logs: LogEntry[];
   pendingEvent: PendingEvent | null;
   lastRoll?: RollMeta | null;
@@ -492,7 +570,8 @@ export interface ChronicleEngineView {
     tag: string,
     bonds?: Record<string, string> | null,
     tagLabels?: Record<string, string>,
-    style?: "colon" | "paren"
+    style?: "colon" | "paren",
+    distantWorldName?: string
   ) => string;
 }
 
@@ -512,7 +591,7 @@ export interface ImperiumEngine extends ChronicleEngineView, StorageEngineView {
   canUseBlackShipSurrender?: (state: GameState) => { ok: boolean; reason?: string };
   checkReq: (state: GameState, req?: Record<string, unknown> | null) => boolean;
   describeReq: (req?: Record<string, unknown> | null) => string;
-  computeCheckPreview?: (state: GameState, check: EventCheck) => CheckPreview;
+  computeCheckPreview?: (state: GameState, check: EventCheck, evCtx?: PendingEvent | Record<string, unknown> | null) => CheckPreview;
   getAdmissionPreview?: (state: GameState, career: ContextualCareerOption) => AdmissionPreview | null;
   evaluateTravelAttempt: (state: GameState, targetWorldId: string) => TravelEvaluation;
   getWorldShortTag: (world: TravelWorldOption) => string;

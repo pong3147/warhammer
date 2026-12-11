@@ -211,6 +211,23 @@ export default function DossierPanel({ state, engine }: Props) {
             <strong>{at.kind === "negative" ? "부정 특성" : "긍정 특성"}</strong>: {at.name} — {at.summary}
           </li>
         ))}
+        {state.preparedCheck && Number.isFinite(state.preparedCheck.bonus) && state.preparedCheck.bonus > 0 && (
+          <li className="trait-perk-item positive">
+            <strong>준비 태세</strong>: {state.preparedCheck.label || "사전 정비"} — 다음 판정 +{state.preparedCheck.bonus}% (
+            {engine.formatImperialYear(state.preparedCheck.expiresYear || state.year)}까지)
+          </li>
+        )}
+        {Array.isArray(state.activeArcs) &&
+          state.activeArcs.map((arc) => (
+            <li key={arc.id} className="trait-perk-item">
+              <strong>진행 중인 서사</strong>: {arc.title} — {arc.step || 1}/3막 전개 중
+            </li>
+          ))}
+        {state.activeEpoch && state.activeEpoch.name && (
+          <li className="trait-perk-item negative">
+            <strong>은하 위기</strong>: {state.activeEpoch.name}
+          </li>
+        )}
       </ul>
 
       <h3 className="sub-panel-title">보유 이력 및 특성</h3>
@@ -218,18 +235,68 @@ export default function DossierPanel({ state, engine }: Props) {
         {(state.tags || []).length === 0 ? (
           <li className="tag-chip">특이 이력 없음</li>
         ) : (
-          state.tags.map((t: string) => (
-            <li
-              key={t}
-              className={`tag-chip${t.startsWith("mark_") || t === "heretic" || t === "wanted_by_inquisition" || t === "crippled_limb" || t === "shell_shocked" || t === "warp_scarred" || t === "chronic_toxins" || t === "notorious_ruthless" || t === "imperial_debt" ? " danger" : ""}`}
-            >
-              {engine.formatBondTagLabel
-                ? engine.formatBondTagLabel(t, state.bonds, engine.TAG_LABELS, "colon")
-                : engine.TAG_LABELS[t] || t}
-            </li>
-          ))
+          state.tags.map((t: string) => {
+            const actor =
+              state.actors && Object.prototype.hasOwnProperty.call(state.actors, t)
+                ? state.actors[t]
+                : null;
+            const distantWorldName =
+              actor && actor.status === "distant" && actor.worldId && actor.worldId !== state.worldId
+                ? engine.getWorld(actor.worldId).name
+                : "";
+            return (
+              <li
+                key={t}
+                className={`tag-chip${t.startsWith("mark_") || t === "heretic" || t === "wanted_by_inquisition" || t === "crippled_limb" || t === "shell_shocked" || t === "warp_scarred" || t === "chronic_toxins" || t === "notorious_ruthless" || t === "imperial_debt" ? " danger" : ""}`}
+              >
+                {engine.formatBondTagLabel
+                  ? engine.formatBondTagLabel(t, state.bonds, engine.TAG_LABELS, "colon", distantWorldName)
+                  : engine.TAG_LABELS?.[t] || t}
+              </li>
+            );
+          })
         )}
       </ul>
+
+      {((Array.isArray(state.memoryHooks) && state.memoryHooks.length > 0) ||
+        (state.worldLedger && Object.keys(state.worldLedger).length > 0)) && (() => {
+        const hooks = Array.isArray(state.memoryHooks) ? state.memoryHooks : [];
+        const ledgerEntries = state.worldLedger ? Object.entries(state.worldLedger) : [];
+        const ledgerTotal = ledgerEntries.reduce((acc, [, arr]) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
+        return (
+          <details id="dossier-memory-details" className="dossier-memory-details">
+            <summary>
+              각인된 기억과 성계 발자취 (기억 {hooks.length} · 발자취 {ledgerTotal})
+            </summary>
+            {hooks.length > 0 && (
+              <div className="dossier-memory-group">
+                <p className="dossier-memory-title">전투·수사 기억 고리</p>
+                <ul className="dossier-memory-list">
+                  {hooks.map((h) => (
+                    <li key={h.id}>
+                      <strong>{h.label}</strong> ({h.category}, +{h.bonus}%, 잔여 {h.usesLeft}회)
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {ledgerTotal > 0 && (
+              <div className="dossier-memory-group">
+                <p className="dossier-memory-title">성계에 남긴 발자취</p>
+                <ul className="dossier-memory-list">
+                  {ledgerEntries.flatMap(([wId, arr]) =>
+                    (Array.isArray(arr) ? arr : []).map((deed, idx) => (
+                      <li key={`${wId}_${idx}`}>
+                        <strong>{engine.getWorld(wId).name}</strong> ({engine.formatImperialYear(deed.year)}): {deed.summary}
+                      </li>
+                    ))
+                  )}
+                </ul>
+              </div>
+            )}
+          </details>
+        );
+      })()}
 
       {glossaryRefs.length > 0 && (
         <nav

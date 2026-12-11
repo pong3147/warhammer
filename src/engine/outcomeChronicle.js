@@ -31,6 +31,16 @@ import {
   summarizeChoiceLabel,
   syncBondsBeforeOutcomeText
 } from "./narrativeMemory.js";
+import {
+  buildQuietMontageText as synthesizeQuietMontageText,
+  synthesizeContextualChronicle
+} from "./proseSynthesizer.js";
+import {
+  onWorldMovedActors,
+  recordMemoryHook,
+  recordWorldDeed,
+  syncActorsWithBonds
+} from "./narrativeDirector.js";
 
 export function createOutcomeChronicleModule(deps) {
   const {
@@ -59,7 +69,11 @@ export function createOutcomeChronicleModule(deps) {
     createAssassinCladeEvent,
     createOrdoSelectionEvent,
     applyTrialTransit,
-    applyCareerJoinEffects
+    applyCareerJoinEffects,
+    startArc,
+    advanceArc,
+    scheduleEvent,
+    consumeMemoryHook
   } = deps;
 
   function applyOutcome(state, outcome, rollInfo = null, statSource = "event", eventContext = null) {
@@ -80,6 +94,7 @@ export function createOutcomeChronicleModule(deps) {
             if (cw.segmentum && cw.segmentum !== "random") state.segmentum = cw.segmentum;
             if (typeof syncImperialNihilus === "function") syncImperialNihilus(state);
             markWorldMoved(state, cw.id);
+            onWorldMovedActors(state, cw.id);
           }
         }
       }
@@ -207,6 +222,7 @@ export function createOutcomeChronicleModule(deps) {
       if (nextWorld.segmentum !== "random") state.segmentum = nextWorld.segmentum;
       syncImperialNihilus(state);
       markWorldMoved(state, nextWorld.id);
+      onWorldMovedActors(state, nextWorld.id);
     }
     if (outcome.warpYearShift && Number.isInteger(outcome.warpYearShift)) {
       state.year += outcome.warpYearShift;
@@ -347,6 +363,57 @@ export function createOutcomeChronicleModule(deps) {
     if (outcome.removeTags && outcome.removeTags.length) {
       cleanupRemovedBonds(state, outcome.removeTags);
     }
+    if ((outcome.addTags && outcome.addTags.length) || (outcome.removeTags && outcome.removeTags.length)) {
+      syncActorsWithBonds(state, randInt);
+    }
+
+    if (outcome.startArc && typeof startArc === "function") {
+      const arcSpec = typeof outcome.startArc === "string" ? { id: outcome.startArc } : outcome.startArc;
+      startArc(state, arcSpec.id, arcSpec);
+    }
+    if (outcome.advanceArc && typeof advanceArc === "function") {
+      const advSpec = typeof outcome.advanceArc === "string" ? { id: outcome.advanceArc } : outcome.advanceArc;
+      advanceArc(state, advSpec.id, advSpec.step, Boolean(advSpec.complete));
+    }
+    if (outcome.scheduleEvent && typeof scheduleEvent === "function") {
+      const delayQ = Number.isFinite(outcome.scheduleEvent.delayQuarters) ? outcome.scheduleEvent.delayQuarters : randInt(2, 5);
+      const totalQ = (state.quarter || 1) - 1 + delayQ;
+      scheduleEvent(
+        state,
+        Object.assign({}, outcome.scheduleEvent, {
+          dueYear: state.year + Math.floor(totalQ / 3),
+          dueQuarter: (totalQ % 3) + 1
+        })
+      );
+    }
+    if (outcome.recordWorldDeed) {
+      const deedSummary = typeof outcome.recordWorldDeed === "string" ? outcome.recordWorldDeed : outcome.recordWorldDeed.summary;
+      const deedWorld = (typeof outcome.recordWorldDeed === "object" && outcome.recordWorldDeed.worldId) || state.worldId;
+      if (deedSummary) recordWorldDeed(state, deedWorld, "deed", deedSummary);
+    } else if (eventContext && eventContext.isTimeline && state.age >= 14 && eventContext.eventTitle) {
+      recordWorldDeed(state, state.worldId, "timeline", `${eventContext.eventTitle.slice(0, 60)} 참전`);
+    }
+    if (outcome.recordMemory) {
+      recordMemoryHook(state, outcome.recordMemory);
+    } else if (eventContext && eventContext.isTimeline && state.age >= 14 && rollInfo && rollInfo.success && eventContext.eventId) {
+      const tlTitle = String(eventContext.eventTitle || "역사적 대사건").slice(0, 32);
+      recordMemoryHook(state, {
+        id: `mem_tl_${eventContext.eventId}`,
+        label: tlTitle,
+        category: "전투",
+        statHint: rollInfo.statKey || "any",
+        bonus: 5,
+        leadText: `'${tlTitle}'의 격변을 헤쳐 냈던 생생한 경험이 여전히 판단을 돕는다.`
+      });
+    }
+    if (outcome.grantPreparedCheck && typeof outcome.grantPreparedCheck === "object") {
+      state.preparedCheck = {
+        label: String(outcome.grantPreparedCheck.label || "전술 준비").slice(0, 40),
+        bonus: clamp(Math.floor(Number(outcome.grantPreparedCheck.bonus) || 6), 2, 10),
+        expiresYear: state.year + 6
+      };
+    }
+
     if (willDieByWounds) {
       logText = `${logText} 그러나 누적된 치명상과 탈진은 끝내 육신의 한계를 넘고 말았다.`;
     } else if (willDieByCorr) {
@@ -390,10 +457,13 @@ export function createOutcomeChronicleModule(deps) {
       outcome.chooseChapter ||
       outcome.acceptCareerOffer ||
       outcome.forceCareer ||
+      outcome.startArc ||
+      (outcome.advanceArc && outcome.advanceArc.complete) ||
       resolvedInstantDeath
     );
     state.consecutiveDailyQuarters = 0;
     state.quietCompressedCount = 0;
+    state.quietStartYear = null;
     addLog(state, logText, logKind, rollInfo, {
       badge,
       deltaText,
@@ -515,7 +585,13 @@ export function createOutcomeChronicleModule(deps) {
     let outcome = null;
 
     if (choice.check) {
-      rollResult = rollD100(state, choice.check);
+      rollResult = rollD100(state, choice.check, ev);
+      if (rollResult && rollResult.usedPreparedCheck) {
+        state.preparedCheck = null;
+      }
+      if (rollResult && rollResult.usedMemoryHookId && typeof consumeMemoryHook === "function") {
+        consumeMemoryHook(state, rollResult.usedMemoryHookId);
+      }
       outcome = rollResult.success
         ? (rollResult.critSuccess && choice.critSuccess ? choice.critSuccess : choice.success)
         : (rollResult.critFail && choice.critFail ? choice.critFail : choice.fail);
@@ -824,204 +900,23 @@ export function createOutcomeChronicleModule(deps) {
   }
 
   function buildQuietMontageText(state, yearsElapsed = 1) {
-    const world = getWorld(state.worldId);
-    const career = getCareer(state.careerId);
-    const focus = FOCUSES[state.focus] || FOCUSES.survival;
-    const title = getCareerDisplayTitle(state, career);
-    const spanPrefix = yearsElapsed > 1 ? `${yearsElapsed}년의 세월 동안 ` : "큰 사건 없이 지나간 기간 동안 ";
-    const fName = focus.name;
-    const fObj = `'${fName}'${josa(fName, "을/를")}`;
-    const vIdx = (state.year + (Array.isArray(state.logs) ? state.logs.length : 0)) % 3;
-    const worldTags = Array.isArray(world.tags) ? world.tags : [];
+    return synthesizeQuietMontageText(state, yearsElapsed, {
+      getWorld,
+      getCareer,
+      getCareerDisplayTitle
+    });
+  }
 
-    // 1. 카오스 / 배신자 아스타르테스 / 데몬 프린스 최우선 (child + 조기 heretic 제목 가드 포함)
-    const isChaosMontage =
-      state.tags.includes("daemon_prince") ||
-      career.tree === "chaos" ||
-      state.tags.includes("renegade_marine") ||
-      state.tags.includes("chaos_lord") ||
-      state.tags.includes("heretic") ||
-      state.tags.includes("chaos_aligned");
-    if (isChaosMontage) {
-      const chaosPlace = world.id === "voidborn" ? "공허와 워프 변경" : `${world.name} 일대`;
-      const chaosFocus = focus.id === "faith" ? "암흑 신의 교리" : fName;
-      const chaosFocusObj = `'${chaosFocus}'${josa(chaosFocus, "을/를")}`;
-      const chaosRole =
-        career.id === "child"
-          ? "숨은 이단자"
-          : career.id === "schola_cadet"
-          ? "숨은 이단 생도"
-          : title;
-      const variants = [
-        `${spanPrefix}${chaosPlace}의 암흑 속에서 [${chaosRole}]의 세력을 다지며 '${chaosFocus}'에 몰두했다.`,
-        `${spanPrefix}워프의 속삭임을 가다듬으며 [${chaosRole}]의 영향력을 키우고 ${chaosFocusObj} 추구했다.`,
-        `${spanPrefix}그림자 속 음모와 약탈을 이어 가며 [${chaosRole}]의 입지를 넓히고 '${chaosFocus}'에 집중했다.`
-      ];
-      return variants[vIdx];
-    }
-
-    // 2. 만 14~18세 스콜라 생도 / 귀족 가문 수습생 ([제국의 유년기] 직무/경력 오출력 방지)
-    if (career.id === "schola_cadet" || career.id === "child") {
-      if (career.id === "schola_cadet" || state.tags.includes("schola")) {
-        if (focus.id === "forbidden") {
-          const variants = [
-            `${spanPrefix}스콜라 프로제니움 수도원 기숙사에서 교관들의 눈을 피해 몰래 '${fName}'에 빠져들었다.`,
-            `${spanPrefix}낮에는 학업과 군사 훈련을 치르면서도 밤마다 서고 구석에서 몰래 ${fObj} 탐독했다.`,
-            `${spanPrefix}엄격한 수도원 규율의 그늘 아래 비밀리에 '${fName}'에 심취해 나갔다.`
-          ];
-          return variants[vIdx];
-        }
-        const variants = [
-          `${spanPrefix}스콜라 프로제니움 수도원 기숙사에서 엄격한 교리와 '${fName}'에 매진했다.`,
-          `${spanPrefix}교관들의 감독 아래 학업과 군사 기초, ${fObj} 묵묵히 익혀 나갔다.`,
-          `${spanPrefix}스콜라 프로제니움의 종소리에 맞춰 수련을 거듭하며 '${fName}'에 힘썼다.`
-        ];
-        return variants[vIdx];
-      }
-      if (state.tags.includes("noble") || state.tags.includes("rogue_trader_blood")) {
-        const nobleHome = world.id === "voidborn" ? "가문 기함의 상층 구획에서" : "가문의 저택과 첨탑에서";
-        if (focus.id === "forbidden") {
-          const variants = [
-            `${spanPrefix}${nobleHome} 원로들의 눈을 피해 비밀 서재를 뒤지며 '${fName}'에 빠져들었다.`,
-            `${spanPrefix}가문의 정무 수습 틈틈이 금지된 사본을 구해 은밀히 ${fObj} 이어 갔다.`,
-            `${spanPrefix}귀족 가문 수습의 가면 뒤에서 은밀히 '${fName}'에 집중했다.`
-          ];
-          return variants[vIdx];
-        }
-        const variants = [
-          `${spanPrefix}${nobleHome} 후계자 예법과 '${fName}'에 매진했다.`,
-          `${spanPrefix}가문 원로들의 지도 아래 정무 수습과 ${fObj} 차근히 익혔다.`,
-          `${spanPrefix}귀족 가문의 수습 기간을 보내며 식견을 넓히고 '${fName}'에 집중했다.`
-        ];
-        return variants[vIdx];
-      }
-      const variants = [
-        `${spanPrefix}${world.id === "voidborn" ? "성간 함내 구획" : world.name}에서 성년 편입을 앞두고 '${fName}'에 힘썼다.`,
-        `${spanPrefix}성인의 문턱을 넘기 위한 준비와 ${fObj} 묵묵히 이어 갔다.`,
-        `${spanPrefix}다가올 직무 배치를 기다리며 몸과 마음을 단련하고 '${fName}'에 매진했다.`
-      ];
-      return variants[vIdx];
-    }
-
-    // 3. 충성파 드레드노트 (챕터 테크마린 정본 표기)
-    if (state.tags.includes("dreadnought")) {
-      const variants = [
-        `${spanPrefix}챕터 성소의 동면과 출정을 반복하며 [${title}]의 임무를 이어 갔다.`,
-        `${spanPrefix}석관의 냉기 속에서 고대의 기억을 되새기며 [${title}]의 경계를 지켰다.`,
-        `${spanPrefix}챕터 테크마린의 축성을 받으며 [${title}]의 다음 출정을 대비했다.`
-      ];
-      return variants[vIdx];
-    }
-
-    // 4. 충성파 아스타르테스 / 그레이 나이트 (보이드본 지명 결합 정합)
-    if (state.tags.includes("astartes") || state.tags.includes("grey_knight")) {
-      const marinePlace = world.id === "voidborn" ? "성간 항로와 변방 성역" : `${world.name} 성역`;
-      const variants = [
-        `${spanPrefix}${marinePlace}을 오가며 [${title}]의 전투 교리와 '${fName}'에 매진했다.`,
-        `${spanPrefix}무구 정비와 전술 훈련을 거듭하며 [${title}]의 임무와 ${fObj} 이어 갔다.`,
-        `${spanPrefix}끝없는 순찰과 경계 임무 속에서 [${title}]의 규율과 '${fName}'에 집중했다.`
-      ];
-      return variants[vIdx];
-    }
-
-    // 5. 아뎁투스 쿠스토데스 (테라 황궁 vs 외지 실드 호스트 원정 분기)
-    if (state.tags.includes("custodes")) {
-      const custFocus = focus.id === "forbidden" ? "금지된 위협 감시" : fName;
-      const custFocusObj = `'${custFocus}'${josa(custFocus, "을/를")}`;
-      if (world.id === "terra") {
-        const variants = [
-          `${spanPrefix}황금 옥좌의 경계와 [${title}]의 소임을 묵묵히 이어 가며 '${custFocus}'에 힘썼다.`,
-          `${spanPrefix}황궁의 회랑을 순찰하며 [${title}]의 무예와 ${custFocusObj} 이어 갔다.`,
-          `${spanPrefix}불침번의 침묵 속에서 [${title}]의 사명을 다지며 '${custFocus}'에 매진했다.`
-        ];
-        return variants[vIdx];
-      }
-      const expPlace = world.id === "voidborn" ? "성간 항로" : world.name;
-      const variants = [
-        `${spanPrefix}${expPlace}의 실드 호스트 원정에서 [${title}]의 경계와 '${custFocus}'에 힘썼다.`,
-        `${spanPrefix}${expPlace} 성역을 감시하며 [${title}]의 임무와 ${custFocusObj} 이어 갔다.`,
-        `${spanPrefix}황제의 특명을 품은 채 ${expPlace}에서 [${title}]의 소임과 '${custFocus}'에 매진했다.`
-      ];
-      return variants[vIdx];
-    }
-
-    // 6. 살아 있는 성인
-    if (state.tags.includes("living_saint")) {
-      const saintFocus = focus.id === "forbidden" ? "신앙의 성광 수호" : fName;
-      const variants = [
-        `${spanPrefix}제국의 어두운 전선들을 순례하며 [${title}]의 기적과 기도를 이어 갔다.`,
-        `${spanPrefix}황제의 성광을 품은 채 [${title}]의 발걸음으로 절망한 성역을 보듬었다.`,
-        `${spanPrefix}끝없는 전선 순례 속에서 [${title}]의 소명과 '${saintFocus}'에 헌신했다.`
-      ];
-      return variants[vIdx];
-    }
-
-    // 7. 오피시오 아사시노룸 (정지장 동면 / 비밀 훈령)
-    if (career.tree === "officio_assassinorum") {
-      const variants = [
-        `${spanPrefix}비밀 사원의 정지장 동면과 작전 대기를 오가며 [${title}]의 훈령을 따랐다.`,
-        `${spanPrefix}기록에 남지 않는 암살청 훈련 속에서 [${title}]의 기량과 ${fObj} 갈고닦았다.`,
-        `${spanPrefix}다음 표적 지령이 내려올 때까지 그림자 속에서 [${title}]의 임무와 '${fName}'에 집중했다.`
-      ];
-      return variants[vIdx];
-    }
-
-    // 8. 아뎁투스 메카니쿠스 (포지 성소 / 기계교 야전 성소 분기)
-    if (career.tree === "mechanicus") {
-      const isForgeHost = worldTags.includes("forge") || worldTags.includes("mechanicus") || world.id === "mars";
-      const mechPlace =
-        world.id === "voidborn"
-          ? "함대 기관 성소"
-          : isForgeHost
-          ? `${world.name} 포지 성소`
-          : `${world.name} 기계교 파견 성소`;
-      const variants = [
-        `${spanPrefix}${mechPlace}에서 기계령 의례와 [${title}]의 연산, '${fName}'에 매진했다.`,
-        `${spanPrefix}데이터 사원과 작업장을 오가며 [${title}]의 소임과 ${fObj} 묵묵히 이어 갔다.`,
-        `${spanPrefix}옴니시아의 규율 아래 [${title}]의 연구를 지속하며 '${fName}'에 집중했다.`
-      ];
-      return variants[vIdx];
-    }
-
-    // 9. 크리그 출신 (외지 방문 고위직이 크리그 속죄 병사로 오인되지 않도록 homeWorldId 기준)
-    if (state.homeWorldId === "krieg") {
-      const kriegPlace =
-        world.id === "krieg"
-          ? "크리그의 참호와 지하 구획에서"
-          : world.id === "voidborn"
-          ? "수송선 병영과 격벽 구획에서"
-          : `${world.name} 전선의 참호와 막사에서`;
-      const variants = [
-        `${spanPrefix}${kriegPlace} [${title}]의 규율과 ${fObj} 묵묵히 수행했다.`,
-        `${spanPrefix}재와 방독면의 일과 속에서 [${title}]의 소모전 교리와 '${fName}'에 매진했다.`,
-        `${spanPrefix}속죄의 대열을 지키며 [${title}]의 복무와 ${fObj} 흔들림 없이 이어 갔다.`
-      ];
-      return variants[vIdx];
-    }
-
-    // 10. 보이드본 / 성간 함대 체류
-    if (world.id === "voidborn") {
-      const variants = [
-        `${spanPrefix}성간 항로 위의 강철 격벽 아래서 [${title}]의 직무와 ${fObj} 이어 갔다.`,
-        `${spanPrefix}함내 순환 공기와 엔진 진동 속에서 [${title}]의 당직과 '${fName}'에 힘썼다.`,
-        `${spanPrefix}공허의 어둠을 항해하며 [${title}]의 임무를 수행하고 ${fObj} 이어 갔다.`
-      ];
-      return variants[vIdx];
-    }
-
-    // 11. 일반 행성 체류 (데스/야만 행성 및 Tier 5+ 고위직 어조 분기)
-    const isHarshWorld = worldTags.includes("death") || worldTags.includes("feral");
-    const dailyTone = isHarshWorld ? "거친 환경 속에서" : "분주한 일상 속에서";
-    const thirdLine =
-      (career.tier || 1) >= 5
-        ? `${spanPrefix}${world.name}에서 [${title}]의 무거운 책무를 다하며 '${fName}'에 매진했다.`
-        : `${spanPrefix}${world.name}에 머물며 [${title}]의 임무를 이어 가고 '${fName}'에 매진했다.`;
-    const variants = [
-      `${spanPrefix}${world.name}에서 [${title}]의 직무를 수행하며 '${fName}'에 힘썼다.`,
-      `${spanPrefix}${world.name}의 ${dailyTone} [${title}]의 소임과 ${fObj} 묵묵히 이어 갔다.`,
-      thirdLine
-    ];
-    return variants[vIdx];
+  function emitSynthesizedChronicle(state) {
+    const synth = synthesizeContextualChronicle(state, {
+      getWorld,
+      getCareer,
+      getCareerDisplayTitle
+    });
+    addLog(state, synth.text, synth.kind || "chronicle", null, {
+      badge: synth.badge || "복무 일지"
+    });
+    return { emitted: true, synthesized: true };
   }
 
   return {
@@ -1031,6 +926,7 @@ export function createOutcomeChronicleModule(deps) {
     hasUnseenFreshChronicle,
     checkMilestoneTraitAwakening,
     buildQuietMontageText,
+    emitSynthesizedChronicle,
     generateDailyFlavor
   };
 }

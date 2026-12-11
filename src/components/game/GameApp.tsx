@@ -65,6 +65,10 @@ function isMajorAutoLog(l: LogEntry): boolean {
         (l.badge === "유아기 역사 목격" ||
           l.badge === "은하 속보" ||
           l.badge === "성역 속보" ||
+          l.badge === "은하 위기 속보" ||
+          l.badge === "은하 위기 종결" ||
+          l.badge === "서사 아크" ||
+          l.badge === "인연 소식" ||
           l.badge.includes("역사") ||
           l.badge.includes("챕터") ||
           l.badge.includes("직군") ||
@@ -77,7 +81,15 @@ function logPriorityRank(l: LogEntry): number {
   if (l.kind === "career" || l.badge === "유아기 역사 목격") return 3;
   if (l.isEpochMontage) return 3;
   if (l.kind === "danger") return 2;
-  if (l.kind === "event" || l.badge === "은하 속보" || l.badge === "성역 속보") {
+  if (
+    l.kind === "event" ||
+    l.badge === "은하 속보" ||
+    l.badge === "성역 속보" ||
+    l.badge === "은하 위기 속보" ||
+    l.badge === "은하 위기 종결" ||
+    l.badge === "서사 아크" ||
+    l.badge === "인연 소식"
+  ) {
     return 1;
   }
   return 0;
@@ -116,6 +128,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
   const announceSeqRef = useRef(0);
   const toastTimerRef = useRef<number | null>(null);
   const choiceAnnounceTimerRef = useRef<number | null>(null);
+  const focusTimerRef = useRef<number | null>(null);
   const resumeSpeedRef = useRef<number>(0);
   const storageWarnedRef = useRef(false);
   const knownUnlockedRef = useRef<Set<string>>(new Set());
@@ -128,6 +141,24 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       choiceAnnounceTimerRef.current = null;
     }
   }, []);
+
+  const clearFocusTimer = useCallback(() => {
+    if (focusTimerRef.current !== null) {
+      window.clearTimeout(focusTimerRef.current);
+      focusTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleFocus = useCallback(
+    (fn: () => void) => {
+      clearFocusTimer();
+      focusTimerRef.current = window.setTimeout(() => {
+        focusTimerRef.current = null;
+        fn();
+      }, 0);
+    },
+    [clearFocusTimer]
+  );
 
   const announce = useCallback(
     (msg: string) => {
@@ -158,8 +189,9 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
         toastTimerRef.current = null;
       }
       clearChoiceAnnounceTimer();
+      clearFocusTimer();
     };
-  }, [clearChoiceAnnounceTimer]);
+  }, [clearChoiceAnnounceTimer, clearFocusTimer]);
 
   const persistState = useCallback(
     (charState: GameState | null, eng: ImperiumEngine) => {
@@ -232,14 +264,15 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
     }
     const { engine } = runtime;
     hdrYear.textContent = `${engine.formatImperialDate(state.year, state.quarter)} · ${state.age}세`;
+    const epochSuffix = state.activeEpoch && state.activeEpoch.shortName ? ` · ${state.activeEpoch.shortName}` : "";
     if (state.tags.includes("imperial_nihilus")) {
-      hdrRealm.textContent = "임페리움 니힐루스 (암흑 제국)";
+      hdrRealm.textContent = `임페리움 니힐루스 (암흑 제국)${epochSuffix}`;
       hdrRealm.className = "status-pill nihilus";
     } else if (state.globalFlags && state.globalFlags.greatRiftOpened) {
-      hdrRealm.textContent = "임페리움 상크투스 (대균열 이후)";
+      hdrRealm.textContent = `임페리움 상크투스 (대균열 이후)${epochSuffix}`;
       hdrRealm.className = "status-pill";
     } else {
-      hdrRealm.textContent = "임페리움 상크투스";
+      hdrRealm.textContent = `임페리움 상크투스${epochSuffix}`;
       hdrRealm.className = "status-pill";
     }
   }, [state, runtime, renderRev]);
@@ -430,6 +463,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
     }
     const { engine } = rt;
     clearChoiceAnnounceTimer();
+    clearFocusTimer();
     resumeSpeedRef.current = 0;
     setBreatherUntil(0);
     setSpeedState(0);
@@ -455,14 +489,14 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
     bump();
 
     const dateLabel = `${engine.formatImperialDate(cur.year, cur.quarter)}, ${cur.age}세`;
-    if (cur.pendingEvent) {
-      announce(`${dateLabel}: 사건 발생`);
-    } else if (unlockedNames.length > 0) {
-      showToast(`${dateLabel}: 새 진로 해금 — ${unlockedNames.join(", ")}`, true);
-    } else {
-      showToast(`${dateLabel}까지 진행 완료. 특별한 분기 사건은 없었다.`, true);
+    if (!cur.pendingEvent) {
+      if (unlockedNames.length > 0) {
+        showToast(`${dateLabel}: 새 진로 해금 — ${unlockedNames.join(", ")}`, true);
+      } else {
+        showToast(`${dateLabel}까지 진행 완료. 특별한 분기 사건은 없었다.`, true);
+      }
     }
-  }, [announce, bump, clearChoiceAnnounceTimer, detectNewCareerUnlocks, handleDeath, persistState, showToast]);
+  }, [bump, clearChoiceAnnounceTimer, clearFocusTimer, detectNewCareerUnlocks, handleDeath, persistState, showToast]);
 
   const startWithRuntime = useCallback(
     (rt: GameRuntime, config: StartConfig) => {
@@ -484,16 +518,16 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       announce(
         `${charState.name} 탄생. ${homeWorld.name}, ${rt.engine.formatImperialYear(charState.birthYear)}. 1배속으로 생애를 시작한다.`
       );
-      window.setTimeout(() => {
+      scheduleFocus(() => {
         if (!stateRef.current?.pendingEvent) {
           const target =
             document.getElementById("recent-chronicle-heading") ||
             document.getElementById("heading-control");
           if (target instanceof HTMLElement) target.focus();
         }
-      }, 0);
+      });
     },
-    [announce, bump, clearChoiceAnnounceTimer, persistState, syncKnownUnlocked]
+    [announce, bump, clearChoiceAnnounceTimer, persistState, scheduleFocus, syncKnownUnlocked]
   );
 
   const handleStartGame = useCallback(
@@ -532,16 +566,16 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       setSavedSummary(null);
       bump();
       showToast(`${restored.name} (${restored.age}세)의 생애를 일시정지 상태로 불러왔다.`, true);
-      window.setTimeout(() => {
+      scheduleFocus(() => {
         if (!stateRef.current?.pendingEvent) {
           const target =
             document.getElementById("heading-control") ||
             document.getElementById("recent-chronicle-heading");
           if (target instanceof HTMLElement) target.focus();
         }
-      }, 0);
+      });
     },
-    [bump, clearChoiceAnnounceTimer, showToast, syncKnownUnlocked]
+    [bump, clearChoiceAnnounceTimer, scheduleFocus, showToast, syncKnownUnlocked]
   );
 
   const handleResumeSaved = useCallback(() => {
@@ -560,10 +594,10 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
     clearActiveState();
     setSavedSummary(null);
     showToast("진행 중이던 저장본을 삭제했다.", true);
-    window.setTimeout(() => {
+    scheduleFocus(() => {
       startHeadingRef.current?.focus();
-    }, 0);
-  }, [showToast]);
+    });
+  }, [scheduleFocus, showToast]);
 
   const handleNewLife = useCallback(() => {
     const cur = stateRef.current;
@@ -583,10 +617,10 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
     setObitOpen(false);
     setViewMode("play");
     announce("새로운 영혼 탄생 화면으로 돌아왔다.");
-    window.setTimeout(() => {
+    scheduleFocus(() => {
       startHeadingRef.current?.focus();
-    }, 0);
-  }, [announce, clearChoiceAnnounceTimer, persistState]);
+    });
+  }, [announce, clearChoiceAnnounceTimer, persistState, scheduleFocus]);
 
   const handleSelectFocus = useCallback(
     (focusId: string) => {
@@ -919,13 +953,13 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
 
   const handleBackToGame = useCallback(() => {
     setViewMode("play");
-    window.setTimeout(() => {
+    scheduleFocus(() => {
       const target =
         document.getElementById("btn-open-full-chronicle") ||
         document.getElementById("recent-chronicle-heading");
       if (target instanceof HTMLElement) target.focus();
-    }, 0);
-  }, []);
+    });
+  }, [scheduleFocus]);
 
   const handleCloseObituary = useCallback(() => {
     setObitOpen(false);

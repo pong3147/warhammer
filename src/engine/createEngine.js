@@ -80,6 +80,31 @@ import {
 } from "./narrativeMemory.js";
 import { createOutcomeChronicleModule } from "./outcomeChronicle.js";
 import { createTimeStepperModule } from "./timeStepper.js";
+import {
+  PROSE_SKELETONS,
+  formatYearSpanLabel,
+  synthesizeContextualChronicle
+} from "./proseSynthesizer.js";
+import {
+  COMPANION_BOND_SLOTS,
+  EPOCH_CRISES,
+  FLAGSHIP_ARCS,
+  matchFlagshipArcForState,
+  sanitizePhase2State,
+  recordWorldDeed,
+  recordMemoryHook,
+  createNarrativeDirectorModule
+} from "./narrativeDirector.js";
+import {
+  EPOCH_STORYLETS,
+  GENERAL_STORYLETS,
+  createStoryletEngineModule
+} from "./storyletEngine.js";
+import {
+  FACTION_DUTY_PROFILES,
+  getFactionDutyProfile,
+  createFactionDutiesModule
+} from "./factionDuties.js";
 
 export function createImperiumEngine(DATA) {
   function warnUnknownId(kind, id) {
@@ -277,7 +302,7 @@ export function createImperiumEngine(DATA) {
     return next - cur;
   }
 
-  function computeCheckPreview(state, check) {
+  function computeCheckPreview(state, check, evCtx = null) {
     const statKey = check && check.stat ? check.stat : "Int";
     const meta = STAT_META[statKey] || { name: statKey, key: statKey };
     const base = state && state.stats && Number.isFinite(state.stats[statKey]) ? state.stats[statKey] : 20;
@@ -359,6 +384,34 @@ export function createImperiumEngine(DATA) {
       }
     }
 
+    let usedPreparedCheck = false;
+    if (
+      state &&
+      state.preparedCheck &&
+      Number.isFinite(state.preparedCheck.bonus) &&
+      state.preparedCheck.bonus > 0 &&
+      (!Number.isFinite(state.preparedCheck.expiresYear) || state.year <= state.preparedCheck.expiresYear) &&
+      (!evCtx || !evCtx.isHonorableEnding)
+    ) {
+      usedPreparedCheck = true;
+      modifiers.push({
+        label: `준비(${state.preparedCheck.label || "사전 태세"})`,
+        value: clamp(Math.round(state.preparedCheck.bonus), 1, 10)
+      });
+    }
+
+    let usedMemoryHookId = null;
+    if (typeof director !== "undefined" && director && typeof director.findMatchingMemoryHook === "function") {
+      const matchedHook = director.findMatchingMemoryHook(state, statKey, evCtx);
+      if (matchedHook && Number.isFinite(matchedHook.bonus) && matchedHook.bonus > 0) {
+        usedMemoryHookId = matchedHook.id;
+        modifiers.push({
+          label: `기억(${matchedHook.label})`,
+          value: clamp(Math.round(matchedHook.bonus), 2, 8)
+        });
+      }
+    }
+
     const modSum = modifiers.reduce((acc, m) => acc + m.value, 0);
     const raw = base + modSum;
     const compressed = raw > 70 ? 70 + (raw - 70) * 0.5 : raw;
@@ -377,12 +430,14 @@ export function createImperiumEngine(DATA) {
       compressed: raw > 70,
       capped: target === 90,
       target,
-      modText
+      modText,
+      usedPreparedCheck,
+      usedMemoryHookId
     };
   }
 
-  function rollD100(state, check) {
-    const preview = computeCheckPreview(state, check);
+  function rollD100(state, check, evCtx = null) {
+    const preview = computeCheckPreview(state, check, evCtx);
     const roll = randInt(1, 100);
     const success = roll <= preview.target;
     const critSuccess = roll <= 5;
@@ -396,7 +451,9 @@ export function createImperiumEngine(DATA) {
       critSuccess,
       critFail,
       diff: preview.diff,
-      modifiers: preview.modifiers
+      modifiers: preview.modifiers,
+      usedPreparedCheck: Boolean(preview.usedPreparedCheck),
+      usedMemoryHookId: preview.usedMemoryHookId || null
     };
   }
 
@@ -551,6 +608,9 @@ export function createImperiumEngine(DATA) {
       }
     }
     if (eff.warpYearShift) parts.push(`워프 시간 왜곡 +${eff.warpYearShift}년`);
+    if (eff.grantPreparedCheck && Number.isFinite(eff.grantPreparedCheck.bonus)) {
+      parts.push(`준비 태세 +${eff.grantPreparedCheck.bonus}%`);
+    }
     if (Array.isArray(eff.addTags)) {
       for (let i = 0; i < eff.addTags.length; i++) {
         const at = ACQUIRED_TRAIT_EFFECTS[eff.addTags[i]];
@@ -576,6 +636,32 @@ export function createImperiumEngine(DATA) {
   function isTraitImmune(state, traitTag) {
     return isTraitImmunePure(state, traitTag, getCareer);
   }
+
+  const director = createNarrativeDirectorModule({
+    getWorld,
+    getCareer,
+    getCareerDisplayTitle,
+    randInt,
+    addLog,
+    extractEventPremise
+  });
+
+  const storyletEngine = createStoryletEngineModule({
+    getWorld,
+    getCareer,
+    getCareerDisplayTitle,
+    isIncorruptibleState,
+    pickWeighted
+  });
+
+  const factionDuties = createFactionDutiesModule({
+    getWorld,
+    getCareer,
+    getTrait,
+    getCareerDisplayTitle,
+    getLivingSaintAspect,
+    isIncorruptibleState
+  });
 
   const crisisEndingsMod = createCrisisEndingsModule({
     getWorld,
@@ -640,7 +726,8 @@ export function createImperiumEngine(DATA) {
     isIncorruptibleState,
     syncImperialNihilus,
     applyOutcome: (...args) => applyOutcome(...args),
-    finalizeDeath
+    finalizeDeath,
+    consumeMemoryHook: director.consumeMemoryHook
   });
   const {
     isCareerTransitionBlocked,
@@ -685,7 +772,11 @@ export function createImperiumEngine(DATA) {
     createAssassinCladeEvent,
     createOrdoSelectionEvent,
     applyTrialTransit,
-    applyCareerJoinEffects
+    applyCareerJoinEffects,
+    startArc: director.startArc,
+    advanceArc: director.advanceArc,
+    scheduleEvent: director.scheduleEvent,
+    consumeMemoryHook: director.consumeMemoryHook
   });
   const {
     applyOutcome,
@@ -693,7 +784,8 @@ export function createImperiumEngine(DATA) {
     applyChronicle,
     hasUnseenFreshChronicle,
     checkMilestoneTraitAwakening,
-    buildQuietMontageText
+    buildQuietMontageText,
+    emitSynthesizedChronicle
   } = outcomeChronicleMod;
 
   const timeStepperMod = createTimeStepperModule({
@@ -725,7 +817,10 @@ export function createImperiumEngine(DATA) {
     applyChronicle,
     hasUnseenFreshChronicle,
     buildQuietMontageText,
-    checkMilestoneTraitAwakening
+    emitSynthesizedChronicle,
+    checkMilestoneTraitAwakening,
+    director,
+    pickDynamicStorylet: storyletEngine.pickDynamicStorylet
   });
   const {
     advanceQuarter,
@@ -746,7 +841,9 @@ export function createImperiumEngine(DATA) {
     canRetireHonorably,
     createHonorableEndingEvent,
     createDynamicCareerOfferEvent,
-    evaluateTravelAttempt
+    evaluateTravelAttempt,
+    canUseFactionDuty: factionDuties.canUseFactionDuty,
+    createFactionDutyEvent: factionDuties.createFactionDutyEvent
   });
   const {
     canUseRejuvenat,
@@ -840,8 +937,12 @@ export function createImperiumEngine(DATA) {
       })
       .slice(0, 3);
 
-    // Phase 1B: 중대한 인생 결단만 특수 행동으로 노출 (블랙 쉽 자진 출두 · 정화 고행 · 의체 · 리주버냇 · 명예 마감)
+    // Phase 1B/2: 직군 고유 능동 임무 드라마(4년 쿨다운) + 중대한 인생 결단 특수 행동
     const actions = [];
+    const dutyOpt = factionDuties.getFactionDutyActionOption(state);
+    if (dutyOpt) {
+      actions.push(dutyOpt);
+    }
     if (canUseBlackShipSurrender(state).ok) {
       const onTerra = state.worldId === "terra";
       actions.push({
@@ -1024,7 +1125,36 @@ export function createImperiumEngine(DATA) {
     getTravelProfile,
     evaluateTravelAttempt,
     getTravelCandidateWorlds,
-    getContextualOptions
+    getContextualOptions,
+    PROSE_SKELETONS,
+    EPOCH_CRISES,
+    FLAGSHIP_ARCS,
+    EPOCH_STORYLETS,
+    GENERAL_STORYLETS,
+    FACTION_DUTY_PROFILES,
+    COMPANION_BOND_SLOTS,
+    formatYearSpanLabel,
+    synthesizeContextualChronicle: (state) => synthesizeContextualChronicle(state, { getWorld, getCareer, getCareerDisplayTitle }),
+    getFactionDutyProfile,
+    canUseFactionDuty: factionDuties.canUseFactionDuty,
+    getFactionDutyActionOption: factionDuties.getFactionDutyActionOption,
+    createFactionDutyEvent: factionDuties.createFactionDutyEvent,
+    pickDynamicStorylet: storyletEngine.pickDynamicStorylet,
+    matchFlagshipArcForState: (state) => matchFlagshipArcForState(state, state ? getCareer(state.careerId) : null),
+    sanitizePhase2State,
+    scheduleEvent: director.scheduleEvent,
+    startArc: director.startArc,
+    advanceArc: director.advanceArc,
+    popDueScheduledEvent: director.popDueScheduledEvent,
+    checkOverdueActorEvent: director.checkOverdueActorEvent,
+    findMatchingMemoryHook: director.findMatchingMemoryHook,
+    consumeMemoryHook: director.consumeMemoryHook,
+    attachMemoryLead: director.attachMemoryLead,
+    tickProceduralEpoch: director.tickProceduralEpoch,
+    syncActorsWithBonds: director.syncActorsWithBonds,
+    onWorldMovedActors: director.onWorldMovedActors,
+    recordWorldDeed: director.recordWorldDeed,
+    recordMemoryHook: director.recordMemoryHook
   };
 
   return Engine;

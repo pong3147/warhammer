@@ -29,6 +29,7 @@ import { runCareerAuditGate } from "./qa/careerGate.mjs";
 import { runStageRegressionGateS17To23 } from "./qa/regressionGate_s17_23.mjs";
 import { runStageRegressionGateS24To27 } from "./qa/regressionGate_s24_27.mjs";
 import { runV2Phase1BRegressionGate } from "./qa/regressionGate_v2_p1b.mjs";
+import { runV2Phase2RegressionGate } from "./qa/regressionGate_v2_p2.mjs";
 
 const DEEP_MODE = process.argv.includes("--deep");
 const CHECK_DIST = process.argv.includes("--check-dist");
@@ -349,9 +350,10 @@ for (const f of scanFiles) {
       }
     }
   }
-  for (const ev of DATA.EVENTS) {
-    const evAll = new Set(ev.req?.allTags || []);
-    const evSingleAny = ev.req?.anyTags?.length === 1 ? ev.req.anyTags : [];
+  for (const ev of [...DATA.EVENTS, ...DATA.TIMELINE]) {
+    const reqObj = ev.filter || ev.req || {};
+    const evAll = new Set(reqObj.allTags || []);
+    const evSingleAny = reqObj.anyTags?.length === 1 ? reqObj.anyTags : [];
     const checkBondSemantic = (str, owner, extra = []) => {
       if (!str) return;
       const avail = new Set([...evAll, ...evSingleAny, ...extra]);
@@ -363,12 +365,29 @@ for (const f of scanFiles) {
     };
     checkBondSemantic(ev.title, "title");
     checkBondSemantic(ev.text, "text");
+    checkBondSemantic(ev.infantLog, "infantLog");
+    checkBondSemantic(ev.dispatchText, "dispatchText");
+    if (Array.isArray(ev.leadVariants)) {
+      ev.leadVariants.forEach((lv, li) => {
+        const lvReq = [...(lv?.req?.allTags || []), ...(lv?.req?.anyTags?.length === 1 ? lv.req.anyTags : [])];
+        checkBondSemantic(lv?.lead || lv?.text, `leadVariants[${li}]`, lvReq);
+      });
+    }
+    if (Array.isArray(ev.textVariants)) {
+      ev.textVariants.forEach((tv, ti) => {
+        const tvReq = [...(tv?.req?.allTags || []), ...(tv?.req?.anyTags?.length === 1 ? tv.req.anyTags : [])];
+        checkBondSemantic(tv?.text, `textVariants[${ti}]`, tvReq);
+      });
+    }
     for (const [ci, c] of (ev.choices || []).entries()) {
       const cReq = [...(c.req?.allTags || []), ...(c.req?.anyTags?.length === 1 ? c.req.anyTags : [])];
       checkBondSemantic(c.label, `choice[${ci}].label`, cReq);
       for (const ok of ["effect", "success", "fail", "critSuccess", "critFail"]) {
         if (c[ok]?.text) {
           checkBondSemantic(c[ok].text, `choice[${ci}].${ok}`, [...cReq, ...(c[ok].addTags || [])]);
+        }
+        if (typeof c[ok]?.instantDeath === "string") {
+          checkBondSemantic(c[ok].instantDeath, `choice[${ci}].${ok}.instantDeath`, [...cReq, ...(c[ok].addTags || [])]);
         }
       }
     }
@@ -865,10 +884,19 @@ const kriegCheckState = Engine.createCharacter({
   eraId: "armageddon",
   gender: "male"
 });
-// Stage 28 / Phase 1B Gate 4 positive schema whitelist for CHRONICLES + SUPERSEDE_TAG_RULES key integrity
-for (const supCid of Object.keys(SUPERSEDE_TAG_RULES)) {
+// Stage 28 / Phase 1B-2 Gate 4 positive schema whitelist for CHRONICLES + SUPERSEDE_TAG_RULES key & value-tag integrity
+for (const [supCid, supTags] of Object.entries(SUPERSEDE_TAG_RULES)) {
   if (!careerIds.has(supCid)) {
     fail(4, `SUPERSEDE_TAG_RULES references unknown career ID "${supCid}"`);
+  }
+  if (!Array.isArray(supTags) || supTags.length === 0) {
+    fail(4, `SUPERSEDE_TAG_RULES["${supCid}"] must be a non-empty array of tag IDs`);
+    continue;
+  }
+  for (const supTag of supTags) {
+    if (typeof supTag !== "string" || (!supTag.startsWith("met_") && !tagLabels[supTag])) {
+      fail(4, `SUPERSEDE_TAG_RULES["${supCid}"] contains unknown tag ID "${supTag}" missing from TAG_LABELS`);
+    }
   }
 }
 const VALID_CHRONICLE_KEYS = new Set([
@@ -1247,9 +1275,14 @@ for (const ev of DATA.EVENTS) {
     Engine,
     fail
   });
+  await runV2Phase2RegressionGate({
+    DATA,
+    Engine,
+    fail
+  });
 }
 
-console.log(`[Gate 4] Integrity, ${DATA.CAREERS.filter((c) => c.selectable).length}-career metadata, alignment schema, tag production, describeReq, dynamic offers, migration, honorable ending & Stage 17-27 / Phase 1B guards verified.`);
+console.log(`[Gate 4] Integrity, ${DATA.CAREERS.filter((c) => c.selectable).length}-career metadata, alignment schema, tag production, describeReq, dynamic offers, migration, honorable ending & Stage 17-27 / Phase 1B-2 guards verified.`);
 
 // ============================================================================
 // Gate 4P: 대표 페르소나 신분·생활권·신체 정합성 & 최소 풀 하한(>= 8) 검증 (모듈 위임)

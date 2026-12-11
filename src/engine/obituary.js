@@ -8,6 +8,7 @@ import {
 } from "./formatters.js";
 import { getAcquiredTraits } from "./statCaps.js";
 import { resolveBondText } from "./narrativeMemory.js";
+import { FLAGSHIP_ARCS } from "./narrativeDirector.js";
 
 export function createObituaryModule(deps) {
   const {
@@ -373,13 +374,17 @@ export function createObituaryModule(deps) {
         lines.push(`${traitTagPhrase}냉혹한 제국의 톱니바퀴 속에서도 끝내 인간적 양심을 지킨 드문 영혼으로 기억되었다.`);
       }
     } else if (alignInfo.dominant === "dogmatic") {
-      if (state.faith >= 60) {
+      if (isSecretGuardian) {
+        lines.push(`${traitTagPhrase}일말의 동요도 없이 어둠의 적들을 단죄한 냉혹한 수호의 기록은 극소수 기밀 보관소에만 남았다.`);
+      } else if (state.faith >= 60) {
         lines.push(`${traitTagPhrase}일말의 타협도 허용하지 않았던 철혈의 신앙은 이단자들에게 영원한 공포의 본보기로 남았다.`);
       } else {
         lines.push(`${traitTagPhrase}오직 제국법과 규율만을 잣대로 삼았던 서릿발 같은 생애는 두려움 섞인 경외 속에 기록되었다.`);
       }
     } else if (alignInfo.dominant === "ruthless") {
-      if (state.corruption < 35) {
+      if (isSecretGuardian) {
+        lines.push(`${traitTagPhrase}수단과 방법을 가리지 않고 제국의 이면을 도려낸 그 행적은 결코 세속의 역사에 기록되지 않았다.`);
+      } else if (state.corruption < 35) {
         lines.push(`${traitTagPhrase}워프에 굴복하지 않고도 냉혹한 수완만으로 제국의 정글을 지배했던 세속적 악인의 표본이었다.`);
       } else {
         lines.push(`${traitTagPhrase}수단과 방법을 가리지 않았던 암흑의 행적은 이단심문소 비밀 문서고의 의혹 속에 봉인되었다.`);
@@ -398,7 +403,32 @@ export function createObituaryModule(deps) {
     const namedLine = buildNamedEpilogueLine(spotlightId, isSecretGuardian);
     if (namedLine) lines.push(namedLine);
 
-    return lines.slice(0, 4).join(" ");
+    // 5) 완수 서사 아크 또는 행성 족적 회고 (최대 1문장)
+    if (Array.isArray(state.completedArcs) && state.completedArcs.length > 0) {
+      const arcDef = FLAGSHIP_ARCS.find((a) => a.id === state.completedArcs[0]);
+      const arcTitle = arcDef ? arcDef.title : "장기 서사";
+      lines.push(`[${arcTitle}]${josa(arcTitle, "을/를")} 끝까지 완수한 행적은 성역 서고의 굵직한 기록으로 보존되었다.`);
+    } else if (state.worldLedger && typeof state.worldLedger === "object") {
+      const ledgerEntries = Object.entries(state.worldLedger);
+      let latestDeed = null;
+      let latestWorldId = null;
+      for (let i = 0; i < ledgerEntries.length; i++) {
+        const [wId, arr] = ledgerEntries[i];
+        if (!Array.isArray(arr) || arr.length === 0) continue;
+        const top = arr[0];
+        if (top && top.summary && (!latestDeed || (top.year || 0) >= (latestDeed.year || 0))) {
+          latestDeed = top;
+          latestWorldId = wId;
+        }
+      }
+      if (latestDeed && latestWorldId) {
+        const deedWorld = getWorld(latestWorldId);
+        const wName = deedWorld ? deedWorld.name : "변경 성계";
+        lines.push(`${wName}에 새긴 '${latestDeed.summary}'의 발자취는 생애가 끝난 뒤에도 오랫동안 회자되었다.`);
+      }
+    }
+
+    return lines.slice(0, 5).join(" ");
   }
 
   function evaluateLifeGrade(state) {
@@ -748,8 +778,8 @@ export function createObituaryModule(deps) {
     if (career.tree === "ecclesiarchy" && tier >= 2) {
       return withEpilogue({
         rank: "ADEPTUS MINISTORUM — SYNOD CHRONICLE",
-        title: tier >= 5 ? "성역의 신앙을 이끈 대추기경" : tier >= 3 ? "교구의 영혼을 인도한 성직 고해사" : "황제의 복음을 전한 국교 사제",
-        verdict: "암흑기 제국의 수많은 군중에게 황제의 계율과 구원의 불씨를 전파했던 아뎁투스 미니스토룸의 기둥이었다. 대성당의 종소리가 그대의 영면을 기린다."
+        title: tier >= 5 ? "성역의 신앙을 이끈 추기경" : tier >= 3 ? "교구의 영혼을 인도한 고해사" : "황제의 복음을 전한 국교 사제",
+        verdict: "인류 제국의 수많은 신자들에게 황제의 계율과 구원의 불씨를 전파했던 아뎁투스 미니스토룸의 기둥이었다. 대성당의 종소리가 그대의 영면을 기린다."
       });
     }
     if (state.careerId === "tempestus_prime_cmd" || state.careerId === "tempestus_scion") {
@@ -846,11 +876,18 @@ export function createObituaryModule(deps) {
       });
     }
 
-    if ((tags.includes("cadia_stands") || tags.includes("tanith_ghost") || tags.includes("baal_survivor")) && score >= 100) {
+    if ((tags.includes("cadia_stands") || tags.includes("tanith_ghost")) && score >= 100) {
       return withEpilogue({
         rank: "THE PLANET BROKE BEFORE THE GUARD DID",
         title: "부서진 별을 가슴에 품은 불굴의 생존자",
         verdict: "고향 행성이 불타고 갈라진 뒤에도 끝까지 총을 놓지 않았던 증인이었다. 그대가 남긴 발자취가 곧 무너지지 않은 고향의 증거다."
+      });
+    }
+    if (tags.includes("baal_survivor") && score >= 100) {
+      return withEpilogue({
+        rank: "SURVIVOR OF THE DEVASTATION OF BAAL",
+        title: "붉은 사막의 대격전을 버텨낸 바알의 생존자",
+        verdict: "하이브 플리트 레비아탄의 물결 앞에서도 생귀니우스의 성역을 끝까지 지켜 낸 증인이었다. 붉은 모래 위에 남은 발자취가 불굴의 헌신을 증명한다."
       });
     }
 

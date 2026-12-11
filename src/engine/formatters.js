@@ -2,7 +2,7 @@
 // Astro 정적 페이지(/codex/*, /hall/)와 핵심 시뮬레이션 엔진(createEngine.js)이 단일 정본을 공유해
 // 코덱스·전당 페이지에 4,100줄 규모의 전체 시뮬레이션 엔진이 번들링되지 않도록 분리한다.
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 export const BOND_TAG_KEYS = [
   "bond_childhood_friend",
@@ -36,7 +36,7 @@ export const BOND_ALLOWED_JOSA_PAIRS = [
 ];
 export const BOND_ALLOWED_JOSA_SET = new Set(BOND_ALLOWED_JOSA_PAIRS);
 
-export function formatBondTagLabel(tag, bonds, tagLabels, style = "colon") {
+export function formatBondTagLabel(tag, bonds, tagLabels, style = "colon", distantWorldName = "") {
   const base =
     tagLabels && Object.prototype.hasOwnProperty.call(tagLabels, tag) ? tagLabels[tag] : tag;
   const person =
@@ -47,8 +47,13 @@ export function formatBondTagLabel(tag, bonds, tagLabels, style = "colon") {
     bonds[tag].trim()
       ? bonds[tag].trim()
       : "";
-  if (!person) return base;
-  return style === "paren" ? `${base}(${person})` : `${base}: ${person}`;
+  const distantSuffix =
+    typeof distantWorldName === "string" && distantWorldName.trim()
+      ? ` (원거리 · ${distantWorldName.trim()})`
+      : "";
+  if (!person) return `${base}${distantSuffix}`;
+  const core = style === "paren" ? `${base}(${person})` : `${base}: ${person}`;
+  return `${core}${distantSuffix}`;
 }
 
 export const PEACEFUL_DEATH_RE = /퇴임|영면|은퇴|안식|승화|합일/;
