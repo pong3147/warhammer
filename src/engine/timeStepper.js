@@ -68,8 +68,31 @@ export function createTimeStepperModule(deps) {
     emitSynthesizedChronicle,
     checkMilestoneTraitAwakening,
     director,
-    pickDynamicStorylet
+    pickDynamicStorylet,
+    canAccessWorld
   } = deps;
+
+  function canReceiveTimelineDeployOffer(state, tl, reqCtx) {
+    if (!tl || !tl.deployOffer || !tl.deployOffer.eligibleReq) return false;
+    if ((state.age || 0) < 14) return false;
+    if (state.careerId === "child" || state.careerId === "schola_cadet") return false;
+    const curWorld = getWorld(state.worldId);
+    const curWorldCaps = (curWorld && curWorld.capabilities) || {};
+    if (
+      state.careerId === "pdf_trooper" &&
+      (!curWorldCaps.hasSpaceportTraffic ||
+        ["baal", "fenris", "macragge", "nocturne", "generic_feral", "catachan"].includes(state.worldId))
+    ) {
+      return false;
+    }
+    const targetWorld = tl.deployOffer.targetWorldId ? getWorld(tl.deployOffer.targetWorldId) : null;
+    if (!targetWorld || targetWorld.id !== tl.deployOffer.targetWorldId) return false;
+    if (targetWorld.destroyedYear && (state.year || 0) >= targetWorld.destroyedYear) return false;
+    if (typeof canAccessWorld === "function" && !canAccessWorld(state, targetWorld).allowed) {
+      return false;
+    }
+    return checkReq(state, tl.deployOffer.eligibleReq, reqCtx);
+  }
 
   function hasTimelineWindowAtYear(state, targetYear) {
     const seen = state.seenTimeline || [];
@@ -79,7 +102,7 @@ export function createTimeStepperModule(deps) {
       const tl = DATA.TIMELINE[i];
       const maxYear = tl.exactYear ? tl.year : (tl.endYear || tl.year + 1);
       if (targetYear < tl.year || targetYear > maxYear) continue;
-      if (!seen.includes(tl.id) && checkReq(state, tl.filter, reqCtx)) return true;
+      if (!seen.includes(tl.id) && (checkReq(state, tl.filter, reqCtx) || canReceiveTimelineDeployOffer(state, tl, reqCtx))) return true;
       if (tl.dispatchText && targetYear === tl.year && !heard.includes(tl.id)) return true;
     }
     return false;
@@ -646,6 +669,47 @@ export function createTimeStepperModule(deps) {
               previouslyMetCharacters ? { previouslyMetCharacters } : null
             ))
           };
+        } else if (canReceiveTimelineDeployOffer(state, tl, reqCtx)) {
+          state.seenTimeline.push(tl.id);
+          if (!state.heardNews.includes(tl.id)) state.heardNews.push(tl.id);
+          const dOffer = tl.deployOffer;
+          const needsReturn =
+            dOffer.returnAfter !== false &&
+            state.worldId !== dOffer.targetWorldId;
+          const acceptEffect = {
+            text: dOffer.acceptText || `${tl.title} 전구 파견 명령을 수락해 전선으로 급파되었다.`,
+            moveWorld: dOffer.targetWorldId,
+            chainTimelineId: tl.id
+          };
+          if (dOffer.targetSegmentum) acceptEffect.moveSegmentum = dOffer.targetSegmentum;
+          if (needsReturn) {
+            acceptEffect.deployReturn = {
+              worldId: state.worldId,
+              segmentum: state.segmentum,
+              forTimelineId: tl.id
+            };
+          }
+          const offerEv = {
+            id: `dyn_tl_deploy_${tl.id}`,
+            isTimeline: false,
+            isTimelineDeployOffer: true,
+            category: "전구 파견 제안",
+            reqLabel: tl.scope || "역사 전구 파견",
+            title: dOffer.offerTitle,
+            text: dOffer.offerText,
+            source: tl.source,
+            choices: [
+              {
+                label: dOffer.acceptLabel,
+                effect: acceptEffect
+              },
+              {
+                label: dOffer.declineLabel,
+                effect: dOffer.declineEffect
+              }
+            ]
+          };
+          return { result: dispatchPending(offerEv) };
         }
       }
       if (
@@ -924,9 +988,10 @@ export function createTimeStepperModule(deps) {
       if (
         (state.quietCompressedCount || 0) >= 1 &&
         Number.isFinite(state.quietStartYear) &&
-        state.quietStartYear < state.year
+        state.quietStartYear <= state.year
       ) {
-        flushQuietMontage(state, state.quietCompressedCount, formatImperialYear(state.quietStartYear), state.age - 1);
+        const flushAge = state.quietStartYear < state.year ? state.age - 1 : state.age;
+        flushQuietMontage(state, state.quietCompressedCount, formatImperialYear(state.quietStartYear), flushAge);
       }
       state.quietCompressedCount = 0;
       state.quietStartYear = null;

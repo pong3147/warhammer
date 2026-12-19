@@ -49,16 +49,15 @@ export default [
           addTags: ["shore_leave_void"]
         },
         fail: {
-          text: "끝없는 하늘을 올려다본 순간 구역질과 현기증이 몰려와 셔틀 지지대에 손을 짚고 주저앉았다. 한참 만에 겨우 숨을 골랐으나 지표면 사람들의 비웃음을 피하지 못했다.",
+          text: "끝없는 하늘을 올려다본 순간 구역질과 현기증이 몰려와 셔틀 지지대를 붙잡은 채 선실로 되돌아왔다. 지표면 사람들의 비웃음 속에 첫 상륙은 실패로 끝났다.",
           wounds: -8,
-          stats: { WP: 2 },
-          addTags: ["shore_leave_void"]
+          stats: { Inf: -2 }
         },
         critFail: {
-          text: "머리 위가 텅 비어 있다는 공포가 이성을 집어삼켰다. 무릎이 꺾이며 바닥에 쓰러진 채 한동안 고개조차 들지 못했고, 지독한 광장공포의 후유증이 신경 깊숙이 각인되었다.",
+          text: "머리 위가 텅 비어 있다는 공포가 이성을 집어삼켰다. 무릎이 꺾이며 바닥에 쓰러진 채 끝내 셔틀 안으로 끌려 들어갔고, 지독한 광장공포의 후유증이 신경 깊숙이 각인되었다.",
           wounds: -14,
           stats: { WP: -2 },
-          addTags: ["shore_leave_void", "shell_shocked"]
+          addTags: ["shell_shocked"]
         }
       },
       {
@@ -75,16 +74,14 @@ export default [
           addTags: ["shore_leave_void"]
         },
         fail: {
-          text: "예상보다 무거운 중력에 발끝이 걸리며 콘크리트 착륙장 바닥에 무릎을 찧었다. 절뚝거리며 겨우 실내 통로로 몸을 옮겼다.",
+          text: "예상보다 무거운 중력에 발끝이 걸리며 콘크리트 착륙장 바닥에 무릎을 찧었다. 결국 임무를 넘긴 채 셔틀 안으로 부축되어 돌아왔다.",
           wounds: -10,
-          stats: { Ag: 2 },
-          addTags: ["shore_leave_void"]
+          stats: { Ag: -1 }
         },
         critFail: {
-          text: "균형을 잃고 화물 컨테이너 모서리에 옆구리를 세게 들이받았다. 갈비뼈에 멍이 든 채 '연약한 별쥐'라는 조롱을 들으며 부축을 받아야 했다.",
+          text: "균형을 잃고 화물 컨테이너 모서리에 옆구리를 세게 들이받았다. 갈비뼈에 멍이 든 채 '연약한 별쥐'라는 조롱을 들으며 모함으로 실려 갔다.",
           wounds: -16,
-          stats: { Inf: -2 },
-          addTags: ["shore_leave_void"]
+          stats: { Inf: -2 }
         }
       },
       {
@@ -146,10 +143,9 @@ export default [
           addTags: ["shore_leave_void"]
         },
         fail: {
-          text: "뇌물 액수가 성에 차지 않았던 감찰관이 규정을 트집 잡아 과태료를 뜯어냈다. 손해는 컸으나 어쨌든 기항지 하선 도장은 받아 냈다.",
+          text: "뇌물 액수가 성에 차지 않았던 감찰관이 규정을 트집 잡아 과태료를 물리고 하선 허가마저 반려했다. 매서운 손찌검을 당한 채 모함으로 돌아서야 했다.",
           wounds: -6,
-          stats: { Inf: -3, Fel: 2 },
-          addTags: ["shore_leave_void"]
+          stats: { Inf: -3 }
         },
         critFail: {
           text: "강직한 감찰관이 뇌물 공여 혐의로 짐꾸러미를 전량 압수하고 막대한 항만 벌금 채권을 발행했다. 두들겨 맞은 채 모함으로 쫓겨나 빚만 떠안았다.",
@@ -191,6 +187,7 @@ export default [
     once: true,
     req: {
       minAge: 14,
+      maxRoleBand: "specialist_officer",
       anyHabitats: ["void"],
       excludeRealms: ["heretic"],
       excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "living_saint"],
@@ -278,6 +275,7 @@ export default [
     once: true,
     req: {
       minAge: 14,
+      maxRoleBand: "rank_and_file",
       anyHabitats: ["void"],
       excludeRealms: ["heretic", "cloistered"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"]
@@ -738,8 +736,9 @@ export default [
           removeTags: ["shell_shocked"]
         },
         fail: {
-          text: "강철 격벽 안으로 돌아오고 나서도 며칠 동안은 끝없는 허공으로 빨려 올라가는 악몽에 시달렸다. 그래도 다시 일상의 호흡을 되찾았다.",
-          stats: { WP: 2, Int: 2 }
+          text: "강철 격벽 안으로 돌아오고 나서도 며칠 동안은 끝없는 허공으로 빨려 올라가는 악몽과 극심한 불면에 시달리며 심신이 쇠약해졌다.",
+          wounds: -10,
+          stats: { WP: -2 }
         }
       },
       {

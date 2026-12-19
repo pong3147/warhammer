@@ -117,6 +117,12 @@ export default [
     },
     reqLabel: "행성: 화성",
     weight: 26,
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "철의 고리 우주공항 진입로가 지진처럼 울린다! 화성 수호 군단 레기오 이그나툼 소속 워로드급 타이탄 세 기가 진홍과 황금 장갑을 번뜩이며 성전 수송선으로 행진하자, 연도의 기계교도와 노동자들이 일제히 무릎 꿇는 가운데 그대 역시 거대한 전쟁 병기의 출격 사열을 지켜보았다."
+      }
+    ],
     text: "철의 고리 우주공항 진입로가 지진처럼 울린다! 화성 수호 군단 레기오 이그나툼 소속 워로드급 타이탄 세 기가 진홍과 황금 장갑을 번뜩이며 성전 수송선으로 행진한다. 귀청을 찢는 워혼 경적 소리가 붉은 대기를 가르자, 연도의 모든 기계교도와 노동자가 일제히 무릎을 꿇는다.",
     choices: [
       {
@@ -158,6 +164,7 @@ export default [
     category: "행성 고유",
     req: {
       minAge: 14,
+      maxRoleBand: "rank_and_file",
       anyWorlds: ["necromunda"],
       excludeTags: [
         "noble", "astartes", "custodes", "grey_knight", "dreadnought",
@@ -206,6 +213,7 @@ export default [
     once: true,
     req: {
       minAge: 14,
+      maxRoleBand: "specialist_officer",
       anyWorlds: ["necromunda"],
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
@@ -438,6 +446,7 @@ export default [
     once: true,
     req: {
       minAge: 15,
+      maxRoleBand: "specialist_officer",
       anyWorlds: ["mars"],
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
@@ -447,6 +456,7 @@ export default [
     },
     reqLabel: "행성: 화성 · 비초인 필멸자",
     weight: 30,
+    logPremise: "화성 남부 포지 외곽 고압 송전로에서 성유 탱크 수송차와 서비터 행렬이 전자기 방전으로 방어 구획 밖으로 이탈했다.",
     text: "화성 남부 포지 단지 외곽의 고압 송전로에서, 주조소 사이를 오가던 성유 탱크 수송차와 짐꾼 서비터 행렬이 갑작스러운 전자기 방전에 항법 링크를 잃고 방어 구획 바깥으로 이탈했다. 기울어진 탱크의 압력 밸브에서는 타이탄 관절에 쓰일 고순도 성유가 붉은 지표 위로 뿜어져 나오고 있으며, 명령을 잃은 서비터들이 무질서하게 배회하며 고압 케이블을 밟기 직전이다.",
     choices: [
       {
@@ -510,6 +520,7 @@ export default [
     },
     reqLabel: "화성 파견 · 화성 외 출신 · 비초인",
     weight: 32,
+    logPremise: "화성 대서고 외곽 데이터 성소 출입 심사 중, 기계교 감찰 사제단이 외지 정비 사절단의 데이터 슬레이트를 전수 감사하기 시작했다.",
     text: "외지에서 화성으로 파견된 그대가 대서고 외곽 데이터 성소의 출입 심사를 받던 날, 기계교 감찰 사제단이 외지 주조소에서 올라온 정비 사절단의 봉인 데이터 슬레이트를 전수 감사하기 시작했다. 육신 비중이 높은 외지인의 필체와 수동 기록 방식을 기계교 감찰관이 교리 미달로 트집 잡으며 사절단 전체의 화성 체류 자격을 정지하려 든다.",
     choices: [
       {
@@ -624,6 +635,7 @@ export default [
     once: true,
     req: {
       minAge: 15,
+      maxRoleBand: "specialist_officer",
       anyWorlds: ["necromunda"],
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",

@@ -4,7 +4,7 @@ export default [
     id: "ch_world_terra_1",
     badge: "신성한 테라",
     priority: 3,
-    req: { minAge: 12, anyWorlds: ["terra"], excludeRealms: ["heretic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["custodes", "grey_knight"] },
+    req: { minAge: 12, anyWorlds: ["terra"], excludeHabitats: ["void"], excludeRealms: ["heretic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["custodes", "grey_knight", "assassin"] },
     text: "황궁 외곽 순례 행렬이 40킬로미터나 밀렸다. 줄을 서다 굶주림과 압사로 쓰러진 순례자들을 청소 서비터가 묵묵히 수거해 갔다.",
     effect: { faith: 3, wounds: -2 }
   },
@@ -12,7 +12,7 @@ export default [
     id: "ch_world_terra_2",
     badge: "신성한 테라",
     priority: 3,
-    req: { minAge: 14, anyWorlds: ["terra"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["custodes", "astartes", "grey_knight"] },
+    req: { minAge: 14, maxRoleBand: "specialist_officer", anyWorlds: ["terra"], excludeHabitats: ["void"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["custodes", "astartes", "grey_knight", "high_lord_terra", "assassin"] },
     text: "테라의 바다는 수만 년 전에 말라 버렸다. 한 모금의 정제수를 얻기 위해 시민들이 3시간씩 줄을 서는 사이, 고위 관료의 정원에는 분수가 솟구쳤다.",
     effect: { stats: { WP: 1 } }
   },
@@ -100,7 +100,7 @@ export default [
     id: "ch_world_vostroya_1",
     badge: "보스트로야 혹한",
     priority: 3,
-    req: { minAge: 14, anyWorlds: ["vostroya"], excludeHomeWorlds: ["krieg"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeRealms: ["heretic"] },
+    req: { minAge: 14, maxRoleBand: "specialist_officer", anyWorlds: ["vostroya"], excludeHabitats: ["void"], excludeHomeWorlds: ["krieg"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeRealms: ["heretic"], excludeTags: ["astartes", "custodes", "grey_knight", "high_lord_terra"] },
     text: "폭설과 매연 속에서 무기고 공장의 망치질이 밤낮없이 울렸다. 이웃 집 맏아들이 가문의 낡은 털모자와 플라즈마 총을 물려받고 출정 열차에 올랐다.",
     effect: { stats: { BS: 1, WP: 1 } }
   },
@@ -132,7 +132,7 @@ export default [
     id: "ch_world_ophelia7_1",
     badge: "오펠리아 VII 성지",
     priority: 3,
-    req: { minAge: 14, anyWorlds: ["ophelia7"], excludeRealms: ["heretic"], excludeBodyClasses: ["daemonic"] },
+    req: { minAge: 14, maxRoleBand: "specialist_officer", anyWorlds: ["ophelia7"], excludeHabitats: ["void"], excludeRealms: ["heretic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "living_saint", "saint_vessel", "high_lord_terra", "cardinal", "canoness"] },
     text: "수만 개의 파이프 오르간이 행성 전체에 성가를 울려 퍼뜨렸다. 찬송가 박자를 틀린 상인이 이단 의심으로 끌려가는 모습을 보고 모두 목소리를 높였다.",
     effect: { stats: { WP: 1 }, faith: 4 }
   },
@@ -140,7 +140,7 @@ export default [
     id: "ch_world_paradise_1",
     badge: "낙원 행성",
     priority: 3,
-    req: { minAge: 14, anyWorldTags: ["paradise"], excludeRealms: ["heretic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight"] },
+    req: { minAge: 14, anyWorldTags: ["paradise"], excludeHabitats: ["void"], excludeRealms: ["heretic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight"] },
     text: "푸른 바다와 인공 조정된 미풍 속에서 한 해가 흘렀다. 이 천국의 유지비를 대기 위해 인접 성계 하이브 월드 수십억 명이 굶주린다는 사실은 아무도 입에 올리지 않았다.",
     effect: { wounds: 5, stats: { Fel: 1 } }
   },
@@ -148,7 +148,7 @@ export default [
     id: "ch_world_agri_1",
     badge: "아그리 월드",
     priority: 3,
-    req: { minAge: 14, maxSocialTier: "common", anyWorldTags: ["agri"], excludeRealms: ["heretic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["noble", "astartes", "custodes"] },
+    req: { minAge: 14, maxSocialTier: "common", anyWorldTags: ["agri"], excludeHabitats: ["void"], excludeRealms: ["heretic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["noble", "astartes", "custodes"] },
     text: "화학 촉진 비료가 안개처럼 뿌려지는 평원에서 16시간 수확 노역을 치렀다. 끝없는 밀밭이지만 정작 농부들의 식탁엔 시체 전분이 올라왔다.",
     effect: { stats: { T: 1 }, wounds: -2 }
   },
@@ -228,7 +228,7 @@ export default [
     id: "ch_world_civilised_curfew",
     badge: "제국 문명 행성",
     priority: 2,
-    req: { minAge: 14, anyWorldTags: ["civilised"], excludeRealms: ["heretic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes"] },
+    req: { minAge: 14, maxRoleBand: "command_elite", anyWorldTags: ["civilised"], excludeHabitats: ["void"], excludeRealms: ["heretic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "planetary_governor", "sector_lord", "high_lord_terra"] },
     text: "행성 총독의 생일을 기념해 전 시민 의무 찬양 행진이 열렸다. 박수 소리가 작았던 구역장은 다음 날 십일조 탄광으로 발령 났다.",
     effect: { stats: { Fel: 1 } }
   },
@@ -244,7 +244,7 @@ export default [
     id: "ch_terra_ex_1",
     badge: "신성한 테라",
     priority: 3,
-    req: { minAge: 10, anyWorlds: ["terra"], excludeRealms: ["heretic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["custodes", "grey_knight"] },
+    req: { minAge: 10, maxRoleBand: "specialist_officer", anyWorlds: ["terra"], excludeHabitats: ["void"], excludeRealms: ["heretic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["custodes", "grey_knight", "assassin", "high_lord_terra"] },
     text: "황궁 영원의 문 앞 대기 줄에서 5대째 태어나고 늙어 가며 순서를 상속받는 순례자 가족을 보았다. 앞줄로 100미터 전진하는 데 40년이 걸렸다고 했다.",
     effect: { stats: { WP: 1 }, faith: 2 }
   },
@@ -260,7 +260,7 @@ export default [
     id: "ch_terra_ex_3",
     badge: "테라의 부조리",
     priority: 3,
-    req: { minAge: 14, anyWorlds: ["terra"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["custodes", "astartes"] },
+    req: { minAge: 14, maxRoleBand: "specialist_officer", anyWorlds: ["terra"], excludeHabitats: ["void"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["custodes", "astartes", "grey_knight", "assassin", "high_lord_terra"] },
     text: "상류 구역 박물관에 '고대 테라의 진짜 흙 한 줌과 말린 풀잎'이 무장 경비원 12명의 호위를 받으며 전시되고 있었다. 입장료는 하층민의 평생 임금이었다.",
     effect: { stats: { Int: 1 } }
   },
@@ -268,7 +268,7 @@ export default [
     id: "ch_terra_ex_4",
     badge: "테라의 서고",
     priority: 3,
-    req: { minAge: 14, anyWorlds: ["terra"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["custodes", "astartes"] },
+    req: { minAge: 14, maxRoleBand: "specialist_officer", anyWorlds: ["terra"], excludeHabitats: ["void"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["custodes", "astartes", "grey_knight", "high_lord_terra", "assassin", "inquisitor", "lord_inquisitor"] },
     text: "높이 30킬로미터에 달하는 아드미니스트라툼 서류 탑에서 낡은 양피지 수만 장이 눈처럼 쏟아져 내렸다. 청소 서비터들이 '기밀 폐기물'을 밟지 말라며 사이렌을 울렸다.",
     effect: { stats: { Ag: 1 } }
   },
@@ -284,7 +284,7 @@ export default [
     id: "ch_terra_ex_6",
     badge: "테라 치안",
     priority: 3,
-    req: { minAge: 14, maxCareerTier: 4, anyWorlds: ["terra"], excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["custodes", "astartes", "inquisitor", "high_lord_terra"] },
+    req: { minAge: 14, maxCareerTier: 4, anyWorlds: ["terra"], excludeHabitats: ["void"], excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["custodes", "astartes", "grey_knight", "inquisitor", "high_lord_terra", "assassin"] },
     text: "수천 개의 비행 서보스컬이 골목 하늘을 빽빽이 메운 채 시민들의 기도 횟수와 표정을 실시간 녹화하며 지나갔다.",
     effect: { stats: { WP: 1 } }
   },
@@ -580,10 +580,12 @@ export default [
     priority: 3,
     req: {
       minAge: 14,
+      maxRoleBand: "specialist_officer",
       anyWorldTags: ["paradise"],
+      excludeHabitats: ["void"],
       excludeRealms: ["heretic"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
-      excludeTags: ["astartes", "custodes", "grey_knight"]
+      excludeTags: ["astartes", "custodes", "grey_knight", "noble", "high_lord_terra", "planetary_governor", "sector_lord"]
     },
     text: "외지 귀족들이 샴페인을 기울이는 대리석 테라스 아래, 하인 통로에서는 땀에 젖은 일꾼들이 쉴 새 없이 얼음과 화환을 나르고 있었다.",
     effect: { stats: { Fel: 1, Ag: 1 } }
@@ -625,10 +627,12 @@ export default [
     priority: 3,
     req: {
       minAge: 14,
+      maxRoleBand: "command_elite",
       anyWorldTags: ["civilised"],
+      excludeHabitats: ["void"],
       excludeRealms: ["heretic"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
-      excludeTags: ["astartes", "custodes", "grey_knight"]
+      excludeTags: ["astartes", "custodes", "grey_knight", "planetary_governor", "sector_lord", "high_lord_terra"]
     },
     text: "광장 시계탑 아래에서 행성 방위군 행렬과 제국 성가대 행진이 지나갔다. 먼 은하의 전쟁 소식은 아직 전보 속 활자로만 머물러 있다.",
     effect: { stats: { Fel: 1, Int: 1 } }

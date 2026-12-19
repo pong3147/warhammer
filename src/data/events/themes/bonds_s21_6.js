@@ -30,11 +30,10 @@ export default [
           align: { humane: 6 }
         },
         fail: {
-          text: "서둘러 흩어지다 어둠 속 잔해에 무릎을 긁혔지만, 마지막에 주고받은 눈빛과 {bond_childhood_friend:이란/란} 이름만은 또렷이 남았다.",
-          wounds: -4,
-          stats: { WP: 2 },
-          addTags: ["bond_childhood_friend"],
-          align: { humane: 4 }
+          text: "서둘러 골목을 빠져나가다 어둠 속 잔해에 무릎을 심하게 긁히고 인식표 반쪽도 떨어뜨리고 말았다. 인연은 어긋났으나 폐허에서 홀로 버티는 법만은 배웠다.",
+          wounds: -6,
+          stats: { WP: 1, Fel: -2 },
+          align: { humane: 2 }
         }
       },
       {
@@ -77,10 +76,9 @@ export default [
           align: { humane: 5 }
         },
         fail: {
-          text: "포탄 파편에 어깨가 스치는 아찔한 순간을 함께 넘기며 서로의 군번줄을 확인했다. 완벽하진 않아도 믿을 수 있는 전우 {bond_guard_comrade:을/를} 얻었다.",
-          wounds: -5,
-          stats: { WP: 3, T: 2 },
-          addTags: ["bond_guard_comrade"]
+          text: "포탄 파편에 어깨를 다쳐 응급 후송되는 바람에 동료와 흩어지고 말았다. 전우애를 맹세할 틈도 없이 각자 다른 분대로 재배치되었다.",
+          wounds: -8,
+          stats: { T: 1, Fel: -2 }
         }
       },
       {
@@ -120,10 +118,9 @@ export default [
           align: { dogmatic: 4 }
         },
         fail: {
-          text: "치열한 대련 끝에 둔탁한 타박상을 얻었으나, {bond_battle_brother:와/과} 어깨를 맞부딪치며 서로의 기량을 인정했다.",
-          wounds: -5,
-          stats: { WS: 3, WP: 2 },
-          addTags: ["bond_battle_brother"]
+          text: "거친 대련 도중 합이 어긋나 늑골에 둔탁한 타박상을 입고 물러났다. 서로의 기량은 확인했으나 진정한 배틀 브라더 서약까지 나아가기엔 어색한 틈이 남았다.",
+          wounds: -8,
+          stats: { WS: 2, Fel: -2 }
         }
       },
       {
@@ -166,9 +163,8 @@ export default [
           align: { dogmatic: 4 }
         },
         fail: {
-          text: "암호 체계가 어긋나 상부의 짧은 경고를 받았으나, 위기 속에서 {bond_ordo_partner:와/과} 서로를 엄호하며 깊은 신뢰를 쌓았다.",
-          stats: { WP: 3, Fel: 2, Inf: -1 },
-          addTags: ["bond_ordo_partner"]
+          text: "암호 체계가 어긋나 상부의 엄중한 문책과 감봉 처분을 받았고, 동료 역시 의심의 눈초리를 거두지 못한 채 냉랭히 거리를 두었다.",
+          stats: { Inf: -3, Fel: -2, WP: 1 }
         }
       },
       {
@@ -210,9 +206,8 @@ export default [
           addTags: ["bond_void_companion"]
         },
         fail: {
-          text: "관할 배분에서 다소 양보하며 체면을 조금 구겼지만, 위급할 때 믿고 부를 수 있는 {bond_void_companion:이란/란} 이름을 얻었다.",
-          stats: { Int: 3, Inf: -1 },
-          addTags: ["bond_void_companion"]
+          text: "관할 배분 협상이 결렬되며 도리어 상부의 문책을 받고 체면을 구겼다. 공허의 동료는 서류를 챙겨 냉정히 자리를 떴다.",
+          stats: { Inf: -3, Fel: -2 }
         }
       },
       {
@@ -239,10 +234,11 @@ export default [
       ],
       excludeWorlds: ["krieg"],
       excludeWorldTags: ["feral"],
+      sceneNeeds: { minUrban: "hive", hasManufactorum: true },
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTags: ["bond_heretic_pact", "renegade_marine", "chaos_lord", "daemon_prince", "astartes", "custodes", "grey_knight", "living_saint", "dreadnought"]
     },
-    reqLabel: "카오스 컬티스트·챔피언 또는 오염 15+ 언더하이브 갱단 · 16세+ · 초인·야만 행성·크리그 제외",
+    reqLabel: "카오스 컬티스트·챔피언 또는 오염 15+ 언더하이브 갱단 · 하이브 · 16세+ · 초인·야만 행성·크리그 제외",
     weight: 32,
     text: "집행대의 단속과 경쟁 파벌의 습격 속에서 등을 맞대고 살아남은 공범 하나가 피로 맺은 맹세를 제안했다. 언더하이브와 워프의 어둠 속에서 언제 등을 찌를지 모르지만, 당장은 둘이 손을 잡아야 더 크게 살아남는다.",
     choices: [
@@ -256,11 +252,10 @@ export default [
           align: { ruthless: 5 }
         },
         fail: {
-          text: "단속망을 빠져나오다 가벼운 상처를 입었지만, 경계심을 늦추지 않은 채 {bond_heretic_pact:와/과} 위태로운 동맹을 시작했다.",
-          wounds: -5,
-          stats: { WP: 2, Inf: 3 },
-          addTags: ["bond_heretic_pact"],
-          align: { ruthless: 4 }
+          text: "단속망을 빠져나오다 총탄에 스쳐 부상을 입었고, 공범은 약속 장소에 나타나지 않은 채 그림자 속으로 자취를 감추었다.",
+          wounds: -8,
+          stats: { Inf: -2, WP: 1 },
+          align: { ruthless: 3 }
         }
       },
       {
@@ -376,11 +371,10 @@ export default [
           align: { humane: 6 }
         },
         fail: {
-          text: "포화에 휩쓸려 함께 쓰러졌다가 겨우 정신을 차렸을 때, {bond_fallen_comrade:은/는} 이미 싸늘하게 식은 채 유품만 손에 쥐여 있었다.",
-          wounds: -18,
-          stats: { WP: 3 },
-          removeTags: ["bond_guard_comrade", "bond_battle_brother", "bond_ordo_partner", "bond_void_companion"],
-          addTags: ["bond_fallen_comrade"]
+          text: "적의 중화기 포화에 휩쓸려 쓰러졌다가 겨우 정신을 차렸을 때, 동료의 위치는 이미 잿더미로 무너져 유품조차 수습하지 못한 채 물러나야 했다.",
+          wounds: -22,
+          stats: { WP: -2, Inf: -2 },
+          removeTags: ["bond_guard_comrade", "bond_battle_brother", "bond_ordo_partner", "bond_void_companion"]
         }
       },
       {
@@ -403,11 +397,11 @@ export default [
           align: { humane: 6 }
         },
         fail: {
-          text: "포화에 휩쓸려 함께 쓰러졌다가 겨우 정신을 차렸을 때, {bond_fallen_comrade:은/는} 이미 싸늘하게 식은 채 유품만 손에 쥐여 있었다.",
-          wounds: -18,
-          stats: { WP: 3 },
+          text: "적의 포화에 휩쓸려 정신을 잃었다가 깨어났을 때, 붕괴된 잔해 속에서 동료의 흔적조차 찾지 못한 채 상처와 깊은 악몽만 안고 후퇴했다.",
+          wounds: -20,
+          stats: { WP: -2 },
           removeTags: ["bond_guard_comrade", "bond_battle_brother", "bond_ordo_partner", "bond_void_companion"],
-          addTags: ["bond_fallen_comrade"]
+          addTags: ["shell_shocked"]
         }
       },
       {
@@ -435,14 +429,14 @@ export default [
       anySegmenta: ["pacificus"],
       anyCareers: ["pdf_trooper", "astra_militarum", "militarum_sergeant", "tempestus_scion"],
       allTags: ["bond_guard_comrade"],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "terra", "mars", "catachan", "baal", "fenris", "nocturne"],
       excludeHomeWorlds: ["krieg"],
-      excludeWorldTags: ["feral"],
+      excludeWorldTags: ["feral", "krieg", "death"],
       excludeRealms: ["heretic"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTags: ["met_gaunt", "heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "astartes", "custodes", "grey_knight", "dreadnought", "living_saint"]
     },
-    reqLabel: "전선 분대 전우 보유 · 밀리타룸·방위군·사이온 · 세그멘툼 파시피쿠스 · 20세+ · 765~799.M41 · 크리그·야만 행성 제외",
+    reqLabel: "전선 분대 전우 보유 · 밀리타룸·방위군·사이온 · 세그멘툼 파시피쿠스 · 20세+ · 765~799.M41 · 크리그·야만·데스 월드 제외",
     weight: 38,
     characters: ["gaunt"],
     text: "전선이 무너지는 와중에 명령을 어기고 고립된 분대 전우 {bond_guard_comrade:을/를} 구출해 복귀했다. 군법회의의 서슬 퍼런 시선 속에서, 타니스 퍼스트 앤드 온리의 이브람 건트 대령-커미사르가 직접 그대와 전우 앞에 걸음을 멈췄다.",
@@ -542,6 +536,7 @@ export default [
     },
     reqLabel: "배교 혈맹 동료 3년+ 보유 · 22세+ · 이단 영역 또는 오염 10+ · 초인·야만 행성·크리그 제외",
     weight: 36,
+    logPremise: "제국 심문대의 포위에 몰린 혈맹 동료가 모든 배교의 죄를 그대에게 뒤집어씌우고 달아나려 한다.",
     text: "함께 금단의 어둠을 공유하던 혈맹 동료 {bond_heretic_pact:이/가} 제국 심문대의 포위망과 지하 파벌의 권력 다툼에 몰리자, 모든 배교와 밀거래의 죄를 그대에게 뒤집어씌우고 달아나려 한다. 선수를 쳐서 입을 막지 않으면 파멸이 닥친다.",
     choices: [
       {
@@ -602,9 +597,10 @@ export default [
           align: { humane: 7 }
         },
         fail: {
-          text: "목이 메어 긴 이야기를 잇지 못했으나, 후배의 고개 끄덕임 속에서 작게나마 위로를 얻었다.",
-          stats: { WP: 3, Fel: 2 },
-          align: { humane: 5 }
+          text: "목이 메어 옛 전우의 기억을 꺼내자 오히려 가슴속 상실감과 불면이 깊어져 며칠간 심신이 크게 지쳤다.",
+          wounds: -5,
+          stats: { WP: -2, Fel: 1 },
+          align: { humane: 3 }
         }
       },
       {

@@ -151,5 +151,35 @@ export default [
     text: "워프 깊숙한 곳에서 후원 신의 거대한 시선이 스쳐 지나가자 성채의 검은 기둥마다 불경한 룬 문자가 붉게 빛났다. 승천은 끝이 아니라 더욱 치열한 영원의 투쟁이 시작되는 관문이며, 게으른 데몬 프린스는 언제든 신의 변덕에 찢겨 나갈 수 있다. 또 다른 제국 성소를 불태울 성전의 서막을 준비하며 거대한 날개를 펼쳤다.",
     effect: { stats: { Int: 1, Inf: 1 } },
     source: "Codex: Chaos Daemons / The Great Game"
+  },
+  {
+    id: "ch_s30_dp_1",
+    badge: "악마 대장간의 공물",
+    priority: 3,
+    alignBias: "ruthless",
+    req: { anyCareers: ["daemon_prince"] },
+    text: "소울 포지와 흑요석 제단에서 다크 메카니쿰 장인들과 하급 악마들이 벼려 낸 저주받은 마병기와 전함 군세를 사열했다. 필멸자의 시간으로는 수백 년이 걸릴 공성 준비조차 불멸의 악마 군주에게는 다음 유희를 여는 짧은 서막에 불과하다.",
+    effect: { stats: { Inf: 1, WP: 1 } },
+    source: "Codex: Chaos Daemons / Black Crusade Core"
+  },
+  {
+    id: "ch_s30_dp_gd",
+    badge: "위대한 게임의 배신",
+    priority: 2,
+    alignBias: "ruthless",
+    req: { difficulty: "grimdark", anyCareers: ["daemon_prince"] },
+    text: "영토 경계를 넘보던 휘하 대악마 부관이 은밀히 진명을 캐내어 반역을 꾸몄다. 워프 폭풍을 찢는 피비린내 나는 응징 끝에 반란자를 소멸시켰으나, 영원히 등 뒤를 노리는 위대한 게임의 냉혹함에 육신 깊숙이 균열이 남았다.",
+    effect: { wounds: -3, stats: { WS: 1, WP: 1 } },
+    source: "Codex: Chaos Daemons / Black Crusade Core"
+  },
+  {
+    id: "ch_s30_csm_gd",
+    badge: "장구한 전쟁의 고갈",
+    priority: 2,
+    alignBias: "ruthless",
+    req: { difficulty: "grimdark", anyCareers: ["renegade_marine", "chaos_lord"] },
+    text: "매복전에서 쓰러진 부하의 깨진 세라마이트 갑주에서 예비 탄창과 부품을 뜯어내며, 살아남은 전사들의 검자루를 쥔 손길을 차갑게 살폈다. 보급선 없는 장구한 전쟁에서는 적의 총탄만큼이나 아군의 야심이 목숨을 갉아먹는다.",
+    effect: { wounds: -2, stats: { T: 1, WP: 1 }, corruption: 1 },
+    source: "Codex: Chaos Space Marines / Night Lords Trilogy"
   }
 ];

@@ -755,6 +755,7 @@ export function createImperiumEngine(DATA) {
     getCareerDisplayTitle,
     checkReq,
     makeReqContext,
+    resolveEventText,
     getChronicleBuckets,
     applyAlignDelta,
     applyDiminishedStatGain,
@@ -776,7 +777,8 @@ export function createImperiumEngine(DATA) {
     startArc: director.startArc,
     advanceArc: director.advanceArc,
     scheduleEvent: director.scheduleEvent,
-    consumeMemoryHook: director.consumeMemoryHook
+    consumeMemoryHook: director.consumeMemoryHook,
+    attachMemoryLead: director.attachMemoryLead
   });
   const {
     applyOutcome,
@@ -820,7 +822,8 @@ export function createImperiumEngine(DATA) {
     emitSynthesizedChronicle,
     checkMilestoneTraitAwakening,
     director,
-    pickDynamicStorylet: storyletEngine.pickDynamicStorylet
+    pickDynamicStorylet: storyletEngine.pickDynamicStorylet,
+    canAccessWorld
   });
   const {
     advanceQuarter,

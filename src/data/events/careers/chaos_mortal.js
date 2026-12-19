@@ -7,6 +7,8 @@ export default [
     once: true,
     req: {
       anyCareers: ["chaos_cultist"],
+      excludeHabitats: ["void"],
+      sceneNeeds: { minUrban: "hive", hasManufactorum: true },
       excludeTags: ["custodes", "grey_knight"]
     },
     reqLabel: "직군: 카오스 컬티스트",
@@ -24,11 +26,10 @@ export default [
           addTags: ["mark_khorne", "wanted_by_inquisition"]
         },
         fail: {
-          text: "아르비테스 진압대의 산탄 세례에 깊은 상처를 입었으나, 피의 신에게 바친 투지가 헛되지 않아 발전소 외곽을 점거하고 낙인을 얻었다.",
+          text: "아르비테스 진압대의 산탄 세례에 제단이 부서지며 깊은 상처를 입었고, 피의 신의 낙인은 내려지지 않은 채 발전소 외곽으로 쫓겨났다.",
           wounds: -18,
-          stats: { WS: 4 },
-          corruption: 8,
-          addTags: ["mark_khorne"]
+          stats: { Inf: -3 },
+          corruption: 8
         }
       },
       {
@@ -42,11 +43,10 @@ export default [
           addTags: ["mark_tzeentch", "wanted_by_inquisition"]
         },
         fail: {
-          text: "암호 역류로 단말기가 폭발해 화상을 입었으나, 혼란 틈에 세포들을 침투시키고 변화의 군주가 내린 낙인을 받아들였다.",
+          text: "암호 역류로 단말기가 폭발해 화상을 입으며 거점 점거에 실패했고, 변화의 군주도 냉소적으로 시선을 거두었다.",
           wounds: -14,
-          stats: { Int: 4 },
-          corruption: 8,
-          addTags: ["mark_tzeentch"]
+          stats: { Inf: -3 },
+          corruption: 8
         }
       },
       {
@@ -61,11 +61,10 @@ export default [
           addTags: ["mark_nurgle", "wanted_by_inquisition"]
         },
         fail: {
-          text: "독기가 역류해 피부가 짓물렀으나 이상하리만치 통증이 멎었다. 부패의 군주가 내린 낙인과 함께 발전소 하층을 장악했다.",
+          text: "방독면이 찢겨 역병 독기에 폐부가 상했으나 포자가 냉각수 관에 닿기 전 진압당해 너글의 낙인을 얻지 못했다.",
           wounds: -12,
-          stats: { T: 5 },
-          corruption: 8,
-          addTags: ["mark_nurgle"]
+          stats: { Inf: -3 },
+          corruption: 8
         }
       },
       {
@@ -79,11 +78,10 @@ export default [
           addTags: ["mark_slaanesh", "wanted_by_inquisition"]
         },
         fail: {
-          text: "경비병 일부가 정신을 차려 난투가 벌어졌으나, 감각을 찌르는 도취 속에서 끝내 제어실을 확보하고 슬라네쉬의 낙인을 얻었다.",
+          text: "경비병들이 정신을 차려 난투 끝에 밀려났고, 도취의 제전이 중단되며 슬라네쉬의 낙인도 흩어지고 말았다.",
           wounds: -16,
-          stats: { Fel: 4 },
-          corruption: 8,
-          addTags: ["mark_slaanesh"]
+          stats: { Inf: -3 },
+          corruption: 8
         }
       },
       {
@@ -456,6 +454,7 @@ export default [
       },
       {
         label: "소로리타스의 정화 화망과 정면 충돌하는 대신, 외곽 순례자 저수지에 역병 포자를 천천히 풀어 두고 역병 함대와 함께 궤도 봉쇄로 성지를 말려 죽인다",
+        logSummary: "정면 충돌을 피한 채 순례자 저수지에 포자를 풀어 두고 궤도 봉쇄로 성지를 말려 죽인다",
         effect: {
           text: "서두를 이유는 없다. 부패와 시간은 언제나 역병의 아버지 편이다. 석 달 뒤 성지 행성의 종소리는 모두 침묵했고, 전리품은 온전히 함대의 차지가 되었다.",
           stats: { T: 6, WP: 5, Inf: 6 },
@@ -527,6 +526,7 @@ export default [
       },
       {
         label: "치명적인 결투에 목숨을 거는 대신, 탈취한 성당의 금지된 향료와 귀족 성물을 예물로 바쳐 엠퍼러스 칠드런 약탈대와 느슨한 공동 약탈 협정을 맺는다",
+        logSummary: "목숨 건 결투 대신 탈취한 금지 향료와 성물을 바쳐 엠퍼러스 칠드런과 공동 약탈 협정을 맺는다",
         effect: {
           text: "탐닉의 전사들은 더 자극적인 전리품이 약속된 곳이라면 기꺼이 총구를 돌린다. 치명적인 내분을 피하고 실속 있는 연합을 꾸렸다.",
           stats: { Fel: 5, Ag: 5, Inf: 6 },

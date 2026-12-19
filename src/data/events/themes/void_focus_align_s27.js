@@ -8,6 +8,7 @@ export default [
     once: true,
     req: {
       minAge: 14,
+      maxRoleBand: "specialist_officer",
       anyHabitats: ["void"],
       anyFocus: ["survival"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
@@ -275,10 +276,9 @@ export default [
           align: { humane: 7, dogmatic: 2 }
         },
         fail: {
-          text: "경황없는 선원들의 웅성거림을 완전히 가라앉히지는 못했으나, 곁을 지켜 준 진심만은 조용히 전해졌다.",
-          stats: { Fel: 2, WP: 1 },
-          faith: 3,
-          align: { humane: 4 }
+          text: "경황없는 선원들의 웅성거림을 잠재우지 못한 채 뒤엉켜 찰과상을 입었고, 함선 성소에서 쫓겨나듯 물러났다.",
+          wounds: -4,
+          stats: { Inf: -2 }
         }
       },
       {
@@ -716,10 +716,9 @@ export default [
           addTags: ["bond_void_companion"]
         },
         fail: {
-          text: "세대 차이로 오래된 격벽 은어를 이해시키는 데 애를 먹었으나, 진심 어린 격려 끝에 믿음직한 후배 동반자를 얻었다.",
-          stats: { Fel: 3, WP: 2 },
-          align: { humane: 4 },
-          addTags: ["bond_void_companion"]
+          text: "세대 차이로 오래된 격벽 은어가 어긋난 데다 언성이 높아지며 상처를 입어, 끝내 후배의 동반자 서약을 끌어내지 못했다.",
+          wounds: -4,
+          stats: { Inf: -3, Fel: -2 }
         }
       },
       {
@@ -732,9 +731,9 @@ export default [
           align: { dogmatic: 7 }
         },
         fail: {
-          text: "낡은 장부 일부가 기록 서기관의 검열에서 누락되었으나, 핵심 성도 자료만큼은 공식 보관소에 안착시켰다.",
-          stats: { Int: 3, Inf: 2 },
-          align: { dogmatic: 4 }
+          text: "기록 서기관의 까다로운 검열에 걸려 낡은 장부 상당 부분이 반려되면서, 공허 원로로서의 체면만 깎이고 물러났다.",
+          wounds: -4,
+          stats: { Inf: -3 }
         }
       },
       {

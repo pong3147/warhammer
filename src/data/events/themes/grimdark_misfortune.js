@@ -143,9 +143,11 @@ export default [
     req: {
       difficulty: "grimdark",
       minAge: 16,
+      maxRoleBand: "rank_and_file",
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral"],
+      sceneNeeds: { minUrban: "settlement", hasManufactorum: true },
       excludeRealms: ["cloistered", "military", "mechanicus", "void"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       maxCareerTier: 2,

@@ -234,10 +234,12 @@ export default [
       allTags: ["noble"],
       excludeRealms: ["void"],
       excludeTags: ["schola", "voidborn"],
-      excludeWorlds: ["krieg", "voidborn"],
-      excludeHomeWorlds: ["krieg", "voidborn"]
+      excludeWorlds: ["krieg", "voidborn", "nocturne"],
+      excludeHomeWorlds: ["krieg", "voidborn"],
+      excludeWorldTags: ["feral", "death"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
-    reqLabel: "7~13세 · 귀족 가문 유년기",
+    reqLabel: "7~13세 · 귀족 가문 유년기 · 상업 도시",
     weight: 36,
     text: "상층 첨탑의 호화로운 저택 서재로 방계 숙부가 보낸 고급 설탕 과자 상자가 도착했다. 귀족 가문의 어린 후계자에게 호의는 언제나 칼날을 품고 있는 법이다.",
     choices: [
@@ -498,9 +500,10 @@ export default [
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasManufactorum: true },
       excludeTags: ["heretic", "chaos_aligned", "daemon_prince"]
     },
-    reqLabel: "14~21세 · 하층 노동자 / 언더하이브 갱단",
+    reqLabel: "14~21세 · 하층 노동자 / 언더하이브 갱단 · 공장 지대",
     weight: 30,
     text: "어른 몫의 첫 배속표를 받아 든 지 얼마 되지 않은 밤, 매뉴팩토룸 제7압연 라인의 고압 증기 밸브가 비명을 지르며 폭주하기 시작했다. 감독관은 생산 할당량이 밀린다며 라인 정지를 거부하고, 곁에서 일하던 앳된 동료가 톱니바퀴 쪽으로 미끄러지고 있다.",
     choices: [

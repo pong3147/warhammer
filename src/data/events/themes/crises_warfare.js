@@ -193,6 +193,12 @@ export default [
       {
         label: "[사격 판정] 중화기 거치대를 붙잡고 선두 오크 놉의 미간에 집중 사격을 퍼붓는다",
         check: { stat: "BS", diff: -10 },
+        critSuccess: {
+          text: "일점사 사격으로 선두 오크 놉을 일격에 사살하고 방어선 화망을 재편하며 백발백중 명사수의 감각을 각성했다!",
+          wounds: -8,
+          stats: { BS: 7, WP: 5, Inf: 6 },
+          addTags: ["deadeye_marksman"]
+        },
         success: {
           text: "지휘 개체인 놉이 쓰러지자 오크 무리의 돌격이 잠시 엉켰고, 제국 증원군이 틈새를 봉쇄했다!",
           wounds: -18,
@@ -477,6 +483,7 @@ export default [
       excludeWorlds: ["terra", "mars", "krieg", "voidborn"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: [
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince",
         "astartes", "transhuman", "custodes", "grey_knight", "dreadnought", "living_saint",
@@ -607,6 +614,7 @@ export default [
     once: true,
     req: {
       minAge: 15,
+      maxRoleBand: "specialist_officer",
       excludeHabitats: ["void"],
       anyWorldTags: ["hive"],
       excludeTags: [
@@ -686,8 +694,10 @@ export default [
     once: true,
     req: {
       minAge: 15,
+      maxRoleBand: "specialist_officer",
       excludeHabitats: ["void"],
       excludeWorldTags: ["feral"],
+      sceneNeeds: { hasManufactorum: true },
       or: [
         { anyCareers: ["menial_worker", "skitarii", "tech_priest"] },
         { anyWorldTags: ["industrial", "forge"] }
@@ -754,6 +764,7 @@ export default [
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: [
         "astartes", "transhuman", "custodes", "grey_knight", "dreadnought",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "mark_nurgle",
@@ -765,6 +776,12 @@ export default [
     },
     reqLabel: "15세 이상 · 비야만 행성 · 크리그 제외 · 필멸자",
     weight: 14,
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "시찰 중이던 거주 구획에 살갗이 잿빛으로 썩어 들어가는 치명적 역병이 창궐했다. 아르비테스 봉쇄선 안쪽에 발이 묶인 가운데, 지휘 권한을 행사해 구역 방역과 격리 돌파의 결단을 내려야 할 절체절명의 순간이다."
+      }
+    ],
     text: "거주 구획에 살갗이 잿빛으로 썩어 들어가는 치명적 역병이 퍼졌다! 아르비테스가 구역 사방을 장갑벽으로 봉쇄하고 '무단 이탈자는 즉결 사살 후 화염 정화'를 포고했다. 확성기에서 흘러나오는 격리 경고음 아래 기침 소리와 절망 섞인 기도가 골목마다 번진다.",
     choices: [
       {

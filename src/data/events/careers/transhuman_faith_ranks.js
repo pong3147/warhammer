@@ -134,7 +134,7 @@ export default [
         },
         fail: {
           text: "각 세력의 이해관계 조율이 늦어져 아군 행성 하나를 잃었으나, 합류한 지원군 덕분에 주력 방어선은 사수했다.",
-          stats: { Fel: 4, Inf: 4, WP: 4 }
+          stats: { Inf: -5, Fel: -2, WP: 3 }
         }
       },
       {
@@ -156,6 +156,8 @@ export default [
     req: {
       anyCareers: ["astartes_brother", "astartes_sergeant", "astartes_veteran", "astartes_captain"],
       anyPastCareers: ["underhive_ganger"],
+      excludeHabitats: ["void"],
+      sceneNeeds: { minUrban: "hive" },
       excludeBodyClasses: ["dreadnought"]
     },
     reqLabel: "아스타르테스 정식 전사 · 언더하이브 갱단원 경력",
@@ -340,7 +342,8 @@ export default [
         },
         fail: {
           text: "고대 암호의 절반만 해독하는 데 그쳤으나, 타이탄의 감시 체계를 한층 정밀하게 보강할 통찰을 얻었다.",
-          stats: { Int: 5, WP: 4 }
+          wounds: -10,
+          stats: { WP: -2, Int: 3 }
         }
       },
       {
@@ -421,7 +424,7 @@ export default [
         },
         fail: {
           text: "일부 필멸 사령관들이 급작스러운 작전 변경을 따라오지 못해 초동 기동이 삐걱거렸으나, 황제의 칙령 앞에 결국 모든 함대가 일렬로 정렬했다.",
-          stats: { Inf: 6, Int: 4 }
+          stats: { Fel: -3, Inf: -2, Int: 2 }
         }
       },
       {
@@ -604,8 +607,8 @@ export default [
         },
         fail: {
           text: "가혹한 심문 끝에 행성 내 반발이 한동안 이어졌으나, 이교의 뿌리만큼은 확실히 도려냈다.",
-          stats: { WP: 5, Inf: 3 },
-          faith: 6
+          stats: { Fel: -4, Inf: -2, WP: 2 },
+          faith: 3
         }
       },
       {
@@ -643,8 +646,8 @@ export default [
         },
         fail: {
           text: "라이벌 추기경 파벌의 집요한 로비로 예산의 절반만 변경으로 돌릴 수 있었으나, 개혁의 명분만큼은 굳건히 지켰다.",
-          stats: { Inf: 4, Int: 4 },
-          faith: 6
+          stats: { Inf: -4, Fel: -2 },
+          faith: 3
         }
       },
       {
@@ -695,7 +698,7 @@ export default [
         },
         fail: {
           text: "스승이 핵심 기록 일부를 소각해 혐의 입증이 길어졌으나, 그대의 성실한 감찰 태도만은 높게 평가받았다.",
-          stats: { Int: 5, Inf: 4 }
+          stats: { Inf: -4, Int: 2 }
         }
       },
       {
@@ -844,7 +847,7 @@ export default [
         },
         fail: {
           text: "일부 하위 마고스들의 데이터 은폐로 생산 일정이 지연되었으나, 핵심 타이탄 출격 물량만큼은 차질 없이 조달했다.",
-          stats: { Int: 6, Inf: 5 }
+          stats: { Inf: -4, Int: 3 }
         }
       },
       {

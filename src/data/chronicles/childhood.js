@@ -155,7 +155,7 @@ export default [
     badge: "스콜라 기숙사",
     priority: 3,
     once: true,
-    req: { minAge: 1, maxAge: 5, allTags: ["schola"] },
+    req: { minAge: 1, maxAge: 5, allTags: ["schola"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"] },
     text: "스콜라 프로제니움의 엄숙한 기숙 보육동에서 전장에서 순직한 부모의 영광을 매일 아침 복창했다. 유아 시절부터 황제께서 이제 유일한 어버이시라는 믿음이 깊이 각인되었다.",
     effect: { stats: { WP: 1 }, faith: 3 }
   },
@@ -171,7 +171,7 @@ export default [
     id: "ch_kid_noble_infant",
     badge: "상류 가문 요람",
     priority: 3,
-    req: { minAge: 1, maxAge: 5, or: [{ allTags: ["noble"] }, { anyWorldTags: ["paradise"] }], excludeRealms: ["void"], excludeWorlds: ["krieg", "voidborn"], excludeHomeWorlds: ["krieg", "voidborn"] },
+    req: { minAge: 1, maxAge: 5, or: [{ allTags: ["noble"] }, { anyWorldTags: ["paradise"] }], excludeRealms: ["void"], excludeHabitats: ["void"], excludeWorlds: ["krieg", "voidborn"], excludeHomeWorlds: ["krieg", "voidborn"], excludeWorldTags: ["feral", "death", "krieg"] },
     text: "향기로운 정원과 전담 유모, 개인 메디카에 의사의 보살핌 속에 자랐다. 하층 구역의 기근과 매연은 창밖 저 아래 먼 세계의 일이었다.",
     effect: { stats: { Fel: 1, Inf: 1 } }
   },
@@ -179,7 +179,7 @@ export default [
     id: "ch_kid_noble",
     badge: "상층 첨탑 유년기",
     priority: 3,
-    req: { minAge: 6, maxAge: 13, allTags: ["noble"], excludeRealms: ["void"], excludeWorlds: ["krieg", "voidborn"], excludeHomeWorlds: ["krieg", "voidborn"], excludeWorldTags: ["paradise"] },
+    req: { minAge: 6, maxAge: 13, allTags: ["noble"], excludeRealms: ["void"], excludeHabitats: ["void"], excludeWorlds: ["krieg", "voidborn"], excludeHomeWorlds: ["krieg", "voidborn"], excludeWorldTags: ["paradise", "feral", "death", "krieg"], sceneNeeds: { minUrban: "settlement" } },
     text: "오염 구름 위 수정 온실에서 재배한 진짜 사과를 맛보았다. 가정교사는 하층민의 숫자는 통계일 뿐 인간의 수로 치지 말라고 가르쳤다.",
     effect: { stats: { Inf: 1, Fel: 1 } }
   },
@@ -302,9 +302,11 @@ export default [
     req: {
       minAge: 4,
       maxAge: 13,
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       anyWorldTags: ["hive", "industrial", "civilised", "agri", "shrine", "terra", "fortress", "forest"],
       excludeTags: ["noble", "astartes", "custodes", "schola"],
-      excludeWorlds: ["krieg"]
+      excludeWorlds: ["krieg"],
+      excludeHomeWorlds: ["krieg"]
     },
     text: "지역 교리 학교에서 그림책 《우리의 황제와 불태워야 할 돌연변이》를 낭독했다. 손가락이 여섯 개인 이웃 아이는 다음 주부터 보이지 않았다.",
     effect: { faith: 2 }
@@ -770,7 +772,7 @@ export default [
     id: "ch_s8_kid_univ_1",
     badge: "제국 유년기",
     priority: 2,
-    req: { minAge: 1, maxAge: 7, maxSocialTier: "common", excludeRealms: ["cloistered"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral"] },
+    req: { minAge: 1, maxAge: 7, maxSocialTier: "common", sceneNeeds: { minUrban: "outpost" }, excludeRealms: ["cloistered"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral", "death", "krieg"] },
     text: "배급 통조림 뚜껑과 버려진 황동 볼트로 아퀼라 쌍두독수리 모양을 흉내 내어 늘어놓으며 놀았다.",
     effect: { stats: { Ag: 1 } }
   },
@@ -786,7 +788,7 @@ export default [
     id: "ch_s8_kid_univ_3",
     badge: "제국 유년기",
     priority: 2,
-    req: { minAge: 1, maxAge: 8, maxSocialTier: "common", excludeHabitats: ["void"], excludeRealms: ["cloistered", "void"], excludeWorlds: ["krieg", "voidborn"], excludeWorldTags: ["feral"] },
+    req: { minAge: 1, maxAge: 8, maxSocialTier: "common", sceneNeeds: { minUrban: "settlement" }, excludeHabitats: ["void"], excludeRealms: ["cloistered", "void"], excludeWorlds: ["krieg", "voidborn"], excludeWorldTags: ["feral", "death"] },
     text: "구역 광장에 날아든 낡은 서보-스컬이 윙윙거리며 인구조사 빛을 비출 때, 호기심에 뒤를 따라다니다가 호통을 들었다.",
     effect: { stats: { Int: 1 } }
   },
@@ -802,7 +804,7 @@ export default [
     id: "ch_s8_kid_univ_5",
     badge: "제국 유년기",
     priority: 2,
-    req: { minAge: 2, maxAge: 8, maxSocialTier: "common", excludeHabitats: ["void"], excludeRealms: ["cloistered", "void"], excludeWorlds: ["krieg", "voidborn"], excludeWorldTags: ["feral"] },
+    req: { minAge: 2, maxAge: 8, maxSocialTier: "common", sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }, excludeHabitats: ["void"], excludeRealms: ["cloistered", "void"], excludeWorlds: ["krieg", "voidborn"], excludeWorldTags: ["feral", "death"] },
     text: "장터 구석에서 노병이 들려주는 머나먼 성전의 영웅담에 귀를 쫑긋 세우며 나무 막대를 라스건처럼 겨눴다.",
     effect: { stats: { BS: 1 } }
   },
@@ -810,7 +812,7 @@ export default [
     id: "ch_s8_kid_univ_6",
     badge: "제국 유년기",
     priority: 2,
-    req: { minAge: 2, maxAge: 9, maxSocialTier: "common", excludeHabitats: ["void"], excludeRealms: ["cloistered", "void"], excludeWorlds: ["krieg", "voidborn"] },
+    req: { minAge: 2, maxAge: 9, maxSocialTier: "common", sceneNeeds: { minUrban: "settlement" }, excludeHabitats: ["void"], excludeRealms: ["cloistered", "void"], excludeWorlds: ["krieg", "voidborn"], excludeWorldTags: ["feral", "death"] },
     text: "또래 아이들과 구역과 골목을 뛰어다니며 숨바꼭질과 술래잡기를 반복해 좁은 길을 빠져나가는 감각을 익혔다.",
     effect: { stats: { Ag: 1, Fel: 1 } }
   },
@@ -818,7 +820,7 @@ export default [
     id: "ch_s8_kid_univ_7",
     badge: "제국 유년기",
     priority: 2,
-    req: { minAge: 3, maxAge: 10, maxSocialTier: "common", excludeRealms: ["cloistered"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral"] },
+    req: { minAge: 3, maxAge: 10, maxSocialTier: "common", sceneNeeds: { minUrban: "settlement" }, excludeRealms: ["cloistered"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral", "death", "krieg"] },
     text: "배급소에 줄을 선 어른들 사이에서 빈 양철 식기를 지키며, 인류제국에서는 몫을 스스로 챙겨야 한다는 이치를 배웠다.",
     effect: { stats: { WP: 1, Inf: 1 } }
   },
@@ -826,7 +828,7 @@ export default [
     id: "ch_s8_kid_univ_8",
     badge: "제국 유년기",
     priority: 2,
-    req: { minAge: 4, maxAge: 11, maxSocialTier: "common", excludeRealms: ["cloistered"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral"] },
+    req: { minAge: 4, maxAge: 11, maxSocialTier: "common", sceneNeeds: { minUrban: "settlement" }, excludeRealms: ["cloistered"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral", "death", "krieg"] },
     text: "오래된 로우 고딕 낱말 판에 분필로 황제의 십계와 숫자를 반복해 받아 적으며 글을 읽는 즐거움을 깨우쳤다.",
     effect: { stats: { Int: 1 } }
   },
@@ -834,7 +836,7 @@ export default [
     id: "ch_s8_kid_univ_9",
     badge: "제국 유년기",
     priority: 2,
-    req: { minAge: 4, maxAge: 12, maxSocialTier: "common", excludeHabitats: ["void"], excludeRealms: ["cloistered", "void"], excludeWorlds: ["krieg", "voidborn"], excludeWorldTags: ["feral"] },
+    req: { minAge: 4, maxAge: 12, maxSocialTier: "common", sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }, excludeHabitats: ["void"], excludeRealms: ["cloistered", "void"], excludeWorlds: ["krieg", "voidborn"], excludeWorldTags: ["feral", "death"] },
     text: "구역의 작은 신당 앞에서 촛불을 켜고 순례 행렬이 지나가는 모습을 지켜보며 경외심을 키웠다.",
     effect: { faith: 2 }
   },
@@ -850,7 +852,7 @@ export default [
     id: "ch_s8_kid_univ_11",
     badge: "제국 유년기",
     priority: 2,
-    req: { minAge: 5, maxAge: 13, maxSocialTier: "common", excludeRealms: ["cloistered"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral"] },
+    req: { minAge: 5, maxAge: 13, maxSocialTier: "common", sceneNeeds: { minUrban: "settlement" }, excludeRealms: ["cloistered"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral", "death", "krieg"] },
     text: "고장 난 조명등과 물펌프를 고치는 수리공의 손놀림을 어깨너머로 지켜보며 간단한 기계 구조를 이해했다.",
     effect: { stats: { Int: 1, Ag: 1 } }
   },
@@ -874,7 +876,7 @@ export default [
     id: "ch_s8_kid_univ_14",
     badge: "제국 유년기",
     priority: 2,
-    req: { minAge: 7, maxAge: 13, maxSocialTier: "common", excludeHabitats: ["void"], excludeRealms: ["cloistered", "void"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral"] },
+    req: { minAge: 7, maxAge: 13, maxSocialTier: "common", excludeHabitats: ["void"], excludeRealms: ["cloistered", "void"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "settlement" } },
     text: "구역 경비대의 낡은 모의 사격판 앞에서 돌팔매와 새총으로 표적을 맞히며 거리 감각을 길렀다.",
     effect: { stats: { BS: 1, Ag: 1 } }
   },

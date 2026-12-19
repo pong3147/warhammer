@@ -12,8 +12,26 @@ export const TIMELINE_M41_LATE = [
     dispatchText: "울티마 성역 마엘스트롬의 아스트랄 클로 챕터가 제국 십일조를 거부하고 반란을 일으켰다. 호루스 헤러시 이후 최대의 스페이스 마린 내전 '바답 전쟁'이 발발했다.",
     filter: {
       minAge: 16,
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
-      or: [{ anySegmenta: ["ultima"] }, { anyTags: ["astartes", "navy", "inquisitor", "inquisition_agent"] }]
+      anySegmenta: ["ultima"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"]
+    },
+    deployOffer: {
+      eligibleReq: {
+        minAge: 16,
+        excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
+        anyTags: ["astartes", "navy", "inquisitor", "inquisition_agent"]
+      },
+      targetWorldId: "voidborn",
+      targetSegmentum: "ultima",
+      offerTitle: "마엘스트롬 토벌령 — 바답 성계 원정 함대 집결",
+      offerText: "울티마 세그멘툼 마엘스트롬에서 아스트랄 클로 챕터 마스터 루프트 휴론이 반란을 일으켜 테라가 충성파 챕터와 해군, 심문소에 진압 원정 명령을 하달했다.",
+      acceptLabel: "울티마 세그멘툼 바답 토벌 함대에 합류한다",
+      acceptText: "성간 수송 선단을 이끌고 울티마 세그멘툼 마엘스트롬 봉쇄선 궤도에 도착했다.",
+      declineLabel: "현 주둔 성역의 십일조 호위와 이단 감찰을 계속한다",
+      declineEffect: {
+        text: "바답 내전 파견 대신 현 성역의 치안과 함대 보급선을 지켜 냈다.",
+        stats: { Int: 2, WP: 1 }
+      }
     },
     characters: [],
     summary: "아스트랄 클로의 챕터 마스터 루프트 휴론이 제국 십일조를 거부하며 호루스 헤러시 이후 최대의 스페이스 마린 내전이 터졌다.",
@@ -27,6 +45,11 @@ export const TIMELINE_M41_LATE = [
           stats: { WS: 6, BS: 4, Inf: 7, WP: 4 },
           addTags: ["badab_veteran"]
         },
+        critSuccess: {
+          text: "아스트랄 클로 정예 반역자들을 상대로 경이로운 함선 백병전을 완승으로 이끌며 '검성의 경지'에 올랐다!",
+          stats: { WS: 8, BS: 4, Inf: 9, WP: 5 },
+          addTags: ["badab_veteran", "blade_master"]
+        },
         fail: {
           text: "아스트랄 클로의 매복 공격에 휘말려 심각한 부상을 입었다.",
           wounds: -26,
@@ -39,6 +62,11 @@ export const TIMELINE_M41_LATE = [
         success: {
           text: "하이 로드들의 칙령을 대행해 물자를 배분하며 막대한 인맥과 영향력을 쌓았다.",
           stats: { Inf: 9, Fel: 4, Int: 3 }
+        },
+        critSuccess: {
+          text: "충성파 챕터와 해군 수뇌부 사이의 팽팽한 군수 갈등을 완벽히 중재해 '은빛 혀'의 명성을 떨쳤다!",
+          stats: { Inf: 11, Fel: 6, Int: 4 },
+          addTags: ["silver_tongue"]
         },
         fail: {
           text: "이단심문소의 감시망에 의심을 사 한동안 심문을 받아야 했다.",
@@ -59,8 +87,26 @@ export const TIMELINE_M41_LATE = [
     dispatchText: "제국 선전 홀로비드가 '제국의 영웅' 카이아파스 케인 커미사르와 새로 통합 창설된 발할라 제597연대가 또다시 압도적 외계인 침공을 분쇄했다는 영웅담을 대대적으로 방송했다.",
     filter: {
       minAge: 16,
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
-      or: [{ anyWorlds: ["valhalla"] }, { anyTags: ["militarum", "commissar", "inquisition_agent"] }]
+      anyWorlds: ["valhalla"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"]
+    },
+    deployOffer: {
+      eligibleReq: {
+        minAge: 16,
+        excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
+        anyTags: ["militarum", "commissar", "inquisition_agent"]
+      },
+      targetWorldId: "voidborn",
+      targetSegmentum: "ultima",
+      offerTitle: "연대 재편 파견 — 그라발락스행 발할라 제597연대 수송 함대",
+      offerText: "그라발락스 전선을 향해 수송선단에서 혼성 재편되는 발할라 제597연대의 출정을 앞두고 군부와 커미사리아트, 심문소 연락관 파견 명령이 떨어졌다.",
+      acceptLabel: "그라발락스행 제597연대 수송 함대에 합류해 출정한다",
+      acceptText: "성계 도약을 마치고 그라발락스 전선으로 향하는 발할라 제597연대 수송 함대에 합류했다.",
+      declineLabel: "현 주둔지의 방어 및 감찰 임무를 그대로 수행한다",
+      declineEffect: {
+        text: "그라발락스행 파견을 보류하고 현 부대의 편제 점검을 이어 갔다.",
+        stats: { Int: 1, WP: 2 }
+      }
     },
     characters: ["cain"],
     summary: "931.M41 창설된 발할라 제597연대와 커미사르 카이아파스 케인이 지휘하는 그라발락스 전선에 합류했다. 어째서인지 가장 안전한 후방 정찰로를 택했는데 진스틸러 소굴이 튀어나왔다.",
@@ -107,8 +153,25 @@ export const TIMELINE_M41_LATE = [
     dispatchText: "세그멘툼 솔라의 핵심 공업 행성 아마겟돈에 오크 대군주 가즈쿨 스라카의 와아아!가 상륙했다. 세바스찬 야릭 커미사르와 블러드 엔젤 단테가 하데스 하이브에서 결사항전 중이라는 소식이 전해졌다.",
     filter: {
       minAge: 14,
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
-      or: [{ anyWorlds: ["armageddon"] }, { anyTags: ["militarum", "commissar", "astartes"] }]
+      anyWorlds: ["armageddon"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"]
+    },
+    deployOffer: {
+      eligibleReq: {
+        minAge: 14,
+        excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
+        anyTags: ["militarum", "commissar", "astartes"]
+      },
+      targetWorldId: "armageddon",
+      offerTitle: "긴급 구원 출정 — 아마겟돈 하데스 하이브 방어전",
+      offerText: "오크 대군주 가즈쿨 스라카가 아마겟돈에 대침공을 감행했다. 세바스찬 야릭 커미사르와 단테의 방어선을 지탱하기 위해 증원군 소집령이 떨어졌다.",
+      acceptLabel: "구원 함대에 탑승해 아마겟돈 전선으로 출정한다",
+      acceptText: "수송선에서 강하해 유독 잿빛 연기가 자욱한 아마겟돈 하데스 하이브 성벽에 도착했다.",
+      declineLabel: "현 주둔 성역의 병력과 보급로를 수호한다",
+      declineEffect: {
+        text: "아마겟돈 원정 대신 현 관할 구역의 방어 임무를 지켰다.",
+        stats: { T: 2, WP: 1 }
+      }
     },
     characters: ["yarrick"],
     summary: "오크 대군주 가즈쿨 스라카가 아마겟돈을 침공했다. 커미사르 세바스찬 야릭과 블러드 엔젤 사령관 단테가 하데스 하이브에서 결사항전을 벌인다.",
@@ -119,16 +182,16 @@ export const TIMELINE_M41_LATE = [
         req: { minAge: 14 },
         check: { stat: "BS", diff: -5 },
         success: {
-          text: "오크 보이즈의 파도를 라스건과 볼터 세례로 꺾어 놓았다! 전투 후 야릭 커미사르가 그대의 어깨를 두드리며 용맹을 치하했다.",
+          text: "오크 보이즈의 파도를 라스건과 볼터 세례로 꺾어 놓았다! 하데스 하이브 성벽의 사격전 끝에 '백발백중 명사수'의 감각이 각인되었고 야릭 커미사르가 직접 용맹을 치하했다.",
           stats: { BS: 6, WP: 7, Inf: 8, T: 3 },
           faith: 10,
-          addTags: ["armageddon_hero", "met_yarrick"]
+          addTags: ["armageddon_hero", "met_yarrick", "deadeye_marksman"]
         },
         fail: {
-          text: "오크 놉의 초파에 베여 쓰러졌으나, 하늘에서 강하한 단테와 블러드 엔젤의 구원으로 겨우 목숨을 건졌다.",
+          text: "오크 놉의 초파에 팔다리를 크게 베여 쓰러졌으나, 하늘에서 강하한 단테와 블러드 엔젤의 구원으로 겨우 목숨을 건졌다.",
           wounds: -30,
           stats: { T: 3, WP: 4 },
-          addTags: ["met_dante"]
+          addTags: ["met_dante", "crippled_limb"]
         }
       },
       {
@@ -138,6 +201,12 @@ export const TIMELINE_M41_LATE = [
           text: "무너진 지하 통로를 개척해 수만 명의 시민과 탄약고를 구해 냈다. 훗날 스틸 리전의 전설로 남을 활약이었다.",
           stats: { Int: 6, Fel: 5, Inf: 6 },
           faith: 5
+        },
+        critSuccess: {
+          text: "하이브 하층 전체의 붕괴 궤도를 읽어 내며 완벽한 기갑 보급 우회로를 구축해 '백전노장의 전술안'을 얻었다!",
+          stats: { Int: 8, Fel: 6, Inf: 8 },
+          faith: 6,
+          addTags: ["tactician_eye"]
         },
         fail: {
           text: "오크 스톰보이즈의 기습으로 대피소가 아수라장이 되며 큰 상처를 입었다.",
@@ -158,11 +227,25 @@ export const TIMELINE_M41_LATE = [
     dispatchText: "하이브 함대 베헤모스보다 훨씬 거대하고 교활한 신형 타이라니드 '하이브 함대 크라켄'이 은하 동부 변경을 수많은 촉수로 갈라 덮쳤다! 이카르 IV와 크래프트월드 이얀덴까지 피바다가 되었다는 긴급 속보가 울렸다.",
     filter: {
       minAge: 14,
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
-      or: [
-        { anySegmenta: ["ultima"] },
-        { anyTags: ["militarum", "astartes", "navy", "inquisitor", "inquisition_agent", "sororitas"] }
-      ]
+      anySegmenta: ["ultima"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"]
+    },
+    deployOffer: {
+      eligibleReq: {
+        minAge: 14,
+        excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
+        anyTags: ["militarum", "astartes", "navy", "inquisitor", "inquisition_agent", "sororitas"]
+      },
+      targetWorldId: "macragge",
+      offerTitle: "동부 전구 총동원 — 하이브 함대 크라켄 저지 원정",
+      offerText: "은하 동부를 덮친 하이브 함대 크라켄을 막기 위해 마르네우스 칼가가 울트라마 마크라그를 거점으로 전 제국의 구원군을 소집했다.",
+      acceptLabel: "울티마 동부 방어 함대에 합류해 마크라그 전구로 출정한다",
+      acceptText: "구원 선단을 타고 울트라마 수도 마크라그 집결 궤도에 도착해 크라켄 저지전에 배속되었다.",
+      declineLabel: "현 주둔 성역의 생체 검역과 함대 예비 전력을 지킨다",
+      declineEffect: {
+        text: "동부 원정 대신 현 성역의 항로 검역과 방어선 유지에 힘썼다.",
+        stats: { Int: 2, WP: 1 }
+      }
     },
     characters: ["calgar"],
     summary: "992~993.M41 하이브 함대 크라켄이 동부 변경을 분산 침공해 수많은 성계를 집어삼켰으며, 이카르 IV 전투에서 인류제국이 처절한 대가 끝에 크라켄의 주력을 꺾었다.",
@@ -180,8 +263,7 @@ export const TIMELINE_M41_LATE = [
         fail: {
           text: "산성 생체탄에 중상을 입고 야전 병원으로 후송되었으나, 끝내 방어선이 버텨 냈다는 소식을 들었다.",
           wounds: -24,
-          stats: { T: 4 },
-          addTags: ["tyrannic_veteran"]
+          stats: { T: 4 }
         }
       },
       {
@@ -205,11 +287,26 @@ export const TIMELINE_M41_LATE = [
     dispatchText: "은하 평면 아래에서 거대한 두 가닥 촉수로 솟구친 하이브 함대 레비아탄이 인류제국의 복부를 찔러 들어왔다! 이단심문관 피두스 크립트만은 외계 포식자를 굶겨 죽이겠다며 아직 살아 있는 수십 개 제국 행성에 초토화 익스터미나투스 방화선을 선포했다.",
     filter: {
       minAge: 14,
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
-      or: [
-        { anySegmenta: ["tempestus", "ultima"] },
-        { anyTags: ["militarum", "astartes", "navy", "inquisitor", "inquisition_agent", "sororitas", "navigator", "imperial_knight"] }
-      ]
+      anySegmenta: ["tempestus", "ultima"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"]
+    },
+    deployOffer: {
+      eligibleReq: {
+        minAge: 14,
+        excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
+        anyTags: ["militarum", "astartes", "navy", "inquisitor", "inquisition_agent", "sororitas", "navigator", "imperial_knight"]
+      },
+      targetWorldId: "voidborn",
+      targetSegmentum: "ultima",
+      offerTitle: "방화선 집행 및 구원 — 하이브 함대 레비아탄 차단 출동",
+      offerText: "하이브 함대 레비아탄의 촉수가 세그멘툼 템페스투스와 울티마 방면으로 밀고 들어와 이단심문관 크립트만과 방어 사령부가 궤도 차단 증원 함대를 소집했다.",
+      acceptLabel: "울티마·템페스투스 방화선 차단 함대에 합류해 출정한다",
+      acceptText: "비상 도약을 거쳐 레비아탄 촉수의 길목인 울티마 전구 궤도 차단 함대에 합류했다.",
+      declineLabel: "현 성역의 방위 태세를 지키며 방화선 밖을 경계한다",
+      declineEffect: {
+        text: "차단 함대 출정 대신 현 관할지의 진스틸러 침투 색출과 경계에 전념했다.",
+        stats: { WP: 2, Int: 1 }
+      }
     },
     characters: ["kryptman"],
     summary: "997.M41 하이브 함대 레비아탄이 은하 평면 아래에서 내습하자, 오르도 제노스 이단심문관 피두스 크립트만이 타이라니드의 생체 질량을 차단하기 위해 수십 개 제국 행성을 스스로 소각하는 은하 방화선을 강행했다.",
@@ -230,7 +327,7 @@ export const TIMELINE_M41_LATE = [
           wounds: -24,
           stats: { WP: 3 },
           align: { ruthless: 5, dogmatic: 3 },
-          addTags: ["kryptman_cordon_vet", "macro_exterminatus_scar"]
+          addTags: ["macro_exterminatus_scar"]
         }
       },
       {
@@ -248,8 +345,7 @@ export const TIMELINE_M41_LATE = [
           text: "진스틸러가 섞여 든 피난선과의 충돌과 궤도 포화 속에서 중상을 입었으나 끝내 몇 척의 수송선은 안전 지대로 보냈다.",
           wounds: -26,
           stats: { T: 3 },
-          align: { humane: 6 },
-          addTags: ["kryptman_cordon_vet", "macro_mercy_sanctuary"]
+          align: { humane: 6 }
         }
       },
       {
@@ -274,8 +370,25 @@ export const TIMELINE_M41_LATE = [
     dispatchText: "가즈쿨 스라카가 전보다 몇 배나 거대한 오크 대함대로 아마겟돈을 재침공했다! 제국 전역의 군단과 20여 개 스페이스 마린 챕터, 블랙 템플러와 샐러맨더가 아마겟돈 전선으로 총동원되고 있다.",
     filter: {
       minAge: 14,
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
-      or: [{ anyWorlds: ["armageddon"] }, { anyTags: ["militarum", "astartes", "sororitas", "commissar"] }]
+      anyWorlds: ["armageddon"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"]
+    },
+    deployOffer: {
+      eligibleReq: {
+        minAge: 14,
+        excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
+        anyTags: ["militarum", "astartes", "sororitas", "commissar"]
+      },
+      targetWorldId: "armageddon",
+      offerTitle: "성전 총동원 — 제3차 아마겟돈 전선 급파",
+      offerText: "가즈쿨 스라카가 사상 최대 규모의 오크 와아아!로 아마겟돈을 재침공해 야릭, 투샨, 그리말두스가 싸우는 잿빛 행성으로 대대적인 증원군이 차출되었다.",
+      acceptLabel: "아마겟돈 구원 성전 함대에 합류해 잿빛 전선으로 출정한다",
+      acceptText: "궤도 강습 포드와 수송선을 타고 불타는 아마겟돈 하이브 방어선에 투입되었다.",
+      declineLabel: "현 주둔 성역의 군수 지원과 방어선을 지킨다",
+      declineEffect: {
+        text: "아마겟돈 직행 대신 현 성역의 병참 보급과 외곽 초계를 맡았다.",
+        stats: { T: 2, Int: 1 }
+      }
     },
     characters: ["tushan"],
     summary: "가즈쿨 스라카가 이전보다 몇 배나 거대한 오크 대함대로 아마겟돈을 재침공했다. 노장 야릭, 샐러맨더 챕터 마스터 투샨, 블랙 템플러 수석 채플린 그리말두스가 맞선다.",
@@ -290,6 +403,13 @@ export const TIMELINE_M41_LATE = [
           stats: { WS: 6, T: 5, WP: 6, Inf: 7 },
           faith: 10,
           addTags: ["armageddon_3_vet", "met_tushan"]
+        },
+        critSuccess: {
+          text: "오크 메가놉과 가간트 호위대를 화염 속에 베어 넘기며 포탄 충격의 공포를 완전히 떨쳐 내고 '검성의 경지'에 올랐다!",
+          stats: { WS: 8, T: 6, WP: 7, Inf: 9 },
+          faith: 12,
+          addTags: ["armageddon_3_vet", "met_tushan", "blade_master"],
+          removeTags: ["shell_shocked"]
         },
         fail: {
           text: "오크 스톰파의 포격에 휘말려 사경을 헤맸으나 의무대의 극진한 치료로 되살아났다.",
@@ -307,8 +427,9 @@ export const TIMELINE_M41_LATE = [
           addTags: ["armageddon_3_vet"]
         },
         fail: {
-          text: "전차 피격으로 탈출하던 중 심한 화상을 입었다.",
-          wounds: -25
+          text: "전차 피격으로 탈출하던 중 심한 화상과 사지 손상을 입어 움직임이 둔해졌다.",
+          wounds: -25,
+          addTags: ["crippled_limb"]
         }
       },
       {
@@ -349,12 +470,13 @@ export const TIMELINE_M41_LATE = [
         req: { minAge: 14, excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"] },
         check: { stat: "WP", diff: -15 },
         success: {
-          text: "카디아의 지각이 쪼개지는 순간까지 방아쇠를 놓지 않았고, 기적적으로 성녀 셀레스틴의 광휘 속에서 최후의 수송선에 올랐다! '카디아는 서 있다!'",
+          text: "카디아의 지각이 쪼개지는 순간까지 방아쇠를 놓지 않았고, 성녀 셀레스틴의 광휘 속에서 포탄 충격의 공포마저 떨치며 '강철의 신경'을 각성한 채 최후의 수송선에 올랐다! '카디아는 서 있다!'",
           stats: { WP: 12, WS: 6, BS: 6, Inf: 12 },
           faith: 20,
           wounds: -28,
           moveWorld: "voidborn",
-          addTags: ["cadia_stands", "met_creed", "met_celestine"]
+          addTags: ["cadia_stands", "met_creed", "met_celestine", "iron_nerves"],
+          removeTags: ["shell_shocked"]
         },
         fail: {
           text: "블랙스톤 요새의 충돌 충격파가 카스르 전체를 삼켰다. 그대는 행성이 부서지는 그 순간까지 총을 내려놓지 않았다. 카디아는 부서졌으나 가드는 굴복하지 않았다.",
@@ -373,10 +495,10 @@ export const TIMELINE_M41_LATE = [
           addTags: ["cadia_stands", "met_cawl"]
         },
         fail: {
-          text: "탈출 도중 카오스 스페이스 마린의 습격으로 치명상을 입었으나, 제국 해군 구명정에 실려 간신히 목숨을 건졌다.",
+          text: "탈출 도중 카오스 스페이스 마린의 습격으로 치명상과 지독한 포탄 충격의 트라우마를 입었으나, 제국 해군 구명정에 실려 간신히 목숨을 건졌다.",
           wounds: -38,
           moveWorld: "voidborn",
-          addTags: ["cadia_stands"]
+          addTags: ["shell_shocked"]
         }
       },
       {
@@ -512,10 +634,10 @@ export const TIMELINE_M41_LATE = [
         req: { minAge: 12, excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"] },
         check: { stat: "WS", diff: -10 },
         success: {
-          text: "절망적인 포위망 속에서 대균열이 하늘을 찢고 시간의 흐름마저 뒤틀린 끝자락, 마침내 길리먼의 구원 함대가 바알 궤도에 당도했다! 단테가 그대의 생존을 축복했다.",
+          text: "절망적인 포위망 속에서 대균열이 하늘을 찢고 시간의 흐름마저 뒤틀린 끝자락, 마침내 길리먼의 구원 함대가 바알 궤도에 당도했다! 사선을 넘어 '백전의 생존자'로 살아남은 그대에게 단테가 축복을 내렸다.",
           stats: { WS: 8, T: 6, WP: 8, Inf: 10 },
           wounds: -22,
-          addTags: ["baal_survivor", "met_dante", "met_guilliman"]
+          addTags: ["baal_survivor", "met_dante", "met_guilliman", "battle_hardened"]
         },
         fail: {
           text: "타이라니드 호마건트 떼에 짓밟혀 중상을 입었으나, 대균열의 폭풍이 걷히며 당도한 길리먼의 구원 함대에 폐허에서 기적적으로 구조되었다.",
@@ -533,8 +655,9 @@ export const TIMELINE_M41_LATE = [
           addTags: ["baal_survivor"]
         },
         fail: {
-          text: "타이라니드 생체 독성에 중독되어 오랜 후유증을 앓게 되었다.",
-          wounds: -30
+          text: "타이라니드 생체 독성과 방사능 진에 중독되어 오랜 만성 독소 후유증을 앓게 되었다.",
+          wounds: -30,
+          addTags: ["chronic_toxins"]
         }
       }
     ],

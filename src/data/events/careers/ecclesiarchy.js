@@ -180,6 +180,15 @@ export default [
       {
         label: "[의지 판정] 황제의 빛 아래 영혼을 직접 심문해 진짜 이단자만 가려내고 무고한 자들을 지켜 낸다",
         check: { stat: "WP", diff: 0 },
+        critSuccess: {
+          text: "황제의 성광이 심문 광장을 비추며 숨어 있던 컬트 수뇌부 전원이 즉석에서 드러났다! 무고한 백성을 품은 자비와 타협 없는 담력이 겹치며 과거의 공포와 워프 흉터를 씻어 내고 강철의 신경을 각성했다.",
+          stats: { WP: 8, Fel: 7, Inf: 7 },
+          faith: 16,
+          corruption: -10,
+          removeTags: ["shell_shocked", "warp_scarred"],
+          addTags: ["iron_nerves"],
+          align: { humane: 10 }
+        },
         success: {
           text: "흔들리지 않는 순수한 신앙의 눈에 숨어 있던 컬트 간부 셋이 저절로 발각되었다! 무고한 시민들은 참회 노동으로 구명되었고 수녀회의 품격이 빛났다.",
           stats: { WP: 6, Fel: 6, Inf: 5 },
@@ -192,6 +201,14 @@ export default [
           wounds: -18,
           faith: 8,
           align: { humane: 6 }
+        },
+        critFail: {
+          text: "숨어 있던 컬트 광신도가 자폭을 감행하며 광장이 불길에 휩싸였고, 성급한 교전 진압 끝에 무고한 순례자들까지 크게 다쳐 악명 높은 냉혈한이라는 오명이 따라붙었다.",
+          wounds: -24,
+          stats: { Fel: -4, Inf: -4 },
+          faith: 4,
+          addTags: ["notorious_ruthless"],
+          align: { humane: 3 }
         }
       },
       {
@@ -217,6 +234,7 @@ export default [
     },
     reqLabel: "계급: 아뎁타 소로리타스",
     weight: 28,
+    logPremise: "갑주 없이 양손 체인소드만 든 시스터 레펜티아 부대가 카오스 중전차 방어선으로 찬송가를 부르며 돌격한다.",
     text: "신앙의 과오를 씻기 위해 갑주조차 벗고 거대한 양손 체인소드 에비스서레이터만 든 참회 수녀 시스터 레펜티아 부대가 적 카오스 중전차 방어선을 향해 찬송가를 부르며 돌격하고 있다! 이대로면 전멸하지만, 그녀들의 길을 열어 주면 성전 전체가 돌파구를 얻는다.",
     choices: [
       {
@@ -526,6 +544,7 @@ export default [
     },
     reqLabel: "직군: 캐노네스",
     weight: 28,
+    logPremise: "고대 성녀의 순교 유골함을 두고 두 대주교구가 귀족 호위대와 민병대까지 동원해 무력 대치를 벌이고 있다.",
     text: "고대 성녀의 순교 유골함을 두고 인접한 두 대주교구가 서로 정통 소유권을 주장하며 후원 귀족 가문의 호위대와 프라테리스 밀리티아 민병대까지 동원해 일촉즉발의 유혈 충돌을 앞두고 있다. 성유물을 호위하는 소로리타스 지휘관으로서 그대의 결단이 국교 내전을 막을 유일한 열쇠다.",
     choices: [
       {
@@ -570,6 +589,8 @@ export default [
     category: "신앙",
     req: {
       anyCareers: ["ecclesiarchy_priest", "ministorum_confessor"],
+      excludeHabitats: ["void"],
+      sceneNeeds: { minUrban: "settlement", hasManufactorum: true },
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "daemon_prince"]
     },
     reqLabel: "직군: 에클레시아키 사제",

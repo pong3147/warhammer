@@ -76,7 +76,7 @@ export default [
     id: "ch_arc_wanted",
     badge: "심문소 수배",
     priority: 3,
-    req: { allTags: ["wanted_by_inquisition"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["custodes", "grey_knight", "living_saint", "assassin", "high_lord_terra", "daemon_prince"] },
+    req: { allTags: ["wanted_by_inquisition"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeWorlds: ["baal", "fenris", "catachan", "nocturne", "krieg", "generic_feral"], excludeWorldTags: ["feral", "death", "krieg"], excludeTags: ["custodes", "grey_knight", "living_saint", "assassin", "high_lord_terra", "daemon_prince"], or: [{ anyHabitats: ["void"] }, { sceneNeeds: { minUrban: "settlement" } }] },
     text: "항구 검문소 벽면에 붙은 수배 전단을 지나치며 후드를 깊게 눌러썼다. 매일 밤 비상 탈출 경로를 확인하는 습관이 몸에 배었다.",
     effect: { stats: { Ag: 1, Int: 1 } }
   },
@@ -92,7 +92,7 @@ export default [
     id: "ch_arc_tech_heresy",
     badge: "기술 이단",
     priority: 3,
-    req: { allTags: ["tech_heresy"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["custodes", "grey_knight", "living_saint", "ogryn"] },
+    req: { allTags: ["tech_heresy"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeWorldTags: ["feral"], excludeWorlds: ["baal", "fenris", "catachan", "krieg"], excludeTags: ["custodes", "grey_knight", "living_saint", "ogryn"], or: [{ anyHabitats: ["void"] }, { sceneNeeds: { minUrban: "settlement" } }] },
     text: "표면적으로는 정통 옴니시아 기도문을 읊으면서도, 서보 스컬의 시야 밖에서 비인가 연산 회로를 은밀히 조율했다.",
     effect: { stats: { Int: 2 }, corruption: 1 }
   },
@@ -132,7 +132,7 @@ export default [
     id: "ch_arc_living_miracle",
     badge: "기적의 증인",
     priority: 3,
-    req: { allTags: ["living_miracle"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["heretic", "custodes", "grey_knight", "assassin", "sister_of_silence"] },
+    req: { allTags: ["living_miracle"], excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral", "krieg"], excludeHomeWorlds: ["krieg"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["heretic", "custodes", "grey_knight", "assassin", "sister_of_silence"], sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true } },
     text: "거리를 지날 때마다 행인들이 걸음을 멈추고 경외의 눈빛으로 아퀼라 성호를 그었다. 기대와 신앙의 무게를 묵묵히 짊어졌다.",
     effect: { stats: { Fel: 1, Inf: 1 }, faith: 3 }
   },
@@ -140,7 +140,7 @@ export default [
     id: "ch_arc_lost_home",
     badge: "고향의 기억",
     priority: 3,
-    req: { anyTags: ["cadia_stands", "tanith_ghost", "tanith_survivor"], anyHomeWorlds: ["cadia", "tanith"], excludeWorlds: ["voidborn"], excludeHabitats: ["void"], excludeRealms: ["heretic"], excludeBodyClasses: ["daemonic"], excludeTags: ["heretic"] },
+    req: { anyTags: ["cadia_stands", "tanith_ghost", "tanith_survivor"], anyHomeWorlds: ["cadia", "tanith"], excludeWorlds: ["voidborn", "krieg"], excludeWorldTags: ["feral", "krieg"], excludeHabitats: ["void"], excludeRealms: ["heretic"], excludeBodyClasses: ["daemonic"], excludeTags: ["heretic"], sceneNeeds: { minUrban: "settlement" } },
     text: "밤하늘의 낯선 별자리를 올려다보며 이제는 돌아갈 수 없는 고향 행성의 이름을 조용히 읊조렸다. 슬픔은 곧 흔들리지 않는 투지가 되었다.",
     effect: { stats: { WP: 2 }, faith: 2 }
   },
@@ -407,7 +407,7 @@ export default [
     id: "ch_s4_tag_catachan_blooded",
     badge: "카타찬의 피",
     priority: 3,
-    req: { allTags: ["catachan_blooded"], excludeHabitats: ["void"], excludeBodyClasses: ["dreadnought", "daemonic"] },
+    req: { allTags: ["catachan_blooded"], excludeHabitats: ["void"], excludeBodyClasses: ["dreadnought", "daemonic"], anyWorlds: ["catachan", "cadia", "macragge", "tanith", "ophelia7", "generic_agri", "generic_civilised", "generic_feral", "generic_paradise", "generic_knight"] },
     text: "습한 공기 냄새와 꺾인 나뭇가지 하나로 매복 지점을 단박에 간파했다. 카타찬 밀림에서 살아남은 자에게 낯선 전장은 없다.",
     effect: { stats: { Ag: 1, T: 1 } }
   },

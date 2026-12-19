@@ -101,6 +101,7 @@ export default [
     id: "ch_s27_void_07",
     badge: "공허 동반자의 기억",
     priority: 3,
+    alignBias: "humane",
     req: {
       minAge: 16,
       anyHabitats: ["void"],

@@ -48,7 +48,7 @@ export default [
     badge: "가문 영아실",
     priority: 3,
     once: true,
-    req: { minAge: 0, maxAge: 0, anyOriginClasses: ["noble", "high_noble"], excludeWorlds: ["krieg"] },
+    req: { minAge: 0, maxAge: 0, anyOriginClasses: ["noble", "high_noble"], excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "settlement" } },
     text: "황금실로 가문 문장을 수놓은 비단 요람에서 전담 유모와 가문 시의의 손길 속에 첫해를 맞았다. 은쟁반에 담긴 정제수와 고급 향유가 갓난아기의 숨결 주위를 감쌌다.",
     effect: { stats: { Fel: 1 } },
     source: "Dark Heresy 2e: Highborn / Imperium Maledictum"
@@ -58,7 +58,7 @@ export default [
     badge: "가문 혈통 등재",
     priority: 3,
     once: true,
-    req: { minAge: 0, maxAge: 0, anyOriginClasses: ["noble", "high_noble"], excludeWorlds: ["krieg"] },
+    req: { minAge: 0, maxAge: 0, anyOriginClasses: ["noble", "high_noble"], excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "settlement" } },
     text: "가문 기록관이 양피지 족보에 새 혈손의 이름을 적고 붉은 밀랍으로 가문 인장을 찍었다. 요람 머리맡에는 선조들의 영광을 기리는 작은 은제 아퀼라 메달이 놓였다.",
     effect: { stats: { Inf: 1 } },
     source: "Rogue Trader Core Rulebook / Dark Heresy 2e"
@@ -68,7 +68,7 @@ export default [
     badge: "스콜라 보육 수도원",
     priority: 3,
     once: true,
-    req: { minAge: 0, maxAge: 0, allTags: ["schola"], excludeWorlds: ["krieg"] },
+    req: { minAge: 0, maxAge: 0, allTags: ["schola"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"] },
     text: "전장에서 순직한 제국 공훈자의 유자녀로 분류되어 스콜라 프로제니움 부속 보육 수도원에 위탁되었다. 수녀 교관이 잿빛 담요에 정갈한 원생 번호를 꿰매어 주며 황제의 보호를 선포했다.",
     effect: { faith: 2 },
     source: "Lexicanum: Schola Progenium / Dark Heresy Core"
@@ -111,6 +111,7 @@ export default [
     req: {
       minAge: 0,
       maxAge: 0,
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeWorlds: ["krieg", "voidborn"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral"],
@@ -129,6 +130,7 @@ export default [
     req: {
       minAge: 0,
       maxAge: 0,
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeWorlds: ["krieg", "voidborn"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral"],
@@ -138,6 +140,46 @@ export default [
     text: "좁은 창가 너머로 먼 교구 성당의 종소리와 제국 행정망의 정시 안내 방송이 번갈아 울렸다. 낡은 천 포대기에 싸인 채 제국의 거대한 톱니바퀴 속에서 생의 첫해를 견뎌 냈다.",
     effect: { stats: { WP: 1 } },
     source: "Imperium Maledictum Core / Warhammer 40k Core Rulebook"
+  },
+  {
+    id: "ch_s30_inf0_death_1",
+    badge: "데스 월드 요람",
+    priority: 3,
+    once: true,
+    req: { minAge: 0, maxAge: 0, anyWorlds: ["catachan", "baal"], excludeWorlds: ["krieg"], excludeOriginClasses: ["noble", "high_noble", "schola"] },
+    text: "가혹한 야영지 방진막 아래 거친 천에 싸여 누운 채, 걸러 낸 정제수 몇 방울로 생의 첫 숨을 고르게 이어 갔다. 사방의 거친 바람과 독기를 견뎌 내는 생존 본능이 첫해부터 몸에 배었다.",
+    effect: { stats: { T: 1 } },
+    source: "Codex: Astra Militarum / Codex: Blood Angels"
+  },
+  {
+    id: "ch_s30_inf0_death_2",
+    badge: "데스 월드 생존 검사",
+    priority: 3,
+    once: true,
+    req: { minAge: 0, maxAge: 0, anyWorlds: ["catachan", "baal"], excludeWorlds: ["krieg"], excludeOriginClasses: ["noble", "high_noble", "schola"] },
+    text: "부족 연장자와 야영지 의무관이 갓난아기의 숨결과 맥박을 살피며 독기와 방사선 오염에 흔들림이 없는지 확인했다. 이 가혹한 땅에서는 첫해의 숨결조차 치열한 시험이다.",
+    effect: { stats: { WP: 1 } },
+    source: "Lexicanum: Death World / Baal / Catachan"
+  },
+  {
+    id: "ch_s30_inf0_forge_1",
+    badge: "포지 보육 구역",
+    priority: 3,
+    once: true,
+    req: { minAge: 0, maxAge: 0, anyWorldTags: ["forge", "mechanicus"], excludeOriginClasses: ["noble", "high_noble", "schola"] },
+    text: "붉은 용광로 빛이 새어 드는 포지 월드 하층 보육 구획에서 이진법 점호음과 공기 여과기의 규칙적인 굉음 속에 첫해를 맞았다. 아뎁투스 메카니쿠스 서기관이 생체 식별 부호를 등록하고 돌아갔다.",
+    effect: { stats: { Int: 1 } },
+    source: "Codex: Adeptus Mechanicus / Lexicanum: Forge World"
+  },
+  {
+    id: "ch_s30_inf0_forge_2",
+    badge: "포지 월드 요람",
+    priority: 3,
+    once: true,
+    req: { minAge: 0, maxAge: 0, anyWorldTags: ["forge", "mechanicus"], excludeOriginClasses: ["noble", "high_noble", "schola"] },
+    text: "쇳가루와 성유 냄새가 감도는 멸균 요람 위에서 정화 공기를 마시며 첫울음을 터뜨렸다. 기계교 감찰 서보-스컬이 갓난아기의 신체 규격 수치를 조용히 기록해 남겼다.",
+    effect: { stats: { T: 1 } },
+    source: "Lexicanum: Forge World / Dark Heresy Core"
   },
 
   // ============================================================================
@@ -183,7 +225,7 @@ export default [
     id: "ch_s26_inf15_noble_1",
     badge: "가문 서재 교육",
     priority: 3,
-    req: { minAge: 1, maxAge: 5, anyOriginClasses: ["noble", "high_noble"], excludeWorlds: ["krieg"] },
+    req: { minAge: 1, maxAge: 5, anyOriginClasses: ["noble", "high_noble"], excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "settlement" } },
     text: "백발의 전담 가정교사가 상아 지시봉으로 양피지를 짚어 가며 하이 고딕어 알파벳과 제국 성계의 호칭을 가르쳤다. 또박또박 발음에 성공할 때마다 설탕에 절인 과일 조각이 상으로 주어졌다.",
     effect: { stats: { Int: 1 } },
     source: "Dark Heresy 2e: Highborn / Imperium Maledictum"
@@ -192,7 +234,7 @@ export default [
     id: "ch_s26_inf15_noble_2",
     badge: "상류 가문 예법",
     priority: 3,
-    req: { minAge: 1, maxAge: 5, anyOriginClasses: ["noble", "high_noble"], excludeWorlds: ["krieg"] },
+    req: { minAge: 1, maxAge: 5, anyOriginClasses: ["noble", "high_noble"], excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "settlement" } },
     text: "금박 리브리를 걸친 가문 서비터 하인들이 차와 다과를 나르는 동안, 예법 교사는 시선을 내리깔지 않고 은식기를 다루며 명령을 내리는 품위를 반복해 교정했다.",
     effect: { stats: { Fel: 1 } },
     source: "Dark Heresy 2e: Highborn / Lexicanum: Servitor"
@@ -218,7 +260,7 @@ export default [
     id: "ch_s26_inf15_noble_4",
     badge: "가문 초상화 회랑",
     priority: 3,
-    req: { minAge: 1, maxAge: 5, anyOriginClasses: ["noble", "high_noble"], excludeWorlds: ["krieg"] },
+    req: { minAge: 1, maxAge: 5, anyOriginClasses: ["noble", "high_noble"], excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "settlement" } },
     text: "수백 년 묵은 선조들의 유화 초상화가 줄지어 걸린 대리석 회랑을 걸으며 가문의 역사와 문장의 뜻을 외웠다. 촛불 아래 내려다보는 조상들의 시선 속에서 혈통의 무게를 어렴풋이 느꼈다.",
     effect: { stats: { WP: 1, Inf: 1 } },
     source: "Rogue Trader Core Rulebook / Imperium Maledictum"
@@ -315,9 +357,10 @@ export default [
       difficulty: "grimdark",
       excludeWorlds: ["krieg", "voidborn"],
       excludeHomeWorlds: ["krieg"],
-      excludeWorldTags: ["feral", "paradise"],
+      excludeWorldTags: ["feral", "paradise", "death", "krieg"],
       excludeOriginClasses: ["noble", "high_noble", "schola"],
-      excludeHabitats: ["void", "cloister"]
+      excludeHabitats: ["void", "cloister"],
+      sceneNeeds: { minUrban: "settlement" }
     },
     text: "전시 징발로 구역 식량 창고가 바닥을 드러내자 유아용 영양 분유마저 절반으로 줄었다. 묽게 탄 곡물 죽으로 굶주림을 버티는 밤이 이어지며 어린 몸에 매서운 피로가 스며들었다.",
     effect: { wounds: -2, stats: { T: 1 } },

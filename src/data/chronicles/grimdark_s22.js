@@ -11,9 +11,11 @@ export default [
       maxSocialTier: "common",
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
-      excludeWorldTags: ["feral"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      excludeHabitats: ["void"],
       excludeRealms: ["cloistered", "heretic"],
-      excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"]
+      excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
+      sceneNeeds: { minUrban: "settlement" }
     },
     text: "잿빛 매연이 내려앉은 폐기물 선별장에서 어른들 틈에 끼어 쇠붙이를 골라냈다. 손끝이 베여도 작업을 멈추면 저녁 배급표가 깎였다.",
     effect: { wounds: -2, stats: { T: 1 } }
@@ -30,8 +32,10 @@ export default [
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       anyWorldTags: ["hive", "industrial", "civilised", "shrine"],
+      excludeHabitats: ["void"],
       excludeRealms: ["cloistered", "heretic"],
-      excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"]
+      excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
+      sceneNeeds: { minUrban: "settlement" }
     },
     text: "동이 트기 전부터 굶주린 배를 움켜쥐고 교구 배급 줄에 섰다. 쉰 목소리로 황제 찬가를 읊어야만 딱딱한 시체 전분 한 덩이를 건네받았다.",
     effect: { wounds: -1, faith: 1, stats: { WP: 1 } }
@@ -74,8 +78,10 @@ export default [
     req: {
       difficulty: "grimdark",
       anyCareers: ["menial_worker"],
-      excludeWorldTags: ["feral"],
-      excludeWorlds: ["krieg"]
+      excludeHabitats: ["void"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      excludeWorlds: ["krieg"],
+      sceneNeeds: { minUrban: "settlement" }
     },
     text: "구역 생산량이 행성 십일조 기준에 미달했다는 이유로 사흘 치 식수 배급이 끊겼다. 녹슨 배관에서 떨어지는 미지근한 응축수로 겨우 목을 축였다.",
     effect: { wounds: -2, faith: -1, stats: { WP: 1 } }
@@ -100,8 +106,10 @@ export default [
     req: {
       difficulty: "grimdark",
       anyCareers: ["guild_artisan", "guild_magnate", "hive_crime_lord"],
-      excludeWorldTags: ["feral"],
-      excludeWorlds: ["krieg"]
+      excludeHabitats: ["void"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      excludeWorlds: ["krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
     text: "감찰관에게 뇌물을 건넨 뒤에도 밀고의 공포는 가시지 않았다. 거래처 명단을 불태우고 잠들기 전까지 문고리의 빗장을 두 번씩 확인했다.",
     effect: { stats: { Int: 1, Fel: -1 } }
@@ -113,9 +121,11 @@ export default [
     req: {
       difficulty: "grimdark",
       anyCareers: ["pdf_trooper"],
-      excludeWorldTags: ["feral"],
+      excludeHabitats: ["void"],
+      excludeWorldTags: ["feral", "death", "krieg"],
       excludeWorlds: ["krieg"],
-      excludeHomeWorlds: ["krieg"]
+      excludeHomeWorlds: ["krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
     text: "배급 축소에 항의하던 노동자 시위대를 향해 진압 방패를 앞세워 전진했다. 낡은 라스건이 과열될 때마다 씁쓸한 침묵만이 목구멍을 메웠다.",
     effect: { wounds: -2, faith: -1, stats: { WS: 1 } }
@@ -207,8 +217,10 @@ export default [
     req: {
       difficulty: "grimdark",
       anyCareers: ["ecclesiarchy_priest", "ministorum_confessor", "ecclesiarchy_cardinal"],
-      excludeWorldTags: ["feral"],
-      excludeWorlds: ["krieg"]
+      excludeHabitats: ["void"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      excludeWorlds: ["krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
     text: "기근에 시달리는 교구민들 앞에서 대성당 금박 첨탑의 보수 헌금을 거두어야 했다. 성직의 권위는 높아졌으나 내면의 신앙에는 작은 균열이 일었다.",
     effect: { faith: -1, stats: { Inf: 1 } }
@@ -276,8 +288,10 @@ export default [
     req: {
       difficulty: "grimdark",
       anyCareers: ["arbites", "arbites_judge_rank", "arbites_marshal"],
-      excludeWorldTags: ["feral"],
-      excludeWorlds: ["krieg"]
+      excludeHabitats: ["void"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      excludeWorlds: ["krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
     text: "식량 창고를 습격한 굶주린 폭도들을 제압한 뒤, 피가 엉긴 쇼크 마울을 닦으며 제국 법전을 복창했다. 법의 무게는 늘 피의 대가를 요구한다.",
     effect: { wounds: -2, stats: { WS: 1, Fel: -1 } }

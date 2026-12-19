@@ -681,14 +681,25 @@ export function createNarrativeDirectorModule(deps) {
             }
           },
           {
-            label: "[자비 · 보호] 민간 거주 구획 대피를 우선 엄호한 뒤 최소한의 교전으로 핵심만 제거한다",
+            label:
+              world.id === "voidborn"
+                ? "[자비 · 보호] 거주 격실 대피를 우선 엄호한 뒤 최소한의 교전으로 핵심만 제거한다"
+                : "[자비 · 보호] 민간 거주 구획 대피를 우선 엄호한 뒤 최소한의 교전으로 핵심만 제거한다",
             effect: {
-              text: "대규모 궤도 폭격을 막아 수백만 시민의 생명을 지켜 냈고, 배후의 이단 수괴 역시 침묵시켰다.",
+              text:
+                world.id === "voidborn"
+                  ? `함대 전면 격실 폐쇄와 어뢰 소각을 막아 ${collateralPhrase}의 생명을 지켜 냈고, 배후의 이단 수괴 역시 침묵시켰다.`
+                  : caps.urbanLevel === "none" || caps.urbanLevel === "outpost"
+                  ? `전초 구역 전면 숙청을 막아 ${collateralPhrase}의 생명을 지켜 냈고, 배후의 이단 수괴 역시 침묵시켰다.`
+                  : `대규모 궤도 폭격을 막아 ${collateralPhrase}의 생명을 지켜 냈고, 배후의 이단 수괴 역시 침묵시켰다.`,
               stats: { Fel: 2, WP: 1 },
               faith: 2,
               align: { humane: 4 },
               advanceArc: { id: arcDef.id, step: 3, complete: true },
-              recordWorldDeed: `${world.name} 민간 구획 구호 및 이단 수괴 제거`
+              recordWorldDeed:
+                world.id === "voidborn"
+                  ? `${world.name} 거주 격실 구호 및 이단 수괴 제거`
+                  : `${world.name} 민간 구획 구호 및 이단 수괴 제거`
             }
           }
         ],

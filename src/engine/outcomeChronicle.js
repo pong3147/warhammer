@@ -28,6 +28,7 @@ import {
   markWorldMoved,
   recordTagAcquisition,
   resolveBondText,
+  resolveEventBonds,
   summarizeChoiceLabel,
   syncBondsBeforeOutcomeText
 } from "./narrativeMemory.js";
@@ -52,6 +53,7 @@ export function createOutcomeChronicleModule(deps) {
     getCareerDisplayTitle,
     checkReq,
     makeReqContext,
+    resolveEventText,
     getChronicleBuckets,
     applyAlignDelta,
     applyDiminishedStatGain,
@@ -73,11 +75,33 @@ export function createOutcomeChronicleModule(deps) {
     startArc,
     advanceArc,
     scheduleEvent,
-    consumeMemoryHook
+    consumeMemoryHook,
+    attachMemoryLead
   } = deps;
 
   function applyOutcome(state, outcome, rollInfo = null, statSource = "event", eventContext = null) {
     if (!outcome) return;
+
+    const isOrdinaryCheckFail = Boolean(
+      rollInfo &&
+      !rollInfo.success &&
+      !outcome.instantDeath &&
+      !outcome.trialFailFor
+    );
+    const hasSubstantialFailCost = !isOrdinaryCheckFail || Boolean(
+      (outcome.wounds && outcome.wounds < 0) ||
+      (outcome.corruption && outcome.corruption > 0) ||
+      (outcome.faith && outcome.faith < 0) ||
+      (outcome.stats && Object.values(outcome.stats).some((v) => v < 0)) ||
+      (Array.isArray(outcome.addTags) &&
+        outcome.addTags.some(
+          (t) =>
+            (ACQUIRED_TRAIT_EFFECTS[t] && ACQUIRED_TRAIT_EFFECTS[t].kind === "negative") ||
+            t === "disowned_noble" ||
+            t === "heretic"
+        )) ||
+      (Array.isArray(outcome.removeTags) && outcome.removeTags.length > 0)
+    );
 
     if (outcome.chooseChapter) {
       const chap = getChapter(outcome.chooseChapter);
@@ -105,7 +129,8 @@ export function createOutcomeChronicleModule(deps) {
       appliedOutcomeStats = {};
       for (const [k, delta] of Object.entries(outcome.stats)) {
         if (state.stats[k] !== undefined) {
-          const actual = applyDiminishedStatGain(state, k, delta, statSource);
+          const effDelta = isOrdinaryCheckFail && !hasSubstantialFailCost && delta > 0 ? 0 : delta;
+          const actual = effDelta !== 0 ? applyDiminishedStatGain(state, k, effDelta, statSource) : 0;
           if (actual !== 0) appliedOutcomeStats[k] = actual;
         }
       }
@@ -215,11 +240,22 @@ export function createOutcomeChronicleModule(deps) {
       const trCareer = getCareer(outcome.trialTransitFor);
       if (trCareer) applyTrialTransit(state, trCareer);
     }
+    if (outcome.deployReturn && outcome.deployReturn.worldId && outcome.deployReturn.forTimelineId) {
+      state.deployReturn = {
+        worldId: outcome.deployReturn.worldId,
+        segmentum: outcome.deployReturn.segmentum || state.segmentum,
+        forTimelineId: outcome.deployReturn.forTimelineId
+      };
+    }
     if (outcome.moveWorld) {
       const nextWorld = getWorld(outcome.moveWorld);
       state.worldId = nextWorld.id;
       if (!state.visitedWorlds.includes(nextWorld.id)) state.visitedWorlds.push(nextWorld.id);
-      if (nextWorld.segmentum !== "random") state.segmentum = nextWorld.segmentum;
+      if (nextWorld.segmentum !== "random") {
+        state.segmentum = nextWorld.segmentum;
+      } else if (outcome.moveSegmentum && DATA && DATA.SEGMENTA && DATA.SEGMENTA[outcome.moveSegmentum]) {
+        state.segmentum = outcome.moveSegmentum;
+      }
       syncImperialNihilus(state);
       markWorldMoved(state, nextWorld.id);
       onWorldMovedActors(state, nextWorld.id);
@@ -444,6 +480,8 @@ export function createOutcomeChronicleModule(deps) {
       ? "진로 발탁 · 승급"
       : eventContext && eventContext.isTimeline
       ? "역사 사건"
+      : eventContext && eventContext.isTimelineDeployOffer
+      ? "전구 파견"
       : rollInfo
       ? "판정 결과"
       : "분기 기록";
@@ -510,6 +548,66 @@ export function createOutcomeChronicleModule(deps) {
     ) {
       const ordoEv = createOrdoSelectionEvent(state);
       if (ordoEv) state.pendingEvent = ordoEv;
+    } else if (outcome.chainTimelineId && !state.pendingEvent && DATA && Array.isArray(DATA.TIMELINE)) {
+      const tl = DATA.TIMELINE.find((item) => item && item.id === outcome.chainTimelineId);
+      if (tl) {
+        const chainCtx = makeReqContext(state);
+        const isAuthorizedChain =
+          !tl.filter ||
+          checkReq(state, tl.filter, chainCtx) ||
+          (Boolean(eventContext && eventContext.isTimelineDeployOffer) &&
+            Boolean(tl.deployOffer && tl.deployOffer.eligibleReq) &&
+            checkReq(state, tl.deployOffer.eligibleReq, chainCtx));
+        if (isAuthorizedChain) {
+          const chars = Array.isArray(tl.characters) ? tl.characters : [];
+          let previouslyMetCharacters = null;
+          if (chars.length > 0) {
+            const seenSpots = Array.isArray(state.seenCharacterSpotlights)
+              ? state.seenCharacterSpotlights
+              : (state.seenCharacterSpotlights = []);
+            const directMetList = Array.isArray(state.directMetCharacters) ? state.directMetCharacters : [];
+            const metList = Array.isArray(state.metCharacters) ? state.metCharacters : [];
+            const tags = Array.isArray(state.tags) ? state.tags : [];
+            previouslyMetCharacters = chars.filter(
+              (cid) => seenSpots.includes(cid) || directMetList.includes(cid) || metList.includes(cid) || tags.includes(`met_${cid}`)
+            );
+            for (const cid of chars) {
+              if (!seenSpots.includes(cid)) seenSpots.push(cid);
+            }
+          }
+          const resolvedText = typeof resolveEventText === "function" ? resolveEventText(tl, state, chainCtx) : tl.text;
+          const hasLeadVariant = Boolean(
+            Array.isArray(tl.leadVariants) &&
+            tl.leadVariants.some(
+              (lv) => lv && typeof lv.lead === "string" && lv.lead.trim() && (!lv.req || checkReq(state, lv.req, chainCtx))
+            )
+          );
+          const chainedBase = Object.assign(
+            { isTimeline: true, category: "역사 사건" },
+            tl,
+            { text: resolvedText, hasLeadVariant },
+            previouslyMetCharacters ? { previouslyMetCharacters } : null
+          );
+          const bondResolved = resolveEventBonds(chainedBase, state);
+          state.pendingEvent =
+            typeof attachMemoryLead === "function"
+              ? attachMemoryLead(bondResolved, state)
+              : bondResolved;
+        } else if (state.deployReturn && state.deployReturn.forTimelineId === outcome.chainTimelineId) {
+          const ret = state.deployReturn;
+          state.deployReturn = null;
+          const retWorld = getWorld(ret.worldId);
+          if (retWorld && retWorld.id === ret.worldId && (!retWorld.destroyedYear || state.year < retWorld.destroyedYear)) {
+            state.worldId = retWorld.id;
+            state.segmentum =
+              retWorld.segmentum !== "random"
+                ? retWorld.segmentum
+                : (ret.segmentum && DATA && DATA.SEGMENTA && DATA.SEGMENTA[ret.segmentum] ? ret.segmentum : state.segmentum);
+            syncImperialNihilus(state);
+            onWorldMovedActors(state, retWorld.id);
+          }
+        }
+      }
     }
   }
 
@@ -608,8 +706,10 @@ export function createOutcomeChronicleModule(deps) {
       eventPremise: extractEventPremise(ev.text, ev.logPremise),
       choiceSummary: summarizeChoiceLabel(choice.label, choice.logSummary),
       isTimeline: Boolean(ev.isTimeline),
+      isTimelineDeployOffer: Boolean(ev.isTimelineDeployOffer),
       isMajor: Boolean(
         ev.isTimeline ||
+        ev.isTimelineDeployOffer ||
         ev.isHonorableEnding ||
         ev.isCrisisBrink ||
         (typeof ev.category === "string" &&
@@ -636,6 +736,44 @@ export function createOutcomeChronicleModule(deps) {
     }
 
     if (state.alive) {
+      if (state.deployReturn && state.deployReturn.forTimelineId === ev.id) {
+        const ret = state.deployReturn;
+        state.deployReturn = null;
+        if (!outcome || !outcome.moveWorld) {
+          const retWorld = getWorld(ret.worldId);
+          if (retWorld && retWorld.id === ret.worldId && (!retWorld.destroyedYear || state.year < retWorld.destroyedYear)) {
+            state.worldId = retWorld.id;
+            state.segmentum =
+              retWorld.segmentum !== "random"
+                ? retWorld.segmentum
+                : (ret.segmentum && DATA && DATA.SEGMENTA && DATA.SEGMENTA[ret.segmentum] ? ret.segmentum : state.segmentum);
+            syncImperialNihilus(state);
+            markWorldMoved(state, retWorld.id);
+            onWorldMovedActors(state, retWorld.id);
+            addLog(
+              state,
+              `'${ev.title}' 원정 임무를 마치고 원래 주둔지인 ${retWorld.name}${josa(retWorld.name, "으로/로")} 복귀했다.`,
+              "event",
+              null,
+              { badge: "원정 복귀" }
+            );
+          } else if (state.worldId === "voidborn") {
+            const fallbackWorld = getWorld("generic_civilised");
+            state.worldId = fallbackWorld.id;
+            if (!state.visitedWorlds.includes(fallbackWorld.id)) state.visitedWorlds.push(fallbackWorld.id);
+            syncImperialNihilus(state);
+            markWorldMoved(state, fallbackWorld.id);
+            onWorldMovedActors(state, fallbackWorld.id);
+            addLog(
+              state,
+              `원래 주둔지(${retWorld ? retWorld.name : ret.worldId})가 소실되어 ${fallbackWorld.name}${josa(fallbackWorld.name, "으로/로")} 재배치되었다.`,
+              "event",
+              null,
+              { badge: "원정 복귀" }
+            );
+          }
+        }
+      }
       if (!state.milestoneCounters || typeof state.milestoneCounters !== "object") {
         state.milestoneCounters = { wsWins: 0, bsWins: 0, intWins: 0, wpWins: 0, felInfWins: 0, severeSurvivals: 0 };
       }

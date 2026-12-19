@@ -163,6 +163,7 @@ export default [
     once: true,
     req: {
       minAge: 14,
+      maxRoleBand: "specialist_officer",
       anyWorlds: ["krieg"],
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",

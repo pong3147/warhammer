@@ -20,6 +20,7 @@ export default [
     },
     reqLabel: "139~151.M41 · 고딕 전쟁기",
     weight: 30,
+    logPremise: "고딕 전쟁기, 포트 모 항구로 향하던 제국 보급 호송대가 워프 폭풍에 갇힌 가운데 카오스 약탈 순양함대의 추적이 좁혀 오고 있다.",
     text: "약탈자 아바돈의 행성 파괴함과 블랙스톤 요새가 고딕 섹터의 하늘을 불태운다는 흉보가 돌던 밤, 포트 모 항구로 향하던 제국 보급 호송대가 사나운 워프 폭풍 가장자리에 갇혔다. 추진기가 반파된 후미 피난선 세 척이 뒤처진 가운데, 암흑 너머에서 카오스 약탈 순양함대의 추적 신호가 서서히 좁혀 오고 있다.",
     choices: [
       {
@@ -33,11 +34,10 @@ export default [
           addTags: ["gothic_war_vet", "macro_mercy_sanctuary"]
         },
         fail: {
-          text: "적 순양함의 집중 포화에 측면 장갑이 찢어지며 큰 부상을 입었으나, 끝까지 견인 케이블을 놓지 않아 상당수 피난선을 항구로 밀어 넣었다.",
+          text: "적 순양함의 집중 포화에 측면 장갑이 찢어지며 중상을 입었고 호송 대열에서 이탈해 표류한 끝에 간신히 항구로 예인되었다.",
           wounds: -20,
-          stats: { WP: 3, Inf: -2 },
-          align: { humane: 5 },
-          addTags: ["gothic_war_vet"]
+          stats: { Inf: -3 },
+          align: { humane: 4 }
         }
       },
       {
@@ -51,11 +51,10 @@ export default [
           addTags: ["gothic_war_vet"]
         },
         fail: {
-          text: "적의 랜스 광선이 포탑 외벽을 훑고 지나가며 화상과 파편상을 입었으나, 탄약선 주력만은 간신히 워프 도약 좌표로 빠져나갔다.",
+          text: "적의 랜스 광선이 포탑 외벽을 훑고 지나가며 화상과 파편상을 입고 포좌에서 실려 내려와 고딕 전선 수훈 대열에서 빠지고 말았다.",
           wounds: -22,
-          stats: { T: 3 },
-          align: { dogmatic: 4 },
-          addTags: ["gothic_war_vet"]
+          stats: { Inf: -2 },
+          align: { dogmatic: 4 }
         }
       },
       {
@@ -68,11 +67,10 @@ export default [
           addTags: ["gothic_war_vet"]
         },
         fail: {
-          text: "분리 명령에 반발한 호위선과의 충돌 속에 부상을 입고 명성마저 훼손되었으나, 결국 냉혹한 희생 위에 군수선만 빠져나왔다.",
+          text: "분리 명령에 반발한 호위선과의 충돌 속에 부상을 입고 명성마저 훼손되며 고딕 전쟁 호송 공훈에서 배제되었다.",
           wounds: -16,
           stats: { Inf: -3 },
-          align: { ruthless: 6, humane: -4 },
-          addTags: ["gothic_war_vet"]
+          align: { ruthless: 5, humane: -4 }
         }
       },
       {
@@ -116,11 +114,10 @@ export default [
           addTags: ["shame_protector", "macro_mercy_sanctuary"]
         },
         fail: {
-          text: "궤도 봉쇄 경비대의 저지 사격에 어깨를 관통당하며 큰 부상을 입었으나, 끝내 무고한 생존자들의 탈출선을 막아 서지 않았다.",
+          text: "궤도 봉쇄 경비대의 저지 사격에 어깨를 관통당해 수용소 외곽으로 쫓겨나며 생존자 탈출 작전은 무산되고 말았다.",
           wounds: -20,
-          stats: { WP: 3, Inf: -3 },
-          align: { humane: 7, dogmatic: -3 },
-          addTags: ["shame_protector"]
+          stats: { Inf: -3 },
+          align: { humane: 5, dogmatic: -3 }
         }
       },
       {
@@ -134,11 +131,10 @@ export default [
           addTags: ["shame_purger", "inquisition_favor"]
         },
         fail: {
-          text: "절망한 수비대 생존자들의 격렬한 저항 속에 중상을 입고 임무를 겨우 마무리했다. 비밀을 지키는 대가는 참혹했다.",
+          text: "절망한 수비대 생존자들의 격렬한 저항 속에 중상을 입고 임무를 중단한 채 후송되었다.",
           wounds: -18,
-          stats: { WP: 3 },
-          align: { dogmatic: 6, humane: -4 },
-          addTags: ["shame_purger"]
+          stats: { Inf: -2 },
+          align: { dogmatic: 5, humane: -3 }
         }
       },
       {
@@ -151,11 +147,10 @@ export default [
           addTags: ["shame_purger"]
         },
         fail: {
-          text: "강경 진압에 격분한 현지 병력과 스페이스 울프 정찰대의 반격을 받아 큰 상처를 입고 지휘권에 타격을 입었다.",
+          text: "강경 진압에 격분한 현지 병력과 스페이스 울프 정찰대의 반격을 받아 큰 상처를 입고 지휘권에서 물러났다.",
           wounds: -22,
           stats: { Inf: -4 },
-          align: { ruthless: 6, humane: -5 },
-          addTags: ["shame_purger"]
+          align: { ruthless: 5, humane: -5 }
         }
       },
       {
@@ -199,11 +194,11 @@ export default [
           addTags: ["kryptman_cordon_vet", "macro_exterminatus_scar"]
         },
         fail: {
-          text: "소각 명령을 막으려는 행성 방위 포대의 필사적 반격에 셔틀이 피격되어 중상을 입었으나, 결국 궤도 화염이 대지를 삼켰다.",
+          text: "소각 명령을 막으려는 행성 방위 포대의 필사적 반격에 셔틀이 피격되어 중상을 입고 방화선 대열에서 낙오했으나, 결국 궤도 화염이 대지를 삼키며 참혹한 낙인이 남았다.",
           wounds: -20,
-          stats: { WP: 3 },
+          stats: { Inf: -2 },
           align: { dogmatic: 5, ruthless: 4, humane: -4 },
-          addTags: ["kryptman_cordon_vet", "macro_exterminatus_scar"]
+          addTags: ["macro_exterminatus_scar"]
         }
       },
       {
@@ -217,11 +212,10 @@ export default [
           addTags: ["kryptman_cordon_vet", "macro_mercy_sanctuary"]
         },
         fail: {
-          text: "몰려든 인파와 조기 점화된 소각 충격파에 휩쓸려 큰 부상을 입었으나, 끝내 몇 척의 수송선은 궤도 밖으로 보냈다.",
+          text: "몰려든 인파와 조기 점화된 소각 충격파에 휩쓸려 큰 부상을 입고 쓰러지며 끝내 피난선들을 궤도 밖으로 보내지 못했다.",
           wounds: -24,
-          stats: { T: 3, Inf: -3 },
-          align: { humane: 7 },
-          addTags: ["kryptman_cordon_vet", "macro_mercy_sanctuary"]
+          stats: { Inf: -3 },
+          align: { humane: 5 }
         }
       },
       {
@@ -234,11 +228,11 @@ export default [
           addTags: ["kryptman_cordon_vet", "macro_exterminatus_scar"]
         },
         fail: {
-          text: "약탈에 가까운 징발에 분노한 수비대의 습격으로 큰 상처를 입고 권위마저 실추된 채 불타는 궤도를 떠났다.",
+          text: "약탈에 가까운 징발에 분노한 수비대의 습격으로 큰 상처를 입고 권위마저 실추되었으며, 불타는 궤도의 잿빛 낙인만을 안고 물러났다.",
           wounds: -20,
           stats: { Inf: -4 },
           align: { ruthless: 6, humane: -5 },
-          addTags: ["kryptman_cordon_vet", "macro_exterminatus_scar"]
+          addTags: ["macro_exterminatus_scar"]
         }
       },
       {
@@ -370,11 +364,10 @@ export default [
           addTags: ["plague_war_vet", "macro_mercy_sanctuary"]
         },
         fail: {
-          text: "독성 점액과 부패한 칼날에 깊은 상처와 고열을 얻었으나, 끝까지 병동 철수선을 열어 두어 수많은 생명을 건졌다.",
+          text: "독성 점액과 부패한 칼날에 깊은 상처와 고열을 얻어 쓰러지면서, 끝내 병동 철수선을 지키지 못한 채 후방으로 실려 갔다.",
           wounds: -22,
-          stats: { T: 3 },
-          align: { humane: 6 },
-          addTags: ["plague_war_vet", "macro_mercy_sanctuary"]
+          stats: { Inf: -2 },
+          align: { humane: 4 }
         }
       },
       {
@@ -393,11 +386,10 @@ export default [
           addTags: ["plague_war_vet"]
         },
         fail: {
-          text: "불길 속에서 뛰쳐나온 데스 가드 역병 해병의 부식탄에 중상을 입었으나, 방역 저지선만은 끝내 지켜 냈다.",
+          text: "불길 속에서 뛰쳐나온 데스 가드 역병 해병의 부식탄에 중상을 입고 방역 저지선에서 이탈하고 말았다.",
           wounds: -24,
-          stats: { WP: 3 },
-          align: { dogmatic: 5, humane: -3 },
-          addTags: ["plague_war_vet"]
+          stats: { Inf: -2 },
+          align: { dogmatic: 4, humane: -3 }
         }
       },
       {
@@ -416,12 +408,11 @@ export default [
           addTags: ["plague_war_vet"]
         },
         fail: {
-          text: "제국 정화 화염대의 기습 반격에 큰 화상을 입고 퇴각했으나, 이미 퍼진 포자가 병동 곳곳을 잠식하기 시작했다.",
+          text: "제국 정화 화염대의 기습 반격에 큰 화상을 입고 급수탑 점거에 실패한 채 어둠 속으로 퇴각했다.",
           wounds: -22,
-          stats: { T: 3 },
+          stats: { Inf: -2 },
           corruption: 5,
-          align: { ruthless: 5 },
-          addTags: ["plague_war_vet"]
+          align: { ruthless: 5 }
         }
       },
       {
@@ -466,11 +457,10 @@ export default [
           addTags: ["crossover_oath"]
         },
         fail: {
-          text: "과부하된 이온 실드가 깨지며 기체와 몸에 큰 충격을 입었으나, 끝까지 선봉을 버텨 연합 함대의 진입로를 열었다.",
+          text: "과부하된 이온 실드가 깨지며 기체와 몸에 큰 충격을 입고 선봉에서 밀려나며 연합 돌파 서약을 완수하지 못했다.",
           wounds: -24,
-          stats: { T: 4 },
-          align: { dogmatic: 4 },
-          addTags: ["crossover_oath"]
+          stats: { Inf: -2 },
+          align: { dogmatic: 3 }
         }
       },
       {
@@ -484,11 +474,10 @@ export default [
           addTags: ["crossover_oath"]
         },
         fail: {
-          text: "워프 역풍이 신경을 태우며 심각한 내상을 입었으나, 끝내 함대가 표류하지 않도록 항로를 붙들어 냈다.",
+          text: "워프 역풍이 신경을 태우며 심각한 내상을 입고 쓰러져 연합 함대의 회랑 개방 서약에서 낙오하고 말았다.",
           wounds: -22,
-          stats: { WP: 4 },
-          align: { dogmatic: 3 },
-          addTags: ["crossover_oath"]
+          stats: { Inf: -2 },
+          align: { dogmatic: 3 }
         }
       },
       {
@@ -502,11 +491,10 @@ export default [
           addTags: ["crossover_oath"]
         },
         fail: {
-          text: "탈출로에서 카오스 호위병의 기습을 받아 깊은 상처를 입었으나, 표적 제거와 회랑 개방 임무만은 완수했다.",
+          text: "탈출로에서 카오스 호위병의 기습을 받아 깊은 상처를 입고 침투에 실패하며 교차 서약 완수에서 배제되었다.",
           wounds: -24,
-          stats: { Ag: 4 },
-          align: { ruthless: 5 },
-          addTags: ["crossover_oath"]
+          stats: { Inf: -2 },
+          align: { ruthless: 4 }
         }
       },
       {
@@ -521,12 +509,10 @@ export default [
           addTags: ["crossover_oath"]
         },
         fail: {
-          text: "악마 군단의 집중 저주에 맞서 성광을 유지하느라 육신이 크게 소진되었으나, 회랑이 열리는 순간까지 빛을 끄지 않았다.",
+          text: "악마 군단의 집중 저주에 맞서다 육신이 크게 소진되어 회랑 개방 결전에 끝까지 합류하지 못했다.",
           wounds: -22,
-          stats: { WP: 4 },
-          faith: 4,
-          align: { humane: 5 },
-          addTags: ["crossover_oath"]
+          stats: { Inf: -2 },
+          align: { humane: 4 }
         }
       },
       {
@@ -540,11 +526,10 @@ export default [
           addTags: ["crossover_oath"]
         },
         fail: {
-          text: "지휘 계통 혼선 속에 적의 역습을 맞아 부상을 입었으나, 끝까지 중재를 포기하지 않아 연합의 결속만은 지켜 냈다.",
+          text: "지휘 계통 혼선 속에 적의 역습을 맞아 부상을 입고 물러나며 연합 돌파 서약 체결에 이르지 못했다.",
           wounds: -16,
-          stats: { Inf: -2, WP: 4 },
-          align: { humane: 4 },
-          addTags: ["crossover_oath"]
+          stats: { Inf: -2 },
+          align: { humane: 4 }
         }
       },
       {
@@ -576,6 +561,13 @@ export default [
     },
     reqLabel: "20세+ · 고딕 전쟁 참전",
     weight: 38,
+    logPremise: "고딕 전쟁 당시 실종되었던 고대 순양함이 워프 너머에서 표류해 돌아오자, 생존 참전용사들이 함교 금고 유물의 처분을 두고 모였다.",
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "고딕 전쟁의 포성이 멎은 지 오랜 세월이 흘렀건만, 게스세마네 성계 인근에서 실종되었던 배틀플리트 고딕 소속 고대 순양함이 워프 소용돌이 너머에서 표류해 돌아왔다. 고위 참전용사로서 옛 전우들의 명부와 미등록 비밀 성도가 담긴 함교 금고의 최종 처분권을 쥐게 되었다."
+      }
+    ],
     text: "고딕 전쟁의 포성이 멎은 지 오랜 세월이 흘렀건만, 게스세마네 성계 인근에서 실종되었던 배틀플리트 고딕 소속 고대 순양함의 뱃머리가 워프 소용돌이 너머에서 표류해 나와 조선소에 예인되었다. 부서진 함교 금고 안에는 옛 전우들의 명부와 미등록 비밀 성도가 온전히 남아 있었고, 생존 참전용사들이 그 처분을 두고 모였다.",
     choices: [
       {

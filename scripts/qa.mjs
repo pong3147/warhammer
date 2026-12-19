@@ -30,6 +30,7 @@ import { runStageRegressionGateS17To23 } from "./qa/regressionGate_s17_23.mjs";
 import { runStageRegressionGateS24To27 } from "./qa/regressionGate_s24_27.mjs";
 import { runV2Phase1BRegressionGate } from "./qa/regressionGate_v2_p1b.mjs";
 import { runV2Phase2RegressionGate } from "./qa/regressionGate_v2_p2.mjs";
+import { runV2Phase3Gate } from "./qa/phase3Gate.mjs";
 
 const DEEP_MODE = process.argv.includes("--deep");
 const CHECK_DIST = process.argv.includes("--check-dist");
@@ -1280,6 +1281,7 @@ for (const ev of DATA.EVENTS) {
     Engine,
     fail
   });
+  await runV2Phase3Gate({ DATA, Engine, eventSourceByIndex, chronSourceByIndex, fail });
 }
 
 console.log(`[Gate 4] Integrity, ${DATA.CAREERS.filter((c) => c.selectable).length}-career metadata, alignment schema, tag production, describeReq, dynamic offers, migration, honorable ending & Stage 17-27 / Phase 1B-2 guards verified.`);

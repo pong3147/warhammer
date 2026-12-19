@@ -303,9 +303,10 @@ export default [
       minYear: 742,
       excludeHabitats: ["void"],
       anySegmenta: ["ultima"],
-      excludeWorlds: ["terra", "mars", "krieg"],
+      excludeWorlds: ["terra", "mars", "krieg", "baal", "fenris", "catachan", "nocturne", "generic_feral"],
       excludeHomeWorlds: ["krieg"],
-      excludeWorldTags: ["feral"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      sceneNeeds: { minUrban: "settlement" },
       excludeTags: [
         "astartes", "transhuman", "custodes", "grey_knight", "living_saint", "dreadnought",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince",
@@ -419,6 +420,7 @@ export default [
       excludeWorlds: ["terra", "mars", "krieg", "voidborn"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: [
         "astartes", "transhuman", "custodes", "grey_knight", "dreadnought",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince",
@@ -539,9 +541,10 @@ export default [
       minAge: 16,
       minYear: 742,
       anySegmenta: ["ultima"],
-      excludeWorlds: ["terra", "mars", "krieg"],
+      excludeWorlds: ["terra", "mars", "krieg", "baal", "fenris", "catachan", "nocturne", "generic_feral"],
       excludeHomeWorlds: ["krieg"],
-      excludeWorldTags: ["feral"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      or: [{ anyHabitats: ["void"] }, { sceneNeeds: { minUrban: "settlement" } }],
       excludeTags: [
         "astartes", "transhuman", "custodes", "grey_knight", "living_saint", "dreadnought",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince",
@@ -579,10 +582,9 @@ export default [
           align: { humane: 8 }
         },
         fail: {
-          text: "교섭 현장이 오르도 제노스 감시망에 포착되어 한동안 엄중한 신원 조사를 받아야 했다.",
-          stats: { Inf: -4, WP: 3 },
-          addTags: ["xenos_contact"],
-          align: { humane: 5 }
+          text: "교섭 현장이 오르도 제노스 감시망에 포착되며 경비대의 문초 속에 부상을 입었고, 아무런 성과 없이 물러났다.",
+          wounds: -6,
+          stats: { Inf: -4 }
         }
       },
       {
@@ -663,8 +665,9 @@ export default [
     req: {
       minAge: 16,
       excludeHabitats: ["void"],
-      excludeWorlds: ["terra", "mars", "krieg", "voidborn"],
-      excludeWorldTags: ["feral"],
+      excludeWorlds: ["terra", "mars", "krieg", "voidborn", "baal", "fenris", "catachan", "nocturne", "generic_feral"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      sceneNeeds: { minUrban: "settlement" },
       excludeTags: [
         "custodes", "grey_knight", "dreadnought",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince",
@@ -674,6 +677,12 @@ export default [
     reqLabel: "16세 이상 · 제국 변경 지상 항구 · 테라·화성·크리그·함선 제외",
     weight: 28,
     alignBias: "humane",
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "행성 우주항을 시찰하던 중 전력망이 일순간 암전되더니, 궤도에서 강하한 칠흑의 드루카리 카발 강습정들이 정박장을 포위했다. 사악한 카발 전사들이 노동자들을 노예선에 싣기 위해 학살을 벌이는 가운데, 고위 지휘관으로서 대공 화망과 시민 대피선을 즉각 통제해야 할 순간이다."
+      }
+    ],
     text: "행성 우주항의 전력망이 일순간 암전되더니, 궤도에서 강하한 칠흑의 드루카리 카발 강습정들이 정박장을 포위했다! 차가운 그림자 속에서 쇠사슬을 끌고 걸어 나온 카발 전사들이 격납고 노동자들을 통째로 노예선에 싣기 위해 학살극을 벌인다. 공포에 질린 군중 사이로 암흑 광선 포화가 탐조등을 하나씩 지워 나간다.",
     choices: [
       {
@@ -727,6 +736,7 @@ export default [
       excludeHabitats: ["void"],
       excludeWorlds: ["terra", "mars", "krieg", "voidborn"],
       excludeWorldTags: ["feral"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: [
         "custodes", "grey_knight", "dreadnought",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince",

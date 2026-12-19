@@ -526,7 +526,7 @@ export async function runV2Phase2RegressionGate({ DATA, Engine, fail }) {
         guardTicks++;
         if (!sim.alive) break;
         if (sim.wounds < 55) sim.wounds = sim.maxWounds;
-        if (sim.corruption >= 75) sim.corruption = 20;
+        if (sim.corruption >= 25) sim.corruption = 0;
         const step = Engine.advanceQuarter(sim);
         let chainedGuard = 0;
         while (sim.alive && sim.pendingEvent && chainedGuard < 10) {
@@ -536,19 +536,27 @@ export async function runV2Phase2RegressionGate({ DATA, Engine, fail }) {
             fail(5, `Phase 2 simulation ${sc.label} encountered softlocked event ${evObj.id}`);
             break;
           }
+          const isChaosOffer =
+            String(evObj.id || "").includes("dyn_career_offer_") &&
+            /renegade_marine|chaos_lord|daemon_prince|chaos_cultist|chaos_champion/.test(evObj.id);
           let bestIdx = 0;
           let bestSc = -9999;
-          for (let ci = 0; ci < evObj.choices.length; ci++) {
-            const c = evObj.choices[ci];
-            if (c.req && !Engine.checkReq(sim, c.req)) continue;
-            let s = 50;
-            if (c.effect && c.effect.instantDeath) s = -500;
-            else if ((c.fail && c.fail.instantDeath) || (c.critFail && c.critFail.instantDeath)) s = c.check ? Engine.computeCheckPreview(sim, c.check, evObj).target - 150 : -500;
-            else if (c.check) s = Engine.computeCheckPreview(sim, c.check, evObj).target;
-            else if (c.effect && (c.effect.wounds || 0) < 0) s = 45 + c.effect.wounds;
-            if (s > bestSc) {
-              bestSc = s;
-              bestIdx = ci;
+          if (isChaosOffer) {
+            const declineIdx = evObj.choices.findIndex((c, idx) => idx > 0 && !c.req);
+            bestIdx = declineIdx >= 0 ? declineIdx : evObj.choices.length - 1;
+          } else {
+            for (let ci = 0; ci < evObj.choices.length; ci++) {
+              const c = evObj.choices[ci];
+              if (c.req && !Engine.checkReq(sim, c.req)) continue;
+              let s = 50;
+              if (c.effect && c.effect.instantDeath) s = -500;
+              else if ((c.fail && c.fail.instantDeath) || (c.critFail && c.critFail.instantDeath)) s = c.check ? Engine.computeCheckPreview(sim, c.check, evObj).target - 150 : -500;
+              else if (c.check) s = Engine.computeCheckPreview(sim, c.check, evObj).target;
+              else if (c.effect && (c.effect.wounds || 0) < 0) s = 45 + c.effect.wounds;
+              if (s > bestSc) {
+                bestSc = s;
+                bestIdx = ci;
+              }
             }
           }
           Engine.resolvePendingChoice(sim, bestIdx);

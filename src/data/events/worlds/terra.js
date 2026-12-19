@@ -231,6 +231,7 @@ export default [
     once: true,
     req: {
       minAge: 16,
+      maxRoleBand: "specialist_officer",
       anyWorlds: ["terra"],
       excludeTags: [
         "custodes", "grey_knight", "dreadnought", "high_lord_terra",
@@ -270,6 +271,7 @@ export default [
     category: "부조리",
     req: {
       minAge: 14,
+      maxRoleBand: "rank_and_file",
       anyWorlds: ["terra"],
       excludeTags: [
         "custodes", "astartes", "grey_knight", "dreadnought",
@@ -444,6 +446,12 @@ export default [
     },
     reqLabel: "행성: 신성한 테라 · 16세 이상 · 비초인 제국인",
     weight: 28,
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "황궁 하층 대성당 회랑을 시찰하던 중, 고대 제국 성인의 유골함 안치 권한을 두고 에클레시아키 추기경 측 호위대와 아드미니스트라툼 상원 파벌 호위대가 일촉즉발로 대치하는 현장을 마주했다. 고위 인사의 중재나 통제가 내려지지 않으면 신성한 구역이 유혈로 물들 판이다."
+      }
+    ],
     text: "황궁 하층 대성당 회랑에서 고대 제국 성인의 유골함을 옮기는 호송대가 멈춰 섰다. 성유물의 안치 권한을 놓고 에클레시아키 추기경 측 성당 호위대와 아드미니스트라툼 상원 의회 파벌 호위대가 팽팽히 대치하고 있다. 이대로 충돌하면 신성한 구역이 피로 물들 판이다.",
     choices: [
       {

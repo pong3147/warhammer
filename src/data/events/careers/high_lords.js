@@ -106,6 +106,7 @@ export default [
     req: {
       greatRift: true,
       minYear: 1001,
+      anyWorlds: ["terra"],
       anyCareers: [
         "lord_commander_militant",
         "abbess_sanctorum",
@@ -121,7 +122,7 @@ export default [
         "grand_master_of_assassins"
       ]
     },
-    reqLabel: "인도미투스 성전 이후(001.M42+) · 테라의 하이 로드 (12석 공용)",
+    reqLabel: "인도미투스 성전 이후(001.M42+) · 신성한 테라 · 테라의 하이 로드 (12석 공용)",
     weight: 40,
     text: "시카트릭스 말레딕툼이 은하를 두 동강 낸 뒤, 1만 년의 잠에서 깨어난 제국 섭정 로부테 길리먼이 푸른 황금 갑주를 울리며 원로원 의장석 앞에 섰다. 프라이마크는 썩어 문드러진 행정 특권과 구시대적 법령을 혁파하고, 인도미투스 성전에 모든 역량을 집중할 대개혁 칙령을 내밀었다. 일부 보수파 하이 로드들이 비밀리에 '육두정치' 반발을 모의하며 그대에게 은밀한 눈길을 보내는 사이, 반신의 차갑고도 지친 눈동자가 그대를 정면으로 꿰뚫는다. 황제의 아들이 제시한 새 질서에 설 것인가, 1만 년 원로원의 전통을 수호할 것인가.",
     choices: [
@@ -136,7 +137,7 @@ export default [
         },
         fail: {
           text: "프라이마크와 황제의 의도를 해석하는 대목에서 서늘한 평행선이 이어졌으나, 서로의 사명을 존중하는 절제된 합의로 회동을 마쳤다.",
-          stats: { WP: 4, Int: 3 },
+          stats: { Inf: -3, WP: 2 },
           addTags: ["met_guilliman"]
         }
       },
@@ -261,8 +262,8 @@ export default [
         },
         fail: {
           text: "양측 원로 수녀들의 오랜 자존심을 단번에 녹이지는 못했으나, 합동 지휘 체계를 수립해 최악의 분열은 막아 냈다.",
-          stats: { Fel: 3, WP: 4 },
-          faith: 6
+          stats: { Inf: -3, Fel: -2 },
+          faith: 3
         }
       },
       {
@@ -516,7 +517,8 @@ export default [
         },
         fail: {
           text: "보수파 마고스들과 테라 관료 양측의 끝없는 수정 요구로 연산 코어가 과부하되었으나, 화성의 핵심 자치권만큼은 흔들리지 않았다.",
-          stats: { Int: 4, Inf: 2 }
+          wounds: -10,
+          stats: { Inf: -2, Int: -2 }
         }
       },
       {
@@ -717,7 +719,7 @@ export default [
         },
         fail: {
           text: "위원회 자체에 또 다른 서기관 부서가 덧붙으며 속도는 더뎠지만, 핵심 분쟁 구역의 무력 충돌만은 깔끔히 진정시켰다.",
-          stats: { Fel: 3, Int: 3 }
+          stats: { Inf: -3, Fel: -2 }
         }
       },
       {
@@ -777,7 +779,8 @@ export default [
         },
         fail: {
           text: "보수파 성가대장들의 교리 반발과 워프 간섭이 겹쳐 개편 성과가 절반에 그쳤으나, 최악의 통신 단절은 막아 냈다.",
-          stats: { Int: 4, WP: 3 }
+          wounds: -8,
+          stats: { Inf: -3, Int: 2 }
         }
       },
       {

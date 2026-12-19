@@ -5,6 +5,7 @@ export default [
     id: "ch_s29_bond_01",
     badge: "전우의 온기",
     priority: 3,
+    alignBias: "humane",
     req: {
       minAge: 16,
       maxAge: 75,
@@ -51,6 +52,7 @@ export default [
     id: "ch_s29_bond_03",
     badge: "배우자의 안부",
     priority: 3,
+    alignBias: "humane",
     req: {
       minAge: 20,
       maxAge: 85,
@@ -75,6 +77,7 @@ export default [
     id: "ch_s29_bond_04",
     badge: "자녀의 물음",
     priority: 3,
+    alignBias: "humane",
     req: {
       minAge: 26,
       maxAge: 52,
@@ -143,6 +146,7 @@ export default [
     id: "ch_s29_youth_01",
     badge: "크리그의 참호",
     priority: 3,
+    alignBias: "dogmatic",
     req: {
       minAge: 14,
       maxAge: 35,

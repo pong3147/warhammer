@@ -9,7 +9,10 @@ export default [
     priority: 3,
     req: {
       anyPastCareers: ["menial_worker"],
-      anyCareers: ["guild_artisan", "guild_magnate"]
+      anyCareers: ["guild_artisan", "guild_magnate"],
+      excludeHabitats: ["void"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
     text: "금박을 입힌 길드 출납 장부에 서명하다 문득 왼손 손바닥의 두꺼운 용광로 굳은살을 내려다보았다. 하루 열네 시간씩 쇳가루를 마시며 일하던 시절이 몸에 남아 있어, 하층 인부들이 숨기려는 불량률과 잔꾀가 한눈에 읽혔다. 연민을 보일 것인지 할당량을 조일 것인지 저울질하며 붉은 잉크를 찍었다.",
     effect: { stats: { Int: 1, Inf: 1 } }
@@ -20,7 +23,10 @@ export default [
     priority: 3,
     req: {
       anyPastCareers: ["underhive_ganger"],
-      anyCareers: ["underhive_boss", "hive_crime_lord"]
+      anyCareers: ["underhive_boss", "hive_crime_lord"],
+      excludeHabitats: ["void"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      sceneNeeds: { minUrban: "hive", hasCivicMarkets: true }
     },
     text: "상층 첨탑 중개인과 고급 아마섹 잔을 부딪치는 동안, 비단 소매 아래로 독가스 하수구에서 얻은 칼자국이 묵직하게 욱신거렸다. 귀족 대리인들은 점잖은 미소 뒤에 숨긴 손이 한때 녹슨 철관으로 구역 패권을 갈랐다는 사실을 애써 외면했다. 지하에서 기어 올라온 자만이 첨탑의 위선을 가장 정확히 거래할 줄 안다.",
     effect: { stats: { Fel: 1, Inf: 1 } }
@@ -86,7 +92,11 @@ export default [
     priority: 3,
     req: {
       anyPastCareers: ["ecclesiarchy_priest"],
-      anyCareers: ["ecclesiarchy_cardinal", "ecclesiarch"]
+      anyCareers: ["ecclesiarchy_cardinal", "ecclesiarch"],
+      excludeHabitats: ["void"],
+      excludeWorlds: ["krieg"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
     text: "황금 향로에서 피어오르는 고귀한 향 연기 사이로 무거운 진홍빛 법의를 끌며 대성당 회랑을 걸었다. 문득 빗물이 새던 변경 소예배당에서 낡은 수지 촛불 하나에 의지해 지친 신도들을 축복하던 초년 사제 시절이 떠올랐다. 지금 그대의 말 한마디가 성전군을 일으키지만, 그때의 소박한 기도야말로 제국 신앙의 가장 순수한 불씨였다.",
     effect: { stats: { Fel: 1, WP: 1 }, faith: 2 }
@@ -142,7 +152,10 @@ export default [
     priority: 3,
     req: {
       anyPastCareers: ["inquisition_acolyte", "arbites", "commissar"],
-      anyCareers: ["lord_inquisitor", "inquisitor_representative"]
+      anyCareers: ["lord_inquisitor", "inquisitor_representative"],
+      excludeHabitats: ["void"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      sceneNeeds: { minUrban: "settlement" }
     },
     text: "성역 오르도 원로회의를 마친 뒤, 정지장 금고 한구석에 보관해 둔 낡은 가죽 수첩과 번쩍이는 황금 로제트를 나란히 내려다보았다. 말단 시절 뒷골목 밀고자의 헛소리나 병영의 사소한 군기 위반을 쫓으며 익힌 집요한 의심이 없었다면 결코 이 자리에 오르지 못했을 것이다. 성계를 뒤흔드는 거대한 반역조차 언제나 가장 낮고 더러운 거짓말에서 싹튼다.",
     effect: { stats: { Int: 1, Inf: 1 } }
@@ -175,7 +188,11 @@ export default [
     priority: 3,
     req: {
       anyPastCareers: ["arbites"],
-      anyCareers: ["arbites_marshal", "grand_provost_marshal"]
+      anyCareers: ["arbites_marshal", "grand_provost_marshal"],
+      excludeHabitats: ["void"],
+      excludeWorlds: ["krieg"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      sceneNeeds: { minUrban: "settlement" }
     },
     text: "흑요석 기둥이 늘어선 대법원 집무실에서 렉스 임페리알리스 최고 판례집에 서명한 뒤, 벽면 무기고에 걸린 낡은 컴뱃 샷건에 시선을 주었다. 하이브 폭동 현장에서 화약 연기를 뒤집어쓰며 방패를 맞대던 시절의 무구를 여전히 매일 기름칠해 두는 이유는 단 하나다. 법전의 문장은 샷건의 총구로 집행될 때 비로소 제국의 질서가 되기 때문이다.",
     effect: { stats: { WP: 1, Inf: 1 } }
@@ -186,7 +203,10 @@ export default [
     priority: 3,
     req: {
       anyPastCareers: ["administratum"],
-      anyCareers: ["admin_departmento_head", "master_of_administratum"]
+      anyCareers: ["admin_departmento_head", "master_of_administratum"],
+      excludeHabitats: ["void"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      sceneNeeds: { minUrban: "settlement" }
     },
     text: "성역과 은하 전역의 십일조 징수 비율을 조정하는 방대한 집계표를 검토하다, 손가락 마디에 엷게 배어 있던 옛 잉크 얼룩을 떠올렸다. 눅눅한 지하 서고에서 촛불 하나로 아그리 월드 곡물 영수증을 옮겨 적던 서기관이 이제는 백만 행성의 생사를 좌우하는 인장을 쥔다. 제국은 거대한 성전과 더불어 이름 없는 서기관들의 닳아 빠진 깃펜 끝에서 유지된다.",
     effect: { stats: { Int: 1, Inf: 1 } }
@@ -210,7 +230,7 @@ export default [
     id: "ch_s14_rank_01",
     badge: "로드 커맨더 밀리탄트",
     priority: 3,
-    req: { anyCareers: ["lord_commander_militant"] },
+    req: { anyCareers: ["lord_commander_militant"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "settlement" } },
     text: "테라 육군 총사령부의 거대한 대리석 전략판 위에서 다섯 세그멘툼에 걸친 수천만 아스트라 밀리타룸 병력의 증원 표식을 재배치했다. 세 개 성전군에 보충 사단을 보내기 위해 외곽 서브섹터 하나의 구원 요청을 차갑게 보류 판정으로 돌렸다. 은하를 지탱하는 육군 총사령관의 결단에는 자비의 여백이 허락되지 않는다.",
     effect: { stats: { Int: 1, Inf: 2 } }
   },
@@ -218,7 +238,7 @@ export default [
     id: "ch_s14_rank_02",
     badge: "아베스 상크토룸",
     priority: 3,
-    req: { anyCareers: ["abbess_sanctorum"] },
+    req: { anyCareers: ["abbess_sanctorum"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "hive" } },
     text: "테라의 콘벤트 프리오리스와 오펠리아 VII의 콘벤트 상크토룸에서 동시에 올라온 아스트로패스 성전 보고서를 검수하며 황금 전투 갑주의 경첩을 점검했다. 원로회의 회의장에 들어서는 순간, 권모술수에 능한 다른 하이 로드들조차 흔들림 없는 신앙과 강철의 위압감 앞에 잠시 말을 멈추었다. 기도와 볼터로 벼려진 수녀회 총원장의 자리는 결코 정치적 타협으로 흔들리지 않는다.",
     effect: { stats: { WP: 1, Inf: 2 }, faith: 3 }
   },
@@ -226,7 +246,7 @@ export default [
     id: "ch_s14_rank_03",
     badge: "에클레시아크",
     priority: 3,
-    req: { anyCareers: ["ecclesiarch"] },
+    req: { anyCareers: ["ecclesiarch"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "hive" } },
     text: "테라 대성당 첨탑 아래 끝없이 모인 순례 군중에게 축복을 내린 뒤, 홀리 시노드 밀실에서 새로운 성인 시복 칙서에 진홍빛 옥새를 눌렀다. 그 짧은 서명 하나만으로 변경 성역 열두 개 행성에 신앙 전쟁의 불길이 타오르고 막대한 교구 십일조가 성전 자금으로 결집한다. 총대주교의 음성은 곧 수조 필멸자의 영혼을 움직이는 황제의 메아리다.",
     effect: { stats: { Fel: 1, Inf: 2 }, faith: 3 }
   },
@@ -234,7 +254,7 @@ export default [
     id: "ch_s14_rank_04",
     badge: "캡틴-제너럴",
     priority: 3,
-    req: { anyCareers: ["custodes_captain_general"] },
+    req: { anyCareers: ["custodes_captain_general"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "hive" } },
     text: "세나토룸 임페리알리스의 소란스러운 표결을 황금 갑주 속에 감춘 고요한 시선으로 지켜본 뒤, 만 명의 수호자를 대표하는 단 한 마디 판정으로 논쟁을 종결지었다. 하이 로드 의석은 그저 황궁 바깥의 잡음을 정리하기 위한 도구일 뿐, 그대의 진정한 직무는 황금 옥좌의 침묵을 지키는 데 있다. 의회장을 떠나는 무거운 발걸음마다 대리석 바닥이 미세하게 울렸다.",
     effect: { stats: { WP: 1, Int: 1, Inf: 1 } }
   },
@@ -242,7 +262,7 @@ export default [
     id: "ch_s14_rank_05",
     badge: "이단심문소 하이 로드",
     priority: 3,
-    req: { anyCareers: ["inquisitor_representative"] },
+    req: { anyCareers: ["inquisitor_representative"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "hive" } },
     text: "원로회의 그림자 의석에 앉아 오르도 말레우스, 헤레티쿠스, 제노스의 수석 원로들이 올린 암호 첩보를 서보스컬의 속삭임으로 전해 들었다. 굳이 목소리를 높여 반대 의견을 낼 필요조차 없이, 그대가 쥔 밀봉 서류철에 눈길이 닿는 것만으로 정적 하이 로드들이 제안을 스스로 거두어들였다. 공포와 비밀이야말로 이단심문소가 제국 최정상에서 행사하는 가장 정교한 방패다.",
     effect: { stats: { Int: 1, Inf: 2 } }
   },
@@ -250,7 +270,7 @@ export default [
     id: "ch_s14_rank_06",
     badge: "화성 파브리케이터-제너럴",
     priority: 3,
-    req: { anyCareers: ["fabricator_general"] },
+    req: { anyCareers: ["fabricator_general"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "hive", hasManufactorum: true } },
     text: "화성 올림푸스 몬스 성소의 광대한 누스피어 중추에서 은하 전역 포지 월드의 전함 건조와 타이탄 군단 정비 주기를 단숨에 동기화했다. 테라 원로원이 전선 증산을 다급히 요구해 왔으나, 그대의 거대한 성체 기계 신체는 화성 조약의 대등한 권리를 상기시키는 차가운 이진법 연산표로 응수했다. 기계교의 용광로가 멈추는 날, 인류제국의 모든 성전도 함께 멈춘다.",
     effect: { stats: { Int: 2, Inf: 1 } }
   },
@@ -258,7 +278,7 @@ export default [
     id: "ch_s14_rank_07",
     badge: "로드 하이 애드미럴",
     priority: 3,
-    req: { anyCareers: ["lord_high_admiral"] },
+    req: { anyCareers: ["lord_high_admiral"], excludeWorldTags: ["feral", "death", "krieg"], or: [{ anyHabitats: ["void"] }, { sceneNeeds: { minUrban: "settlement" } }] },
     text: "테라 해군본부의 거대한 천구 성도 아래서 배틀플릿 솔라를 비롯한 다섯 세그멘툼 전투함대의 초계 항로와 조선소 배당을 총괄했다. 육군 장성들은 지상군의 용맹을 외치지만, 워프 항로와 궤도 제공권을 잃은 행성은 단 한 달도 버티지 못한다는 냉엄한 진리를 제독은 누구보다 잘 안다. 예비 순양함 전대의 배치 명령서에 서명하며 별들의 바다를 내려다보았다.",
     effect: { stats: { Int: 1, Inf: 2 } }
   },
@@ -266,7 +286,7 @@ export default [
     id: "ch_s14_rank_08",
     badge: "그랜드 프로보스트 마셜",
     priority: 3,
-    req: { anyCareers: ["grand_provost_marshal"] },
+    req: { anyCareers: ["grand_provost_marshal"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "hive" } },
     text: "테라 흑현무암 법원 대요새의 최고 심의실에서 십일조를 횡령한 세 행성 총독의 파면 영장과 새로운 렉스 임페리알리스 주석서에 연이어 서명했다. 자비는 성당 사제들의 몫이지만, 은하 백만 행성이 무정부 상태로 붕괴하지 않게 붙드는 것은 오직 무자비하고 일관된 제국법의 철퇴다. 요새 아래로 집행 함대의 출항 경적이 장엄하게 울려 퍼졌다.",
     effect: { stats: { WP: 1, Inf: 2 } }
   },
@@ -274,7 +294,7 @@ export default [
     id: "ch_s14_rank_09",
     badge: "제국 행정장관",
     priority: 3,
-    req: { anyCareers: ["master_of_administratum"] },
+    req: { anyCareers: ["master_of_administratum"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "hive" } },
     text: "대륙을 뒤덮은 테라 행정부 서고 첨탑에서 수십억 서기관이 집계한 은하 십일조와 인구 동태 보고서를 최종 결재했다. 소수점 한 자리의 세율 조정만으로 어느 성계는 번영하고 어느 성계는 굶주림 속에 반란을 일으킨다는 사실을 알면서도, 감정이 아닌 거시적 생존 확률로 옥새를 내렸다. 필멸자 제국의 가장 거대한 권력은 칼이 아니라 장부 위에서 작동한다.",
     effect: { stats: { Int: 2, Inf: 1 } }
   },
@@ -282,7 +302,7 @@ export default [
     id: "ch_s14_rank_10",
     badge: "아스트라 텔레파티카 총관",
     priority: 3,
-    req: { anyCareers: ["master_of_astronomicum"] },
+    req: { anyCareers: ["master_of_astronomicum"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "hive" } },
     text: "테라 흑요석 첨탑 정상에서 검은 함선 함대의 순항 궤도와 은하 전역 아스트로패스 성가대의 소모율 보고서를 침묵 속에 검토했다. 매일 황금 옥좌의 불빛을 잇기 위해 바쳐지는 수많은 사이커 영혼의 비명이 정신 너머로 아련히 스며드나, 단 하루의 지체도 은하 전체의 암흑을 부른다는 사실을 잊지 않는다. 제국의 신경망을 지키는 대가는 영원한 고독과 냉철한 결단뿐이다.",
     effect: { stats: { WP: 2, Inf: 1 }, corruption: -1 }
   },
@@ -294,7 +314,7 @@ export default [
     id: "ch_s14_rank_11",
     badge: "행성 총독의 어전",
     priority: 3,
-    req: { anyCareers: ["planetary_governor"] },
+    req: { anyCareers: ["planetary_governor"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true } },
     text: "첨탑 총독궁 어전에서 하이브 귀족 가주들과 행성 방위군 사령관, 기계교 용광로 사절단의 상반된 청원을 차례로 청취했다. 행성 안에서는 수십억 시민의 생사를 좌우하는 절대 군주처럼 군림하지만, 궤도에 도착할 십일조 수송선의 할당량을 단 1퍼센트라도 놓치면 아르비테스의 강습정이 궁정 문을 부순다. 위엄 있는 미소 뒤에 냉철한 손익 계산을 감추며 결재 인장을 찍었다.",
     effect: { stats: { Fel: 1, Inf: 1 } }
   },
@@ -302,7 +322,7 @@ export default [
     id: "ch_s14_rank_12",
     badge: "행성 귀족원 의전",
     priority: 3,
-    req: { anyCareers: ["planetary_governor"] },
+    req: { anyCareers: ["planetary_governor"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true } },
     text: "황궁 의전 규범에 따라 행성 상류 귀족 가문들의 계보도와 충성 서약, 십일조 분담 약정서를 친히 검수했다. 구름 위 대리석 첨탑 궁전이 누리는 호화로운 권세와 가문의 긍지조차 황금 옥좌의 뜻 앞에서는 언제든 바쳐야 할 봉토에 불과하다. 묵직한 밀랍 인장을 찍으며 가장 높은 자리일수록 가장 엄혹한 의무를 짊어진다는 진리를 되새겼다.",
     effect: { stats: { Inf: 1, WP: 1 } }
   },
@@ -310,7 +330,7 @@ export default [
     id: "ch_s14_rank_13",
     badge: "섹터 로드의 성계 회의",
     priority: 3,
-    req: { anyCareers: ["sector_lord"] },
+    req: { anyCareers: ["sector_lord"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "settlement" } },
     text: "성역 수도 행성의 대성도실에서 서른일곱 명의 행성 총독과 아스트로패스 화상 회의를 주재하며 성계 간 교역 관세와 공동 방위 분담금을 조율했다. 저마다 오만한 지역 총독들의 야심을 서로 견제하게 만들면서도, 외적의 침공 앞에서는 하나의 깃발 아래 묶어 세우는 노련한 외교술이 빛을 발했다. 섹터 로드의 균형 감각 하나가 수십 개 행성의 평화를 지탱한다.",
     effect: { stats: { Int: 1, Inf: 2 } }
   },
@@ -318,7 +338,7 @@ export default [
     id: "ch_s14_rank_14",
     badge: "성역 십일조 총결산",
     priority: 3,
-    req: { anyCareers: ["sector_lord"] },
+    req: { anyCareers: ["sector_lord"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "settlement" } },
     text: "십 년 주기의 성역 총결산 장부 앞에서 수백 개 연대의 징집 인원과 수억 톤의 광물, 식량 선단의 출항 일정을 최종 점검했다. 오크 해적의 습격을 겪은 변경 행성이 십일조 감면을 애원해 왔으나, 세그멘툼 사령부의 독촉 공문 앞에서 감면 대신 방위군 지원 조건부 유예를 승인했다. 거대한 성역을 통치하는 자에게 선의는 반드시 냉정한 실익과 함께 계산되어야 한다.",
     effect: { stats: { Fel: 1, Int: 1, Inf: 1 } }
   },
@@ -331,6 +351,7 @@ export default [
     badge: "항로 칙허와 워프 성도",
     priority: 3,
     req: {
+      excludeRealms: ["heretic"],
       excludeTags: ["heretic", "imperial_nihilus"],
       or: [
         { anyCareers: ["rt_seneschal"] },
@@ -378,7 +399,7 @@ export default [
     id: "ch_s14_rank_18",
     badge: "길드 장인의 작업장",
     priority: 3,
-    req: { anyCareers: ["guild_artisan"] },
+    req: { anyCareers: ["guild_artisan"], excludeHabitats: ["void"], excludeWorlds: ["nocturne", "baal", "catachan", "fenris", "krieg"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "settlement", hasManufactorum: true } },
     text: "기계교 감찰관이 도착하기 전 정밀 플라즈마 코일의 공차를 직접 측정하고 원자재 합금 출납부를 빈틈없이 맞췄다. 굉음이 끊이지 않는 매뉴팩토룸 지대에서 숙련된 길드 장인의 기술 비전은 깨끗한 정화수와 안전한 주거 구역, 그리고 현장 감독관들의 묵직한 존중을 보장해 준다. 도제들에게 망치질의 각도를 교정해 주며 오늘의 할당량을 여유롭게 완수했다.",
     effect: { stats: { Int: 1, Inf: 1 } }
   },
@@ -386,7 +407,7 @@ export default [
     id: "ch_s14_rank_19",
     badge: "차티스트 상단 거두",
     priority: 3,
-    req: { anyCareers: ["guild_magnate"] },
+    req: { anyCareers: ["guild_magnate"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "hive", hasCivicMarkets: true } },
     text: "구름 위 수정 창이 달린 상단 본부에서 궤도 화물선 스무 척의 적하 목록과 성계 간 차티스트 독점 운송 계약서를 검수했다. 수 킬로미터 아래 공장 노동자들이 땀을 흘리는 동안, 그대의 서명 한 줄이 인접 세 행성의 곡물 시세와 귀족 연회의 초대장을 동시에 움직인다. 치솟는 이윤만큼 세무 감사관의 시선도 매서워져 치밀하게 장부를 분산했다.",
     effect: { stats: { Fel: 1, Inf: 2 } }
   },
@@ -394,7 +415,7 @@ export default [
     id: "ch_s14_rank_20",
     badge: "언더하이브 보스의 심판",
     priority: 3,
-    req: { anyCareers: ["underhive_boss"] },
+    req: { anyCareers: ["underhive_boss"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "hive", hasCivicMarkets: true } },
     text: "녹슨 정수 시설 꼭대기의 간이 옥좌에 앉아 무장 부하들을 거느린 채 구역 내 소규모 패거리들이 바치는 탄약과 정화수 상납금을 검수했다. 밀수 통로를 훔쳐 쓰려다 붙잡힌 건달에게 본보기 처벌을 내리자, 소란스럽던 하층 돔 시장의 질서가 순식간에 제자리를 찾았다. 언더하이브에서 두목의 권위는 총구가 식지 않는 날까지만 유지된다.",
     effect: { stats: { WS: 1, Inf: 1 } }
   },
@@ -402,7 +423,7 @@ export default [
     id: "ch_s14_rank_21",
     badge: "콜드 트레이드 밀수왕",
     priority: 3,
-    req: { anyCareers: ["hive_crime_lord"] },
+    req: { anyCareers: ["hive_crime_lord"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "hive", hasCivicMarkets: true } },
     text: "중층 하이브 지하의 비밀 금고에서 금지된 외계 유물인 콜드 트레이드 정지장 상자와 첨탑 귀족들의 약점이 담긴 암호 데이터슬레이트를 함께 점검했다. 행성 치안대 간부 절반이 이미 그대의 뒷돈을 받고 움직이지만, 이단심문소의 그림자가 스치는 순간 제국 지하 왕국 전체가 재가 된다는 사실을 한시도 잊지 않는다. 가장 값비싼 물건일수록 가장 조용한 경로로 유통했다.",
     effect: { stats: { Fel: 1, Inf: 2 }, corruption: 1 }
   },
@@ -447,19 +468,22 @@ export default [
     badge: "엘리트 생도 규율",
     priority: 3,
     req: {
+      excludeRealms: ["heretic"],
+      excludeTags: ["heretic", "chaos_aligned", "astartes", "custodes", "grey_knight", "living_saint", "renegade_marine", "chaos_lord", "daemon_prince"],
       or: [
         { anyCareers: ["commissar_cadet"] },
         {
+          allTags: ["schola"],
           anyTags: ["elite_track"],
           anyCareers: [
             "child",
+            "schola_cadet",
             "commissar_cadet",
             "sororitas_novitiate",
             "tempestus_scion"
           ],
           minAge: 12,
-          maxAge: 20,
-          excludeTags: ["heretic", "astartes", "custodes"]
+          maxAge: 20
         }
       ]
     },
@@ -494,7 +518,7 @@ export default [
     id: "ch_s14_rank_30",
     badge: "아르비테스 판관의 선고",
     priority: 3,
-    req: { anyCareers: ["arbites_judge_rank"] },
+    req: { anyCareers: ["arbites_judge_rank"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "settlement" } },
     text: "요새 법정의 검은 철제 독수리 문양 아래서 수백 년 된 렉스 임페리알리스 판례집을 대조한 뒤, 십일조를 빼돌린 지방 관료에게 가차 없는 재산 몰수와 유배형을 선고했다. 귀족 가문의 청탁 서신은 개봉조차 하지 않은 채 증거물로 압수해 공범 수사 기록에 편철했다. 판관의 의사봉이 내려앉는 소리는 곧 볼트 탄환만큼이나 단호한 제국법의 집행이다.",
     effect: { stats: { Int: 1, WP: 1 } }
   },
@@ -502,7 +526,7 @@ export default [
     id: "ch_s14_rank_31",
     badge: "아르비테스 마셜의 출동령",
     priority: 3,
-    req: { anyCareers: ["arbites_marshal"] },
+    req: { anyCareers: ["arbites_marshal"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "hive" } },
     text: "성계 중앙 법원 요새의 지휘 단상에서 다섯 개 하이브 첨탑의 장갑 리프레서 진압대 배치망을 점검하고, 동요 징후가 포착된 총독의 비상 체포 영장을 금고에 대기시켰다. 아르비테스 마셜은 행성 총독의 부하가 아니라 오직 테라와 제국법의 대리인으로서 반역의 싹을 뿌리째 도려낸다. 중장갑 방패를 두드리는 진압대의 행진 소리가 요새 광장을 가득 채웠다.",
     effect: { stats: { WP: 1, Inf: 2 } }
   },
@@ -518,7 +542,7 @@ export default [
     id: "ch_s14_rank_33",
     badge: "데파르트멘토 국장의 결재",
     priority: 3,
-    req: { anyCareers: ["admin_departmento_head"] },
+    req: { anyCareers: ["admin_departmento_head"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "settlement" } },
     text: "서기관 천만 명이 소속된 거대 행정 부처의 집무실에서 성역 성전군에 공급할 프로메튬 연료와 포탄, 전투식량의 수송 행렬을 분기 단위로 재편했다. 전선의 장군들이 화려한 승전보를 독차지하지만, 포탄 한 상자의 도착 시각을 앞당기는 국장의 결재야말로 전쟁의 실제 승패를 가른다. 산처럼 쌓인 결재철을 차분히 처리하며 성계의 혈맥을 유지했다.",
     effect: { stats: { Int: 2, Inf: 1 } }
   },
@@ -538,7 +562,7 @@ export default [
     id: "ch_s14_rank_35",
     badge: "수련 수녀의 철야",
     priority: 3,
-    req: { anyCareers: ["sororitas_novitiate"] },
+    req: { anyCareers: ["sororitas_novitiate"], excludeRealms: ["heretic"] },
     text: "열두 시간의 실탄 오토건 사격과 순교 성녀전 암송을 마친 뒤, 멍든 어깨로 카라페이스 흉갑의 흠집을 정성껏 닦아 냈다. 아직 검은 파워 아머를 입을 자격은 얻지 못했으나, 차가운 수련원 회랑에서 올리는 철야 기도마다 신앙의 불꽃이 더욱 뜨겁게 타오른다. 언젠가 정식 전투 수녀로 서원해 이단의 성채를 불태울 날을 꿈꾸며 두 손을 모았다.",
     effect: { stats: { WP: 1, BS: 1 }, faith: 2 }
   },
@@ -546,7 +570,7 @@ export default [
     id: "ch_s14_rank_36",
     badge: "제1중대 크룩스 테르미나투스",
     priority: 3,
-    req: { anyCareers: ["astartes_veteran"], excludeBodyClasses: ["dreadnought"] },
+    req: { anyCareers: ["astartes_veteran"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought"] },
     text: "챕터 서프들의 경건한 찬송 속에 육중한 전술 드레드노트 아머를 걸치고, 왼팔 어깨갑주에 각인된 석조 크룩스 테르미나투스 문장에 축성 성유를 발랐다. 기나긴 세월의 스페이스 헐크 정화전과 최악의 돌파 작전을 견뎌 낸 성유물 갑주가 두 심장의 박동에 맞춰 우렁차게 깨어났다. 텔레포트 비컨이 켜지는 순간 가장 어두운 지옥의 한복판으로 발을 디딜 준비가 끝났다.",
     effect: { stats: { T: 1, WS: 1, WP: 1 } }
   },
@@ -554,7 +578,7 @@ export default [
     id: "ch_s14_rank_37",
     badge: "챕터 마스터의 성채",
     priority: 3,
-    req: { anyCareers: ["chapter_master"] },
+    req: { anyCareers: ["chapter_master"], excludeRealms: ["heretic"] },
     text: "기함과 수도원의 전략 회랑에 홀로 서서 전 챕터 배틀 브라더의 배치 현황과 진시드 금고의 순도, 그리고 열 개 성계에서 날아든 절박한 구원 요청을 동시에 숙고했다. 어느 행성 총독도, 어느 성전 장군도 그대에게 명령할 수 없으며 오직 황제와 프라이마크의 명예만이 출정의 유일한 기준이다. 백 년 뒤의 챕터 생존까지 내다보며 배틀 바지 출항령을 내렸다.",
     effect: { stats: { Int: 1, WP: 1, Inf: 2 } }
   },
@@ -562,7 +586,7 @@ export default [
     id: "ch_s14_rank_38",
     badge: "팔라딘의 영원한 경계",
     priority: 3,
-    req: { anyCareers: ["gk_paladin"], excludeBodyClasses: ["dreadnought"] },
+    req: { anyCareers: ["gk_paladin"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought"] },
     text: "타이탄 영웅의 전당 은빛 깃발 아래서 네메시스 포스 할버드를 무릎에 가로질러 얹은 채 상급 악마의 추방 진명을 침묵 속에 되뇌었다. 여덟 가지 극한의 시련을 완수하고 팔라딘의 은빛 터미네이터 갑주를 입은 전사에게 공포나 유혹은 티끌조차 닿지 못한다. 그랜드 마스터의 곁에서 은하 최악의 워프 균열을 베어 가를 최후의 은빛 방패가 오늘도 흔들림 없이 빛난다.",
     effect: { stats: { WS: 1, WP: 2 }, corruption: -2 }
   },
@@ -606,9 +630,83 @@ export default [
       allTags: ["custodes_candidate"],
       minAge: 10,
       maxAge: 22,
+      excludeRealms: ["heretic"],
       excludeTags: ["heretic", "custodes", "astartes"]
     },
     text: "테라 상류 귀족 가문의 어린 후계자로서 황궁 외곽 의전실에서 유전 순도와 심신 적성 심사를 받았다. 수천 명의 명문가 자제 가운데 극소수만이 황금 갑주의 문턱을 넘을 뿐이지만, 황금 옥좌의 시선이 잠시나마 자신에게 머물렀다는 사실만으로 가문 전체가 숨을 죽이고 경의를 표했다. 차가운 대리석 회랑을 나서며 거대한 운명의 무게를 어린 어깨로 어렴풋이 느꼈다.",
     effect: { stats: { WP: 1, T: 1 } }
+  },
+  {
+    id: "ch_s30_schola_cadet_1",
+    badge: "스콜라 상급 생도",
+    priority: 3,
+    req: { anyCareers: ["schola_cadet"], excludeRealms: ["heretic"] },
+    text: "동트기 전 드릴-애벗의 구령에 맞추어 라스건 분해와 전술 행군을 마친 뒤, 강당에서 제국 각 부서의 진로 적성 평가를 받았다. 스콜라 프로제니움의 엄혹한 기숙사 생활 속에서 커미사르, 사이온, 전투 수녀, 심문소 수행원 가운데 어느 길로 부름받을지 매일 치열하게 자신을 벼려 냈다.",
+    effect: { stats: { BS: 1, WP: 1 }, faith: 1 },
+    source: "Lexicanum: Schola Progenium / Dark Heresy Core"
+  },
+  {
+    id: "ch_s30_schola_cadet_2",
+    badge: "스콜라 교리 토론",
+    priority: 3,
+    alignBias: "dogmatic",
+    req: { anyCareers: ["schola_cadet"], excludeRealms: ["heretic"] },
+    text: "촛불이 타오르는 수도원 서고에서 하이 고딕 교리서와 반역 사례집을 외우며 사소한 일탈조차 용납하지 않는 제국 관료·사관의 냉철한 판단력을 길렀다. 고아원에서 시작된 생도 시절이 머지않아 제국의 철벽을 이루는 주춧돌이 될 것이다.",
+    effect: { stats: { Int: 1, WP: 1 }, faith: 2, align: { dogmatic: 1 } },
+    source: "Lexicanum: Schola Progenium / Imperium Maledictum"
+  },
+  {
+    id: "ch_s30_custodes_1",
+    badge: "블러드 게임 모의전",
+    priority: 3,
+    req: { anyCareers: ["adeptus_custodes", "custodes_warden", "custodes_shield_captain", "custodes_captain_general"], excludeRealms: ["heretic"] },
+    text: "황궁 외곽의 방어 사각을 검증하기 위해 벌어진 비공식 '블러드 게임' 모의 침투 연습에서, 사흘간 숨죽인 끝에 암살자 역할을 맡은 동료의 움직임을 0.2초 차이로 포착해 제압했다. 만 명의 수호자들은 스스로가 황궁 방벽의 가장 날카로운 적이자 방패가 되어 완벽을 시험한다.",
+    effect: { stats: { WS: 1, Int: 1, Ag: 1 } },
+    source: "Lexicanum: Blood Games / Codex: Adeptus Custodes"
+  },
+  {
+    id: "ch_s30_custodes_2",
+    badge: "황제의 눈 첩보망",
+    priority: 3,
+    req: { anyCareers: ["adeptus_custodes", "custodes_warden", "custodes_shield_captain", "custodes_captain_general"], excludeRealms: ["heretic"] },
+    text: "헤게몬의 탑 암호실에서 은퇴 후 은하 각지로 흩어진 '황제의 눈' 요원들이 보내온 극비 첩보를 해독했다. 황궁을 떠난 옛 형제들이 어둠 속에서 건져 올린 위협 징후들을 분석하며 제국 방어의 다음 수를 미리 짚어 냈다.",
+    effect: { stats: { Int: 1, Inf: 1, WP: 1 } },
+    source: "Lexicanum: Eyes of the Emperor / Codex: Adeptus Custodes"
+  },
+  {
+    id: "ch_s30_custodes_3",
+    badge: "황금 옥좌의 중압",
+    priority: 2,
+    req: { difficulty: "grimdark", anyCareers: ["adeptus_custodes", "custodes_warden", "custodes_shield_captain", "custodes_captain_general"], excludeRealms: ["heretic"] },
+    text: "옥좌의 방 문턱 너머에서 1만 년째 뿜어져 나오는 타오르는 영적 열기가 아우라마이트 갑주를 검게 그을리는 동안, 만 년의 세월 동안 인류가 얼마나 천천히 무너져 왔는지 차가운 통찰로 되새겼다. 영원에 가까운 육신으로도 막아 내야 할 우주의 위협은 갈수록 깊어만 간다.",
+    effect: { wounds: -2, stats: { WP: 1, Int: 1 } },
+    source: "Watchers of the Throne / Codex: Adeptus Custodes"
+  },
+  {
+    id: "ch_s30_gk_1",
+    badge: "순결의 전당 각인",
+    priority: 3,
+    req: { anyCareers: ["grey_knight", "gk_paladin", "gk_grand_master", "gk_supreme_grand_master"], excludeRealms: ["heretic"] },
+    text: "타이탄 요새 수도원의 순결의 전당에서 정제된 은사(銀絲)와 축성된 각인봉으로 이지스 갑주의 방호 육망성 문양을 새로 새겼다. 워프의 악마와 마주했을 때 정신과 갑주를 동시에 지켜 주는 666챕터의 은빛 성물들은 한 치의 흠결도 허용하지 않는다.",
+    effect: { stats: { WP: 2, T: 1 }, faith: 1 },
+    source: "Codex: Grey Knights / Lexicanum: Aegis Armour"
+  },
+  {
+    id: "ch_s30_gk_2",
+    badge: "예지실의 묵시",
+    priority: 3,
+    req: { anyCareers: ["grey_knight", "gk_paladin", "gk_grand_master", "gk_supreme_grand_master"], excludeRealms: ["heretic"] },
+    text: "타이탄 예지실(프로그노스티카)의 수정구와 성간 워프 흐름을 공유하며, 수십 광년 너머의 미개척 성계에서 곧 벌어질 악마 소환 징후를 조기에 포착했다. 타격 순양함의 텔레포타리움 좌표를 미리 맞추며 침묵 속에 칼날을 벼렸다.",
+    effect: { stats: { Int: 1, WP: 1, WS: 1 } },
+    source: "Lexicanum: Prognosticars / Codex: Grey Knights"
+  },
+  {
+    id: "ch_s30_gk_3",
+    badge: "지워진 영웅들의 대가",
+    priority: 2,
+    req: { difficulty: "grimdark", anyCareers: ["grey_knight", "gk_paladin", "gk_grand_master", "gk_supreme_grand_master"], excludeRealms: ["heretic"] },
+    text: "피비린내 나는 워프 침공을 저지한 직후, 타이탄의 비밀을 지켜야 한다는 차가운 규율에 따라 생사를 함께한 필멸자 방위군 연대 전체의 기억 소거와 격리 절차를 지켜보았다. 어떤 영예도 이름도 남기지 못한 채 어둠 속으로 걸어 들어가는 666챕터의 고독한 대가가 갑주를 짓눌렀다.",
+    effect: { wounds: -2, stats: { WP: 2 } },
+    source: "The Emperor's Gift / Codex: Grey Knights"
   }
 ];

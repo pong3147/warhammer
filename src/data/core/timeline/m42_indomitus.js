@@ -20,16 +20,18 @@ export const TIMELINE_M42_INDOMITUS = [
         req: { minAge: 14, excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"] },
         check: { stat: "WP", diff: -10 },
         success: {
-          text: "악마의 광기를 이겨 내고 사자의 문 사수에 기여했다! 쿠스토데스와 프라이마크의 위용을 두 눈으로 목격한 영광을 얻었다.",
+          text: "악마의 광기를 이겨 내고 사자의 문 사수에 기여했다! 쿠스토데스와 프라이마크의 위용 앞에서 흔들리지 않는 '강철의 신경'을 단련했다.",
           stats: { WP: 10, WS: 6, Inf: 12 },
           faith: 18,
           wounds: -20,
-          addTags: ["lions_gate_vet", "met_valoris", "met_guilliman"]
+          addTags: ["lions_gate_vet", "met_valoris", "met_guilliman", "iron_nerves"],
+          removeTags: ["shell_shocked"]
         },
         fail: {
-          text: "코른 블러드레터의 도끼에 중상을 입었지만 침묵의 자매들의 엄호로 겨우 목숨을 부지했다.",
+          text: "코른 블러드레터의 도끼에 중상을 입고 워프의 참혹한 흉터를 얻었으나 침묵의 자매들의 엄호로 겨우 목숨을 부지했다.",
           wounds: -36,
-          corruption: 6
+          corruption: 6,
+          addTags: ["warp_scarred"]
         }
       },
       {
@@ -118,11 +120,26 @@ export const TIMELINE_M42_INDOMITUS = [
     dispatchText: "피두스 크립트만이 타이라니드 하이브 함대 레비아탄을 오크 제국 옥타리우스로 유인한 도박이 끔찍한 부메랑으로 돌아왔다! 두 외계 포식자가 서로를 먹어 치우며 괴물처럼 비대해지자, 제국은 옥타리우스 봉쇄선을 지키기 위해 대군을 급파했다.",
     filter: {
       minAge: 14,
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
-      or: [
-        { anySegmenta: ["ultima"] },
-        { anyTags: ["militarum", "astartes", "inquisitor", "inquisition_agent", "deathwatch_vet", "navy", "indomitus_crusader", "imperial_knight", "assassin"] }
-      ]
+      anySegmenta: ["ultima"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"]
+    },
+    deployOffer: {
+      eligibleReq: {
+        minAge: 14,
+        excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
+        anyTags: ["militarum", "astartes", "inquisitor", "inquisition_agent", "deathwatch_vet", "navy", "indomitus_crusader", "imperial_knight", "assassin"]
+      },
+      targetWorldId: "voidborn",
+      targetSegmentum: "ultima",
+      offerTitle: "봉쇄선 구원 명령 — 옥타리우스 섹터 파견",
+      offerText: "오크와 타이라니드가 충돌한 옥타리우스 봉쇄선이 괴물 같은 세력으로 넘쳐흐르기 시작했다. 울티마 세그멘툼 방어 사령부가 제국 전역의 전투 병력과 요원들에게 긴급 증원을 요청했다.",
+      acceptLabel: "옥타리우스 봉쇄선 구원 함대에 합류해 출정한다",
+      acceptText: "성전 증원 함대를 타고 울티마 세그멘툼 옥타리우스 봉쇄선 궤도에 도착했다.",
+      declineLabel: "현 주둔 성역의 외계 침투 방어선을 유지한다",
+      declineEffect: {
+        text: "옥타리우스 원정 대신 현 관할지의 방위와 검역 임무를 이어 갔다.",
+        stats: { WP: 2, Int: 1 }
+      }
     },
     characters: ["ghazghkull"],
     summary: "피두스 크립트만의 유인 작전으로 하이브 함대 레비아탄과 오크 대제국이 정면 충돌한 옥타리우스 섹터가 갈수록 거대한 외계 생체 도가니로 변질되자, 제국은 붕괴하는 봉쇄선을 막기 위해 혈전을 치렀다.",
@@ -186,8 +203,26 @@ export const TIMELINE_M42_INDOMITUS = [
     dispatchText: "임페리움 니힐루스로 통하는 거의 유일한 안정 항로 비질루스에서 마르네우스 칼가와 약탈자 아바돈이 정면 격돌해 야수 전쟁과 이어진 80일간의 악몽 공성전이 벌어지고 있다는 전보가 날아들었다.",
     filter: {
       minAge: 16,
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
-      or: [{ anySegmenta: ["obscurus"] }, { anyTags: ["militarum", "astartes", "inquisitor", "indomitus_crusader"] }]
+      anySegmenta: ["obscurus"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"]
+    },
+    deployOffer: {
+      eligibleReq: {
+        minAge: 16,
+        excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
+        anyTags: ["militarum", "astartes", "inquisitor", "indomitus_crusader"]
+      },
+      targetWorldId: "voidborn",
+      targetSegmentum: "obscurus",
+      offerTitle: "회랑 사수 — 비질루스 원정군 긴급 파견",
+      offerText: "임페리움 니힐루스로 이어지는 핵심 관문 비질루스가 오크, 진스틸러 컬트, 블랙 리전의 삼중 공세에 휩싸였다. 마르네우스 칼가가 증원 파견을 요청했다.",
+      acceptLabel: "옵스쿠루스 나흐문드 회랑 비질루스 전선으로 출정한다",
+      acceptText: "성전 수송 함대를 타고 세그멘툼 옵스쿠루스 비질루스 궤도 교두보에 도착했다.",
+      declineLabel: "현 주둔 성역의 항로 관문과 방비선을 지킨다",
+      declineEffect: {
+        text: "비질루스 파견 대신 현 성역의 항로 방어와 보급 수송을 지켰다.",
+        stats: { Int: 2, WP: 1 }
+      }
     },
     characters: ["calgar"],
     summary: "임페리움 니힐루스로 통하는 거의 유일한 안정 항로 나흐문드 회랑을 두고 마르네우스 칼가와 약탈자 아바돈이 비질루스에서 격돌했다.",
@@ -280,11 +315,24 @@ export const TIMELINE_M42_INDOMITUS = [
     dispatchText: "너글의 악마 프라이마크 모타리온이 데스 가드 군단과 부패 함대를 이끌고 500세계 울트라마를 침공했다! 제국 섭정 로부테 길리먼이 인도미투스 성전군을 돌려 형제와 맞섰으며, 병원 행성 이악스에서 역병과 성광이 충돌하는 대결전이 벌어졌다.",
     filter: {
       minAge: 14,
-      or: [
-        { anyWorlds: ["macragge"] },
-        { anySegmenta: ["ultima"] },
-        { anyTags: ["militarum", "astartes", "sororitas", "inquisitor", "indomitus_crusader", "imperial_knight", "living_saint", "heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"] }
-      ]
+      anySegmenta: ["ultima"]
+    },
+    deployOffer: {
+      eligibleReq: {
+        minAge: 14,
+        anyTags: ["militarum", "astartes", "sororitas", "inquisitor", "inquisition_agent", "navy", "custodes", "indomitus_crusader", "imperial_knight", "living_saint", "heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"]
+      },
+      targetWorldId: "voidborn",
+      targetSegmentum: "ultima",
+      offerTitle: "울트라마 결전 출정 — 역병 전쟁 파견",
+      offerText: "모타리온의 데스 가드와 부패 함대가 울트라마 500세계를 침공해 제국 섭정 로부테 길리먼의 반격군과 역병 군단 진영이 모두 이악스·울트라마 전구 궤도로 집결하고 있다.",
+      acceptLabel: "울트라마 이악스 전구 궤도로 출정해 역병 전쟁에 참전한다",
+      acceptText: "성계 도약을 마치고 역병 구름이 밀려오는 울트라마 이악스 전구 궤도로 진입했다.",
+      declineLabel: "울트라마 파견을 사양하고 현 주둔 전선의 경계를 유지한다",
+      declineEffect: {
+        text: "울트라마 파견 대신 현 거점의 전선과 경계를 유지했다.",
+        stats: { T: 2, WP: 1 }
+      }
     },
     characters: ["mortarion"],
     summary: "013~015.M42 너글의 악마 프라이마크 모타리온이 울트라마를 침공해 병원 행성 이악스를 거대한 역병의 가마솥으로 바꾸려 하자 로부테 길리먼과 마르네우스 칼가가 정면 격돌했다.",
@@ -301,13 +349,21 @@ export const TIMELINE_M42_INDOMITUS = [
           align: { dogmatic: 7 },
           addTags: ["plague_war_vet", "met_guilliman", "met_mortarion", "met_calgar"]
         },
+        critSuccess: {
+          text: "너글의 치사성 역병을 온몸으로 이겨 내고 황제의 성광과 함께 진격해 오래된 독소까지 털어 내며 '백전의 생존자'로 거듭났다!",
+          stats: { T: 9, WP: 8, WS: 6, Inf: 12 },
+          faith: 16,
+          align: { dogmatic: 9 },
+          addTags: ["plague_war_vet", "met_guilliman", "met_mortarion", "met_calgar", "battle_hardened"],
+          removeTags: ["chronic_toxins"]
+        },
         fail: {
-          text: "역병 해병의 부식탄과 워프 독기에 중독되어 사경을 헤맸으나, 울트라마 의무대의 정화 처치로 가까스로 살아남았다.",
+          text: "역병 해병의 부식탄과 워프 독기에 중독되어 사경을 헤매며 만성 독소를 얻었으나, 울트라마 의무대의 정화 처치로 가까스로 살아남았다.",
           wounds: -30,
           corruption: 8,
           stats: { T: 4 },
           align: { dogmatic: 4 },
-          addTags: ["plague_war_vet"]
+          addTags: ["chronic_toxins"]
         }
       },
       {
@@ -321,12 +377,19 @@ export const TIMELINE_M42_INDOMITUS = [
           align: { humane: 8 },
           addTags: ["plague_war_vet", "macro_mercy_sanctuary", "met_mortarion"]
         },
+        critSuccess: {
+          text: "절망이 들끓는 이악스 병동을 흔들림 없이 지켜 내며 어떠한 광기와 전염의 공포에도 꺾이지 않는 '강철의 신경'을 각성했다!",
+          stats: { WP: 9, Fel: 6, T: 5, Inf: 9 },
+          faith: 15,
+          align: { humane: 10 },
+          addTags: ["plague_war_vet", "macro_mercy_sanctuary", "met_mortarion", "iron_nerves"],
+          removeTags: ["shell_shocked"]
+        },
         fail: {
           text: "역병 파리의 습격으로 깊은 상처와 열병을 얻었으나, 끝까지 병동 철수선을 무너뜨리지 않았다.",
           wounds: -24,
           stats: { WP: 4 },
-          align: { humane: 6 },
-          addTags: ["plague_war_vet", "macro_mercy_sanctuary"]
+          align: { humane: 6 }
         }
       },
       {
@@ -344,8 +407,7 @@ export const TIMELINE_M42_INDOMITUS = [
           text: "황제의 불꽃이 이악스의 가마솥을 태울 때 역류한 성광에 큰 화상을 입고 워프 함대로 퇴각했다.",
           wounds: -26,
           corruption: 6,
-          align: { ruthless: 5 },
-          addTags: ["plague_war_vet"]
+          align: { ruthless: 5 }
         }
       },
       {
@@ -370,11 +432,26 @@ export const TIMELINE_M42_INDOMITUS = [
     dispatchText: "네필림 섹터 일대에 네크론이 거대한 블랙스톤 파일런 망 '파리아 넥서스'를 가동했다! 구역 내 인류 수십억이 영혼의 활력을 잃고 산 송장처럼 얼어붙는 '정적' 현상이 번지자 인도미투스 성전 함대가 긴급 투입되었다.",
     filter: {
       minAge: 14,
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
-      or: [
-        { anySegmenta: ["ultima", "tempestus"] },
-        { anyTags: ["militarum", "astartes", "sororitas", "mechanicus", "inquisitor", "indomitus_crusader"] }
-      ]
+      anySegmenta: ["ultima", "tempestus"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"]
+    },
+    deployOffer: {
+      eligibleReq: {
+        minAge: 14,
+        excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
+        anyTags: ["militarum", "astartes", "sororitas", "mechanicus", "inquisitor", "indomitus_crusader"]
+      },
+      targetWorldId: "voidborn",
+      targetSegmentum: "ultima",
+      offerTitle: "네필림 섹터 급파 — 파리아 넥서스 정적 돌파 작전",
+      offerText: "네크론이 가동한 블랙스톤 파일런 망 '파리아 넥서스'로 성계들의 통신과 영혼 활력이 끊어지자 인도미투스 성전 함대가 신앙과 기술의 정예 증원군을 호출했다.",
+      acceptLabel: "파리아 넥서스 원정 함대에 편입해 네필림 섹터로 출정한다",
+      acceptText: "성전 선단에 합류해 에메랄드빛 정적이 번지는 네필림 섹터 경계에 도착했다.",
+      declineLabel: "현 주둔 성역의 아스트로패스 중계선과 방어망을 유지한다",
+      declineEffect: {
+        text: "파리아 넥서스 원정 대신 현 관할 성역의 통신 중계와 경비를 맡았다.",
+        stats: { WP: 2, Int: 1 }
+      }
     },
     characters: ["cawl"],
     summary: "016.M42 네크론 일루미노르 세라스가 네필림 섹터에 블랙스톤 파일런 망을 구축해 워프를 단절시키자, 영혼이 메마르는 공포 속에서 제국 성전군과 아뎁타 소로리타스가 사투를 벌였다.",
@@ -433,6 +510,7 @@ export const TIMELINE_M42_INDOMITUS = [
     filter: { minAge: 6 },
     characters: ["lion"],
     summary: "020.M42 아바돈과 바쉬토르의 '징조의 방주' 성전이 은하를 휩쓰는 가운데, 다크 엔젤 프라이마크 라이온 엘 존슨이 깨어나 암흑 제국에 '라이온의 보호령'을 세우고 인류를 구원하기 시작했다.",
+    logPremise: "악마 요새선 징조의 방주가 은하를 짓밟는 절망 속에, 숲의 사자 라이온 엘 존슨의 귀환 속보가 터져 나왔다.",
     text: "거대한 악마 요새선 '징조의 방주'들이 성계 방어망을 짓밟으며 은하가 다시금 절망에 빠진 순간, 안개 낀 숲의 전설처럼 황제의 방패를 든 두 번째 충성파 프라이마크 '라이온 엘 존슨'이 전장에 강림했다는 아스트로패스 속보가 터져 나왔다!",
     choices: [
       {
@@ -493,9 +571,9 @@ export const TIMELINE_M42_INDOMITUS = [
         req: { minAge: 16, excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"] },
         check: { stat: "BS", diff: -10 },
         success: {
-          text: "하늘을 가리는 스포어와 카니펙스 무리를 막아 내며 제국 서부 방어선의 영웅으로 기록되었다!",
+          text: "하늘을 가리는 스포어와 카니펙스 무리를 막아 내며 '백발백중 명사수'의 실력으로 제국 서부 방어선의 영웅이 되었다!",
           stats: { BS: 7, WS: 5, T: 4, Inf: 10 },
-          addTags: ["tyranic_war_vet"]
+          addTags: ["tyranic_war_vet", "deadeye_marksman"]
         },
         fail: {
           text: "타이라니드 산성 포자에 심각한 부상을 입고 전선에서 물러났다.",
@@ -510,6 +588,11 @@ export const TIMELINE_M42_INDOMITUS = [
           text: "시냅스 생물의 지휘망을 정밀 타격하도록 유도해 행성계 하나의 몰살을 막아 냈다!",
           stats: { Int: 7, Inf: 9, WP: 4 },
           addTags: ["tyranic_war_vet"]
+        },
+        critSuccess: {
+          text: "하이브 함대 레비아탄의 시냅스 연쇄 궤적을 완벽히 간파해 서부 전선 전체의 반격로를 열어젖히며 '백전노장의 전술안'을 각성했다!",
+          stats: { Int: 9, Inf: 11, WP: 6 },
+          addTags: ["tyranic_war_vet", "tactician_eye"]
         },
         fail: {
           text: "워프의 그림자로 성간 통신이 두절되며 아군과 고립되어 고초를 겪었다.",

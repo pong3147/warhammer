@@ -85,8 +85,8 @@ export const EPOCH_STORYLETS = [
         title: `변경 대와아아! — ${enemyThreat} 그린스킨 강습`,
         reqLabel: "은하 위기 · 변경 대와아아!",
         text: ctx.isVoid
-          ? `녹색의 야수 떼가 탄 록(Rok) 소행성 요새들이 ${ctx.worldName} 선단 방어망과 외벽을 들이받았다. [${ctx.title}]로서 선내로 쏟아지는 오크 놉 선봉과 약탈 함대에 맞설 방책을 세워야 한다.`
-          : `녹색의 야수 떼가 탄 록(Rok) 소행성 요새들이 ${ctx.worldName} 방어 궤도를 돌파했다. [${ctx.title}]로서 쇄도하는 오크 놉 선봉과 약탈 함대에 맞설 방책을 세워야 한다.`,
+          ? `녹색의 야수 떼가 탄 록(Rok) 소행성 요새들이 ${ctx.worldName} 선단 방어망과 외벽을 들이받았다. [${ctx.title}]${josa(ctx.title, "으로/로")}서 선내로 쏟아지는 오크 놉 선봉과 약탈 함대에 맞설 방책을 세워야 한다.`
+          : `녹색의 야수 떼가 탄 록(Rok) 소행성 요새들이 ${ctx.worldName} 방어 궤도를 돌파했다. [${ctx.title}]${josa(ctx.title, "으로/로")}서 쇄도하는 오크 놉 선봉과 약탈 함대에 맞설 방책을 세워야 한다.`,
         choices: [
           {
             label: "[백병 · 사격 판정] 오크 워보스 지휘대를 정면 타격해 와아아! 결속을 꺾는다",
@@ -111,8 +111,10 @@ export const EPOCH_STORYLETS = [
           },
           {
             label: ctx.isVoid
-              ? "병력과 보급고를 핵심 벙커 격실로 집결시켜 장기 방어선을 구축한다"
-              : "병력과 보급고를 궤도 벙커로 집결시켜 소모전 장기 방어선을 구축한다",
+              ? "병력과 보급고를 핵심 방호 격실로 집결시켜 장기 방어선을 구축한다"
+              : (ctx.caps.hasSpaceportTraffic
+                  ? "병력과 보급고를 지상 요새와 방어 벙커로 집결시켜 소모전 장기 방어선을 구축한다"
+                  : "병력과 보급고를 천연 요새와 지하 은신처로 집결시켜 소모전 장기 방어선을 구축한다"),
             effect: {
               text: "탄약과 식량을 아끼며 요새 외벽 방어에 집중해 큰 피해 없이 공세를 넘겼다.",
               stats: { T: 1 },
@@ -199,7 +201,9 @@ export const EPOCH_STORYLETS = [
         {
           label: "민간 구획과 보급선을 외곽으로 철수시키며 교전을 피한다",
           effect: {
-            text: "불사의 기계 군단과 소모전을 피하고 생존자들을 안전한 궤도 정거장으로 대피시켰다.",
+            text: ctx.caps.hasSpaceportTraffic
+              ? "불사의 기계 군단과 소모전을 피하고 생존자들을 안전한 궤도 정거장과 외곽 구획으로 대피시켰다."
+              : "불사의 기계 군단과 소모전을 피하고 생존자들을 원거리 외곽 요새와 지하 피난처로 대피시켰다.",
             stats: { Ag: 1, Fel: 1 },
             align: ctx.isChaos ? {} : { humane: 2 }
           }
@@ -240,7 +244,7 @@ export const EPOCH_STORYLETS = [
         {
           label: ctx.isVoid
             ? "외곽 도킹 격벽과 방화 차폐문을 닫고 핵심 구획만 지킨다"
-            : "방어선 수문과 화염 도랑을 개방해 외곽 구획만 지킨다",
+            : "외곽 방벽과 화염 저지선을 봉쇄하고 핵심 거점만 사수한다",
           effect: {
             text: "작전 구획을 좁혀 끝없이 밀려오는 생체 물량을 효율적으로 저지했다.",
             stats: { T: 1, Int: 1 }
@@ -306,8 +310,10 @@ export const EPOCH_STORYLETS = [
       ctx.career.id !== "child" &&
       !ctx.isChaos &&
       !ctx.isTranshuman &&
+      !ctx.tagSet.has("ogryn") &&
       ctx.tree !== "officio_assassinorum" &&
       !ctx.worldTags.includes("feral") &&
+      !ctx.worldTags.includes("astartes_recruit") &&
       !ctx.isKrieg,
     build: (ctx) => ({
       title: `칙령 충돌 — 테라 궁정 파벌의 이중 명령`,
@@ -359,9 +365,13 @@ export const GENERAL_STORYLETS = [
       ctx.world.id !== "mars" &&
       ctx.tree !== "officio_assassinorum" &&
       !ctx.isKrieg &&
+      ctx.world.id !== "generic_paradise" &&
+      ctx.world.id !== "generic_knight" &&
       (ctx.caps.urbanLevel === "hive" || ctx.caps.urbanLevel === "ecumenopolis" || ctx.caps.urbanLevel === "settlement"),
     build: (ctx) => {
-      const isOfficer = ["specialist_officer", "command_elite", "apex_sovereign"].includes(ctx.roleBand);
+      const isOfficer =
+        ["specialist_officer", "command_elite", "apex_sovereign"].includes(ctx.roleBand) ||
+        (ctx.tagSet.has("noble") && !ctx.tagSet.has("disowned_noble"));
       return {
         title: `${ctx.worldName} 배급 구획의 굶주림과 소요`,
         reqLabel: `${ctx.worldName} · 도시 구역`,
@@ -382,7 +392,9 @@ export const GENERAL_STORYLETS = [
               align: isOfficer ? { humane: 2 } : {}
             },
             fail: {
-              text: "밀려든 군중과 진압 충격파에 휘말려 멍과 타박상을 입었다.",
+              text: isOfficer
+                ? "소요가 집무 구역 진입로까지 번져 경호 교전과 극심한 과로 끝에 부상을 입었다."
+                : "밀려든 군중과 진압 충격파에 휘말려 멍과 타박상을 입었다.",
               wounds: -8
             }
           },
@@ -704,7 +716,7 @@ export const GENERAL_STORYLETS = [
       !ctx.tagSet.has("ogryn") &&
       !ctx.tagSet.has("dreadnought") &&
       !ctx.tagSet.has("disowned_noble") &&
-      !ctx.tagSet.has("cloistered") &&
+      !["sororitas", "ecclesiarchy"].includes(ctx.tree) &&
       ctx.tree !== "officio_assassinorum" &&
       (ctx.worldTags.includes("hive") || ctx.worldTags.includes("ecumenopolis")) &&
       !["voidborn", "krieg", "mars", "baal", "fenris", "catachan", "generic_feral", "generic_forge", "generic_agri"].includes(ctx.world.id) &&
@@ -849,7 +861,9 @@ export const GENERAL_STORYLETS = [
           label: "즉시 정신 차폐 기도문을 외며 감응 통로를 완전히 닫아건다",
           effect: {
             text:
-              ctx.tree === "psyker" || ctx.tagSet.has("psyker")
+              (ctx.tree === "psyker" || ctx.tagSet.has("psyker")) &&
+              !ctx.tagSet.has("grey_knight") &&
+              ctx.tree !== "grey_knights"
                 ? "위험한 호기심을 접고 영혼 결속의 제동을 단단히 지켰다."
                 : "위험한 호기심을 접고 정신 방벽의 서약을 단단히 지켰다.",
             stats: { WP: 1 },

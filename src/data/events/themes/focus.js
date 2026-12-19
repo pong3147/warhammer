@@ -148,6 +148,7 @@ export default [
       { req: {"anyOriginClasses":["schola"]}, lead: "스콜라 프로제니움 시절부터 외웠던 찬송가가 문득 공허하게 울리는 가운데," },
       { req: {"anyOriginClasses":["noble","high_noble"]}, lead: "가문 전용 대리석 예배당의 화려한 금박 제단 앞에서조차," }
     ],
+    logPremise: "끝없는 전쟁과 부조리 속에서 기도에 매달리던 어느 폭풍우 밤, 황제께서 과연 미천한 자의 기도를 들으시는지 서늘한 의심이 스쳤다.",
     text: "끝없는 전쟁과 부조리가 가득한 은하계 속에서 기도에 매달리던 어느 폭풍우 치는 밤, 성소의 촛불이 일제히 흔들리며 '황제께서 정말 우리처럼 미천한 자의 기도를 들으시는가' 하는 서늘한 의심이 마음속을 파고든다.",
     choices: [
       {
@@ -269,7 +270,8 @@ export default [
         "high_lord_terra", "sector_lord", "planetary_governor", "warmaster", "fabricator_general", "knight_high_king", "nav_novator"
       ],
       excludeWorldTags: ["feral", "krieg"],
-      excludeHomeWorlds: ["krieg"]
+      excludeHomeWorlds: ["krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
     reqLabel: "삶의 초점: 인맥과 출세 도모",
     weight: 26,
@@ -321,6 +323,7 @@ export default [
     once: true,
     req: {
       minAge: 16,
+      maxRoleBand: "specialist_officer",
       anyFocus: ["forbidden"],
       excludeHabitats: ["void"],
       excludeWorldTags: ["feral", "krieg"],
@@ -512,6 +515,7 @@ export default [
       excludeHabitats: ["void"],
       excludeWorldTags: ["feral", "krieg"],
       excludeHomeWorlds: ["krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: [
         "heretic", "chaos_aligned", "daemon_prince",
         "astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin",
@@ -645,7 +649,8 @@ export default [
         "high_lord_terra", "sector_lord", "planetary_governor", "warmaster", "fabricator_general", "knight_high_king", "nav_novator"
       ],
       excludeWorldTags: ["feral", "krieg"],
-      excludeHomeWorlds: ["krieg"]
+      excludeHomeWorlds: ["krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
     reqLabel: "32세 이상 · 삶의 초점: 인맥과 출세 도모",
     weight: 28,

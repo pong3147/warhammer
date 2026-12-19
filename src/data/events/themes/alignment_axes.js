@@ -16,9 +16,10 @@ export default [
         "high_lord_terra", "warmaster", "sector_lord", "planetary_governor", "knight_high_king", "nav_novator",
         "inquisitor", "lord_inquisitor", "heretic", "chaos_aligned", "daemon_prince"
       ],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasManufactorum: true, hasCivicMarkets: true }
     },
-    reqLabel: "성인 14세+",
+    reqLabel: "성인 14세+ · 공업 도시",
     weight: 26,
     leadVariants: [
       { req: {"anyOriginClasses":["noble","high_noble"]}, lead: "상층 첨탑의 보고서에는 한 줄도 적히지 않던 하층 정비 구역으로 직접 발걸음을 옮기자," },
@@ -71,15 +72,16 @@ export default [
       minAge: 14,
       excludeHabitats: ["void"],
       excludeRealms: ["void"],
-      excludeWorlds: ["voidborn"],
+      excludeWorlds: ["voidborn", "nocturne"],
       excludeTags: [
         "astartes", "dreadnought", "custodes", "grey_knight", "living_saint", "saint_vessel", "assassin",
         "high_lord_terra", "warmaster", "sector_lord", "planetary_governor", "knight_high_king", "nav_novator",
         "inquisitor", "lord_inquisitor", "heretic", "chaos_aligned", "daemon_prince"
       ],
-      excludeWorldTags: ["feral", "krieg", "voidborn"]
+      excludeWorldTags: ["feral", "krieg", "voidborn"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
-    reqLabel: "성인 14세+",
+    reqLabel: "성인 14세+ · 상업 도시",
     weight: 26,
     text: "잿빛 황무지를 가로지르는 피난 수송 열차가 군수 징발 검문선 앞에서 급정거했다. 무장한 검문 장교들이 탄약 화물칸을 확보하겠다며 부상당한 민간인과 노약자들을 모래폭풍이 몰아치는 황무지 밖으로 끌어내리려 하고 있었다. 방독면조차 부족한 황무지에 내려놓는 순간 다음 수송선이 오기도 전에 대부분 목숨을 잃을 것이 분명했다.",
     choices: [
@@ -138,9 +140,10 @@ export default [
         "high_lord_terra", "warmaster", "sector_lord", "planetary_governor", "knight_high_king", "nav_novator",
         "inquisitor", "lord_inquisitor", "heretic", "chaos_aligned", "daemon_prince"
       ],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasManufactorum: true, hasCivicMarkets: true }
     },
-    reqLabel: "성인 14세+",
+    reqLabel: "성인 14세+ · 공업 도시",
     weight: 26,
     leadVariants: [
       { req: {"anyOriginClasses":["military_caste","schola"]}, lead: "방독면 착용 규정을 반사적으로 점검하며 격벽 너머를 살피던 찰나," },
@@ -190,11 +193,19 @@ export default [
     req: {
       minAge: 14,
       excludeHabitats: ["void"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeTags: ["astartes", "dreadnought", "custodes", "grey_knight", "living_saint", "saint_vessel", "assassin", "high_lord_terra", "warmaster", "sector_lord", "planetary_governor", "knight_high_king", "nav_novator", "inquisitor", "lord_inquisitor", "heretic", "chaos_aligned", "daemon_prince"],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
-    reqLabel: "성인 14세+",
+    reqLabel: "성인 14세+ · 상업 도시",
     weight: 26,
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "항만 구역을 시찰하던 수행단 너머로 소란이 들려왔다. 부패한 지역 치안대원 둘이 자신들이 빼돌린 화물의 책임을 떠넘기려 성실한 오그린 하역 인부를 전기 곤봉으로 무자비하게 몰아붙이고 있었다. 거대한 오그린은 황제의 법을 어기지 않았다며 울먹일 뿐 차마 반항하지 못했다."
+      }
+    ],
     text: "화물 검문소 구석에서 부패한 지역 치안대원 둘이 성실한 오그린 하역 인부를 전기 곤봉으로 무자비하게 몰아붙이고 있었다. 치안대원들은 자신들이 빼돌린 화물 상자의 책임을 뒤집어씌우기 위해, 정식 공인 신분패를 지닌 앱휴먼 노동자에게 거짓 절도 자백을 강요하는 중이었다. 거대한 오그린은 황제의 법을 어기지 않았다며 울먹일 뿐 차마 반항하지 못했다.",
     choices: [
       {
@@ -215,9 +226,14 @@ export default [
       {
         label: "[권위 개입] 제국의 직위와 권위를 내세워 부패한 치안대원들을 즉각 해산시키고 신분패를 되찾아 준다",
         req: {
-          anyTags: [
-            "militarum", "commissar", "arbites", "inquisition_agent", "sororitas",
-            "ecclesiarchy", "noble", "rogue_trader", "general_rank", "navy_admiral", "cardinal", "magos"
+          or: [
+            { minRoleBand: "command_elite" },
+            {
+              anyTags: [
+                "militarum", "commissar", "arbites", "inquisition_agent", "sororitas",
+                "ecclesiarchy", "noble", "rogue_trader", "general_rank", "navy_admiral", "cardinal", "magos"
+              ]
+            }
           ]
         },
         effect: {
@@ -253,7 +269,9 @@ export default [
     alignBias: "humane",
     req: {
       minAge: 16,
+      maxRoleBand: "specialist_officer",
       excludeHabitats: ["void"],
+      excludeWorlds: ["krieg", "nocturne"],
       minAlign: { humane: 20 },
       anyDominantAlign: ["humane"],
       excludeTags: [
@@ -261,9 +279,10 @@ export default [
         "high_lord_terra", "warmaster", "sector_lord", "planetary_governor", "knight_high_king", "nav_novator",
         "inquisitor", "lord_inquisitor", "heretic", "chaos_aligned", "daemon_prince"
       ],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
-    reqLabel: "자비 20+ · 주성향 자비",
+    reqLabel: "자비 20+ · 주성향 자비 · 중견 이하 · 상업 도시",
     weight: 34,
     text: "그대가 베풀어 온 자비의 소문이 하층 구역과 보급망을 타고 은밀히 번졌다. 폐허가 된 작은 예배당에 모인 의료 보조원, 부두 반장, 양심적인 서기들이 그대를 정중히 맞이했다. 이들은 버림받은 구역에 식량과 약품을 옮기는 비밀 구호 연대를 꾸렸으나, 이단 집단의 침투와 치안대의 단속을 막아 줄 신망 높은 지도자가 절실하다며 그대에게 지휘를 청했다.",
     choices: [
@@ -310,7 +329,9 @@ export default [
     alignBias: "humane",
     req: {
       minAge: 16,
+      maxRoleBand: "specialist_officer",
       excludeHabitats: ["void"],
+      excludeWorlds: ["krieg", "nocturne"],
       minAlign: { humane: 20 },
       anyDominantAlign: ["humane"],
       excludeTags: [
@@ -320,9 +341,10 @@ export default [
         "rogue_trader", "rt_lord_captain",
         "fabricator_locum", "fabricator_general", "cardinal", "canoness",
         "magos", "heretic", "chaos_aligned", "daemon_prince"
-      ]
+      ],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
-    reqLabel: "자비 20+ · 주성향 자비",
+    reqLabel: "자비 20+ · 주성향 자비 · 중견 이하 · 상업 도시",
     weight: 34,
     text: "그대의 거듭된 관용은 결국 차가운 감시의 눈을 불러들였다. 커미사리아트와 아뎁투스 아르비테스 합동 감찰관이 서늘한 봉인 문서를 들이밀며 그대를 차가운 철제 심문실로 소환했다. 감찰관은 난민과 하층 인부들을 감싸 온 행적을 낱낱이 읊으며, 이러한 지나친 관용이 제국의 규율을 해치고 잠재적 반란 세력을 비호하는 이적 행위가 아니냐고 날카롭게 추궁했다.",
     choices: [
@@ -383,9 +405,10 @@ export default [
         "align_beacon_mercy", "astartes", "dreadnought", "custodes", "grey_knight",
         "high_lord_terra", "warmaster", "heretic", "chaos_aligned", "daemon_prince"
       ],
-      excludeWorldTags: ["feral"]
+      excludeWorldTags: ["feral"],
+      sceneNeeds: { minUrban: "settlement", hasManufactorum: true, hasCivicMarkets: true }
     },
-    reqLabel: "자비 35+ · 주성향 자비",
+    reqLabel: "자비 35+ · 주성향 자비 · 공업 도시",
     weight: 38,
     text: "적의 기습 타격으로 플라즈마 도관이 연쇄 폭발하며 수백 명의 시민이 몰려 있던 환승 돔이 불바다로 변했다. 상부에서는 이차 폭발이 상층 원자로로 번지는 것을 막기 위해 비상 격벽을 즉각 용접 봉쇄하라는 명령을 내렸다. 그러나 펄펄 끓는 증기와 무너지는 잔해 사이로 수동 개방 레버를 누군가 몸으로 붙잡아 준다면, 갇힌 시민들이 빠져나올 마지막 몇 분을 벌 수 있었다.",
     choices: [
@@ -401,12 +424,11 @@ export default [
           addTags: ["align_beacon_mercy"]
         },
         fail: {
-          text: "전신에 깊은 화상을 입고 의식을 잃을 뻔했으나, 마지막 순간까지 장치를 붙잡아 수백의 목숨을 건져 냈다. 흉터는 평생 남았으나 살아남은 이들이 그대를 자비의 등불로 기렸다.",
+          text: "전신에 깊은 화상을 입고 의식을 잃어 끝내 많은 시민이 불길 속에 갇히고 말았다. 흉터는 평생 남았고, 모두를 구하지 못한 회한이 깊게 남았다.",
           wounds: -24,
-          stats: { T: 4, WP: 5, Fel: 4 },
-          faith: 6,
-          align: { humane: 10 },
-          addTags: ["align_beacon_mercy"]
+          stats: { WP: 3, T: 2 },
+          faith: 4,
+          align: { humane: 6 }
         }
       },
       {
@@ -439,11 +461,19 @@ export default [
     req: {
       minAge: 18,
       excludeHabitats: ["void"],
+      excludeWorlds: ["krieg", "nocturne"],
       allTags: ["align_beacon_mercy"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: ["dreadnought", "heretic", "chaos_aligned", "daemon_prince"]
     },
-    reqLabel: "이력: 자비의 등불",
+    reqLabel: "이력: 자비의 등불 · 상업 도시",
     weight: 38,
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "기습 폭격과 전선 붕괴로 호위 병력마저 흩어진 절체절명의 순간, 포위망이 조여 오는 골목 양쪽의 철문이 일제히 열렸다. 일전에 그대가 구해 주었던 부두 인부와 전역병, 이름 없는 시민 수십 명이 임시 방패와 구급 상자, 비밀 탈출 열쇠를 들고 달려 나와 자비의 등불을 버릴 수 없다며 기꺼이 방패막이로 나섰다."
+      }
+    ],
     text: "보급선 습격과 구역 혼란 속에서 그대가 탄약마저 바닥난 채 포위망에 갇히고 말았다. 사방에서 적의 발소리가 조여 오던 절체절명의 순간, 골목 양쪽의 철문이 일제히 열렸다. 일전에 그대가 살려 주었던 부두 인부와 전역병, 이름 없는 시민 수십 명이 임시 방패와 구급 상자, 비밀 탈출 열쇠를 들고 달려 나와 자비의 등불을 버릴 수 없다며 그대 앞을 가로막았다.",
     choices: [
       {
@@ -457,10 +487,10 @@ export default [
           align: { humane: 8 }
         },
         fail: {
-          text: "치열한 돌파 끝에 모두가 안전지대에 도달했다. 몇몇이 상처를 입었으나 서로를 부축하며 웃는 얼굴에 깊은 연대가 깃들었다.",
-          wounds: 8,
-          stats: { Fel: 4, Inf: 4 },
-          align: { humane: 6 }
+          text: "치열한 돌파 도중 적의 사격에 어깨를 스치며 부상을 입고 어렵사리 포위망을 벗어났다. 시민들을 온전히 지키진 못했으나 서로를 부축하며 살아남았다.",
+          wounds: -10,
+          stats: { WP: 2, Inf: -2 },
+          align: { humane: 4 }
         }
       },
       {
@@ -495,15 +525,17 @@ export default [
     req: {
       minAge: 14,
       excludeHabitats: ["void"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTags: [
         "custodes", "grey_knight", "astartes", "dreadnought", "living_saint", "saint_vessel",
         "high_lord_terra", "warmaster", "sector_lord", "planetary_governor",
         "heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"
       ],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
-    reqLabel: "성인 14세+",
+    reqLabel: "성인 14세+ · 상업 도시",
     weight: 26,
     leadVariants: [
       { req: {"anyOriginClasses":["schola"]}, lead: "스콜라 프로제니움에서 배운 불온 선전 식별 지침이 즉각 떠올랐다." },
@@ -558,14 +590,22 @@ export default [
     req: {
       minAge: 14,
       excludeHabitats: ["void"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeTags: [
         "custodes", "grey_knight", "astartes", "dreadnought",
         "high_lord_terra", "warmaster", "sector_lord", "planetary_governor",
         "heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"
-      ]
+      ],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
-    reqLabel: "성인 14세+",
+    reqLabel: "성인 14세+ · 상업 도시",
     weight: 26,
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "군수창고에서 멸균 의약품 반 상자를 빼돌리다 붙잡힌 하층 구역 인부가 철창 너머로 고개를 숙이고 있었다. 그는 거주구에 번진 열병을 막으려 했을 뿐이라고 호소하지만, 렉스 임페리알리스는 제국 군수물자 절도에 가혹한 중형을 규정한다. 사건을 보고받은 현장 치안관이 고위 참관인인 그대에게 최종 처분 재가를 청해 왔다."
+      }
+    ],
     text: "군수창고에서 멸균 의약품 반 상자를 빼돌리다 붙잡힌 하층 구역 인부가 철창 너머로 고개를 숙이고 있었다. 그는 거주구에 번진 열병을 막으려 했을 뿐이라고 호소하지만, 렉스 임페리알리스는 제국 군수물자 절도에 서비터 개조나 가혹한 중형을 규정한다. 현장 치안관이 최종 처분에 대한 그대의 의견과 증언을 정식으로 요청했다.",
     choices: [
       {
@@ -721,6 +761,7 @@ export default [
     req: {
       minAge: 16,
       excludeHabitats: ["void"],
+      excludeWorlds: ["krieg", "nocturne"],
       minAlign: { dogmatic: 20 },
       anyDominantAlign: ["dogmatic"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
@@ -728,9 +769,10 @@ export default [
         "custodes", "grey_knight", "astartes", "dreadnought", "living_saint", "saint_vessel",
         "heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"
       ],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
-    reqLabel: "교조 20+ · 주성향 교조",
+    reqLabel: "교조 20+ · 주성향 교조 · 상업 도시",
     weight: 34,
     text: "그대의 흔들림 없는 정통성과 엄격한 기강에 깊은 인상을 받은 에클레시아키 상급 고해사와 아르비테스 판관이 긴급 순결 심사 법정의 배석 위원으로 그대를 초청했다. 쇠창살 안에 묶인 열두 명의 피고인 가운데에는 진짜 돌연변이 낙인을 숨긴 이단자도 있었지만, 이웃의 악의적인 모함으로 끌려온 듯한 자들도 섞여 있었다.",
     choices: [
@@ -789,9 +831,10 @@ export default [
         "high_lord_terra", "warmaster", "sector_lord", "planetary_governor",
         "heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"
       ],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasManufactorum: true, hasCivicMarkets: true }
     },
-    reqLabel: "교조 20+ · 주성향 교조",
+    reqLabel: "교조 20+ · 주성향 교조 · 공업 도시",
     weight: 34,
     text: "그대가 주도해 온 타협 없는 통금과 십일조 독촉, 교리 검열에 한계까지 내몰린 공업 구역 세 곳이 마침내 폭발했다. 리벳 건과 화염병을 움켜쥔 태업 군중이 감시 성소를 부수고 그대의 거처와 지휘 통로 앞까지 바리케이드를 쌓아 올렸다. 타오르는 화염 너머로 그대의 이름을 저주하는 분노의 함성이 메아리쳤다.",
     choices: [
@@ -848,14 +891,16 @@ export default [
     req: {
       minAge: 18,
       excludeHabitats: ["void"],
+      excludeWorlds: ["krieg", "nocturne"],
       minAlign: { dogmatic: 35 },
       anyDominantAlign: ["dogmatic"],
       excludeTags: [
         "align_iron_dogma", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel",
         "heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"
-      ]
+      ],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
-    reqLabel: "교조 35+ · 주성향 교조",
+    reqLabel: "교조 35+ · 주성향 교조 · 상업 도시",
     weight: 38,
     text: "대성당 상공의 하늘이 워프 폭풍의 잔향으로 기괴하게 일그러지자, 공포에 질린 수비대와 시민들의 머릿속에 달콤한 항복과 거짓 안식을 속삭이는 환청이 파고들었다. 틈을 노린 타락한 선동가 한 명이 광장 한복판에서 무기를 버리고 새로운 구원을 맞이하라며 군중을 미혹했다. 흔들리는 전선 전체가 이단으로 무너지기 직전, 모든 시선이 그대에게 쏠렸다.",
     choices: [
@@ -871,13 +916,12 @@ export default [
           addTags: ["align_iron_dogma"]
         },
         fail: {
-          text: "머리가 터질 듯한 사이킥 반발에 피를 토하면서도 끝내 선동가의 숨통을 끊었다. 피투성이가 되어 아퀼라를 높이 든 그대의 모습은 교조의 심판자라는 전설로 남았다.",
+          text: "머리가 터질 듯한 사이킥 반발에 피를 토하며 쓰러져, 뒤따라온 경비대가 간신히 선동가를 제압했다. 순결은 지켰으나 광장을 단숨에 제압할 심판자의 위업에는 미치지 못했다.",
           wounds: -16,
-          stats: { WP: 5, T: 3 },
-          faith: 8,
-          corruption: -6,
-          align: { dogmatic: 10 },
-          addTags: ["align_iron_dogma"]
+          stats: { WP: 3, T: 2 },
+          faith: 5,
+          corruption: -3,
+          align: { dogmatic: 6 }
         }
       },
       {
@@ -911,14 +955,16 @@ export default [
     req: {
       minAge: 18,
       excludeHabitats: ["void"],
+      excludeWorlds: ["krieg", "nocturne"],
       allTags: ["align_iron_dogma"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeBodyClasses: ["dreadnought", "daemonic"],
       excludeTags: [
         "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel",
         "heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"
       ]
     },
-    reqLabel: "이력: 교조의 심판자",
+    reqLabel: "이력: 교조의 심판자 · 상업 도시",
     weight: 38,
     text: "교조의 심판자라는 그대의 서늘한 명성은 이제 성계 곳곳에 두려움과 경외를 함께 불러일으킨다. 위급한 방어전을 앞둔 요새 도시에서, 그대는 사기가 꺾여 도주를 준비하던 민병대와 탄약 십일조를 사적으로 은닉하던 부패한 행성 회계 총감을 동시에 마주했다. 그대가 차가운 시선으로 회랑에 들어선 순간, 사방의 소음이 멎고 숨 막히는 정적이 흘렀다.",
     choices: [
@@ -932,10 +978,11 @@ export default [
           align: { dogmatic: 8 }
         },
         fail: {
-          text: "총감의 경호원들이 잠시 저항했으나, 그대의 서늘한 위세 앞에 제풀에 물러났다. 창고를 몰수해 전선에 보급하며 교조의 권위를 증명했다.",
-          stats: { Inf: 5, WP: 4 },
-          faith: 4,
-          align: { dogmatic: 6 }
+          text: "총감의 경호원들과 거친 몸싸움 끝에 부상을 입었고, 그 사이 총감이 비밀 장부 일부를 소각해 증거를 온전히 확보하지 못했다.",
+          wounds: -8,
+          stats: { Inf: -2, WP: 2 },
+          faith: 2,
+          align: { dogmatic: 4 }
         }
       },
       {
@@ -971,15 +1018,17 @@ export default [
     req: {
       minAge: 14,
       excludeHabitats: ["void"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTags: [
         "astartes", "dreadnought", "custodes", "grey_knight", "living_saint", "saint_vessel", "daemon_prince",
         "heretic", "chaos_aligned", "high_lord_terra", "warmaster",
         "sector_lord", "planetary_governor", "inquisitor", "lord_inquisitor"
       ],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
-    reqLabel: "성인 14세+",
+    reqLabel: "성인 14세+ · 상업 도시",
     weight: 26,
     leadVariants: [
       { req: {"anyOriginClasses":["noble","high_noble"]}, lead: "군수 입찰장과 사교계 뒷거래를 꿰뚫어 온 그대 앞에 은밀한 밀사가 다가왔다." },
@@ -1082,7 +1131,9 @@ export default [
     req: {
       minAge: 14,
       excludeHabitats: ["void"],
-      excludeWorldTags: ["feral"],
+      excludeWorlds: ["krieg", "nocturne"],
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "hive", hasManufactorum: true, hasCivicMarkets: true },
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTags: [
         "astartes", "dreadnought", "custodes", "grey_knight", "living_saint", "saint_vessel", "daemon_prince",
@@ -1090,7 +1141,7 @@ export default [
         "sector_lord", "planetary_governor", "inquisitor", "lord_inquisitor"
       ]
     },
-    reqLabel: "성인 14세+",
+    reqLabel: "성인 14세+ · 하이브 도시",
     weight: 26,
     text: "외곽 폐기장 지대에서 치열한 교전이 끝난 뒤, 수습반이 파손된 장비와 전사자들의 시신을 시체 전분 가공 구역으로 옮기고 있었다. 무너진 수송차 잔해 아래에는 아직 군수 기록에 오르지 않은 정상 작동 동력 전지와 고급 권총, 미등록 귀금속 주괴가 어지럽게 흩어져 있었다. 회수 장교가 도착하기 전이라면 누구든 소리 소문 없이 가로챌 수 있는 순간이었다.",
     choices: [
@@ -1137,15 +1188,17 @@ export default [
     req: {
       minAge: 14,
       excludeHabitats: ["void"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTags: [
         "astartes", "dreadnought", "custodes", "grey_knight", "living_saint", "saint_vessel", "daemon_prince",
         "heretic", "chaos_aligned", "high_lord_terra", "warmaster",
         "sector_lord", "planetary_governor", "inquisitor", "lord_inquisitor"
       ],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
-    reqLabel: "성인 14세+",
+    reqLabel: "성인 14세+ · 상업 도시",
     weight: 26,
     text: "포격 경보가 울려 퍼지는 우주공항에서 궤도 수송선 탑승구 앞이 탈출하려는 인파로 아수라장이 되었다. 그대의 손에는 여분의 탑승 인가 도장과 일시적인 관문 통제권이 쥐어져 있었다. 오열하는 상인과 하급 귀족들이 가문의 인장 반지와 귀중한 보석함을 그대의 손바닥에 밀어 넣으며 제발 먼저 태워 달라고 애원했다.",
     choices: [
@@ -1193,6 +1246,7 @@ export default [
     req: {
       minAge: 16,
       excludeHabitats: ["void"],
+      excludeWorlds: ["krieg", "nocturne"],
       minAlign: { ruthless: 20 },
       anyDominantAlign: ["ruthless"],
       excludeTags: [
@@ -1201,9 +1255,10 @@ export default [
         "sector_lord", "planetary_governor", "knight_high_king", "nav_novator",
         "inquisitor", "lord_inquisitor", "chapter_master"
       ],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "hive", hasCivicMarkets: true }
     },
-    reqLabel: "암흑 20+ · 주성향 암흑",
+    reqLabel: "암흑 20+ · 주성향 암흑 · 하이브 도시",
     weight: 34,
     text: "한밤중 세 번째 종이 울리기도 전에 무거운 철갑 군화 소리가 복도를 뒤흔들었다. 전투 산탄총으로 무장한 아뎁투스 아르비테스 수사대가 문을 박차고 들이닥쳐, 그대의 이중 장부와 빼돌린 십일조 전표, 비공식 거래 기록을 압수하겠다는 수색 영장을 들이밀었다. 단 몇 분 안에 대처하지 못하면 지금까지 쌓아 올린 모든 것이 산산조각 날 위기였다.",
     choices: [
@@ -1257,12 +1312,14 @@ export default [
     req: {
       minAge: 18,
       excludeHabitats: ["void"],
+      excludeWorlds: ["krieg", "nocturne"],
       minAlign: { ruthless: 30 },
       anyDominantAlign: ["ruthless"],
       excludeTags: ["align_shadow_broker", "astartes", "dreadnought", "custodes", "grey_knight", "daemon_prince", "living_saint", "assassin", "high_lord_terra", "knight_high_king", "nav_novator"],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "hive", hasCivicMarkets: true }
     },
-    reqLabel: "암흑 30+ · 주성향 암흑",
+    reqLabel: "암흑 30+ · 주성향 암흑 · 하이브 도시",
     weight: 38,
     text: "하부 첨탑의 침묵하는 금고실, 황금 장막 너머에 얼굴을 가린 거대 밀수 신디케이트의 수장 셋이 앉아 있었다. 그대의 냉혹한 수완을 높이 산 이들은 자신들과 대등한 의자를 제안하며 두 권의 장부를 펼쳐 놓았다. 첫째 장부는 오직 제국 군수품과 식량 할당량, 귀족 약점만을 다루는 세속의 밀수 장부였고, 둘째 장부는 희미하게 진동하는 외계·워프 금제품의 인장이 찍혀 있었다.",
     choices: [
@@ -1315,12 +1372,14 @@ export default [
     req: {
       minAge: 18,
       excludeHabitats: ["void"],
+      excludeWorlds: ["krieg", "nocturne"],
       minAlign: { ruthless: 25 },
       anyDominantAlign: ["ruthless"],
       excludeTags: ["astartes", "dreadnought", "custodes", "grey_knight", "daemon_prince"],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "hive", hasCivicMarkets: true }
     },
-    reqLabel: "암흑 25+ · 주성향 암흑",
+    reqLabel: "암흑 25+ · 주성향 암흑 · 하이브 도시",
     weight: 34,
     text: "남의 등을 밟고 올라선 자는 결코 편히 잠들 수 없다. 그동안 그대가 가혹하게 쥐어짜던 심복 부하가 끝내 배신해, 그대의 이동 일정을 경쟁 밀수 조직에 팔아넘겼다. 어둑한 화물 승강기가 중간 층에서 덜컹 멈추는 순간, 천장 격자 너머로 독침이 쏟아지며 단분자 칼날을 뽑아 든 암살자들이 뛰어내렸다.",
     choices: [
@@ -1376,11 +1435,13 @@ export default [
     req: {
       minAge: 18,
       excludeHabitats: ["void"],
+      excludeWorlds: ["krieg", "nocturne"],
       allTags: ["align_shadow_broker"],
       excludeTags: ["astartes", "dreadnought", "custodes", "grey_knight", "daemon_prince"],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "hive", hasCivicMarkets: true }
     },
-    reqLabel: "이력: 암흑가의 밀거래자",
+    reqLabel: "이력: 암흑가의 밀거래자 · 하이브 도시",
     weight: 38,
     text: "정적들의 모함과 예기치 못한 위기가 그대를 사면초가로 몰아넣은 밤, 기름 먹인 회색 외투를 입은 무명의 전령이 책상 위에 밀랍 원통 하나를 놓고 사라졌다. 그대가 구축해 둔 암흑가의 밀거래망이 상층 첨탑 유력 귀족의 치명적인 배임 증거와, 궤도 세관을 통째로 통과할 수 있는 위조 화물선 허가 코드를 손에 넣어 바친 것이다.",
     choices: [

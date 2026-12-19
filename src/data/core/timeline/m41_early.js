@@ -12,12 +12,29 @@ export const TIMELINE_M41_EARLY = [
     dispatchText: "약탈자 아바돈이 제12차 블랙 크루세이드를 일으켜 고딕 섹터를 침공하고 고대 병기 '블랙스톤 요새' 탈취에 나섰다! 배틀플리트 고딕 총사령관 코르넬리우스 폰 레이븐스버그 제독이 고립된 섹터에서 절체절명의 함대 결전을 벌이고 있다는 긴급 속보가 은하를 뒤흔든다.",
     filter: {
       minAge: 14,
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
-      or: [
-        { anySegmenta: ["obscurus"] },
-        { anyWorlds: ["voidborn", "cadia"] },
-        { anyTags: ["navy", "voidborn", "navigator", "rogue_trader", "militarum", "astartes"] }
-      ]
+      anySegmenta: ["obscurus"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"]
+    },
+    deployOffer: {
+      eligibleReq: {
+        minAge: 14,
+        excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
+        or: [
+          { anyWorlds: ["voidborn"] },
+          { anyTags: ["navy", "voidborn", "navigator", "rogue_trader", "militarum", "astartes"] }
+        ]
+      },
+      targetWorldId: "voidborn",
+      targetSegmentum: "obscurus",
+      offerTitle: "전구 파견 명령 — 배틀플리트 고딕 원정 집결",
+      offerText: "고딕 섹터에서 약탈자 아바돈이 블랙스톤 요새를 탈취하고 제12차 블랙 크루세이드를 일으켰다는 긴급 천리안이 도착했다. 배틀플리트 고딕 총사령관 레이븐스버그 제독이 인접 성역의 함대와 장병들에게 증원 집결령을 내렸다.",
+      acceptLabel: "세그멘툼 옵스쿠루스 고딕 섹터 원정 함대로 출정한다",
+      acceptText: "워프 항로를 뚫고 고딕 섹터 외곽 집결 지점에 도착해 배틀플리트 고딕 전열에 합류했다.",
+      declineLabel: "현 주둔 성역을 지키며 후방 보급과 초계 임무를 유지한다",
+      declineEffect: {
+        text: "고딕 섹터 파견 대신 현 성역 방위와 군수 수송선 호위에 전념했다.",
+        stats: { Int: 2, WP: 2 }
+      }
     },
     characters: ["ravensburg"],
     summary: "139~151.M41 약탈자 아바돈이 고대 블랙스톤 요새를 노리고 고딕 섹터를 침공하자, 배틀플리트 고딕 총사령관 레이븐스버그 제독이 143.M41 게스세마네 대승으로 판세를 뒤집고 151.M41 신델가이스트 최종 결전에서 침공을 꺾었다.",
@@ -38,7 +55,7 @@ export const TIMELINE_M41_EARLY = [
           text: "감압된 선체 갑판에서 포격 파편에 중상을 입었으나, 제국 해군의 결사적 반격 끝에 아바돈의 함대가 워프로 물러나는 장면을 끝내 목격했다.",
           wounds: -24,
           stats: { T: 3, WP: 4 },
-          addTags: ["gothic_war_vet", "met_ravensburg"]
+          addTags: ["met_ravensburg"]
         }
       },
       {
@@ -54,8 +71,7 @@ export const TIMELINE_M41_EARLY = [
           text: "후미 수송선 몇 척을 잃는 뼈아픈 손실과 부상을 겪었으나, 끝까지 항로를 포기하지 않아 대다수 난민을 살려 냈다.",
           wounds: -18,
           stats: { WP: 4 },
-          align: { humane: 6 },
-          addTags: ["gothic_war_vet"]
+          align: { humane: 6 }
         }
       },
       {
@@ -81,11 +97,26 @@ export const TIMELINE_M41_EARLY = [
     dispatchText: "스카루스 섹터에서 외계 종족 사루티와 결탁한 금지 서적 '네크로텍' 밀수 사건이 적발되었다. 젊은 오르도 제노스 이단심문관 그레고르 아이젠혼이 대규모 추격전에 착수했다는 기밀 속보가 전해졌다.",
     filter: {
       minAge: 14,
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
-      or: [
-        { anySegmenta: ["obscurus"] },
-        { anyTags: ["inquisition_agent", "inquisitor", "arbites", "administratum"] }
-      ]
+      anySegmenta: ["obscurus"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"]
+    },
+    deployOffer: {
+      eligibleReq: {
+        minAge: 14,
+        excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
+        anyTags: ["inquisition_agent", "inquisitor", "arbites", "administratum"]
+      },
+      targetWorldId: "voidborn",
+      targetSegmentum: "obscurus",
+      offerTitle: "기밀 차출 — 스카루스 섹터 합동 심문 조사단",
+      offerText: "세그멘툼 옵스쿠루스 스카루스 섹터에서 외계 서적 '네크로텍' 음모가 불거져 오르도 제노스가 타 성역의 수사·법무 요원에게 비밀 차출령을 발송했다.",
+      acceptLabel: "스카루스 섹터 파견 수송선에 승선해 합동 조사단에 합류한다",
+      acceptText: "심문소 직할 쾌속정에 몸을 싣고 스카루스 섹터 봉쇄 구역에 도착했다.",
+      declineLabel: "현 관할 구역의 서고와 치안 유지 임무를 지킨다",
+      declineEffect: {
+        text: "외부 차출을 사양하고 현 소속 성역의 행정·치안 감찰에 집중했다.",
+        stats: { Int: 2, WP: 1 }
+      }
     },
     characters: ["eisenhorn"],
     summary: "240.M41 스카루스 섹터에서 외계 종족 사루티와 카오스 배교자들이 얽힌 '네크로텍' 음모가 발각되어 이단심문관 그레고르 아이젠혼이 추적에 나섰다.",
@@ -128,12 +159,29 @@ export const TIMELINE_M41_EARLY = [
     dispatchText: "광기 어린 오크 위어드보이 자그다카가 이끄는 '위어드와아아!'가 포지 월드 콜룸누스를 강타했다. 아이언 핸즈와 레이븐 가드 증원군 사이에 심각한 전술 균열이 벌어지며 제국 전역의 병참선에 비상이 걸렸다.",
     filter: {
       minAge: 14,
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
-      or: [
-        { anySegmenta: ["obscurus"] },
-        { anyWorldTags: ["forge", "mechanicus"] },
-        { anyTags: ["mechanicus", "astartes", "militarum", "navy"] }
-      ]
+      anySegmenta: ["obscurus"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"]
+    },
+    deployOffer: {
+      eligibleReq: {
+        minAge: 14,
+        excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
+        or: [
+          { anyWorldTags: ["forge", "mechanicus"] },
+          { anyTags: ["mechanicus", "astartes", "militarum", "navy"] }
+        ]
+      },
+      targetWorldId: "generic_forge",
+      targetSegmentum: "obscurus",
+      offerTitle: "긴급 구원 — 포지 월드 콜룸누스 방위 파견령",
+      offerText: "세그멘툼 옵스쿠루스의 핵심 포지 월드 콜룸누스가 오크 위어드보이 자그다카의 기습을 받았다. 기계교와 제국 사령부가 즉각 파견 가능한 증원 부대와 기술 요원을 소집했다.",
+      acceptLabel: "콜룸누스 구원 함대에 탑승해 포지 방어선으로 급파된다",
+      acceptText: "화물 수송선과 호위 함대를 타고 세그멘툼 옵스쿠루스 포지 월드 방어선 궤도에 도착했다.",
+      declineLabel: "현 주둔 공업망의 전시 증산과 수비를 우선 유지한다",
+      declineEffect: {
+        text: "원정 대신 현 관할 행성의 군수 보급과 방위 태세를 점검했다.",
+        stats: { Int: 2, T: 1 }
+      }
     },
     characters: [],
     summary: "260.M41 오크 위어드보이 자그다카의 대침공이 포지 월드 콜룸누스를 덮쳤으며, 아이언 핸즈와 레이븐 가드 간의 비극적 마찰과 크리스토스 소회의의 도화선이 되었다.",
@@ -174,11 +222,26 @@ export const TIMELINE_M41_EARLY = [
     dispatchText: "헬리칸 서브섹터 수도 트라시안 프리마리스의 대승전식 도중 33명의 알파급 포로 사이커가 탈출하는 대참사가 터졌다! 이단심문소 내부에서 청교도파와 급진파의 숙청 전쟁이 벌어지고 있다는 비보가 전해졌다.",
     filter: {
       minAge: 14,
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
-      or: [
-        { anySegmenta: ["obscurus"] },
-        { anyTags: ["inquisition_agent", "inquisitor", "psyker", "arbites", "administratum", "met_eisenhorn"] }
-      ]
+      anySegmenta: ["obscurus"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"]
+    },
+    deployOffer: {
+      eligibleReq: {
+        minAge: 14,
+        excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
+        anyTags: ["inquisition_agent", "inquisitor", "sanctioned_psyker", "arbites", "administratum", "met_eisenhorn"]
+      },
+      targetWorldId: "voidborn",
+      targetSegmentum: "obscurus",
+      offerTitle: "비상 소집 — 트라시안 프리마리스 참사 수습단",
+      offerText: "헬리칸 서브섹터 트라시안 프리마리스 대승전식에서 알파급 사이커 폭동이 터져 세그멘툼 옵스쿠루스 전역에 이단심문소 비상 차출령이 내려졌다.",
+      acceptLabel: "옵스쿠루스 행 급파 함선에 올라 트라시안 수습 전선에 합류한다",
+      acceptText: "비상 수송 함대를 통해 헬리칸 서브섹터 경계 궤도에 도착했다.",
+      declineLabel: "현 주둔 성역의 사이킥 검열과 질서 유지를 맡는다",
+      declineEffect: {
+        text: "혼란스러운 파벌 싸움 대신 현 관할지의 사이커 통제망을 강화했다.",
+        stats: { WP: 2, Int: 1 }
+      }
     },
     characters: ["eisenhorn"],
     summary: "345.M41 트라시안 프리마리스 대승전식에서 알파급 사이커들이 풀려나 수많은 희생이 발생했고, 이단심문관 그레고르 아이젠혼은 금지된 데몬호스트 케루바엘을 다루며 급진의 길로 발을 디뎠다.",
@@ -221,11 +284,26 @@ export const TIMELINE_M41_EARLY = [
     dispatchText: "로드 솔라 마카리우스가 세그멘툼 파시피쿠스 서부 변경을 향해 대성전 이후 최대 규모의 원정을 선포했다. 불과 7년 만에 천 개에 가까운 행성이 제국의 품으로 수복되고 있다는 승전보가 은하를 뒤흔든다.",
     filter: {
       minAge: 14,
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
-      or: [
-        { anySegmenta: ["pacificus"] },
-        { anyTags: ["militarum", "navy", "commissar", "officer", "astartes", "sororitas"] }
-      ]
+      anySegmenta: ["pacificus"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"]
+    },
+    deployOffer: {
+      eligibleReq: {
+        minAge: 14,
+        excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
+        anyTags: ["militarum", "navy", "commissar", "officer", "astartes", "sororitas"]
+      },
+      targetWorldId: "voidborn",
+      targetSegmentum: "pacificus",
+      offerTitle: "성전 징집 — 로드 솔라 마카리우스 서부 원정군 합류",
+      offerText: "로드 솔라 마카리우스가 세그멘툼 파시피쿠스 서부 변경 정복을 위해 제국 각 성역의 정예 병력과 함대에 성전 출정령을 하달했다.",
+      acceptLabel: "세그멘툼 파시피쿠스 성전 함대에 편입해 출정한다",
+      acceptText: "성전 수송 선단에 올라 세그멘툼 파시피쿠스 전선 궤도로 진출했다.",
+      declineLabel: "현 주둔 성역 방위와 병참 징발 임무를 계속 맡는다",
+      declineEffect: {
+        text: "서부 원정 대신 현 주둔지의 방어선과 군수 보급을 지켰다.",
+        stats: { T: 2, Int: 1 }
+      }
     },
     characters: ["macharius"],
     summary: "392~399.M41 로드 솔라 마카리우스가 대성전 이후 가장 위대한 정복 전쟁을 이끌며 은하 서부 변방의 천 개 행성을 수복했다.",
@@ -246,7 +324,7 @@ export const TIMELINE_M41_EARLY = [
           text: "끝없이 이어지는 강행군과 변경 행성의 격렬한 저항에 깊은 상처를 입고 후송되었으나, 성전의 위대한 발자취와 마카리우스의 연설만은 가슴에 남았다.",
           wounds: -22,
           stats: { T: 3, WP: 3 },
-          addTags: ["macharian_veteran", "met_macharius"]
+          addTags: ["met_macharius"]
         }
       },
       {
@@ -274,9 +352,25 @@ export const TIMELINE_M41_EARLY = [
       excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
       or: [
         { anyWorlds: ["armageddon", "fenris"] },
-        { anySegmenta: ["solar"] },
-        { anyTags: ["militarum", "astartes", "grey_knight", "inquisitor", "inquisition_agent", "navy"] }
+        { anySegmenta: ["solar"] }
       ]
+    },
+    deployOffer: {
+      eligibleReq: {
+        minAge: 14,
+        excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
+        anyTags: ["militarum", "astartes", "grey_knight", "inquisitor", "inquisition_agent", "navy"]
+      },
+      targetWorldId: "armageddon",
+      offerTitle: "극비 소집령 — 아마겟돈 전후 격리·봉쇄 작전",
+      offerText: "세그멘툼 솔라의 아마겟돈에서 데몬 프라이마크 앙그론이 격퇴된 직후, 이단심문소와 제국 연합 함대가 전선 수습 및 생존자 격리를 위해 인접 성역의 정예 요원을 긴급 소집했다.",
+      acceptLabel: "아마겟돈 전구로 출동해 전후 격리 작전에 투입된다",
+      acceptText: "급파 함대를 타고 잿빛 매연이 가라앉지 않은 아마겟돈 궤도에 도착했다.",
+      declineLabel: "원거리 전구 명령에서 한 발 물러나 현 임지를 지킨다",
+      declineEffect: {
+        text: "아마겟돈 전선 파견을 사양하고 현 관할 구역의 질서와 경계를 유지했다.",
+        stats: { WP: 2, Int: 1 }
+      }
     },
     characters: ["grimnar"],
     summary: "444.M41 아마겟돈에서 데몬 프라이마크 앙그론이 격퇴된 직후, 오염 비밀을 지우려는 이단심문소의 대규모 숙청령과 무고한 생존자를 지키려는 로간 그림나르의 스페이스 울프가 정면 충돌한 '수치의 달들'이 벌어졌다.",
@@ -297,7 +391,7 @@ export const TIMELINE_M41_EARLY = [
           wounds: -20,
           stats: { WP: 4 },
           align: { humane: 8, dogmatic: -4 },
-          addTags: ["shame_protector", "met_grimnar"]
+          addTags: ["met_grimnar"]
         }
       },
       {
@@ -315,8 +409,7 @@ export const TIMELINE_M41_EARLY = [
           text: "격렬한 반발과 스페이스 울프의 저지 기동 속에 큰 부상을 입고 임무를 마쳤다. 제국의 비밀을 지키는 대가는 참혹했다.",
           wounds: -18,
           stats: { WP: 3, Inf: 3 },
-          align: { dogmatic: 8, humane: -4 },
-          addTags: ["shame_purger"]
+          align: { dogmatic: 8, humane: -4 }
         }
       },
       {
@@ -341,15 +434,30 @@ export const TIMELINE_M41_EARLY = [
     dispatchText: "울티마 세그멘툼 동부 변경에서 '대의'를 내세우며 제국 변경 행성을 잠식하던 신흥 외계 세력 '타우 제국'을 응징하기 위해 다모클레스 만 성전이 출정했다.",
     filter: {
       minAge: 14,
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
-      or: [
-        { anySegmenta: ["ultima"] },
-        { anyTags: ["militarum", "navy", "astartes", "inquisitor", "inquisition_agent", "rogue_trader"] }
-      ]
+      anySegmenta: ["ultima"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"]
+    },
+    deployOffer: {
+      eligibleReq: {
+        minAge: 14,
+        excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
+        anyTags: ["militarum", "navy", "astartes", "inquisitor", "inquisition_agent", "rogue_trader"]
+      },
+      targetWorldId: "voidborn",
+      targetSegmentum: "ultima",
+      offerTitle: "동부 변경 원정 — 다모클레스 만 성전 파견",
+      offerText: "울티마 세그멘툼 동부 변경을 침식하는 신흥 외계 세력 타우 제국을 응징하기 위해 제국 성전 함대가 인접 성역의 장병과 사절단을 소집하고 있다.",
+      acceptLabel: "동부 변경 다모클레스 만 원정 함대에 합류한다",
+      acceptText: "동부 항로를 가로질러 울티마 세그멘툼 다모클레스 만 성전 선단에 합류했다.",
+      declineLabel: "현 주둔 성역의 방어선과 항로 경계를 유지한다",
+      declineEffect: {
+        text: "동부 변경 파견 대신 현 성역의 방비와 첩보 감시를 이어 갔다.",
+        stats: { Int: 2, WP: 1 }
+      }
     },
     characters: [],
     summary: "742~745.M41 인류제국 성전군이 다모클레스 만을 건너 신흥 외계 세력 타우 제국과 최초로 전면 격돌했으나, 하이브 함대 베헤모스 내습 소식에 따라 급거 철수했다.",
-    text: "동부 변경 다모클레스 만 너머 달리스 행성 상공에 제국 성전 함대가 진입했다. 백병전을 피한 채 초장거리 플라즈마 펄스 라이플과 기동형 크라이시스 배틀슈트로 교란전을 펼치는 신흥 외계 종족 타우의 전술에 제국 지휘부가 당혹감을 감추지 못하고 있다.",
+    text: "동부 변경 다모클레스 만 너머 달리스 행성 상공에 제국 성전 함대가 진입했다. 백병전을 피한 채 장거리 펄스 라이플과 초장거리 레일건, 기동형 크라이시스 배틀슈트로 교란전을 펼치는 신흥 외계 종족 타우의 전술에 제국 지휘부가 당혹감을 감추지 못하고 있다.",
     choices: [
       {
         label: "[사격 판정] 달리스 시가전의 치열한 플라즈마 화망을 뚫고 타우 배틀슈트 부대와 정면 격돌한다",
@@ -363,8 +471,7 @@ export const TIMELINE_M41_EARLY = [
         fail: {
           text: "타우 레일건의 정밀 사격에 중상을 입었으나, 마침 울트라마 방면 비상 소집령이 떨어지며 철수 함대에 실려 생환했다.",
           wounds: -24,
-          stats: { T: 3, Int: 2 },
-          addTags: ["damocles_veteran"]
+          stats: { T: 3, Int: 2 }
         }
       },
       {
@@ -387,13 +494,28 @@ export const TIMELINE_M41_EARLY = [
     dispatchText: "은하계 바깥에서 도래한 미지의 외계 생체 군집 '타이라니드' 하이브 함대 베헤모스가 울트라마 수도 마크라그를 덮쳤다! 마르네우스 칼가와 울트라마린 제1중대의 결사 항전이 벌어지고 있다.",
     filter: {
       minAge: 14,
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
-      or: [
-        { anyWorlds: ["macragge"] },
-        { anyChapters: ["ultramarines"] },
-        { anySegmenta: ["ultima"] },
-        { anyTags: ["astartes", "navy", "inquisitor"] }
-      ]
+      anySegmenta: ["ultima"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"]
+    },
+    deployOffer: {
+      eligibleReq: {
+        minAge: 14,
+        excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
+        or: [
+          { anyChapters: ["ultramarines"] },
+          { anyTags: ["astartes", "navy", "inquisitor"] }
+        ]
+      },
+      targetWorldId: "macragge",
+      offerTitle: "울트라마 긴급 구원 — 마크라그 궤도 방어 출동",
+      offerText: "은하계 바깥에서 출현한 미지의 포식자 하이브 함대 베헤모스가 울트라마 수도 마크라그를 포위했다. 마르네우스 칼가의 구원 요청이 전 은하로 발신되었다.",
+      acceptLabel: "구원 함대에 합류해 마크라그 방어전으로 급파된다",
+      acceptText: "전속 항해 끝에 포위망이 좁혀드는 마크라그 궤도에 진입했다.",
+      declineLabel: "현 주둔 성역의 대외계 경계선과 군수 지원을 지킨다",
+      declineEffect: {
+        text: "마크라그 직행 대신 현 성역의 비상 경계와 물자 징발 지원에 매달렸다.",
+        stats: { Int: 2, WP: 2 }
+      }
     },
     characters: ["calgar"],
     summary: "745.M41 하이브 함대 베헤모스가 마크라그를 침공해 울트라마린 제1중대 전원이 극지 요새에서 옥쇄했으나, 도미누스 아스트라 함의 자폭으로 제국이 극적 승리를 거두었다.",
@@ -412,8 +534,7 @@ export const TIMELINE_M41_EARLY = [
         fail: {
           text: "카니펙스의 충격에 치명상을 입고 얼음 참호에 묻혔으나, 궤도 기함 도미누스 아스트라의 자폭 섬광이 적 함대를 삼킨 뒤 극적으로 구조되었다.",
           wounds: -30,
-          stats: { T: 4, WP: 4 },
-          addTags: ["tyrannic_veteran"]
+          stats: { T: 4, WP: 4 }
         }
       },
       {
@@ -438,8 +559,26 @@ export const TIMELINE_M41_EARLY = [
     dispatchText: "워마스터 슬레이도가 서부 파시피쿠스 성역에서 '사바트 월드 대성전'을 선포했다. 은하 전역에 대규모 십일조 징집과 군수 보급 명령이 하달되었다.",
     filter: {
       minAge: 14,
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
-      or: [{ anySegmenta: ["pacificus"] }, { anyTags: ["militarum", "navy", "commissar"] }]
+      anySegmenta: ["pacificus"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"]
+    },
+    deployOffer: {
+      eligibleReq: {
+        minAge: 14,
+        excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
+        anyTags: ["militarum", "navy", "commissar"]
+      },
+      targetWorldId: "voidborn",
+      targetSegmentum: "pacificus",
+      offerTitle: "성전 출정 명령 — 사바트 월드 해방전 파견",
+      offerText: "워마스터 슬레이도가 선포하고 마카로스가 이어가는 사바트 성계 해방 대성전을 위해 전 은하의 밀리타룸 연대와 해군 전력을 소집했다.",
+      acceptLabel: "사바트 월드 대성전 원정 함대에 편입해 출정한다",
+      acceptText: "성전 징집 선단에 올라 세그멘툼 파시피쿠스 전선으로 이동했다.",
+      declineLabel: "현 주둔 성역에 남아 십일조 보급과 방어 임무를 수행한다",
+      declineEffect: {
+        text: "원정 대신 현 주둔지의 병력 유지와 전쟁 십일조 운송에 전념했다.",
+        stats: { T: 2, Int: 1 }
+      }
     },
     characters: [],
     summary: "755.M41 워마스터 슬레이도의 선포로 개시된 사바트 월드 대성전이 마카로스 체제를 거쳐 카오스 점령지 해방을 위한 대규모 전선으로 이어지고 있다.",
@@ -454,6 +593,13 @@ export const TIMELINE_M41_EARLY = [
           stats: { BS: 5, WS: 4, WP: 4, Inf: 5 },
           faith: 6,
           addTags: ["sabbat_veteran"]
+        },
+        critSuccess: {
+          text: "끝없는 시가전과 산악 포격전 속에서 한 치의 흔들림 없는 조준 감각을 벼려 '백발백중 명사수'의 경지에 올랐고, 고질적인 포탄 충격의 악몽마저 떨쳐 냈다!",
+          stats: { BS: 7, WS: 4, WP: 5, Inf: 7 },
+          faith: 8,
+          addTags: ["sabbat_veteran", "deadeye_marksman"],
+          removeTags: ["shell_shocked"]
         },
         fail: {
           text: "포격이 빗발치는 교두보에서 간신히 목숨만 건진 채 후송되었다. 전쟁의 참혹함이 뼈에 새겨진다.",
@@ -559,8 +705,26 @@ export const TIMELINE_M41_EARLY = [
     dispatchText: "배교자 추기경 자판이 무기고 행성 브락스에서 반란을 일으켰다. 데스 코어 오브 크리그 수백만 명이 투입되어 끝없는 참호 공성전이 시작되었다는 전황이 들려왔다.",
     filter: {
       minAge: 16,
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
-      or: [{ anyWorlds: ["krieg"] }, { anyTags: ["militarum", "inquisition_agent", "inquisitor", "sororitas"] }]
+      anyWorlds: ["krieg"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"]
+    },
+    deployOffer: {
+      eligibleReq: {
+        minAge: 16,
+        excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
+        anyTags: ["militarum", "inquisition_agent", "inquisitor", "sororitas", "astartes", "grey_knight"]
+      },
+      targetWorldId: "voidborn",
+      targetSegmentum: "obscurus",
+      offerTitle: "참호 공성 동원령 — 스카루스 섹터 브락스 프라임 궤도 봉쇄 함대",
+      offerText: "배교자 추기경 자판이 점거한 세그멘툼 옵스쿠루스의 브락스 무기고 행성을 포위하기 위해 궤도 봉쇄 함대와 심문소 감찰대가 증원 병력을 소집했다.",
+      acceptLabel: "브락스 프라임 궤도 봉쇄 함대에 합류해 공성전에 참전한다",
+      acceptText: "군수 수송선을 타고 스카루스 섹터 브락스 프라임 궤도 봉쇄 함대에 합류했다.",
+      declineLabel: "현 주둔 구역의 방어선과 경계를 유지한다",
+      declineEffect: {
+        text: "브락스 참호전 차출 대신 현 임지에서 군기와 방어 태세를 유지했다.",
+        stats: { WP: 2, T: 1 }
+      }
     },
     characters: [],
     summary: "배교자 추기경 자판이 점거한 요새 행성 브락스를 되찾기 위해 데스 코어 오브 크리그가 17년에 걸친 지옥의 참호전을 개시했다.",
@@ -570,16 +734,17 @@ export const TIMELINE_M41_EARLY = [
         label: "[강인 판정] 최전선 참호와 독가스 지대를 돌파한다",
         check: { stat: "T", diff: -5 },
         success: {
-          text: "수년간의 포격과 역병을 견디고 요새 외곽을 함락시켰다. 진흙과 피 속에서 강철 같은 생존력을 얻었다.",
+          text: "수년간의 포격과 역병을 견디고 요새 외곽을 함락시켰다. 진흙과 피 속에서 강철 같은 생존력을 얻어 '백전의 생존자'로 거듭났다.",
           stats: { T: 6, WS: 4, WP: 5, Inf: 4 },
           faith: 5,
-          addTags: ["vraks_veteran"]
+          addTags: ["vraks_veteran", "battle_hardened"]
         },
         fail: {
-          text: "너글의 부패 독가스와 중포격에 중상을 입고 야전 병원으로 실려 갔다.",
+          text: "너글의 부패 독가스와 중포격에 중상을 입고 야전 병원으로 실려 갔다. 들이마신 독기가 뼛속까지 스며들었다.",
           wounds: -28,
           corruption: 8,
-          stats: { T: 2 }
+          stats: { T: 2 },
+          addTags: ["chronic_toxins"]
         }
       },
       {
@@ -593,9 +758,10 @@ export const TIMELINE_M41_EARLY = [
           addTags: ["inquisition_favor", "vraks_veteran"]
         },
         fail: {
-          text: "악마의 포효가 정신을 할퀴었다. 간신히 살아남았으나 귓가에 워프의 잔향이 남았다.",
+          text: "악마의 포효가 정신을 할퀴었다. 간신히 살아남았으나 귓가에 워프의 잔향과 흉터가 남았다.",
           wounds: -18,
-          corruption: 14
+          corruption: 14,
+          addTags: ["warp_scarred"]
         }
       }
     ],

@@ -259,7 +259,10 @@ export default [
       minAge: 14,
       allTags: ["frontier_patron"],
       excludeRealms: ["heretic"],
-      excludeBodyClasses: ["dreadnought", "daemonic"]
+      excludeBodyClasses: ["dreadnought", "daemonic"],
+      excludeWorlds: ["krieg", "baal", "fenris", "catachan", "nocturne", "generic_feral"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      or: [{ anyHabitats: ["void"] }, { sceneNeeds: { minUrban: "settlement" } }]
     },
     text: "과거 그대가 위기에서 도왔던 변경 자치 조합과 영지 대표단이 정기 화물선 편으로 정중한 안부 서신과 특산 향료를 보내왔다. 머나먼 변경 성계에도 그대의 이름을 기억하며 신의를 지키는 이들이 남아 있었다.",
     effect: { stats: { Fel: 1, Inf: 1 } },
@@ -273,7 +276,10 @@ export default [
       minAge: 14,
       allTags: ["frontier_patron"],
       excludeRealms: ["heretic"],
-      excludeBodyClasses: ["dreadnought", "daemonic"]
+      excludeBodyClasses: ["dreadnought", "daemonic"],
+      excludeWorlds: ["krieg", "baal", "fenris", "catachan", "nocturne", "generic_feral"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      or: [{ anyHabitats: ["void"] }, { sceneNeeds: { minUrban: "settlement" } }]
     },
     text: "성간 항구의 선주들과 지방 길드 서기들 사이에서 그대가 공정한 중재와 후원을 베풀었다는 평판이 조용히 퍼져 나갔다. 제국의 거친 변경 지대에서 칼보다 오래 남는 것은 위기 때 내민 믿음직한 손길이었다.",
     effect: { stats: { Inf: 2, WP: 1 } },

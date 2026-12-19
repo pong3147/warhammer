@@ -536,8 +536,16 @@ describe("Phase 1A Overhaul — UX, SR Ordering, Dynamic Time, lifeRatio & Compl
       expect(premise.endsWith("...")).toBe(false);
       for (const ch of ev.choices || []) {
         choiceTotal++;
-        const summary = summarizeChoiceLabel(ch.label, (ch as any).logSummary);
+        const explicitSummary = (ch as any).logSummary;
+        const summary = summarizeChoiceLabel(ch.label, explicitSummary);
         expect(summary.length).toBeGreaterThan(0);
+        expect(summary.endsWith("...") || summary.endsWith("…")).toBe(false);
+        if (typeof explicitSummary === "string" && explicitSummary.trim().length > 0) {
+          const cleanExplicit = explicitSummary.replace(/\s+/g, " ").trim();
+          expect(cleanExplicit.length).toBeLessThanOrEqual(80);
+          if (summary !== cleanExplicit) hardCuts++;
+          continue;
+        }
         let expected = ch.label.trim();
         const stripped = expected.replace(/^(?:\[[^\]]+\]\s*)+/, "").trim();
         if (stripped.length >= 4) expected = stripped;

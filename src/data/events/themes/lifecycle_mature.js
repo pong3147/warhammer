@@ -9,11 +9,13 @@ export default [
       minAge: 26,
       maxAge: 42,
       maxSocialTier: "elite",
+      maxRoleBand: "specialist_officer",
       excludeRealms: ["heretic", "mechanicus", "cloistered"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
+      sceneNeeds: { minUrban: "settlement", hasManufactorum: true, hasCivicMarkets: true },
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
         "living_saint", "saint_vessel", "assassin",
@@ -23,7 +25,7 @@ export default [
         "high_lord_terra", "planetary_governor", "sector_lord"
       ]
     },
-    reqLabel: "26~42세 · 필멸자 중견 실무자",
+    reqLabel: "26~42세 · 필멸자 중견 실무자 · 공업 도시",
     weight: 32,
     text: "현장을 익히고 어느덧 중간 책임을 맡게 된 어느 밤, 그대는 상급 감독관의 금고에서 실제 보급 수량과 보고 수치가 어긋난 이중 장부를 발견했다. 빼돌려진 물자의 일부는 부패한 관리의 사익으로 흘러갔지만, 나머지는 공식 절차로는 제때 닿지 못하는 하부 정비 구역의 예비 부품과 의약품을 메우는 데 쓰이고 있었다. 젊은 날의 이상대로 당장 상부에 고발하면 조직 전체가 감찰의 칼날에 피를 흘릴 것이고, 눈감으면 그대 역시 체제의 공범이 된다. 등불 아래 놓인 붉은 인장과 밀봉된 장부 사이에서 중견 실무자의 양심이 시험대에 올랐다.",
     choices: [
@@ -77,12 +79,14 @@ export default [
     req: {
       minAge: 30,
       maxAge: 45,
+      maxRoleBand: "command_elite",
       excludeHabitats: ["void"],
       excludeRealms: ["heretic", "mechanicus", "cloistered"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
         "living_saint", "saint_vessel", "assassin",
@@ -92,7 +96,7 @@ export default [
         "high_lord_terra"
       ]
     },
-    reqLabel: "30~45세 · 필멸자 중견 경력자",
+    reqLabel: "30~45세 · 필멸자 중견 경력자 · 상업 도시",
     weight: 32,
     text: "어느새 지시를 받던 막내가 아니라 새 세대를 길러 내야 할 연차가 되었다. 올해 배속된 수습 후보생 셋 가운데 단 한 명만 그대의 직속 부관 겸 도제로 발탁해 수십 년 익힌 비결을 전수할 수 있다. 출신은 미천하나 재능이 출중한 실력파, 재주는 투박해도 규율과 신앙이 강철 같은 충성파, 그리고 상층 유력 가문의 추천서를 들고 온 정치적 인맥파가 나란히 서서 그대의 호명을 기다린다. 누구에게 자리를 열어 주느냐가 앞으로 십 년의 부서 기풍과 그대의 입지를 가를 것이다.",
     choices: [
@@ -148,9 +152,10 @@ export default [
       maxSocialTier: "elite",
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeRealms: ["mechanicus", "heretic"],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: [
         "rejuvenat", "bionic", "astartes", "custodes", "grey_knight", "dreadnought",
         "living_saint", "saint_vessel", "assassin",
@@ -159,7 +164,7 @@ export default [
         "high_lord_terra", "planetary_governor", "sector_lord"
       ]
     },
-    reqLabel: "46~62세 · 자연 수명 필멸자 중노년 (기계교·의체·리주버냇 제외)",
+    reqLabel: "46~62세 · 자연 수명 필멸자 중노년 (기계교·의체·리주버냇 제외) · 상업 도시",
     weight: 34,
     text: "정기 직무 적격 심사장에 들어서자, 젊은 심사관과 메디카에 검진의가 그대의 반응 속도와 시력 저하 수치를 냉정히 짚어 냈다. 서류 말미에는 '현장 직무 부적합 — 후방 한직 전환 혹은 기초 광학·관절 보철 시술 권고'라는 붉은 도장이 찍히기 직전이다. 몸은 예전보다 무거워졌으나, 서류 위 숫자만으로는 결코 측정할 수 없는 수십 년의 현장 직관이 아직 손끝에 남아 있다. 차가운 기계 의체를 받아들일지, 필멸의 육신으로 노련함을 증명할지, 아니면 한발 물러서 행정 보직으로 전환할지 결단해야 한다.",
     choices: [
@@ -219,9 +224,10 @@ export default [
       excludeHabitats: ["void"],
       excludeRealms: ["heretic", "mechanicus"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
         "living_saint", "saint_vessel", "assassin",
@@ -231,7 +237,7 @@ export default [
         "heretic", "chaos_aligned", "daemon_prince"
       ]
     },
-    reqLabel: "48~65세 · 일반~상류 계층 필멸자",
+    reqLabel: "48~65세 · 일반~상류 계층 필멸자 · 상업 도시",
     weight: 35,
     text: "수십 년간 지켜 온 그대의 직위와 관할 구역을 노리고, 야심 찬 후임 파벌이 '구시대 인사의 경직성'을 문제 삼아 합동 감사를 발의했다. 의회 회랑의 복스 통신망과 사교 모임마다 그대가 곧 밀려날 것이라는 소문이 은밀히 퍼지고 있으며, 한때 호의적이던 동료들마저 눈치를 살피며 거리를 두기 시작했다. 지금 무너지면 평생 쌓은 공적은 하룻밤 사이에 후임자들의 치적으로 흡수될 뿐이다. 노련한 경륜과 인맥으로 반격할지, 아니면 명예로운 타협선을 끌어낼지 냉정히 저울질해야 한다.",
     choices: [
@@ -304,22 +310,27 @@ export default [
     req: {
       minAge: 50,
       maxAge: 65,
-      maxSocialTier: "elite",
       excludeHabitats: ["void"],
       excludeRealms: ["heretic"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
+      sceneNeeds: { minUrban: "settlement" },
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
         "living_saint", "saint_vessel", "assassin",
-        "heretic", "chaos_aligned", "daemon_prince",
-        "high_lord_terra", "planetary_governor", "sector_lord", "fabricator_general"
+        "heretic", "chaos_aligned", "daemon_prince"
       ]
     },
-    reqLabel: "50~65세 · 필멸자 중노년 (최고위·크리그·야만 행성 제외)",
+    reqLabel: "50~65세 · 비이단 필멸자 중노년 (크리그·야만 행성·정착지 미만 제외)",
     weight: 34,
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "아드미니스트라툼과 제국 상부 감사국이 삼십 년 전 이 성역을 뒤흔들었던 기근과 방어전 실패 기록을 공식 연보에서 영구 삭제하라는 봉인 훈령을 올려 보냈다. 당시 현장을 목격했던 옛 지휘관들과 실무자들은 대부분 스러졌고, 진실의 전말을 아는 고위 산증인은 이제 그대뿐이다. 통치 질서를 위해 망각의 인장을 찍을 것인가, 아니면 이름 없이 쓰러진 수천의 희생을 어떤 형태로든 역사에 남길 것인가 — 제국의 정상에 선 자의 고뇌가 깊어졌다."
+      }
+    ],
     text: "아드미니스트라툼의 검열 서기들이 삼십 년 전 이 구역을 뒤흔들었던 기근과 방어전 실패 기록을 공식 연보에서 통째로 삭제하라는 훈령을 내려보냈다. 당시 현장에 있었던 동료들은 대부분 전사하거나 병으로 세상을 떠나, 진짜 경위를 기억하는 산증인은 이제 그대뿐이다. 진실을 숨긴 채 검열에 순응하면 편안한 노년을 보장받겠지만, 이름 없이 쓰러진 수천의 희생은 영원히 반역이나 실책으로 매도될 것이다. 낡은 개인 수첩과 검열관의 소각로 앞에서 구세대의 마지막 양심이 흔들린다.",
     choices: [
       {
@@ -332,11 +343,10 @@ export default [
           align: { humane: 8 }
         },
         fail: {
-          text: "검열 수색에 걸려 원본 절반을 압수당하고 문책을 받았으나, 핵심 진술을 적은 몇 장만은 끝내 빼돌려 다음 세대의 손에 넘겼다.",
-          wounds: -8,
-          stats: { WP: 4, Inf: -3 },
-          addTags: ["silver_legacy"],
-          align: { humane: 5 }
+          text: "감찰 수색에 걸려 비밀 사본을 통째로 압수당하고 혹독한 문책과 타격을 입으며 진실을 남기려던 시도는 수포로 돌아갔다.",
+          wounds: -10,
+          stats: { Inf: -4, WP: 2 },
+          align: { humane: 4 }
         }
       },
       {
@@ -350,7 +360,7 @@ export default [
           align: { humane: 6, dogmatic: 4 }
         },
         fail: {
-          text: "발언 도중 질서 유지대에 끌려 내려와 혹독한 경고를 받았으나, 광장에 모인 젊은 세대 몇 명의 귀에 진실의 씨앗만은 깊이 박혔다.",
+          text: "발언 직후 상부와 보수 파벌의 거센 제지로 단상이 폐쇄되고 혹독한 문책을 받았으나, 광장에 모인 젊은 세대 몇 명의 귀에 진실의 씨앗만은 깊이 박혔다.",
           wounds: -10,
           stats: { WP: 3, Inf: -4 },
           align: { humane: 4 }
@@ -381,6 +391,7 @@ export default [
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
+      sceneNeeds: { minUrban: "settlement" },
       excludeTags: [
         "rejuvenat", "bionic", "astartes", "custodes", "grey_knight", "dreadnought",
         "living_saint", "saint_vessel", "assassin",
@@ -402,9 +413,10 @@ export default [
           align: { humane: 10 }
         },
         fail: {
-          text: "차가운 현실 속에서 모든 이를 구할 수 없음을 뼈저리게 느꼈으나, 곁의 한 사람이라도 지키겠다는 마음만은 꺾이지 않았다.",
-          stats: { WP: 4, Fel: 2 },
-          align: { humane: 6 }
+          text: "노구를 이끌고 동분서주했으나 체력이 따라 주지 않아 쓰러졌고, 모든 이를 구할 수 없다는 무력감 속에 며칠간 병상을 지켜야 했다.",
+          wounds: -6,
+          stats: { WP: 2, Inf: -2 },
+          align: { humane: 4 }
         }
       },
       {
@@ -444,23 +456,27 @@ export default [
     req: {
       minAge: 66,
       maxAge: 100,
-      maxSocialTier: "elite",
       excludeRealms: ["heretic", "mechanicus"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: [
         "rejuvenat", "astartes", "custodes", "grey_knight", "dreadnought",
         "living_saint", "saint_vessel", "assassin",
         "mechanicus", "magos", "fabricator_locum", "fabricator_general",
-        "high_lord_terra", "warmaster", "sector_lord", "planetary_governor",
-        "knight_high_king", "nav_novator",
         "heretic", "chaos_aligned", "daemon_prince"
       ]
     },
-    reqLabel: "66~100세 · 자연 고령 필멸자 (최고위·기계교 제외)",
+    reqLabel: "66~100세 · 자연 고령 필멸자 · 상업 도시 (기계교·리주버냇·크리그·녹턴 제외)",
     weight: 36,
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "수많은 정적과 격변이 스쳐 간 세월 너머로 백발이 성성한 고령까지 묵묵히 지위를 지켜 온 끝에, 성역 의회와 원로 고문단의 중견 대표들이 정중히 알현을 청해 왔다. 세대가 바뀌어도 흔들리지 않는 제국 권력의 기둥으로서, 후진을 이끌 상원 원로 겸 원로 고문단의 수장으로 추대받았다. 황혼의 경륜을 성역의 새로운 규범을 세우는 데 바칠지, 아니면 일선 권좌에서 조용히 물러날지 결단할 때다."
+      }
+    ],
     text: "인류제국의 평범한 필멸자 대다수가 전쟁과 역병, 과로 속에 마흔을 넘기지 못하고 스러지는 시대에, 그대는 백발이 성성한 고령까지 살아남아 묵묵히 자리를 지켜 왔다. 오늘 소속 기관과 구역의 중견 대표들이 찾아와, 세대를 넘어 경험을 이어 줄 명예 원로 겸 고문단에 이름을 올려 달라고 정중히 청원했다. 육신의 기력은 예전 같지 않으나, 오직 오래 살아남은 자만이 품을 수 있는 묵직한 권위가 그대의 어깨 위에 놓였다. 이 추대를 받아들여 제국의 다음 세대를 위한 토대를 남길지, 아니면 조용한 은둔을 택할지 결정할 차례다.",
     choices: [
       {
@@ -480,10 +496,9 @@ export default [
           align: { humane: 6 }
         },
         fail: {
-          text: "추대는 성사되었으나 젊은 실무진 일부가 구시대 원로의 개입을 경계하며 냉담한 태도를 보였다. 그래도 원로로서 남길 최소한의 발자취는 확보했다.",
-          stats: { Inf: 2, Fel: -2, WP: 3 },
-          addTags: ["silver_legacy"],
-          align: { humane: 3 }
+          text: "젊은 실무진과 실세들의 거센 반대에 부딪혀 원로 추대안 자체가 보류되었고, 오랜 준비 끝에 체면만 구긴 채 물러나야 했다.",
+          stats: { Inf: -4, Fel: -3 },
+          align: { humane: 2 }
         },
         critFail: {
           text: "취임 자리에서 과로로 현기증이 덮쳐 단상에서 휘청이는 바람에 이미 기력이 다한 노인이라는 수군거림이 번졌다. 추대는 보류되었고 며칠간 병상에서 씁쓸한 굴욕을 삼켜야 했다.",
@@ -543,9 +558,10 @@ export default [
       excludeHabitats: ["void"],
       excludeRealms: ["heretic", "mechanicus"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
         "living_saint", "saint_vessel", "assassin",
@@ -554,7 +570,7 @@ export default [
         "heretic", "chaos_aligned", "daemon_prince"
       ]
     },
-    reqLabel: "68~105세 · 리주버냇 수명 연장 필멸자 (기계교·소로리타스 제외)",
+    reqLabel: "68~105세 · 리주버냇 수명 연장 필멸자 · 상업 도시 (기계교·소로리타스·크리그·녹턴 제외)",
     weight: 36,
     text: "전선 소요와 워프 항로 교란이 겹치며 정제 리주버냇 보강 혈청의 배정량이 반 토막 났다. 정기 투여 시기가 다가오며 관절마다 묵직한 노쇠가 스며드는 바로 그때, 수십 년째 그대의 자리를 기다려 온 가문의 방계 후계자들과 기관의 차세대 실권자들이 일제히 압박을 걸어왔다. 직위와 인장, 상속권의 절반을 조기 이양하면 비축 혈청을 우선 배정해 주겠다는 노골적인 거래다. 수명을 볼모로 잡힌 노년의 기로에서, 혈청 공급선을 힘으로 쥐고 버틸지, 후계 질서를 직접 설계해 칼날을 꺾을지, 아니면 연명의 집착을 내려놓고 명예롭게 길을 열어 줄지 결정해야 한다.",
     choices: [
@@ -609,9 +625,10 @@ export default [
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeHabitats: ["void"],
       excludeRealms: ["heretic", "mechanicus"],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: [
         "rejuvenat", "astartes", "custodes", "grey_knight", "dreadnought",
         "living_saint", "saint_vessel", "assassin",
@@ -619,7 +636,7 @@ export default [
         "heretic", "chaos_aligned", "daemon_prince"
       ]
     },
-    reqLabel: "66~100세 · 필멸자 고령기 (기계교·리주버냇 제외)",
+    reqLabel: "66~100세 · 필멸자 고령기 · 상업 도시 (기계교·리주버냇·크리그·녹턴 제외)",
     weight: 35,
     text: "소독약과 유향 냄새가 뒤섞인 메디카에 병동에서, 검진의가 그대의 심폐 기능과 혈관이 한계에 다다랐음을 차분히 통보했다. 병상 곁으로 다가온 기계교 바이오-사제는 노쇠한 장기를 축성된 보조 펌프와 기계 보철로 대체하면 십수 년은 거뜬히 버틸 수 있다고 제안한다. 한편 복도 끝 어둠 속에서는 출처 불명의 비인가 생체 추출 약재를 파는 중개인이 은밀히 눈짓하고, 침대 머리맡에는 성당 호스피탈러 수녀가 건넨 안식의 기도서가 놓여 있다. 늙은 육신의 한계 앞에서 어떤 대가를 치르며 내일을 살 것인가.",
     choices: [
@@ -686,9 +703,10 @@ export default [
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeHabitats: ["void"],
       excludeRealms: ["heretic", "mechanicus"],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
         "living_saint", "saint_vessel", "assassin",
@@ -698,7 +716,7 @@ export default [
         "heretic", "chaos_aligned", "daemon_prince"
       ]
     },
-    reqLabel: "70~100세 · 필멸자 고령기 (최고위·기계교 제외)",
+    reqLabel: "70~100세 · 필멸자 고령기 · 상업 도시 (최고위·기계교·크리그·녹턴 제외)",
     weight: 36,
     text: "오십 년 가까이 두 길드와 관할 구역 사이에서 피비린내 나는 보복을 낳아 온 수자원·관할권 분쟁이 마침내 그대의 탁자 위로 올라왔다. 분쟁의 발단을 직접 겪은 세대는 이미 모두 세상을 떠났고, 양측 대표들은 평생 치우침 없이 버텨 온 고령의 원로인 그대에게 마지막 중재 판결을 위임하기로 합의했다. 문서철 두께만 두 뼘이 넘고 양쪽 모두 저마다 억울한 희생을 호소하고 있어, 섣부른 판결은 또 다른 유혈 충돌을 부를 것이다. 평생 쌓아 온 식견과 품격을 모두 쏟아부어 반세기 묵은 매듭을 풀 마지막 기회다.",
     choices: [
@@ -781,9 +799,10 @@ export default [
       minAge: 72,
       maxAge: 100,
       excludeHabitats: ["void"],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeRealms: ["heretic", "mechanicus"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTags: [
@@ -794,7 +813,7 @@ export default [
         "heretic", "chaos_aligned", "daemon_prince"
       ]
     },
-    reqLabel: "72~100세 · 필멸자 고령기 (크리그·기계교·수도회·리주버냇 제외)",
+    reqLabel: "72~100세 · 필멸자 고령기 · 상업 도시 (크리그·녹턴·기계교·수도회·리주버냇 제외)",
     weight: 35,
     text: "비가 내리는 회색 납골당 회랑에서, 젊은 시절 같은 해에 사회에 첫발을 내디뎠던 마지막 동년배의 영결식을 마쳤다. 향불 연기가 흩어지는 제단 앞에 서서 문득 돌아보니, 이제 그대의 젊은 날 별명과 서툴렀던 첫 실패를 기억해 줄 같은 세대 사람은 이 행성에 아무도 남지 않았다. 그날 밤 조용한 방으로 돌아와 황동 등불을 켜고, 백지 양피지 위에 언젠가 남길 자신의 유언장과 묘비명의 첫 줄을 고르기 시작했다. 끝없는 전쟁과 망각의 제국에서 한 필멸자의 삶을 어떤 문장으로 갈무리할 것인가.",
     choices: [
@@ -854,10 +873,12 @@ export default [
       excludeHabitats: ["void"],
       excludeBodyClasses: ["daemonic"],
       excludeRealms: ["heretic"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeWorldTags: ["feral"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: ["heretic", "chaos_aligned", "daemon_prince"]
     },
-    reqLabel: "55세+ · 이력: 노년의 유산",
+    reqLabel: "55세+ · 이력: 노년의 유산 · 상업 도시",
     weight: 38,
     text: "그대가 노년의 경륜을 쏟아 세워 둔 기록과 규범, 그리고 후학들이 이어받은 유산이 거센 시대의 압박 속에 첫 번째 큰 시험대에 올랐다. 전선 보급난과 관료제의 냉혹한 효율 논리를 앞세운 새 세대의 개혁파가, 그대가 남긴 헌장과 기록 보존 조항을 시대에 뒤처진 낭비라며 폐지하려 들고 있다. 한편 그대의 가르침을 기억하는 젊은 실무자 몇 명이 밤늦게 찾아와, 이 유산을 지켜 낼 마지막 지침을 구하며 절박한 눈빛을 보낸다. 이제 무대의 주인은 다음 세대이지만, 마지막 등불을 어떻게 건네주느냐가 유산의 운명을 가른다.",
     choices: [

@@ -10,6 +10,8 @@ export default [
       minYear: 960,
       maxYear: 1030,
       excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "voidborn", "valhalla", "fenris", "baal", "krieg", "nocturne"],
+      excludeWorldTags: ["feral", "cold", "forge", "krieg"],
       excludeTags: [
         "met_marbo",
         "astartes", "grey_knight", "custodes", "dreadnought",
@@ -18,7 +20,7 @@ export default [
       ],
       or: [{ anyWorlds: ["catachan"] }, { anyTags: ["militarum"] }]
     },
-    reqLabel: "960.M41~030.M42 · 카타찬 또는 아스트라 밀리타룸",
+    reqLabel: "960.M41~030.M42 · 카타찬 또는 야전 밀리타룸 (테라·화성·한랭·데스 월드 제외)",
     characters: ["marbo"],
     weight: 12,
     text: "적 요새에 야간 기습을 가하려던 그대의 소대가 도착했을 때, 이미 적 수비대 120명 전원이 소리 없이 도륙되어 있었다. 타오르는 탄약고 앞에서 붉은 두건을 두른 과묵한 사내가 칼날을 닦고 돌아본다. 카타찬의 전설, 슬라이 마보다!",
@@ -58,6 +60,7 @@ export default [
     req: {
       minAge: 16,
       minYear: 1001,
+      excludeWorldTags: ["feral"],
       excludeTags: [
         "imperial_nihilus", "met_guilliman",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
@@ -67,7 +70,7 @@ export default [
         { anyTags: ["indomitus_crusader", "astartes", "inquisitor", "custodes", "officer"] }
       ]
     },
-    reqLabel: "001.M42+ · 테라/마크라그 또는 성전·정예",
+    reqLabel: "001.M42+ · 테라/마크라그 또는 인도미투스 성전·정예 (야만 행성 제외)",
     weight: 28,
     text: "거대한 성간 지도 홀로그램 앞에 3미터가 넘는 푸른 황금 갑주의 반신, 제국 섭정 로부테 길리먼이 깊은 피로를 감춘 채 서 있다. 수백 개의 보급 보고서가 허공에 떠도는 가운데, 프라이마크의 날카로운 시선이 그대의 보고서와 눈동자에 머문다. '솔직히 말하라. 이 성계의 민심과 보급선은 진실로 어떠한가?'",
     choices: [
@@ -108,6 +111,8 @@ export default [
       minYear: 942,
       maxYear: 1005,
       excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "fenris", "baal", "catachan", "nocturne", "krieg"],
+      excludeWorldTags: ["feral", "krieg"],
       excludeTags: [
         "met_yarrick",
         "astartes", "grey_knight", "custodes", "dreadnought",
@@ -119,7 +124,7 @@ export default [
         { anyTags: ["militarum", "commissar", "lord_commissar", "officer"] }
       ]
     },
-    reqLabel: "942.M41~005.M42 · 아마겟돈 또는 제국군",
+    reqLabel: "942.M41~005.M42 · 아마겟돈 또는 전선 제국군 (테라·화성·데스 월드 제외)",
     weight: 28,
     text: "잿빛 폭우가 쏟아지는 참호선을 따라 붉은 레이저 의안이 번뜩이고, 육중한 오크 파워 클로를 의수로 단 노장 커미사르 세바스찬 야릭이 걸어온다. 사기가 꺾여 있던 병사들이 그의 모습만 보고도 라스건을 고쳐 쥐며 자세를 바로잡는다. 야릭이 그대 앞에 멈춰 서서 라스건 총열을 살핀다.",
     choices: [
@@ -157,9 +162,13 @@ export default [
     characters: ["cain"],
     req: {
       minAge: 16,
+      maxRoleBand: "specialist_officer",
       minYear: 919,
       maxYear: 1002,
-      excludeWorlds: ["voidborn"],
+      excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "voidborn", "krieg", "baal", "catachan", "fenris", "nocturne"],
+      excludeWorldTags: ["feral", "krieg", "death", "forge"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: [
         "imperial_nihilus", "met_cain",
         "astartes", "grey_knight", "custodes", "dreadnought",
@@ -171,7 +180,7 @@ export default [
         { anyTags: ["militarum", "commissar", "inquisition_agent", "navy", "arbites"] }
       ]
     },
-    reqLabel: "919.M41~002.M42 · 발할라 또는 제국 군·기관",
+    reqLabel: "919.M41~002.M42 · 발할라 또는 중견 이하 제국 군·기관 · 상업 도시",
     weight: 26,
     text: "쾌활하고 품위 있는 커미사르 카이아파스 케인과 정체 모를 퀴퀴한 냄새를 풍기는 부관 유르겐이 타나 차를 건네며 다가온다. 케인은 '안전한 후방 배수로 점검'을 같이 가자며 웃었지만, 그가 배수로 문을 열자마자 하필이면 진스틸러 컬트 비밀 아지트가 눈앞에 나타났다!",
     choices: [
@@ -213,6 +222,8 @@ export default [
       minYear: 766,
       maxYear: 795,
       excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "krieg", "baal", "catachan", "fenris", "nocturne"],
+      excludeWorldTags: ["feral", "krieg", "death"],
       excludeTags: [
         "met_gaunt",
         "astartes", "grey_knight", "custodes", "dreadnought",
@@ -224,7 +235,7 @@ export default [
         { anyTags: ["sabbat_veteran", "tanith_ghost"] }
       ]
     },
-    reqLabel: "766~795.M41 · 사바트 성전·파시피쿠스",
+    reqLabel: "766~795.M41 · 사바트 성전·파시피쿠스 (데스 월드·테라·화성 제외)",
     weight: 30,
     text: "짙은 야간 안개 속, 위장 망토를 두른 정찰병들이 백파이프를 낮게 연주하는 야영지에 대령-커미사르 이브람 건트가 앉아 있다. 공포로 병사를 다스리는 여느 커미사르와 달리, 그는 부하 한 명 한 명의 이름을 부르며 직접 탄창을 챙겨 주고 있다.",
     choices: [
@@ -263,17 +274,13 @@ export default [
     req: {
       minAge: 16,
       minYear: 940,
+      anyWorlds: ["baal"],
       excludeTags: [
         "met_dante",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
-      ],
-      or: [
-        { anyWorlds: ["baal"] },
-        { anyChapters: ["blood_angels"] },
-        { allTags: ["imperial_nihilus"] }
       ]
     },
-    reqLabel: "940.M41+ · 바알 / 블러드 엔젤 / 니힐루스",
+    reqLabel: "940.M41+ · 바알",
     weight: 28,
     text: "눈부신 황금 파워 아머와 생귀니우스의 고뇌를 본뜬 데스 마스크를 쓴 최고령 스페이스 마린, 사령관 단테가 폐허가 된 성채 난간에 홀로 서 있다. 천오백 년을 싸우고도 쉴 수 없는 고독한 영웅이 고개를 돌려 그대에게 묻는다. '이 암흑 속에서도 그대는 아직 희망을 보는가?'",
     choices: [
@@ -312,17 +319,14 @@ export default [
     req: {
       minAge: 16,
       minYear: 995,
+      anyWorlds: ["mars"],
       excludeTags: [
         "imperial_nihilus", "met_cawl",
         "fabricator_general", "high_lord_terra", "custodes",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
-      ],
-      or: [
-        { anyWorlds: ["mars", "cadia", "terra"] },
-        { anyTags: ["mechanicus", "tech_priest", "magos", "astartes"] }
       ]
     },
-    reqLabel: "995.M41+ · 화성·카디아·테라 또는 기계교·아스타르테스",
+    reqLabel: "995.M41+ · 화성",
     weight: 26,
     text: "거대한 곤충형 다리와 수십 개의 기계팔, 그리고 여러 개의 목소리가 교차하는 괴짜 대현자 벨리사리우스 카울이 반중력 실험실 한가운데서 그대를 부른다! '오호, 마침 적당한 조수가 왔군! 고루한 정통파 원로들이 보면 기절할 새 플라즈마 코일 시험을 도와 보겠나?'",
     choices: [
@@ -361,6 +365,9 @@ export default [
     req: {
       minAge: 14,
       minYear: 995,
+      excludeHabitats: ["void"],
+      excludeWorlds: ["mars"],
+      excludeWorldTags: ["forge"],
       excludeTags: [
         "met_celestine", "custodes",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
@@ -371,7 +378,7 @@ export default [
         { minFaith: 72 }
       ]
     },
-    reqLabel: "995.M41+ · 높은 신앙 또는 국교·수녀회·성지",
+    reqLabel: "995.M41+ · 높은 신앙 또는 국교·수녀회·성지 (화성·공허 제외)",
     weight: 26,
     text: "검은 구름과 절망이 전장을 덮은 순간, 하늘이 갈라지며 순백의 비둘기 떼와 함께 황금 날개를 펼친 살아 있는 성녀 셀레스틴이 강림했다! 그녀가 불타는 성검 '아던트 블레이드'를 들어 올리자, 주변의 워프 냉기와 상처가 눈 녹듯 사라지기 시작한다.",
     choices: [
@@ -416,12 +423,14 @@ export default [
     characters: ["eisenhorn"],
     req: {
       minAge: 18,
+      maxRoleBand: "specialist_officer",
       minYear: 240,
       maxYear: 495,
       excludeHabitats: ["void"],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "mars"],
       excludeHomeWorlds: ["krieg"],
-      excludeWorldTags: ["krieg", "feral", "death"],
+      excludeWorldTags: ["krieg", "feral", "death", "forge"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: [
         "met_eisenhorn",
         "astartes", "grey_knight", "custodes", "dreadnought",
@@ -429,11 +438,11 @@ export default [
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
       ],
       or: [
-        { anyTags: ["inquisition_agent", "inquisitor", "arbites"] },
+        { anyTags: ["inquisition_agent", "arbites"] },
         { stats: { Int: 48, WP: 46 } }
       ]
     },
-    reqLabel: "240~495.M41 · 이단심문소·아르비테스 또는 지성48+ 의지46+",
+    reqLabel: "240~495.M41 · 상업 도시 · 중견 이하 심문소·아르비테스 또는 지성48+ 의지46+",
     weight: 26,
     text: "비 내리는 낡은 고서점 골목에서 긴 검은 코트를 걸치고 고대 룬 검을 찬 이단심문관 그레고르 아이젠혼이 조용히 길을 막아선다. 그의 얼굴에는 오랜 세월의 상처와 꺾이지 않는 의지가 서려 있다. '오르도 제노스의 이름으로 묻겠소. 제국을 구하기 위해서라면, 당신은 어디까지 선을 넘을 수 있소?'",
     choices: [
@@ -475,18 +484,14 @@ export default [
     req: {
       minAge: 16,
       minYear: 900,
+      anyWorlds: ["fenris"],
       excludeHabitats: ["void"],
       excludeTags: [
         "met_grimnar", "custodes", "high_lord_terra", "chapter_master",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
-      ],
-      or: [
-        { anyWorlds: ["fenris", "armageddon"] },
-        { anyChapters: ["space_wolves"] },
-        { anyTags: ["astartes", "militarum", "officer"] }
       ]
     },
-    reqLabel: "900.M41+ · 펜리스·아마겟돈 또는 스페이스 울프·제국군",
+    reqLabel: "900.M41+ · 펜리스",
     weight: 26,
     text: "거대한 늑대 모피를 두른 터미네이터 갑주 차림의 전사왕 로간 그림나르가 모닥불 앞에서 호탕하게 웃으며 커다란 뿔잔을 내민다! '어이, 전사여! 펜리스의 독주 묠드를 한 모금 마시고 네 무용담을 들려주지 않겠나? 겁먹으면 늑대 사가에 못 오른다!'",
     choices: [
@@ -525,18 +530,14 @@ export default [
     req: {
       minAge: 14,
       minYear: 941,
+      anyWorlds: ["armageddon", "nocturne"],
       excludeHabitats: ["void"],
       excludeTags: [
         "met_tushan", "dreadnought", "custodes",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
-      ],
-      or: [
-        { anyWorlds: ["nocturne", "armageddon"] },
-        { anyChapters: ["salamanders"] },
-        { anyTags: ["armageddon_3_vet", "armageddon_hero"] }
       ]
     },
-    reqLabel: "941.M41+ · 녹턴·아마겟돈 또는 샐러맨더",
+    reqLabel: "941.M41+ · 아마겟돈 또는 녹턴",
     weight: 28,
     text: "잿빛 화염과 붉은 눈빛을 지닌 거대한 아스타르테스, 샐러맨더 챕터 마스터 투샨이 무너진 대피소 대들보를 맨손으로 떠받친 채 피난민들을 대피시키고 있다! 그가 그대를 향해 낮고 따뜻한 목소리로 외친다. '이쪽이다! 아직 아이들이 남아 있다. 함께 길을 열자!'",
     choices: [
@@ -557,7 +558,7 @@ export default [
         }
       },
       {
-        label: "대피소 밖 화망을 통제하며 오크 습격대가 접근하지 못하게 엄호 사격을 퍼붓는다",
+        label: "대피소 밖 화망을 통제하며 적 습격대가 접근하지 못하게 엄호 사격을 퍼붓는다",
         effect: {
           text: "빈틈없는 엄호 덕에 피난민 대열이 무사히 빠져나갔다. 투샨이 가슴에 주먹을 대며 깊은 감사를 표했다.",
           stats: { BS: 5, WP: 4, Inf: 4 },
@@ -576,18 +577,16 @@ export default [
     req: {
       minAge: 18,
       minYear: 999,
+      anyWorlds: ["terra"],
       excludeTags: [
         "imperial_nihilus", "met_valoris",
         "captain_general", "high_lord_terra",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
-      ],
-      or: [
-        { anyWorlds: ["terra"] },
-        { anyTags: ["custodes", "inquisitor", "hero_of_imperium", "lions_gate_vet"] }
       ]
     },
-    reqLabel: "999.M41+ · 신성한 테라 또는 쿠스토데스·고위 영웅",
+    reqLabel: "999.M41+ · 신성한 테라",
     weight: 26,
+    logPremise: "황궁 사자의 문 외곽 회의실에서 쿠스토데스 캡틴-제너럴 트라얀 발로리스가 황금빛 침묵 속에 걸음을 멈춘다.",
     text: "황궁 사자의 문 외곽 전략 회의실, 사자 가죽 망토와 고대 파워 도끼 '와처스 액스'를 든 아뎁투스 쿠스토데스 최고 사령관 트라얀 발로리스가 황금빛 침묵 속에 걸음을 멈춘다. 그의 손목에서는 시간을 조작하는 고대 유물 '모멘트 샤클'이 희미하게 맥동한다. '옥좌의 뜻은 논쟁이 아니라 집행이다. 네가 본 테라의 위협을 고하라.'",
     choices: [
       {
@@ -625,6 +624,7 @@ export default [
     req: {
       minAge: 15,
       minYear: 1020,
+      excludeWorlds: ["terra", "mars"],
       excludeTags: [
         "met_lion",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
@@ -636,6 +636,7 @@ export default [
     },
     reqLabel: "020.M42+ · 임페리움 니힐루스 또는 다크 엔젤",
     weight: 30,
+    logPremise: "절체절명의 전장에 칼리반의 숲 안개가 피어오르더니 다크 엔젤 프라이마크 라이온 엘 존슨이 걸어 나왔다!",
     text: "카오스 약탈자들에게 포위되어 끝장나려던 찰나, 잿빛 전장에 기이한 고대 칼리반의 숲 안개가 피어오르더니 황제의 방패와 대검 '피얼티'를 든 백발의 프라이마크, 라이온 엘 존슨이 안개를 뚫고 걸어 나왔다! 단 몇 번의 검격으로 적 카오스 터미네이터들이 쓰러진 뒤, 사자가 그대를 향해 손을 내민다. '일어나라. 암흑 속에서도 인류는 버려지지 않았다.'",
     choices: [
       {
@@ -676,9 +677,10 @@ export default [
       minYear: 931,
       maxYear: 1018,
       excludeHabitats: ["void"],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["terra", "mars", "krieg", "voidborn", "generic_forge", "baal", "catachan", "fenris", "nocturne"],
       excludeHomeWorlds: ["krieg"],
-      excludeWorldTags: ["krieg", "feral", "death"],
+      excludeWorldTags: ["krieg", "feral", "death", "forge"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: [
         "imperial_nihilus", "met_amberley_vail",
         "astartes", "grey_knight", "custodes", "dreadnought",
@@ -690,7 +692,7 @@ export default [
         { anyWorlds: ["valhalla"] }
       ]
     },
-    reqLabel: "931.M41~018.M42 · 이단심문소·군·귀족 또는 발할라",
+    reqLabel: "931.M41~018.M42 · 상업 도시 · 이단심문소·군·귀족 또는 발할라",
     weight: 28,
     text: "총독궁 연회장에서 오페라 가수로 위장해 있던 우아한 여인이 샴페인 잔 너머로 은밀히 로제트를 비춘다. 오르도 제노스 이단심문관 앰벌리 베일이다! '어머, 커미사르 케인의 선전 포스터만 믿고 계신 건 아니시겠죠? 저쪽 무역상 일행 중에 타우·진스틸러 밀수책이 섞여 있답니다. 잠시 눈과 귀가 되어 주시겠어요?'",
     choices: [
@@ -730,18 +732,14 @@ export default [
       minAge: 15,
       minYear: 998,
       maxYear: 1040,
+      anyWorlds: ["armageddon"],
       excludeHabitats: ["void"],
       excludeTags: [
         "met_grimaldus",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
-      ],
-      or: [
-        { anyWorlds: ["armageddon"] },
-        { anyChapters: ["black_templars"] },
-        { anyTags: ["militarum", "armageddon_3_vet", "sororitas"] }
       ]
     },
-    reqLabel: "998.M41+ · 아마겟돈·블랙 템플러·제국군",
+    reqLabel: "998.M41+ · 아마겟돈",
     weight: 28,
     text: "잿더미가 된 성벽 위로 해골 투구를 쓴 블랙 템플러 수석 채플린 메렉 그리말두스가 올라섰다! 압도적인 적 대군 앞에 얼어붙은 병사들을 향해 그의 복스 확성기가 우레처럼 울려 퍼진다. '나는 헬스리치의 영웅이 아니다! 영웅은 여기 서 있는 너희 모두다! 오늘 이 자리에서 나와 함께 싸우겠는가!'",
     choices: [
@@ -784,6 +782,7 @@ export default [
       minAge: 18,
       minYear: 939,
       maxYear: 1045,
+      excludeWorldTags: ["feral"],
       excludeTags: [
         "met_azrael",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
@@ -793,7 +792,7 @@ export default [
         { anyTags: ["astartes", "inquisitor", "officer", "hero_of_imperium"] }
       ]
     },
-    reqLabel: "939.M41+ · 다크 엔젤 또는 아스타르테스·고위 지휘관",
+    reqLabel: "939.M41+ · 다크 엔젤 또는 아스타르테스·고위 지휘관 (야만 행성 제외)",
     weight: 28,
     text: "이동 요새 '더 락'의 침묵 어린 전략실. 작은 로브를 두른 정체불명의 '어둠 속의 감시자'가 사자의 투구를 받쳐 든 곁에 다크 엔젤 슈프림 그랜드 마스터 아즈라엘이 서 있다. 그의 날카로운 시선이 그대의 작전 보고서를 꿰뚫는다. '이 성계의 진실 가운데, 네가 입 밖으로 꺼내지 말아야 할 것이 무엇인지 알고 있겠지?'",
     choices: [
@@ -832,19 +831,17 @@ export default [
       minAge: 14,
       minYear: 970,
       maxYear: 999,
+      greatRift: false,
+      anyWorlds: ["cadia"],
       excludeHabitats: ["void"],
       excludeTags: [
         "met_creed",
         "astartes", "grey_knight", "custodes", "dreadnought",
         "high_lord_terra", "warmaster",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
-      ],
-      or: [
-        { anyWorlds: ["cadia"] },
-        { anyTags: ["militarum", "officer", "commissar", "scion"] }
       ]
     },
-    reqLabel: "970~999.M41 · 카디아 또는 제국 군무",
+    reqLabel: "970~999.M41 · 카디아 · 대균열 이전",
     weight: 34,
     text: "포연 자욱한 카디아 방어선 지휘소, 굵은 시가를 문 떡 벌어진 어깨의 사령관 우르사카르 크리드가 홀로그램 전술판을 내려다보고 있다. 카오스 기갑 사단이 측면을 돌파하려는 절체절명의 순간, 크리드가 씩 웃으며 덤불 뒤에 숨겨 두었던 초중전차 베인블레이드 중대의 기습 기동을 명한다!",
     choices: [
@@ -900,6 +897,8 @@ export default [
       minAge: 16,
       minYear: 941,
       excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "voidborn", "fenris", "baal", "nocturne", "krieg"],
+      excludeWorldTags: ["feral", "krieg"],
       excludeTags: [
         "met_ghazghkull",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
@@ -909,7 +908,7 @@ export default [
         { anyTags: ["militarum", "astartes", "sororitas", "commissar", "officer", "scion"] }
       ]
     },
-    reqLabel: "941.M41+ · 아마겟돈 또는 제국 전투 직군",
+    reqLabel: "941.M41+ · 아마겟돈 또는 전선 제국 전투 직군",
     weight: 30,
     text: "대지가 찢어질 듯한 굉음과 함께 전차만 한 거구의 오크 워보스가 강철 방벽을 맨손으로 뜯어내며 걸어 나온다! '와아아의 예언자' 가즈쿨 막 우룩 스라카다! 그의 메가 아머가 탄환을 튕겨 내며 거대한 파워 클로가 그대의 방어선을 향해 내리꽂힌다!",
     choices: [
@@ -965,6 +964,8 @@ export default [
     req: {
       minAge: 16,
       minYear: 990,
+      excludeWorlds: ["terra", "mars", "krieg", "baal", "catachan", "nocturne", "fenris"],
+      excludeWorldTags: ["feral", "krieg"],
       excludeTags: ["met_abaddon"],
       or: [
         { anyWorlds: ["cadia"] },
@@ -972,7 +973,7 @@ export default [
         { anyTags: ["astartes", "inquisitor", "custodes", "grey_knight", "chaos_aligned"] }
       ]
     },
-    reqLabel: "990.M41+ · 카디아·옵스쿠루스 또는 고위/카오스 직군",
+    reqLabel: "990.M41+ · 카디아·옵스쿠루스 또는 고위/카오스 직군 (테라·화성·데스 월드 제외)",
     weight: 30,
     text: "검은 번개가 하늘을 가르고, 1만 년 증오를 두른 블랙 리전의 총사령관 '약탈자 아바돈'이 터미네이터 친위대 브링어 오브 디스페어를 거느리고 전장에 강림했다! 한 손에는 프라이마크를 벤 호루스의 발톱이 번뜩이고, 다른 손에는 악마검 드라크니옌이 절규하고 있다.",
     choices: [

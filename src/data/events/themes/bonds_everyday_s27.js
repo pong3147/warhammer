@@ -100,9 +100,10 @@ export default [
       allTags: ["bond_heir"],
       minTagAge: { bond_heir: 10 },
       excludeHabitats: ["void"],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeRealms: ["cloistered", "mechanicus", "heretic"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTrees: ["navis_navigator", "officio_assassinorum", "living_saint"],
@@ -116,7 +117,7 @@ export default [
         "heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"
       ]
     },
-    reqLabel: "이력: 후계자·자녀(10년+) · 34세+ · 일반 시민 이하 · 행성 지표 · 비폐쇄·비기계교·비이단 필멸자 · 크리그·야만 행성·오그린 제외",
+    reqLabel: "이력: 후계자·자녀(10년+) · 34세+ · 상업 도시 · 일반 시민 이하 · 비폐쇄·비기계교·비이단 필멸자 · 크리그·녹턴·야만·오그린 제외",
     weight: 34,
     text: "어느새 훌쩍 자란 자녀 {bond_heir:이/가} 상업 길드의 도제 견습 계약서와 관립 스콜람(Scholam) 학원 추천 의뢰서를 식탁에 나란히 올려놓았다. 길드 장부를 배우면 당장 굶지 않을 안정된 밥줄이 열리지만, 제국 교육 기관의 추천서를 밀어붙이면 더 높은 계단으로 오를 기회가 생긴다. 정작 아이는 두 서류 사이에서 눈치를 살피며 아직 스스로 고를 용기를 내지 못하고 있다.",
     choices: [
@@ -189,6 +190,7 @@ export default [
     },
     reqLabel: "이력: 심문·성직 동료(3년+) · 21세+ · 비이단 필멸자 · 크리그·야만 행성 제외",
     weight: 34,
+    logPremise: "사건철을 마감하던 늦은 밤, 오랜 심문·성직 동료가 서고 구석에서 따뜻한 리카프 두 잔을 내밀었다.",
     text: "몇 달을 매달린 사건철에 마침내 붉은 종결 밀랍을 찍던 늦은 밤, 오랜 동반자 {bond_ordo_partner:이/가} 서고 구석에서 귀한 원두 리카프 두 잔을 김이 오르게 내밀었다. 서로를 감시하고 고발하는 제국 기관 속에서, 총구와 조서를 잠시 내려놓고 의심 없이 등을 맡길 수 있는 사람은 이제 {bond_ordo_partner}뿐이다. 회랑 너머 성소의 종소리가 멀리 울리는 사이, 동료가 조용히 지난날의 악몽과 흔들리던 믿음에 대해 입을 열었다.",
     choices: [
       {
@@ -211,9 +213,9 @@ export default [
           align: { humane: 4 }
         },
         fail: {
-          text: "오래된 경계심 탓에 끝내 속내를 다 열지 못했으나, {bond_ordo_partner:와/과} 말없이 리카프를 비우며 서로의 피로를 위로했다.",
-          stats: { WP: 2, Int: 2 },
-          faith: 2
+          text: "오래된 경계심 탓에 끝내 속내를 다 열지 못하고 차가운 침묵만 길어져 피로가 겹쳤다. 말없이 리카프만 비우고 어색하게 자리를 떴다.",
+          wounds: -4,
+          stats: { WP: 1, Fel: -2 }
         }
       },
       {
@@ -230,8 +232,8 @@ export default [
           align: { dogmatic: 3 }
         },
         fail: {
-          text: "피로가 겹쳐 몇 줄의 숫자를 놓쳤지만, {bond_ordo_partner:이/가} 웃으며 실수를 덮어 주고 기록을 정리해 주었다.",
-          stats: { Int: 2, Fel: 2 }
+          text: "피로가 겹쳐 사건철 핵심 수치를 잘못 대조하는 바람에 상부의 가벼운 경고를 받았다. 그래도 {bond_ordo_partner:이/가} 수습을 도와 최악은 피했다.",
+          stats: { Inf: -2, Int: 1 }
         }
       },
       {
@@ -269,6 +271,7 @@ export default [
     },
     reqLabel: "이력: 함선·기계교 동반자(3년+) · 21세+ · 성간 함선 · 비이단 필멸자 · 크리그·야만 행성 제외",
     weight: 34,
+    logPremise: "워프 도약 한 시간 전, 관측 돔에서 교대를 마친 공허의 동반자가 보존식 깡통과 차를 내밀었다.",
     text: "워프 도약 경보가 울리기 한 시간 전, 함교 아래 좁은 관측 돔에서 교대 근무를 마친 공허의 동반자 {bond_void_companion:이/가} 찌그러진 보존식 깡통과 미지근한 차를 내밀었다. 두꺼운 방폭 셔터가 천천히 닫히며 먼 별빛을 가리는 동안, 기관실의 낮은 진동만이 두 사람 사이의 침묵을 채운다. 끝없는 항로와 기계음 속에서 몇 해째 생사를 함께해 온 동료가 조용히 겔러 필드 점검 이야기를 꺼내며 긴장을 풀어 주려 한다.",
     choices: [
       {
@@ -307,8 +310,9 @@ export default [
           stats: { Int: 4, Inf: 3 }
         },
         fail: {
-          text: "{bond_void_companion:와/과} 복잡한 항해 도표를 따지다 시간이 빠듯해져 서둘러 셔터 구역을 빠져나왔다.",
-          stats: { Int: 2, Ag: 1 }
+          text: "{bond_void_companion:와/과} 도표 오차를 따지다 워프 도약 진동에 휩쓸려 가벼운 타박상을 입고 보고도 늦어져 질책을 들었다.",
+          wounds: -4,
+          stats: { Inf: -2, Int: 1 }
         }
       },
       {
@@ -368,10 +372,9 @@ export default [
           align: { humane: 4 }
         },
         fail: {
-          text: "방대한 기록을 다 옮겨 적기엔 밤이 짧았지만, {bond_mentor_legacy}의 핵심 교훈만은 가슴에 새기고 유훈을 넘겨받았다.",
-          stats: { Int: 3, WP: 2 },
-          removeTags: ["bond_mentor"],
-          addTags: ["bond_mentor_legacy"]
+          text: "방대한 도표를 옮겨 적다 실수를 저질러 스승 {bond_mentor}의 꾸지람을 듣고 야단맞으며 밤샘 피로만 쌓였다. 아직 정식으로 유훈을 물려받기엔 설익었다는 뼈아픈 자각이 남았다.",
+          wounds: -4,
+          stats: { Int: 1, Inf: -2 }
         }
       },
       {
@@ -388,8 +391,8 @@ export default [
           align: { humane: 5 }
         },
         fail: {
-          text: "{bond_mentor} 앞에서 어색하게 말을 돌리다 잔소리를 한 바가지 들었지만, 그 투박한 꾸지람마저 정겹게 남았다.",
-          stats: { WP: 3, Fel: 1 }
+          text: "{bond_mentor} 앞에서 어색하게 말을 돌리다 섭섭한 마음을 건드려 잔소리를 한 바가지 들었고, 어색한 침묵 속에 자리를 나와야 했다.",
+          stats: { Fel: -2, WP: 2 }
         }
       },
       {
@@ -429,6 +432,7 @@ export default [
     },
     reqLabel: "이력: 숙명의 정적(4년+) · 21세+ · 상류 이하 비이단 필멸자 · 크리그·야만 행성·오그린·최고위 제외",
     weight: 32,
+    logPremise: "불시 보급 감사로 구역이 뒤집힌 밤, 야근 서류 더미 너머에서 숙명의 정적과 마주 앉았다.",
     text: "상부의 불시 보급 감사가 떨어져 구역 전체가 발칵 뒤집힌 밤, 야근 서류 더미 너머에서 수년간 사사건건 맞부딪치던 숙명의 정적 {bond_rival:와/과} 마주 앉게 되었다. 둘 중 누구라도 장부 책임을 떠넘기면 상대가 그대로 문책을 뒤집어쓸 판이지만, 막상 뚜껑을 열어 보니 오류의 원인은 무능한 상급 행정국의 지연 통보였다. 피곤에 절어 깃을 풀어 헤친 {bond_rival:이/가} 헛웃음을 치며 탁자 위로 싼 아마섹 잔 하나를 밀어 보낸다.",
     choices: [
       {
@@ -449,10 +453,8 @@ export default [
           align: { humane: 5 }
         },
         fail: {
-          text: "{bond_rival_resolved:와/과} 서류를 조율하다 끝내 몇 마디 가시 돋친 언쟁이 오갔으나, 감찰 위기를 함께 넘기며 오래된 적대감을 접었다.",
-          stats: { WP: 3, Inf: 1 },
-          removeTags: ["bond_rival"],
-          addTags: ["bond_rival_resolved"]
+          text: "서류를 조율하다 감정이 격해져 끝내 서로에게 날 선 탓을 돌리고 말았다. 감찰 위기는 간신히 넘겼으나 시말서와 감봉 처분을 떠안았고, {bond_rival:와/과} 맺힌 앙금은 풀리지 않은 채 남았다.",
+          stats: { Inf: -3, Fel: -2, WP: 2 }
         }
       },
       {
@@ -499,9 +501,10 @@ export default [
       maxSocialTier: "common",
       excludeHabitats: ["void"],
       excludeRealms: ["cloistered", "mechanicus", "heretic"],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTags: [
         "custodes", "grey_knight", "astartes", "dreadnought",
@@ -510,7 +513,7 @@ export default [
         "heretic", "chaos_aligned"
       ]
     },
-    reqLabel: "18세 이상 · 일반 시민 이하 · 행성 지표 · 비폐쇄·비기계교·비이단 · 크리그·야만 행성 제외",
+    reqLabel: "18세 이상 · 상업 도시 · 일반 시민 이하 · 비폐쇄·비기계교·비이단 · 크리그·녹턴·야만 행성 제외",
     weight: 28,
     text: "분기 말 아침, 좁은 거주구 철문 틈새로 두꺼운 임대료 인상 통지서와 정화수 할증 고지서가 함께 밀려 들어왔다. 구역 관리소는 상층 펌프장 보수 비용을 명목으로 석 달 치 방세와 물값을 한꺼번에 올려 받겠다고 통보했다. 복도에 모인 이웃들은 저마다 한숨을 내쉬며 고지서를 흔들지만, 관리인의 차가운 장부 앞에 선뜻 나서는 이가 없다.",
     choices: [
@@ -580,28 +583,36 @@ export default [
     once: true,
     req: {
       minAge: 18,
-      maxSocialTier: "common",
-      excludeHabitats: ["void"],
-      excludeRealms: ["cloistered", "mechanicus", "heretic"],
-      excludeWorlds: ["krieg"],
+      excludeRealms: ["mechanicus", "heretic"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral", "krieg"],
-      excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
+      excludeBodyClasses: ["dreadnought", "daemonic"],
       excludeTags: [
-        "custodes", "grey_knight", "astartes", "dreadnought",
-        "living_saint", "saint_vessel", "daemon_prince", "assassin",
+        "custodes", "grey_knight", "dreadnought",
+        "daemon_prince", "assassin",
         "mechanicus", "magos", "fabricator_locum", "fabricator_general",
-        "cardinal", "canoness", "inquisitor", "lord_inquisitor",
-        "rt_lord_captain", "knight_high_king", "planetary_governor", "sector_lord",
-        "high_lord_terra", "warmaster", "heretic", "chaos_aligned"
+        "heretic", "chaos_aligned"
       ]
     },
-    reqLabel: "18세 이상 · 일반 시민 이하 · 행성 지표 · 비폐쇄·비기계교·비이단 필멸자 · 크리그·야만 행성 제외",
+    reqLabel: "18세 이상 · 제국 도시 · 비기계교·비이단 (드레드노트·쿠스토데스·그레이 나이트·암살청·크리그·녹턴 제외)",
     weight: 28,
+    textVariants: [
+      {
+        req: { anyTags: ["astartes"] },
+        text: "대천사 생귀니우스의 희생을 기리는 생귀날라 축일이 돌아오자, 챕터 성당과 요새 회랑에도 진홍빛 휘장과 장엄한 밀랍초가 내걸렸다. 전우들과 함께하는 영예의 만찬과 수도회 철야 묵념 속에서, 1만 년 전 황제 폐하를 위해 날개를 꺾였던 프라이마크의 숭고한 헌신을 되새긴다."
+      },
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "대천사 생귀니우스의 희생을 기리는 생귀날라 축일이 돌아오자, 대성당과 총독궁 연회장에도 진홍빛 휘장과 수천 개의 밀랍초가 장엄하게 내걸렸다. 성역의 지도자들과 귀족들이 모이는 생귀날라 자선 연회에서 하층 구호 기금을 넉넉히 희사하고 군민의 신심을 북돋을지, 아니면 소란스러운 연회를 뒤로하고 내실에서 고요히 묵상할지 결단해야 한다."
+      }
+    ],
     text: "대천사 생귀니우스의 희생을 기리는 생귀날라 축일이 돌아오자, 잿빛 거리와 예배당 처마마다 붉은 천과 작은 밀랍초가 내걸렸다. 일 년에 한 번뿐인 축일이라 이웃과 동료들 사이에서는 소박한 향신 과자나 따뜻한 외투를 나누고, 예배당 구호 상자에 제국 스론 동전을 넣는 풍습이 이어진다. 빠듯한 주머니 사정을 생각하면 동전 한 닢도 아쉽지만, 찬 바람 부는 겨울밤에 작은 온기를 보탤지 고민이 깊어진다.",
     choices: [
       {
         label: "[교섭 판정] 아껴 둔 스론 동전을 털어 작은 선물과 구호 기부를 나누며 이웃들과 축일을 함께한다",
+        req: { maxRoleBand: "specialist_officer", excludeTags: ["astartes", "living_saint", "saint_vessel"] },
         check: { stat: "Fel", diff: 0 },
         critSuccess: {
           text: "정성껏 준비한 과자와 모포가 추위에 떨던 이웃들의 얼굴에 환한 미소를 피워 냈다. 축일 밤의 따뜻한 평판이 구역 곳곳에 잔잔히 퍼졌다.",
@@ -623,7 +634,53 @@ export default [
         }
       },
       {
-        label: "[의지 판정] 시끌벅적한 선물 교환 대신 예배당 철야 기도에 참여해 붉은 날개의 헌신을 묵상한다",
+        label: "[의지 판정] 생귀니우스 영예 만찬에서 형제들과 순례 수비대의 노고를 기리고 수도회 묵념을 올린다",
+        req: { anyTags: ["astartes"] },
+        check: { stat: "WP", diff: 0 },
+        critSuccess: {
+          text: "챕터 성가를 합창하며 기울인 영예의 잔 끝에 형제들의 결속이 한층 뜨거워졌고, 수비대 필멸자들도 천사들의 격려 속에 두려움을 떨쳐 냈다.",
+          stats: { WP: 6, Fel: 4, Inf: 5 },
+          faith: 8,
+          align: { dogmatic: 6, humane: 4 }
+        },
+        success: {
+          text: "묵묵한 수도회 묵념과 영예 만찬을 통해 대천사의 고귀한 희생을 기리며 전투 서약을 새로 다졌다.",
+          stats: { WP: 4, Inf: 3 },
+          faith: 5,
+          align: { dogmatic: 5 }
+        },
+        fail: {
+          text: "지난 전역에서 스러진 형제들의 이름이 묵념 속에 겹치며 무거운 고독이 어깨를 눌렀다.",
+          wounds: -4,
+          stats: { WP: 1, Fel: -2 },
+          faith: 3
+        }
+      },
+      {
+        label: "[교섭 판정] 대성당과 총독궁의 생귀날라 자선 연회를 주재하고 막대한 구호 기금을 희사한다",
+        req: { minRoleBand: "command_elite", excludeTags: ["astartes"] },
+        check: { stat: "Fel", diff: 0 },
+        critSuccess: {
+          text: "고위 귀족과 성직자들 앞에서 솔선해 거액의 구호 기금을 내놓자 각 가문과 길드의 기부가 물밀듯 뒤따랐다. 자선 연회의 미담이 성계 전역의 민심을 따뜻하게 어루만졌다.",
+          stats: { Fel: 6, Inf: 6, WP: 3 },
+          faith: 7,
+          align: { humane: 8 }
+        },
+        success: {
+          text: "품격 있는 연설과 넉넉한 구호 희사로 성역의 가난한 이들에게 따뜻한 겨울을 선물하고 높은 평판을 얻었다.",
+          stats: { Fel: 4, Inf: 3 },
+          faith: 5,
+          align: { humane: 6 }
+        },
+        fail: {
+          text: "연회 준비 비용과 파벌 간 체면 다툼에 적잖은 영향력을 소모했으나, 구호 기금만큼은 무사히 전달되었다.",
+          stats: { Inf: -3, Fel: 1 },
+          faith: 3,
+          align: { humane: 4 }
+        }
+      },
+      {
+        label: "[의지 판정] 화려한 축일 의전 대신 성소 철야 기도에 참여해 대천사의 헌신을 묵상한다",
         check: { stat: "WP", diff: 0 },
         critSuccess: {
           text: "수백 개의 촛불이 흔들리는 고요한 밤, 잡념과 마음의 그늘이 맑게 가라앉으며 깊은 영적 평온을 얻었다.",
@@ -648,9 +705,18 @@ export default [
       },
       {
         label: "분수에 넘치는 지출을 삼가고 아껴 둔 스론 동전을 다음 분기 비상금으로 챙겨 둔다",
+        req: { maxRoleBand: "specialist_officer", excludeTags: ["astartes", "living_saint", "saint_vessel"] },
         effect: {
           text: "창밖으로 들려오는 축일 종소리를 들으며 조용히 가계부를 정리했다. 내일을 대비하는 냉정함도 제국 시민의 미덕이다.",
           stats: { Int: 3, WP: 2 }
+        }
+      },
+      {
+        label: "소란스러운 모임을 뒤로하고 고요한 예배당 구석에서 생귀니우스의 희생을 기리며 밤을 보낸다",
+        effect: {
+          text: "촛불이 흔들리는 침묵 속에서 지나온 세월을 돌아보며, 인류를 위해 쓰러진 순교자들을 마음속으로 추모했다.",
+          stats: { WP: 3, Int: 2 },
+          faith: 3
         }
       }
     ],
@@ -666,9 +732,10 @@ export default [
       maxSocialTier: "common",
       excludeHabitats: ["void"],
       excludeRealms: ["cloistered", "mechanicus", "heretic"],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTags: [
         "custodes", "grey_knight", "astartes", "dreadnought",
@@ -679,7 +746,7 @@ export default [
         "high_lord_terra", "warmaster", "heretic", "chaos_aligned"
       ]
     },
-    reqLabel: "18세 이상 · 일반 시민 이하 · 행성 지표 · 비폐쇄·비기계교·비이단 필멸자 · 크리그·야만 행성·오그린 제외",
+    reqLabel: "18세 이상 · 상업 도시 · 일반 시민 이하 · 비폐쇄·비기계교·비이단 필멸자 · 크리그·녹턴·야만·오그린 제외",
     weight: 34,
     text: "지역 상업 길드의 정기 채무 감사를 앞두고, 낡은 문서함에서 몇 해 전 밀랍 인장이 찍힌 오래된 차용증과 미정산 어음 묶음이 발견되었다. 이자 계산이 겹쳐 눈덩이처럼 불어난 원금 탓에 당장 상환하지 않으면 급료와 인맥이 통째로 압류될 위기다. 길드 회계 서기관이 주판알을 튕기며 차가운 눈빛으로 변제 방안을 묻고 있다.",
     choices: [
@@ -747,9 +814,10 @@ export default [
       maxSocialTier: "common",
       excludeHabitats: ["void"],
       excludeRealms: ["cloistered", "mechanicus", "heretic"],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeBodyClasses: ["augmetic", "transhuman", "dreadnought", "daemonic"],
       excludeTrees: ["mechanicus"],
       excludeTags: [
@@ -761,7 +829,7 @@ export default [
         "high_lord_terra", "warmaster", "heretic", "chaos_aligned"
       ]
     },
-    reqLabel: "18세 이상 · 일반 시민 이하 · 행성 지표 · 비기계화·비폐쇄·비기계교·비이단 필멸자 · 크리그·야만 행성 제외",
+    reqLabel: "18세 이상 · 상업 도시 · 일반 시민 이하 · 비기계화·비폐쇄·비기계교·비이단 필멸자 · 크리그·녹턴·야만 제외",
     weight: 32,
     text: "환기구 매연과 눅눅한 안개가 겹친 환절기가 되자 목 깊은 곳에서 쇳소리 섞인 기침이 좀처럼 가라앉지 않는다. 구역 모퉁이에서 수십 년째 약초와 정화 증류액을 달여 파는 늙은 이발외과의가 청진기를 대 보더니 혀를 끌끌 찬다. 기계교의 비싼 의체 시술을 받을 형편이 못 된다면, 지금이라도 폐에 쌓인 독기를 빼내는 증기 요법과 정화 약제를 꾸준히 들여야 오래 버틸 것이라고 일러 준다.",
     choices: [
@@ -804,9 +872,9 @@ export default [
           align: { humane: 3 }
         },
         fail: {
-          text: "농담이 엇나가 노약사의 심기를 조금 건드렸지만, 기본 기침약 한 병은 무사히 받아 나왔다.",
-          wounds: 2,
-          stats: { Fel: 1 }
+          text: "농담이 엇나가 노약사의 심기를 건드리는 바람에 약방에서 쫓겨나듯 나왔고, 독한 기침만 더 심해졌다.",
+          wounds: -4,
+          stats: { Fel: -2 }
         }
       },
       {
@@ -830,9 +898,10 @@ export default [
       maxSocialTier: "common",
       excludeHabitats: ["void"],
       excludeRealms: ["cloistered", "mechanicus", "heretic"],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTags: [
         "custodes", "grey_knight", "astartes", "dreadnought",
@@ -843,7 +912,7 @@ export default [
         "high_lord_terra", "warmaster", "heretic", "chaos_aligned"
       ]
     },
-    reqLabel: "18세 이상 · 일반 시민 이하 · 행성 지표 · 비폐쇄·비기계교·비이단 필멸자 · 크리그·야만 행성·오그린 제외",
+    reqLabel: "18세 이상 · 상업 도시 · 일반 시민 이하 · 비폐쇄·비기계교·비이단 필멸자 · 크리그·녹턴·야만·오그린 제외",
     weight: 28,
     text: "휴일 오후, 중고 데이터 슬레이트와 낡은 종이책을 쌓아 둔 구역 고물 상점을 구경하다가 회계 교본 사이에 끼어 있는 얇은 인쇄 소책자를 발견했다. 표지에는 닳아 버린 검열 인장이 찍혀 있는데, 펼쳐 보니 백 년 전 은퇴한 제국 병참 장교가 몰래 쓴 연애 회고록이자 평범한 시민들의 소소한 일상을 담은 비인가 수기다. 이단적 내용은 눈을 씻고 찾아봐도 없지만, 행정청 허가 번호가 빠진 책자를 품에 넣는 것 자체가 제국에서는 꽤 아슬아슬한 일탈이다.",
     choices: [
@@ -861,8 +930,9 @@ export default [
           align: { humane: 4 }
         },
         fail: {
-          text: "오래된 활자가 절반쯤 지워져 해독에 애를 먹었지만, 몇몇 인상적인 문구만은 오래 기억에 남았다.",
-          stats: { Int: 2, WP: 1 }
+          text: "오래된 활자가 절반쯤 지워진 불량 슬레이트에 쌈짓돈만 날리고 밤새 눈만 버렸다.",
+          wounds: -4,
+          stats: { Int: 1, Inf: -2 }
         }
       },
       {
@@ -903,26 +973,36 @@ export default [
     req: {
       minAge: 18,
       excludeHabitats: ["void"],
-      excludeRealms: ["cloistered", "mechanicus", "heretic"],
-      excludeWorlds: ["krieg"],
+      excludeRealms: ["mechanicus", "heretic"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral", "krieg"],
-      excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
+      excludeBodyClasses: ["dreadnought", "daemonic"],
       excludeTags: [
-        "custodes", "grey_knight", "astartes", "dreadnought",
-        "living_saint", "saint_vessel", "daemon_prince", "assassin",
+        "custodes", "grey_knight", "dreadnought",
+        "daemon_prince", "assassin",
         "mechanicus", "magos", "fabricator_locum", "fabricator_general",
-        "cardinal", "canoness", "inquisitor", "lord_inquisitor",
-        "high_lord_terra", "warmaster", "planetary_governor", "sector_lord",
         "heretic", "chaos_aligned"
       ]
     },
-    reqLabel: "18세 이상 · 행성 지표 · 비폐쇄·비기계교·비이단 필멸자 · 크리그·야만 행성·초인·최고위 제외",
+    reqLabel: "18세 이상 · 제국 도시 · 비기계교·비이단 (드레드노트·쿠스토데스·그레이 나이트·암살청·크리그·녹턴 제외)",
     weight: 30,
+    textVariants: [
+      {
+        req: { anyTags: ["astartes"] },
+        text: "전초 기지 외곽의 밤샘 순찰을 마치고 돌아오던 자정 무렵, 낡은 군용 외투를 걸친 늙은 전직 가드맨 노병이 기지 휴게실 벽난로 옆에서 찻잔을 데우고 있었다. 투박한 놋쇠 의수로 찻잔을 감싼 그는 수십 년 전 아스타르테스의 궤도 강하 지원 속에 살아남은 퇴역 상병으로, 초인의 위용 앞에서도 공포 대신 조용한 경외감으로 말없이 목례를 올린다."
+      },
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "야간 전선 시찰과 작전 보고를 마치고 돌아오는 자정 무렵, 주둔지 외곽의 좁은 리카프 찻집 처마 아래에 낡은 군용 외투를 걸친 노병이 앉아 있었다. 투박한 놋쇠 의수로 찻잔을 감싼 그는 오래전 변방 전선에서 싸웠던 아스트라 밀리타룸 퇴역 상병으로, 밤늦도록 순찰 도는 지휘관의 그림자를 알아보고 뻣뻣한 의수를 들어 정중히 거수경례를 올린다."
+      }
+    ],
     text: "야근과 순찰을 마치고 돌아오는 자정 무렵, 증기가 모락모락 피어오르는 좁은 심야 리카프 찻집 구석에 낡은 군용 외투를 걸친 노병이 앉아 있다. 투박한 놋쇠 의수로 찻잔을 감싼 그는 오래전 변방 전선에서 제대한 아스트라 밀리타룸 퇴역 상병으로, 잠들지 못하는 밤이면 늘 이곳에 나와 뜨거운 리카프를 홀짝인다고 한다. 환풍기 소리와 물방울 소리만 잔잔히 울리는 새벽, 노병이 씁쓸하게 웃으며 옆자리 빈 의자를 턱으로 가리킨다.",
     choices: [
       {
         label: "[의지 판정] 노병 옆에 앉아 리카프 한 잔을 대접하며 전장의 악몽과 살아남은 자의 무게를 함께 나눈다",
+        req: { excludeTags: ["astartes"] },
         check: { stat: "WP", diff: 0 },
         critSuccess: {
           text: "살아 있다는 건 부끄러운 일이 아니라는 노병의 담담한 위로가 얼어붙은 가슴을 녹였다. 오랜 포탄 충격이 말끔히 가라앉고 깊은 평온이 찾아왔다.",
@@ -939,8 +1019,31 @@ export default [
           align: { humane: 5 }
         },
         fail: {
-          text: "노병의 슬픈 옛이야기에 한참 동안 말을 잇지 못했으나, 헤어질 때 건넨 굳은 악수가 오래 마음에 남았다.",
-          stats: { WP: 2, Fel: 2 },
+          text: "노병의 비극적인 참호 이야기에 옛 상처와 불안이 함께 흔들리며 밤새 뜬눈으로 지새워 심신이 지쳤다.",
+          wounds: -4,
+          stats: { WP: -1, Fel: 1 },
+          align: { humane: 3 }
+        }
+      },
+      {
+        label: "[의지 판정] 걸음을 멈추고 노병이 지켜 낸 옛 전역의 기억을 묵묵히 경청하며 전사들에게 묵념을 바친다",
+        req: { anyTags: ["astartes"] },
+        check: { stat: "WP", diff: 0 },
+        critSuccess: {
+          text: "이름 없이 스러진 필멸자 병사들의 희생이 스페이스 마린의 기억에 깊이 새겨졌다. 노병은 천사가 자신의 전우들을 기억해 준다는 사실에 눈시울을 붉혔다.",
+          stats: { WP: 6, Fel: 4, Inf: 3 },
+          faith: 4,
+          align: { humane: 7 }
+        },
+        success: {
+          text: "필멸자가 걸어온 고단한 전장의 세월에 초인의 무거운 고개가 잠깐 숙여졌다. 늙은 병사의 굽은 어깨가 경외 속에 조금 펴졌다.",
+          stats: { WP: 4, Fel: 3 },
+          align: { humane: 5 }
+        },
+        fail: {
+          text: "수십 년 전 구원하지 못했던 필멸자 전우들의 잔상이 스쳐 가며 무거운 고독이 오래 남았다.",
+          wounds: -4,
+          stats: { WP: -1 },
           align: { humane: 3 }
         }
       },
@@ -958,14 +1061,15 @@ export default [
           align: { humane: 3 }
         },
         fail: {
-          text: "노병의 기억이 자꾸 옛날로 흘러 이야기가 길어졌으나, 묵묵히 고개를 끄덕이며 끝까지 들어 주었다.",
-          stats: { Fel: 2, WP: 2 }
+          text: "노병의 긴 하소연을 밤새 들어 주다 다음 날 복무 시간에 늦어 상부의 꾸지람과 피로를 떠안았다.",
+          wounds: -4,
+          stats: { Inf: -1, Fel: 1 }
         }
       },
       {
-        label: "노병의 찻값만 몰래 주인에게 치러 두고 방해하지 않은 채 조용히 밤거리로 나선다",
+        label: "노병의 찻값을 주인에게 치르거나 말없이 경의를 표한 뒤 방해하지 않고 밤거리로 나선다",
         effect: {
-          text: "뒤돌아보지 않았지만 찻집 너머로 들려온 짧은 감사 인사에 피곤하던 발걸음이 조금 가벼워졌다.",
+          text: "뒤돌아보지 않았지만 노병이 올린 서투르고도 단단한 경례가 밤공기 속에 오래 남았다.",
           stats: { WP: 3, Fel: 2 },
           align: { humane: 4 }
         }

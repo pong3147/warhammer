@@ -68,6 +68,7 @@ export default [
     reqLabel: "행성: 마크라그 · 12~35세 · 700.M41 이후",
     weight: 22,
     characters: ["calgar"],
+    logPremise: "헤라의 요새 아래 대리석 광장에서 울트라마 행정관들과 울트라마린 베테랑들이 길리먼의 《코덱스》와 통치론을 강연했다.",
     text: "헤라의 요새 아래 대리석 광장에서 울트라마 행정관들과 울트라마린 베테랑들이 시민들을 대상으로 위대한 프라이마크 로부테 길리먼이 남긴 《코덱스 아스타르테스》와 고전 통치론을 강연한다. 1만 년 전 울트라마의 기틀을 세운 군주의 가르침을 놓고 젊은 학도들 사이에 열띤 전술 문답이 오간다.",
     choices: [
       {
@@ -643,6 +644,7 @@ export default [
     },
     reqLabel: "행성: 마크라그 · 비초인 필멸자",
     weight: 30,
+    logPremise: "마크라그 성간 항만 세관에서 군수 탄약으로 신고된 외곽 상선 화물 상자에 불량 합금과 사치품이 섞인 정황이 포착되었다.",
     text: "마크라그 궤도 엘리베이터와 이어진 성간 항만 세관에서 외곽 성계발 상선 한 척이 군수 탄약으로 신고한 화물 상자에 불량 합금과 사치품 밀수 화물을 섞어 둔 정황이 포착되었다. 화주인 거대 상단의 대리인은 마크라그 일부 상업 귀족과의 친분을 과시하며 조용히 통관 도장을 찍어 달라고 압박해 온다.",
     choices: [
       {
@@ -695,6 +697,7 @@ export default [
     once: true,
     req: {
       minAge: 15,
+      maxRoleBand: "specialist_officer",
       anyWorlds: ["baal"],
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
@@ -704,6 +707,7 @@ export default [
     },
     reqLabel: "행성: 바알 · 비초인 필멸자",
     weight: 30,
+    logPremise: "바알 외곽의 물자 중계 기지에 밤이 찾아오자, 붉은 사구 너머에서 거대한 전갈형 변이 포식자 무리가 발전기 진동을 따라 몰려들었다!",
     text: "붉은 방사능 모래가 끝없이 펼쳐진 바알 외곽의 물자 중계 기지에 밤이 찾아오자, 모래 언덕 너머에서 거대한 전갈형 변이 포식자 무리가 기지 발전기의 진동을 따라 몰려들었다! 철조망 외벽 일부가 이미 부식되어 뚫렸고, 식수 탱크를 지키지 못하면 기지 전원이 말라 죽는다.",
     choices: [
       {
@@ -1329,6 +1333,7 @@ export default [
     once: true,
     req: {
       minAge: 16,
+      maxRoleBand: "specialist_officer",
       anyWorlds: ["valhalla"],
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",

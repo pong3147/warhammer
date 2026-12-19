@@ -350,11 +350,19 @@ export default [
     },
     reqLabel: "직군: 로그 트레이더",
     weight: 25,
+    logPremise: "변경 성계 개척이 3년째 이어지자 화물 장인 조합과 항해 사관 일부가 수익 배당을 요구하며 점거했다.",
     text: "변경 성계 개척이 3년째 이어지며 계약 기간을 넘기자, 기함의 화물 장인 조합과 항해 사관 일부가 수익 배당 정산과 즉각 귀항을 요구하며 상층 화물창과 동력 제어실을 점거했다. 선단 무장 경호대장은 본보기로 조합 대표들을 즉결 진압하자고 건의한다.",
     choices: [
       {
         label: "[교섭 판정] 직접 경호대 소수만 데리고 화물창으로 내려가 변경 개척 수익 배당금 증액과 귀항 일정을 공증한다",
         check: { stat: "Fel", diff: 0 },
+        critSuccess: {
+          text: "파업 대표들을 일순간에 가문의 열성 투자자로 돌려세우는 기적 같은 협상이었다! 선단의 누적 부채까지 공동 출자 정산으로 털어 내며 제국 상업계에 은빛 혀의 전설을 세웠다.",
+          stats: { Fel: 10, WP: 6, Inf: 9 },
+          removeTags: ["imperial_debt"],
+          addTags: ["silver_tongue"],
+          align: { humane: 10 }
+        },
         success: {
           text: "선장이 직접 내려온 담대함과 공정한 배당 계약에 조합원들이 환호하며 일터로 복귀했다! 선단의 사기가 최고조에 달했다.",
           stats: { Fel: 8, WP: 5, Inf: 6 },
@@ -365,6 +373,13 @@ export default [
           wounds: -16,
           stats: { WP: 4, Fel: -2 },
           align: { humane: 6 }
+        },
+        critFail: {
+          text: "강경파가 화물창 유압 격벽을 폭파하며 유혈 난전이 벌어졌고, 막대한 화물 손실과 긴급 배상금으로 왕조가 거액의 채무에 빠져들었다.",
+          wounds: -22,
+          stats: { Inf: -6, Fel: -4 },
+          addTags: ["imperial_debt"],
+          align: { humane: 4 }
         }
       },
       {

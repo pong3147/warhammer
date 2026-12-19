@@ -3,6 +3,7 @@ export default [
   {
     id: "ch_bond_childhood_1",
     priority: 3,
+    alignBias: "humane",
     badge: "유년기 인연",
     req: {
       maxAge: 18,
@@ -39,6 +40,7 @@ export default [
   {
     id: "ch_bond_guard_1",
     priority: 3,
+    alignBias: "humane",
     badge: "분대 전우",
     req: {
       minAge: 16,
@@ -76,6 +78,7 @@ export default [
   {
     id: "ch_bond_brother_1",
     priority: 3,
+    alignBias: "dogmatic",
     badge: "배틀 브라더",
     req: {
       minAge: 16,
@@ -178,6 +181,7 @@ export default [
   {
     id: "ch_bond_heretic_1",
     priority: 3,
+    alignBias: "ruthless",
     badge: "어둠의 공범",
     req: {
       minAge: 16,
@@ -214,6 +218,7 @@ export default [
   {
     id: "ch_bond_oath_1",
     priority: 3,
+    alignBias: "humane",
     badge: "지켜 낸 전우애",
     req: {
       minAge: 24,
@@ -231,6 +236,7 @@ export default [
   {
     id: "ch_bond_legacy_senior",
     priority: 3,
+    alignBias: "humane",
     badge: "전우의 기억",
     req: {
       minAge: 50,

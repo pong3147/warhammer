@@ -12,6 +12,23 @@ import { getStatCap } from "./statCaps.js";
 import { sanitizeAndBackfillBonds } from "./narrativeMemory.js";
 import { sanitizePhase2State, syncActorsWithBonds } from "./narrativeDirector.js";
 
+const FORBIDDEN_PROTO_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function sanitizeNumericCountMap(rawMap, minVal = 0) {
+  const out = {};
+  if (!rawMap || typeof rawMap !== "object" || Array.isArray(rawMap)) return out;
+  const entries = Object.entries(rawMap);
+  for (let i = 0; i < entries.length; i++) {
+    const [k, v] = entries[i];
+    if (typeof k !== "string" || !k || FORBIDDEN_PROTO_KEYS.has(k)) continue;
+    if (typeof v !== "number" || !Number.isFinite(v)) continue;
+    const floored = Math.floor(v);
+    if (floored < minVal) continue;
+    out[k] = floored;
+  }
+  return out;
+}
+
 export const ERA_PRESETS = [
   { id: "random", name: "무작위 격동기 (M41 말)", minYear: 930, maxYear: 994, desc: "아마겟돈 전쟁, 카디아 붕괴, 대균열, 인도미투스 성전을 관통하는 핵심 시대." },
   { id: "gothic_war", name: "고딕 전쟁기 (120.M41 · 제12차 블랙 크루세이드)", minYear: 118, maxYear: 123, desc: "139~151.M41 레이븐스버그 제독과 약탈자 아바돈이 블랙스톤 요새를 두고 격돌하는 제국 해군 대혈전의 시대." },
@@ -312,6 +329,7 @@ export function createStateLifecycleModule(deps) {
         greatRiftOpened: birthYear >= 999
       },
       pendingEvent: null,
+      deployReturn: null,
       lastRoll: null,
       logs: []
     };
@@ -468,9 +486,9 @@ export function createStateLifecycleModule(deps) {
     };
     st.milestoneAwakenings = Number.isFinite(st.milestoneAwakenings) && st.milestoneAwakenings >= 0 ? Math.floor(st.milestoneAwakenings) : 0;
 
-    if (!st.careerRetryAfter || typeof st.careerRetryAfter !== "object" || Array.isArray(st.careerRetryAfter)) st.careerRetryAfter = {};
-    if (!st.declinedCareers || typeof st.declinedCareers !== "object" || Array.isArray(st.declinedCareers)) st.declinedCareers = {};
-    if (!st.eventCounts || typeof st.eventCounts !== "object" || Array.isArray(st.eventCounts)) st.eventCounts = {};
+    st.careerRetryAfter = sanitizeNumericCountMap(st.careerRetryAfter, -10000);
+    st.declinedCareers = sanitizeNumericCountMap(st.declinedCareers, -10000);
+    st.eventCounts = sanitizeNumericCountMap(st.eventCounts, 0);
     if (!st.globalFlags || typeof st.globalFlags !== "object" || Array.isArray(st.globalFlags)) {
       st.globalFlags = { greatRiftOpened: st.year >= 999 };
     }
@@ -483,7 +501,7 @@ export function createStateLifecycleModule(deps) {
       : {};
     const cleanVisits = {};
     for (const wid of st.visitedWorlds) {
-      if (typeof wid !== "string" || !WORLD_BY_ID.has(wid)) continue;
+      if (typeof wid !== "string" || FORBIDDEN_PROTO_KEYS.has(wid) || !WORLD_BY_ID.has(wid)) continue;
       const v = Object.prototype.hasOwnProperty.call(rawVisits, wid) ? rawVisits[wid] : null;
       const fallbackArr =
         wid === st.homeWorldId
@@ -522,14 +540,22 @@ export function createStateLifecycleModule(deps) {
     if (!hadDirectMetArray) st.directMetCharacters = [];
     if (!Array.isArray(st.seenCharacterSpotlights)) st.seenCharacterSpotlights = [];
 
+    const cleanIdArr = (arr) =>
+      arr.filter((x) => typeof x === "string" && x.length > 0 && !FORBIDDEN_PROTO_KEYS.has(x));
+    st.seenEvents = cleanIdArr(st.seenEvents);
+    st.recentEvents = cleanIdArr(st.recentEvents);
+    st.seenTimeline = cleanIdArr(st.seenTimeline);
+    st.heardNews = cleanIdArr(st.heardNews);
+    st.recentChronicles = cleanIdArr(st.recentChronicles);
+
     // SAVE_VERSION 4 -> 5: state.tags에 남아 있던 met_* raw ID를 directMetCharacters/metCharacters로 무손실 이관
     const cleanedTags = [];
     for (let i = 0; i < st.tags.length; i++) {
       const t = st.tags[i];
-      if (typeof t !== "string" || !t) continue;
+      if (typeof t !== "string" || !t || FORBIDDEN_PROTO_KEYS.has(t)) continue;
       if (t.startsWith("met_")) {
         const cid = t.slice(4);
-        if (cid) {
+        if (cid && !FORBIDDEN_PROTO_KEYS.has(cid)) {
           if (!st.directMetCharacters.includes(cid)) st.directMetCharacters.push(cid);
           if (!st.metCharacters.includes(cid)) st.metCharacters.push(cid);
           if (!st.seenCharacterSpotlights.includes(cid)) st.seenCharacterSpotlights.push(cid);
@@ -545,25 +571,23 @@ export function createStateLifecycleModule(deps) {
     // seenCharacterSpotlights로만 이관하고 directMetCharacters로 역승격하지 않는다.
     for (let i = 0; i < st.metCharacters.length; i++) {
       const cid = st.metCharacters[i];
-      if (typeof cid === "string" && cid && !st.seenCharacterSpotlights.includes(cid)) {
+      if (typeof cid === "string" && cid && !FORBIDDEN_PROTO_KEYS.has(cid) && !st.seenCharacterSpotlights.includes(cid)) {
         st.seenCharacterSpotlights.push(cid);
       }
     }
     if (prevSaveVer < 5 && !hadDirectMetArray && st.directMetCharacters.length === 0 && st.metCharacters.length > 0) {
-      st.directMetCharacters = Array.from(new Set(st.metCharacters.filter((x) => typeof x === "string" && x)));
+      st.directMetCharacters = Array.from(new Set(cleanIdArr(st.metCharacters)));
     }
-    st.directMetCharacters = Array.from(new Set(st.directMetCharacters.filter((x) => typeof x === "string" && x)));
+    st.directMetCharacters = Array.from(new Set(cleanIdArr(st.directMetCharacters)));
     st.metCharacters = [...st.directMetCharacters];
     st.seenCharacterSpotlights = Array.from(
       new Set([
-        ...st.seenCharacterSpotlights.filter((x) => typeof x === "string" && x),
+        ...cleanIdArr(st.seenCharacterSpotlights),
         ...st.directMetCharacters
       ])
     );
 
-    if (!st.chronicleCounts || typeof st.chronicleCounts !== "object" || Array.isArray(st.chronicleCounts)) {
-      st.chronicleCounts = {};
-    }
+    st.chronicleCounts = sanitizeNumericCountMap(st.chronicleCounts, 0);
     if (!st.recentContext || typeof st.recentContext !== "object" || Array.isArray(st.recentContext)) {
       st.recentContext = {
         careerChangedAtYear: Number.isFinite(st.lastCareerChangeYear) ? st.lastCareerChangeYear : -999,
@@ -574,12 +598,12 @@ export function createStateLifecycleModule(deps) {
     } else {
       if (!Number.isFinite(st.recentContext.careerChangedAtYear)) st.recentContext.careerChangedAtYear = -999;
       if (!Number.isFinite(st.recentContext.movedWorldAtYear)) st.recentContext.movedWorldAtYear = -999;
-      if (typeof st.recentContext.lastMajorTag !== "string") st.recentContext.lastMajorTag = null;
+      if (typeof st.recentContext.lastMajorTag !== "string" || FORBIDDEN_PROTO_KEYS.has(st.recentContext.lastMajorTag)) {
+        st.recentContext.lastMajorTag = null;
+      }
       if (!Number.isFinite(st.recentContext.lastMajorYear)) st.recentContext.lastMajorYear = -999;
     }
-    if (!st.tagAcquiredAge || typeof st.tagAcquiredAge !== "object" || Array.isArray(st.tagAcquiredAge)) {
-      st.tagAcquiredAge = {};
-    }
+    st.tagAcquiredAge = sanitizeNumericCountMap(st.tagAcquiredAge, 0);
     if (!["humane", "dogmatic", "ruthless"].includes(st.lastAlignKey)) {
       st.lastAlignKey = null;
     }
@@ -617,6 +641,24 @@ export function createStateLifecycleModule(deps) {
           st.pendingEvent = null;
         }
       }
+    }
+    if (
+      !st.deployReturn ||
+      typeof st.deployReturn !== "object" ||
+      Array.isArray(st.deployReturn) ||
+      typeof st.deployReturn.worldId !== "string" ||
+      !WORLD_BY_ID.has(st.deployReturn.worldId) ||
+      typeof st.deployReturn.forTimelineId !== "string" ||
+      !st.pendingEvent ||
+      st.pendingEvent.id !== st.deployReturn.forTimelineId
+    ) {
+      st.deployReturn = null;
+    } else if (
+      typeof st.deployReturn.segmentum !== "string" ||
+      !DATA.SEGMENTA ||
+      !DATA.SEGMENTA[st.deployReturn.segmentum]
+    ) {
+      st.deployReturn.segmentum = st.segmentum;
     }
     if (
       st.lastRoll &&

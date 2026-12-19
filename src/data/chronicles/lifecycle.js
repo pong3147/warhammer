@@ -128,7 +128,9 @@ export default [
       excludeTags: ["astartes", "custodes", "grey_knight"],
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
-      excludeWorldTags: ["feral"]
+      excludeHabitats: ["void"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      sceneNeeds: { minUrban: "settlement" }
     },
     text: "어른 몫의 첫 주간 배급표와 낡은 제국 동전 몇 닢을 손에 쥐었다. 닳아 버린 손바닥의 굳은살이 비로소 제국의 톱니바퀴가 되었음을 일깨운다.",
     effect: { stats: { T: 1, WP: 1 } }
@@ -170,7 +172,10 @@ export default [
       minAge: 14,
       maxAge: 21,
       excludeRealms: ["heretic"],
-      anyCareers: ["administratum", "arbites", "ecclesiarchy_priest"]
+      excludeHabitats: ["void"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      anyCareers: ["administratum", "arbites", "ecclesiarchy_priest"],
+      sceneNeeds: { minUrban: "settlement" }
     },
     text: "끝없이 쌓인 양피지 더미와 법전 조항을 밤늦도록 외우며 제국의 거대한 율법을 몸에 새겼다. 작은 도장 하나가 수천 명의 운명을 가른다는 사실을 깨달았다.",
     effect: { stats: { Int: 1, WP: 1 } }
@@ -370,7 +375,9 @@ export default [
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
-      excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince", "high_lord_terra", "ogryn"]
+      excludeHabitats: ["void"],
+      excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince", "high_lord_terra", "ogryn"],
+      sceneNeeds: { minUrban: "settlement" }
     },
     text: "신참 시절에야 시키는 일만 해내면 그만이었으나, 어느덧 후배들의 실수까지 대신 수습해야 하는 중견 연차가 되었다. 황동 등불 아래 밀린 결재 서류와 점검표를 정리하며, 책임을 진다는 무게가 어깨에 단단히 얹혔음을 실감했다.",
     effect: { stats: { Int: 1, WP: 1 } }
@@ -422,7 +429,9 @@ export default [
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
-      excludeTags: ["rejuvenat", "bionic", "astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince", "ogryn"]
+      excludeHabitats: ["void"],
+      excludeTags: ["rejuvenat", "bionic", "astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince", "ogryn"],
+      sceneNeeds: { minUrban: "settlement" }
     },
     text: "작은 글씨로 빽빽이 적힌 양피지 공문을 읽을 때면 어느새 팔을 한 뼘 더 뻗고 황동 돋보기를 집어 들게 되었다. 눈은 조금씩 침침해져도 행간에 숨은 의도와 거짓을 읽어 내는 통찰만큼은 젊은 시절보다 훨씬 날카로워졌다.",
     effect: { stats: { Int: 1, WP: 1 } }
@@ -440,7 +449,9 @@ export default [
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
-      excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince", "ogryn"]
+      excludeHabitats: ["void"],
+      excludeTags: ["astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince", "ogryn"],
+      sceneNeeds: { minUrban: "settlement" }
     },
     text: "복도에서 마주치는 신임 서기와 장교들 가운데 그대가 처음 배속되던 해에 아직 태어나지도 않았던 세대가 절반을 넘었다. 그들의 서툰 패기를 말없이 지켜보며, 한 시대가 조용히 다음 세대의 손으로 넘어가고 있음을 느꼈다.",
     effect: { stats: { Fel: 1, Inf: 1 } }
@@ -449,6 +460,7 @@ export default [
     id: "ch_s20_mat_06",
     badge: "중견의 등불",
     priority: 3,
+    alignBias: "humane",
     req: {
       minAge: 50,
       maxAge: 65,
@@ -494,7 +506,9 @@ export default [
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
-      excludeTags: ["rejuvenat", "astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince", "ogryn"]
+      excludeHabitats: ["void"],
+      excludeTags: ["rejuvenat", "astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "fabricator_locum", "fabricator_general", "heretic", "chaos_aligned", "daemon_prince", "ogryn"],
+      sceneNeeds: { minUrban: "settlement" }
     },
     text: "회랑을 천천히 걸어 지나갈 때마다 젊은 실무자들과 경비병들이 말없이 길을 비켜 서고 정중히 경례를 올렸다. 예순여섯을 넘겨 살아남은 필멸자의 백발 자체가 제국에서는 그 어떤 훈장보다 묵직한 권위로 통한다.",
     effect: { stats: { Inf: 1, WP: 1 } }
@@ -521,6 +535,7 @@ export default [
     id: "ch_s20_mat_10",
     badge: "남겨 둘 기록",
     priority: 3,
+    alignBias: "humane",
     req: {
       minAge: 45,
       maxAge: 100,
@@ -545,6 +560,7 @@ export default [
       allTags: ["silver_legacy"],
       excludeRealms: ["heretic"],
       excludeBodyClasses: ["daemonic"],
+      excludeWorldTags: ["feral", "death", "krieg"],
       excludeTags: ["heretic", "chaos_aligned", "daemon_prince"]
     },
     text: "우연히 들른 회의실에서 젊은 실무자가 그대가 남긴 헌장과 기록을 근거로 불합리한 관행을 조목조목 바로잡는 모습을 목격했다. 육신은 늙어 가더라도 옳은 뜻이 담긴 유산은 다음 세대의 목소리를 빌려 여전히 숨 쉬고 있었다.",
@@ -554,6 +570,7 @@ export default [
     id: "ch_s20_mat_12",
     badge: "이어지는 등불",
     priority: 3,
+    alignBias: "humane",
     req: {
       minAge: 55,
       allTags: ["silver_legacy"],

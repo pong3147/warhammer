@@ -8,7 +8,7 @@ export default [
     title: "행성 총독 — 아드미니스트라툼 십일조 체납 감사관의 최후통첩",
     category: "통치",
     once: true,
-    req: { anyCareers: ["planetary_governor"], allTags: ["planetary_governor"], excludeHabitats: ["void"] },
+    req: { anyCareers: ["planetary_governor"], allTags: ["planetary_governor"], excludeHabitats: ["void"], sceneNeeds: { minUrban: "settlement", hasManufactorum: true } },
     reqLabel: "직군: 행성 총독",
     weight: 36,
     text: "궤도 셔틀에서 내린 아드미니스트라툼 수석 감사관이 중무장한 아르비테스 호위대를 대동한 채 총독궁 알현실로 들어섰다. 지난 십일조 결산에서 산업 구역 역병과 수송 지연이 겹쳐 프로메튬과 병력 할당량이 14퍼센트 미달되었다는 통보서였다. 제국법 렉스 임페리알리스 아래 행성 총독은 행성 안에서 절대 군주이지만, 십일조를 채우지 못하면 단 하룻밤 만에 반역자로 규정되어 파면·처형당한다. 감사관은 서늘한 시선으로 사흘의 유예를 선고했다.",
@@ -23,7 +23,7 @@ export default [
         },
         fail: {
           text: "법리 해석을 둘러싼 밤샘 논쟁 끝에 전면 면제는 거부되었으나, 체납 처벌을 유예하고 분할 납부로 조정하는 데에는 성공했다.",
-          stats: { Int: 4, Inf: 3 }
+          stats: { Inf: -3, Int: 2 }
         }
       },
       {
@@ -75,7 +75,7 @@ export default [
     title: "행성 총독 — 하층 하이브 기근 폭동과 화염의 야간 통금",
     category: "통치",
     once: true,
-    req: { anyCareers: ["planetary_governor"], excludeHabitats: ["void"] },
+    req: { anyCareers: ["planetary_governor"], excludeHabitats: ["void"], sceneNeeds: { minUrban: "hive" } },
     reqLabel: "직군: 행성 총독",
     weight: 35,
     text: "워프 폭풍으로 성간 곡물 수송선이 세 차례 연속 지연되자 하층 하이브의 시체 전분 배급소가 완전히 바닥났다. 굶주린 노동자 수십만 명이 중층 격벽을 부수고 세무 초소에 불을 지르며 상층 첨탑 승강기 광장으로 밀려들고 있다. 행성 방위군 사령관은 기갑 연대의 실탄 진압 승인을 재촉하고, 아뎁투스 아르비테스 치안 요새에서는 비상 계엄권을 넘기면 공동 진압에 나서겠다고 통보해 왔다.",
@@ -157,7 +157,7 @@ export default [
         },
         fail: {
           text: "일부 가문이 장부 조작을 주장하며 아드미니스트라툼 항소로 시간을 끌었으나, 토착 귀족들의 결속을 흔드는 데에는 성공했다.",
-          stats: { Int: 4, Inf: 3 }
+          stats: { Inf: -3, Fel: -2 }
         }
       },
       {
@@ -190,6 +190,8 @@ export default [
     req: {
       anyCareers: ["planetary_governor", "sector_lord", "guild_magnate", "rt_lord_captain"],
       anyPastCareers: ["menial_worker", "underhive_ganger"],
+      excludeHabitats: ["void"],
+      sceneNeeds: { minUrban: "hive" },
       excludeWorlds: ["krieg", "voidborn"]
     },
     reqLabel: "최고위 통치·상업 계급 · 경력: 하층 노동자/갱단원 (크리그 제외)",
@@ -327,7 +329,7 @@ export default [
         },
         fail: {
           text: "심문관 측이 체포 집행의 주도권을 상당 부분 가져갔으나, 최소한 성역 수도궁의 면책 특권과 정면 충돌만큼은 피했다.",
-          stats: { Inf: 3, WP: 4 }
+          stats: { Inf: -4, WP: 2 }
         }
       },
       {
@@ -522,7 +524,7 @@ export default [
         },
         fail: {
           text: "교활한 라이벌 가문이 까다로운 관세 조항을 끼워 넣어 기대보다 이윤이 줄었으나, 무력 충돌 없이 식민지 건설에는 착수했다.",
-          stats: { Inf: 3, Fel: 2 }
+          stats: { Inf: -3, Fel: -2 }
         }
       },
       {
@@ -559,7 +561,7 @@ export default [
         },
         fail: {
           text: "상대 변호인단의 반격으로 항만 법정 분쟁이 길어져 정박료 손실을 보았으나, 끝내 채권단의 부당 청구는 물리쳤다.",
-          stats: { Inf: 2, Int: 3 }
+          stats: { Inf: -3, Int: 2 }
         }
       },
       {
@@ -572,7 +574,7 @@ export default [
         },
         fail: {
           text: "경쟁 상단의 견제로 물류망 절반만 인수하는 데 그쳤으나, 옛 은인의 선단을 살려 내며 성간 신용을 굳건히 지켰다.",
-          stats: { Inf: 4, Int: 3 }
+          stats: { Inf: -3, Fel: 2 }
         }
       },
       {
@@ -606,7 +608,7 @@ export default [
     title: "길드 장인의 결단 — 무리한 전시 군수 할당량과 과열된 용광로",
     category: "계급 대비",
     once: true,
-    req: { anyCareers: ["guild_artisan"], allTags: ["guild_artisan"] },
+    req: { anyCareers: ["guild_artisan"], allTags: ["guild_artisan"], excludeHabitats: ["void"], sceneNeeds: { hasManufactorum: true } },
     reqLabel: "직군: 길드 장인 · 매뉴팩토룸 감독관",
     weight: 36,
     text: "데파르트멘토 무니토룸의 진홍빛 봉인이 찍힌 긴급 증산 명령서가 감독관 책상에 떨어졌다. 출항을 앞둔 성전군 수송선을 채우기 위해 열흘 안에 라스건 동력 팩 생산량을 두 배로 끌어올리라는 명령이다. 주 프레스와 용광로의 압력 계기판은 이미 붉은 위험선을 넘나들고 있으며, 하급 반장들은 냉각 주기를 건너뛰면 프로메튬 배관이 터져 아래층 노동자 백여 명이 산 채로 불탈 것이라 경고한다. 할당량에 미달하면 서비터 전환 재판이 기다리고, 강행하면 부하들의 피로 기계를 돌리게 된다.",
@@ -673,7 +675,7 @@ export default [
     title: "상업 길드 거두 — 차티스트 항로 독점 입찰과 경쟁 길드의 사보타주",
     category: "직군 고유",
     once: true,
-    req: { anyCareers: ["guild_magnate"], allTags: ["guild_magnate"] },
+    req: { anyCareers: ["guild_magnate"], allTags: ["guild_magnate"], excludeHabitats: ["void"], sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true } },
     reqLabel: "직군: 상업 길드 거두 · 차티스트 선주",
     weight: 36,
     text: "하이브 월드 세 곳과 아그리 월드를 잇는 50년 기한의 차티스트 상선 항로 독점권 입찰이 이틀 앞으로 다가왔다. 평생의 부를 보장할 계약을 눈앞에 둔 새벽, 궤도 하역 부두의 그대 소속 화물창에서 의문의 폭발이 일어나 시연용 화물 절반이 불타고 위조된 품질 검수 도장까지 화물 서류에 끼워 넣어진 채 발견되었다. 평의회 건너편에서 경쟁 상업 길드의 수장이 능글맞게 웃고 있다. 이대로 기한을 넘기면 입찰 자격이 박탈되고 막대한 위약금을 물게 된다.",
@@ -688,7 +690,7 @@ export default [
         },
         fail: {
           text: "화재로 물증 일부가 녹아내려 완전한 유죄 입증은 미뤄졌으나, 최소한 입찰 실격을 막고 공동 운항 지분은 지켜 냈다.",
-          stats: { Int: 4, Inf: 4 }
+          stats: { Inf: -3, Int: 2 }
         }
       },
       {
@@ -700,7 +702,7 @@ export default [
         },
         fail: {
           text: "급하게 빌린 용선료가 천정부지로 치솟아 첫해 이윤을 거의 날렸으나, 그래도 항로 계약권 방어에는 성공했다.",
-          stats: { Inf: 2, Fel: 4 }
+          stats: { Inf: -4, Fel: 2 }
         }
       },
       {
@@ -731,7 +733,7 @@ export default [
     title: "언더하이브 두목 — 정화조 수원과 밀수 수직갱을 둘러싼 구역 전쟁",
     category: "계급 대비",
     once: true,
-    req: { anyCareers: ["underhive_boss"], allTags: ["gang_leader"] },
+    req: { anyCareers: ["underhive_boss"], allTags: ["gang_leader"], excludeHabitats: ["void"], sceneNeeds: { minUrban: "hive" } },
     reqLabel: "직군: 언더하이브 갱단 두목",
     weight: 36,
     text: "녹슨 거대 돔 천장 아래, 적대 갱단 둘이 손을 잡고 그대의 조직이 장악한 핵심 거점을 향해 몰려들고 있다. 그곳은 깨끗한 식수가 쏟아지는 정화조 수원이자 중층 하이브로 직결되는 비밀 밀수 수직갱의 입구다. 스터브 기관총과 화염 방사기로 무장한 적 갱단원 예순 명이 이미 철교 건너편을 에워쌌고, 그대의 부두목들은 두목이 여전히 말단 시절의 독기와 배짱을 품고 있는지 긴장된 눈빛으로 바라보고 있다. 여기서 밀리면 조직은 일주일 안에 굶어 죽고, 버텨 내면 하층 돔 전체가 그대에게 통행세를 바친다.",
@@ -793,7 +795,7 @@ export default [
     title: "하이브 암흑가 거두 — 상층 첨탑 부패 귀족의 밀거래와 아르비테스 기습",
     category: "지하 세계",
     once: true,
-    req: { anyCareers: ["hive_crime_lord"], allTags: ["crime_lord"], excludeHabitats: ["void"] },
+    req: { anyCareers: ["hive_crime_lord"], allTags: ["crime_lord"], excludeHabitats: ["void"], sceneNeeds: { minUrban: "hive" } },
     reqLabel: "직군: 하이브 암흑가 거두",
     weight: 36,
     alignBias: "ruthless",

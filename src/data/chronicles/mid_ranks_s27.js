@@ -19,7 +19,9 @@ export default [
       difficulty: "grimdark",
       anyCareers: ["guild_magnate"],
       excludeHabitats: ["void"],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorlds: ["krieg", "baal", "fenris", "catachan", "nocturne", "generic_feral"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
     text: "십일조 납기를 코앞에 두고 부두 하역 지연 보고와 경쟁 상단의 밀고 소문이 연달아 날아들었다. 자정까지 차티스트 운송 전표를 수정하며 찻잔의 독극물 반응지부터 먼저 확인했다.",
     effect: { wounds: -2, stats: { Int: 1, WP: -1 } }
@@ -122,7 +124,8 @@ export default [
     req: {
       anyCareers: ["guild_artisan"],
       excludeHabitats: ["void"],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "death", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasManufactorum: true }
     },
     text: "주조로 열기가 식어 가는 작업대 위에서 군수 납품용 장갑 볼트와 터빈 기어의 치수를 캘리퍼스로 일일이 재었다. 미세한 기포가 잡힌 불량품을 가려내자 감독 서기가 길드 공방의 신뢰도에 최고 평점을 적었다.",
     effect: { stats: { Int: 1, T: 1 } }
@@ -134,7 +137,8 @@ export default [
     req: {
       anyCareers: ["guild_magnate"],
       excludeHabitats: ["void"],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "death", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
     text: "상업 길드 평의회 회의실에서 화물선 스무 척의 성계 간 운항 일정과 십일조 곡물 선적 지분을 조율했다. 노련한 운임 배분으로 중소 선주들의 지지를 묶어 내며 평의회 내 입지를 굳혔다.",
     effect: { stats: { Fel: 1, Inf: 1 } }
@@ -146,7 +150,8 @@ export default [
     req: {
       anyCareers: ["underhive_boss"],
       excludeHabitats: ["void"],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "death", "krieg"],
+      sceneNeeds: { minUrban: "hive", hasCivicMarkets: true }
     },
     text: "중무장 부하 넷을 거느리고 녹슨 정화 파이프 교차로를 돌며 암시장 무기상들의 보호세를 거두고 경계 초소의 탄약 상자를 점검했다. 어둠 너머를 엿보던 외지 정찰꾼들이 그대의 문장을 보고 서둘러 자취를 감추었다.",
     effect: { stats: { WS: 1, Inf: 1 } }

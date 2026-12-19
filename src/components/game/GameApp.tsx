@@ -132,8 +132,13 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
   const resumeSpeedRef = useRef<number>(0);
   const storageWarnedRef = useRef(false);
   const knownUnlockedRef = useRef<Set<string>>(new Set());
+  const pendingNarrativeMsgRef = useRef<string | null>(null);
 
   const bump = useCallback(() => setRenderRev((n) => n + 1), []);
+
+  useEffect(() => {
+    pendingNarrativeMsgRef.current = null;
+  }, [renderRev]);
 
   const clearChoiceAnnounceTimer = useCallback(() => {
     if (choiceAnnounceTimerRef.current !== null) {
@@ -169,6 +174,20 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       setLiveMsg(msg + suffix);
     },
     [clearChoiceAnnounceTimer]
+  );
+
+  const announceFocusShift = useCallback(
+    (msg: string) => {
+      if (!msg) return;
+      const pending = pendingNarrativeMsgRef.current;
+      if (pending) {
+        pendingNarrativeMsgRef.current = null;
+        announce(`${pending} ${msg}`);
+        return;
+      }
+      announce(msg);
+    },
+    [announce]
   );
 
   const showToast = useCallback(
@@ -402,10 +421,9 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
         setSpeedState(0);
         persistState(cur, engine);
         bump();
-        showToast(
-          `새 진로 해금: ${newlyUnlocked.map((c) => c.name).join(", ")}. 자율 선택에서 확인하라.`,
-          true
-        );
+        const unlockMsg = `새 진로 해금: ${newlyUnlocked.map((c) => c.name).join(", ")}. 자율 선택에서 확인하라.`;
+        pendingNarrativeMsgRef.current = unlockMsg;
+        showToast(unlockMsg, true);
         return;
       }
 
@@ -436,10 +454,14 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
               }
             }
             const badgePrefix = targetLog.badge ? `[${targetLog.badge}] ` : "";
-            announce(`${targetLog.year}, ${targetLog.age}세: ${badgePrefix}${targetLog.text}`);
+            const logMsg = `${targetLog.year}, ${targetLog.age}세: ${badgePrefix}${targetLog.text}`;
+            pendingNarrativeMsgRef.current = logMsg;
+            announce(logMsg);
           }
         } else if (isManual && res.quietCompressed) {
-          announce(`${engine.formatImperialDate(cur.year, cur.quarter)}, ${cur.age}세: 평온하게 지나갔다.`);
+          const quietMsg = `${engine.formatImperialDate(cur.year, cur.quarter)}, ${cur.age}세: 평온하게 지나갔다.`;
+          pendingNarrativeMsgRef.current = quietMsg;
+          announce(quietMsg);
         }
       }
     },
@@ -462,6 +484,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       return;
     }
     const { engine } = rt;
+    const prevTopLog = cur.logs[0] || null;
     clearChoiceAnnounceTimer();
     clearFocusTimer();
     resumeSpeedRef.current = 0;
@@ -490,11 +513,37 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
 
     const dateLabel = `${engine.formatImperialDate(cur.year, cur.quarter)}, ${cur.age}세`;
     if (!cur.pendingEvent) {
-      if (unlockedNames.length > 0) {
-        showToast(`${dateLabel}: 새 진로 해금 — ${unlockedNames.join(", ")}`, true);
-      } else {
-        showToast(`${dateLabel}까지 진행 완료. 특별한 분기 사건은 없었다.`, true);
+      const newLogs: LogEntry[] = [];
+      if (cur.logs[0] && cur.logs[0] !== prevTopLog) {
+        for (let i = 0; i < cur.logs.length && i < 30; i++) {
+          if (cur.logs[i] === prevTopLog) break;
+          newLogs.push(cur.logs[i] as LogEntry);
+        }
       }
+      const majorLogs = newLogs.filter(isMajorAutoLog);
+      let bestMajor: LogEntry | null = null;
+      if (majorLogs.length > 0) {
+        bestMajor = majorLogs[0];
+        let bestRank = logPriorityRank(bestMajor);
+        for (let i = 1; i < majorLogs.length; i++) {
+          const r = logPriorityRank(majorLogs[i]);
+          if (r > bestRank) {
+            bestRank = r;
+            bestMajor = majorLogs[i];
+          }
+        }
+      }
+      let summaryMsg: string;
+      if (unlockedNames.length > 0) {
+        summaryMsg = `${dateLabel}: 새 진로 해금 — ${unlockedNames.join(", ")}`;
+      } else if (bestMajor) {
+        const badgePrefix = bestMajor.badge ? `[${bestMajor.badge}] ` : "";
+        summaryMsg = `${dateLabel}까지 진행 완료. 주요 기록: ${badgePrefix}${bestMajor.text}`;
+      } else {
+        summaryMsg = `${dateLabel}까지 진행 완료. 특별한 분기 사건은 없었다.`;
+      }
+      pendingNarrativeMsgRef.current = summaryMsg;
+      showToast(summaryMsg, true);
     }
   }, [bump, clearChoiceAnnounceTimer, clearFocusTimer, detectNewCareerUnlocks, handleDeath, persistState, showToast]);
 
@@ -1060,7 +1109,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
                 onApplyCareer={handleApplyCareer}
                 onPerformAction={handlePerformAction}
                 onAttemptTravel={handleAttemptTravel}
-                onAnnounce={announce}
+                onAnnounce={announceFocusShift}
               />
             )}
           </div>

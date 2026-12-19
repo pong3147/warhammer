@@ -317,8 +317,10 @@ export default [
     req: {
       minAge: 14,
       allTags: ["blank"],
+      excludeHabitats: ["void"],
       excludeWorldTags: ["feral", "krieg"],
       excludeHomeWorlds: ["krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
         "heretic", "chaos_aligned", "daemon_prince", "high_lord_terra", "sister_of_silence"
@@ -590,6 +592,10 @@ export default [
     req: {
       minAge: 18,
       allTags: ["rogue_trader_blood"],
+      excludeWorlds: ["krieg", "baal", "fenris", "catachan", "nocturne", "generic_feral"],
+      excludeHomeWorlds: ["krieg"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      or: [{ anyHabitats: ["void"] }, { sceneNeeds: { minUrban: "settlement" } }],
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
         "heretic", "chaos_aligned", "daemon_prince",

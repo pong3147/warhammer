@@ -41,7 +41,7 @@ export default [
           text: "영혼 결속 도중 황제의 광휘에 시신경이 타 들어가 시력을 완전히 잃었으나, 사이킥 감각에 눈떠 간신히 옥좌 제물 행은 면하고 하급 아스트로패스로 살아남았다.",
           forceCareer: "sanctioned_psyker",
           wounds: -30,
-          stats: { WP: 6, Int: 3 },
+          stats: { BS: -6, Ag: -4 },
           addTags: ["sanctioned_psyker"],
           align: { dogmatic: 5 }
         }
@@ -261,6 +261,12 @@ export default [
     },
     reqLabel: "지성 42+ 또는 오염 15+",
     weight: 15,
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "하급 요원이 폐쇄된 하층 골동품 창고에서 압수해 올린 금지 물품 상자를 검수하던 중, 사람 피부로 제본된 듯한 섬뜩한 가죽 서적을 발견했다. 낡은 은빛 걸쇠가 풀리자 표지에 새겨진 팔각별 문양이 미약하게 맥동하며 오직 그대의 귓가에만 들리는 달콤한 속삭임으로 책장을 펼쳐 보라고 부추긴다."
+      }
+    ],
     text: "폐쇄된 하층 골동품 창고의 압수 상자를 정리하던 중, 사람 피부로 제본된 듯한 섬뜩한 가죽 서적을 발견했다. 낡은 은빛 걸쇠가 풀리자 표지에 새겨진 팔각별 문양이 미약하게 맥동하며, 오직 그대의 귓가에만 들리는 달콤한 속삭임으로 책장을 펼쳐 보라고 부추긴다.",
     choices: [
       {
@@ -394,11 +400,11 @@ export default [
     category: "오염",
     req: {
       anyCareers: ["chaos_cultist", "chaos_champion"],
-      excludeWorlds: ["mars", "krieg", "voidborn"],
+      excludeWorlds: ["mars", "krieg", "voidborn", "baal", "nocturne", "catachan"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral", "krieg"]
     },
-    reqLabel: "직군: 카오스 컬티스트 · 카오스 챔피언 · 화성·크리그·함선·야만 행성 제외",
+    reqLabel: "직군: 카오스 컬티스트 · 카오스 챔피언 · 화성·데스 월드·함선·야만 행성 제외",
     weight: 24,
     alignBias: "ruthless",
     text: "제국 군수 창고와 성당을 습격할 비밀 의식이 준비되었다. 성공하면 워프의 축복이 쏟아지지만, 제국 치안대와 소로리타스가 이미 낌새를 챘다.",
@@ -413,7 +419,7 @@ export default [
           align: { ruthless: 10 }
         },
         fail: {
-          text: "급파된 아뎁타 소로리타스의 볼터 화력에 큰 중상을 입고 겨우 도망쳤다!",
+          text: "급파된 아뎁타 소로리타스의 볼터 화력에 중상을 입고 겨우 도망쳤다!",
           wounds: -34,
           align: { ruthless: 6 }
         },
@@ -425,7 +431,7 @@ export default [
         }
       },
       {
-        label: "[교섭 판정] 언더하이브의 굶주린 노동자들을 선동해 세력을 불린다",
+        label: "[교섭 판정] 굶주린 하층민과 부역자들을 선동해 세력을 불린다",
         check: { stat: "Fel", diff: 0 },
         success: {
           text: "수백 명의 추종자가 그대의 깃발 아래 모였다. 행성 반란의 불씨가 커진다.",
@@ -604,11 +610,21 @@ export default [
     once: true,
     req: {
       allTags: ["mark_nurgle"],
+      excludeHabitats: ["void"],
+      excludeWorlds: ["krieg", "mars"],
+      excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral"],
+      sceneNeeds: { minUrban: "hive" },
       excludeTags: ["custodes", "grey_knight", "daemon_prince"]
     },
     reqLabel: "이력: 너글의 낙인",
     weight: 38,
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "상처에서 번진 녹빛 종기가 더 이상 쓰리지 않고 오히려 따뜻한 안도감을 준다. 귓가에 윙윙거리는 파리 떼의 합창이 '고통과 죽음의 공포를 끝내는 역병의 아버지 너글의 선물을 하층 하이브 정수조와 거주 구역 전체에 퍼뜨리라'고 다정히 속삭인다."
+      }
+    ],
     text: "상처에서 번진 녹빛 종기가 더 이상 쓰리지 않고 오히려 따뜻한 안도감을 준다. 귓가에 윙윙거리는 파리 떼의 합창이 '고통과 죽음의 공포를 끝내는 역병의 아버지 너글의 선물을 하층 정수조에 나누어 주라'고 다정히 속삭인다.",
     choices: [
       {
@@ -721,8 +737,11 @@ export default [
     once: true,
     req: {
       allTags: ["rogue_psyker"],
+      maxRoleBand: "specialist_officer",
+      excludeHabitats: ["void"],
       excludeWorldTags: ["feral", "krieg"],
       excludeHomeWorlds: ["krieg"],
+      sceneNeeds: { minUrban: "settlement" },
       excludeTags: [
         "sanctioned_psyker", "psyker_primaris", "grey_knight", "custodes", "astartes", "dreadnought",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince",
@@ -789,7 +808,8 @@ export default [
       anyCareers: ["chaos_cultist", "chaos_champion"],
       excludeWorlds: ["krieg", "voidborn"],
       excludeHomeWorlds: ["krieg"],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "hive", hasManufactorum: true, hasCivicMarkets: true }
     },
     reqLabel: "직군: 카오스 컬티스트 · 카오스 챔피언 · 크리그·함선·야만 행성 제외",
     weight: 34,
@@ -1133,9 +1153,11 @@ export default [
     once: true,
     req: {
       minAge: 18,
+      excludeHabitats: ["void"],
       excludeWorlds: ["terra", "mars", "krieg", "voidborn"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: [
         "heretic", "chaos_aligned", "daemon_prince",
         "custodes", "grey_knight", "dreadnought", "high_lord_terra"

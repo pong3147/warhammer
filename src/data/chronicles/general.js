@@ -8,7 +8,7 @@ export default [
       minAge: 12,
       maxSocialTier: "common",
       excludeWorldTags: ["feral"],
-      excludeRealms: ["heretic", "cloistered"],
+      excludeRealms: ["heretic", "cloistered", "mechanicus"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTags: ["noble", "astartes", "custodes", "inquisitor", "rogue_trader", "magos"],
       or: [
@@ -26,12 +26,15 @@ export default [
     req: {
       minAge: 14,
       maxSocialTier: "elite",
-      maxCareerTier: 4,
+      maxRoleBand: "specialist_officer",
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeHabitats: ["void"],
-      excludeRealms: ["heretic", "cloistered"],
+      excludeWorlds: ["krieg"],
+      excludeHomeWorlds: ["krieg"],
+      excludeRealms: ["heretic", "cloistered", "military", "mechanicus"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
-      anyWorldTags: ["hive", "civilised", "shrine", "agri", "terra", "fortress", "industrial"],
-      excludeTags: ["astartes", "custodes", "heretic", "sororitas", "inquisitor", "rogue_trader", "magos"]
+      anyWorldTags: ["hive", "civilised", "shrine", "agri", "terra", "industrial"],
+      excludeTags: ["astartes", "custodes", "heretic", "sororitas", "inquisitor", "rogue_trader", "magos", "assassin"]
     },
     text: "아드미니스트라툼으로부터 우편이 도착했다. 190년 전 증조부가 제출한 '거주 구역 누수 수리 신청'이 서식 미비로 최종 기각되었다는 통보서였다.",
     effect: { stats: { WP: 1 } }
@@ -42,11 +45,14 @@ export default [
     priority: 1,
     req: {
       minAge: 12,
+      maxRoleBand: "specialist_officer",
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeHabitats: ["void"],
-      excludeRealms: ["heretic"],
+      excludeWorlds: ["krieg", "mars"],
+      excludeRealms: ["heretic", "cloistered"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       anyWorldTags: ["hive", "industrial", "civilised", "shrine", "fortress", "terra"],
-      excludeTags: ["astartes", "custodes", "inquisitor"]
+      excludeTags: ["astartes", "custodes", "inquisitor", "assassin", "high_lord_terra"]
     },
     text: "거리의 확성기가 하루 18시간째 외치고 있다. '의심은 반역의 씨앗이다! 열린 마음은 성문이 열린 요새와 같다!' 반박하려던 취객은 아르비테스에게 끌려갔다.",
     effect: { faith: 2 }
@@ -58,8 +64,11 @@ export default [
     req: {
       minAge: 12,
       maxSocialTier: "common",
+      sceneNeeds: { minUrban: "hive" },
       excludeHabitats: ["void"],
-      excludeRealms: ["heretic"],
+      excludeWorlds: ["krieg", "mars"],
+      excludeHomeWorlds: ["krieg"],
+      excludeRealms: ["heretic", "cloistered"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       anyWorldTags: ["hive", "industrial", "civilised", "terra"],
       excludeTags: ["noble", "astartes", "custodes", "inquisitor", "rogue_trader"]
@@ -75,9 +84,12 @@ export default [
       minAge: 16,
       anyTags: ["noble", "rogue_trader", "wealthy"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
-      excludeRealms: ["heretic"],
-      excludeTags: ["astartes", "custodes"],
-      excludeWorlds: ["krieg", "catachan", "fenris", "baal"]
+      excludeHabitats: ["void"],
+      excludeRealms: ["heretic", "cloistered", "mechanicus"],
+      excludeWorldTags: ["feral", "death"],
+      excludeTags: ["astartes", "custodes", "living_saint", "assassin"],
+      excludeWorlds: ["krieg", "catachan", "fenris", "baal", "mars"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
     text: "수정 샹들리에 아래 만찬에서 한 자작이 '하층민들이 왜 매연 때문에 숨을 못 쉰다며 죽어 가는지 모르겠소, 필터를 좋은 걸로 바꾸면 될 텐데'라며 웃자 좌중이 박수를 쳤다.",
     effect: { stats: { Fel: 1, Inf: 1 } }
@@ -89,7 +101,9 @@ export default [
     req: {
       minAge: 15,
       maxSocialTier: "common",
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeHabitats: ["void"],
+      excludeWorlds: ["krieg"],
       excludeRealms: ["heretic", "cloistered", "military", "mechanicus"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       anyWorldTags: ["hive", "industrial", "civilised", "terra"],
@@ -104,11 +118,13 @@ export default [
     priority: 1,
     req: {
       minAge: 12,
+      maxRoleBand: "specialist_officer",
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeHabitats: ["void"],
-      excludeRealms: ["heretic"],
+      excludeRealms: ["heretic", "cloistered"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       anyWorldTags: ["hive", "civilised", "shrine", "agri", "terra"],
-      excludeTags: ["astartes", "custodes", "heretic"]
+      excludeTags: ["astartes", "custodes", "heretic", "inquisitor", "assassin", "high_lord_terra"]
     },
     text: "광장에서 피부가 유독 창백하고 키가 작다는 이유만으로 외지인 상인이 '돌연변이'로 몰려 화형당했다. 알고 보니 보이드본 선원이었지만 사제는 '황제께서 진위를 가리실 것'이라며 기도를 마쳤다.",
     effect: { faith: 2, stats: { WP: 1 } }
@@ -120,12 +136,13 @@ export default [
     req: {
       minAge: 14,
       maxSocialTier: "elite",
-      maxCareerTier: 4,
+      maxRoleBand: "specialist_officer",
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeHabitats: ["void"],
-      excludeRealms: ["heretic"],
+      excludeRealms: ["heretic", "cloistered"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       anyWorldTags: ["hive", "civilised", "shrine", "terra", "paradise"],
-      excludeTags: ["astartes", "custodes", "heretic"]
+      excludeTags: ["astartes", "custodes", "heretic", "assassin", "inquisitor", "high_lord_terra"]
     },
     text: "성당 앞 노점에서 '성자 드루수스의 78번째 손가락뼈' 성유물이 비싼 값에 팔리고 있었다. 손가락이 왜 78개냐고 묻는 사람은 아무도 없었다.",
     effect: { stats: { Int: 1 } }
@@ -158,7 +175,8 @@ export default [
     id: "ch_high_faith_defiance",
     badge: "불굴의 신앙",
     priority: 2,
-    req: { minAge: 14, minFaith: 72, excludeTags: ["heretic", "astartes", "custodes"], excludeBodyClasses: ["dreadnought", "daemonic"] },
+    alignBias: "dogmatic",
+    req: { minAge: 14, minFaith: 72, excludeRealms: ["heretic"], excludeTags: ["heretic", "chaos_aligned", "astartes", "custodes", "grey_knight", "living_saint"], excludeBodyClasses: ["dreadnought", "daemonic"] },
     text: "불길한 악몽과 절망의 소문이 구역을 뒤덮었지만, 성상을 움켜쥐고 황제께 맹세를 되뇌자 두려움은 한 점도 남지 않았다. 신앙은 강철보다 단단한 방패다.",
     effect: { stats: { WP: 1 }, faith: 3, corruption: -3 }
   },
@@ -198,7 +216,7 @@ export default [
     id: "ch_corruption_whisper_2",
     badge: "이단의 유혹",
     priority: 2,
-    req: { minCorruption: 40, excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "living_saint"] },
+    req: { minCorruption: 40, excludeHabitats: ["void"], sceneNeeds: { minUrban: "settlement" }, excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "living_saint", "renegade_marine", "chaos_lord", "daemon_prince"] },
     text: "성당 앞을 지나갈 때 향불 냄새가 역겹게 느껴지고 황제 성상이 거대한 해골로 보였다. 주변 사람들이 눈치채기 전에 서둘러 고개를 숙였다.",
     effect: { faith: -3, corruption: 2 }
   },
@@ -206,7 +224,7 @@ export default [
     id: "ch_astartes_corruption",
     badge: "챕터의 금기",
     priority: 3,
-    req: { minCorruption: 35, allTags: ["astartes"], excludeTags: ["grey_knight"], excludeBodyClasses: ["daemonic"] },
+    req: { minCorruption: 35, allTags: ["astartes"], excludeRealms: ["heretic"], excludeTags: ["grey_knight", "heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"], excludeBodyClasses: ["daemonic"] },
     text: "전투 서약 낭독 중 워프의 속삭임이 헬멧 복스 망을 긁고 지나갔다. 채플린의 해골 투구가 이쪽을 응시하는 시선을 느끼며 가까스로 감정을 억눌렀다.",
     effect: { faith: -3, corruption: 2 }
   },
@@ -214,7 +232,7 @@ export default [
     id: "ch_focus_survival_care",
     badge: "생존 관리",
     priority: 2,
-    req: { minAge: 14, anyFocus: ["survival"], maxSocialTier: "elite", maxCareerTier: 4, excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "inquisitor", "rogue_trader", "magos"] },
+    req: { minAge: 14, maxSocialTier: "elite", maxRoleBand: "specialist_officer", anyFocus: ["survival"], excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "inquisitor", "rogue_trader", "magos", "assassin", "living_saint"] },
     text: "비상용 정수 정제와 붕대를 몰래 비축하고 틈틈이 몸을 단련했다. 이 끔찍한 은하에서 오래 살아남는 것 자체가 반역만큼이나 어려운 예술이다.",
     effect: { wounds: 4, stats: { T: 1 } }
   },
@@ -246,7 +264,8 @@ export default [
     id: "ch_focus_politics_scheming",
     badge: "인맥과 출세",
     priority: 2,
-    req: { minAge: 15, anyFocus: ["politics"], maxSocialTier: "elite", maxCareerTier: 4, excludeRealms: ["heretic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes"], excludeWorlds: ["krieg"] },
+    alignBias: "ruthless",
+    req: { minAge: 15, anyFocus: ["politics"], maxSocialTier: "elite", maxRoleBand: "specialist_officer", excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "assassin", "rogue_trader", "imperial_knight", "sororitas"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"] },
     text: "상관의 취향을 파악해 희귀 아마섹 주와 고급 담배를 조용히 상납했다. 제국에서는 충성심 못지않게 줄을 잘 서는 기술이 목숨을 구한다.",
     effect: { stats: { Inf: 2, Fel: 1 } }
   },
@@ -262,7 +281,7 @@ export default [
     id: "ch_absurd_ex_1",
     badge: "제국의 산수",
     priority: 1,
-    req: { minAge: 14, maxSocialTier: "common", excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], anyWorldTags: ["hive", "industrial", "forge", "terra"], excludeTags: ["noble", "astartes", "custodes", "inquisitor"] },
+    req: { minAge: 14, maxSocialTier: "common", sceneNeeds: { hasManufactorum: true }, excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"], excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], anyWorldTags: ["hive", "industrial", "forge", "terra"], excludeTags: ["noble", "astartes", "custodes", "inquisitor"] },
     text: "구역 안전 수칙 게시판에 새 공고가 붙었다. '작업 중 손가락 2개 이하 절단은 결근 사유가 되지 않습니다. 지혈 후 즉시 라인에 복귀하십시오.'",
     effect: { stats: { T: 1 }, wounds: -2 }
   },
@@ -270,7 +289,7 @@ export default [
     id: "ch_absurd_ex_2",
     badge: "제국 방송",
     priority: 1,
-    req: { minAge: 12, excludeRealms: ["heretic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], anyWorldTags: ["hive", "civilised", "shrine", "terra", "fortress", "industrial"], excludeTags: ["astartes", "custodes"] },
+    req: { minAge: 12, maxRoleBand: "specialist_officer", sceneNeeds: { minUrban: "settlement" }, excludeHabitats: ["void"], excludeWorlds: ["krieg", "baal", "fenris", "catachan", "nocturne", "generic_feral"], excludeWorldTags: ["feral", "death", "krieg"], excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], anyWorldTags: ["hive", "civilised", "shrine", "terra", "fortress", "industrial"], excludeTags: ["astartes", "custodes", "assassin", "high_lord_terra"] },
     text: "국영 복스 방송이 '인류제국이 어제 은하계 40개 전선에서 단 한 명의 희생도 없이 완승했다'고 발표했다. 정작 항구에는 시신 포대 수만 개를 실은 수송선이 내려앉았다.",
     effect: { stats: { Int: 1 } }
   },
@@ -278,7 +297,7 @@ export default [
     id: "ch_absurd_ex_3",
     badge: "행정 부조리",
     priority: 1,
-    req: { minAge: 15, maxSocialTier: "common", excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], anyWorldTags: ["hive", "civilised", "shrine", "terra", "agri"], excludeTags: ["astartes", "custodes", "heretic"] },
+    req: { minAge: 15, maxSocialTier: "common", sceneNeeds: { minUrban: "settlement" }, excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"], excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], anyWorldTags: ["hive", "civilised", "shrine", "terra", "agri"], excludeTags: ["astartes", "custodes", "heretic"] },
     text: "세무국 전산 오타로 살아 멀쩡한 내가 '작년 사망자'로 처리되어 배급표가 끊겼다. 살아 있음을 증명하는 서류 12통을 떼느라 사흘을 굶었다.",
     effect: { stats: { Int: 1 }, wounds: -3 }
   },
@@ -286,7 +305,7 @@ export default [
     id: "ch_absurd_ex_4",
     badge: "제국 건축",
     priority: 1,
-    req: { minAge: 12, maxSocialTier: "elite", maxCareerTier: 4, excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], anyWorldTags: ["hive", "civilised", "shrine", "terra", "fortress"], excludeTags: ["astartes", "custodes"] },
+    req: { minAge: 12, maxSocialTier: "elite", maxRoleBand: "specialist_officer", sceneNeeds: { minUrban: "settlement" }, excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], anyWorldTags: ["hive", "civilised", "shrine", "terra", "fortress"], excludeTags: ["astartes", "custodes", "assassin"] },
     text: "신축 공공 화장실 벽면마저 황금 해골 부조와 고딕 첨탑, '황제께서 너의 모든 순간을 지켜보신다'는 석판으로 치장되어 있었다.",
     effect: { faith: 1 }
   },
@@ -294,7 +313,7 @@ export default [
     id: "ch_absurd_ex_5",
     badge: "서비터의 오작동",
     priority: 1,
-    req: { minAge: 14, maxSocialTier: "elite", excludeHabitats: ["void"], excludeRealms: ["heretic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], anyWorldTags: ["hive", "industrial", "forge", "civilised", "terra"], excludeTags: ["astartes", "custodes"] },
+    req: { minAge: 14, maxSocialTier: "elite", maxRoleBand: "specialist_officer", sceneNeeds: { minUrban: "settlement" }, excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], anyWorldTags: ["hive", "industrial", "forge", "civilised", "terra"], excludeTags: ["astartes", "custodes", "assassin", "high_lord_terra"] },
     text: "거리 청소 서비터가 오작동을 일으켜 쓰레기 대신 행인의 구두를 계속 쓸어 담았다. 테크프리스트가 오기 전까지 아무도 감히 기계령을 건드리지 못했다.",
     effect: { stats: { Ag: 1 } }
   },
@@ -302,7 +321,7 @@ export default [
     id: "ch_absurd_ex_6",
     badge: "제국의 치안",
     priority: 1,
-    req: { minAge: 14, maxSocialTier: "common", excludeHabitats: ["void"], excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], anyWorldTags: ["hive", "civilised", "terra", "industrial"], excludeTags: ["noble", "astartes", "custodes", "inquisitor"] },
+    req: { minAge: 14, maxSocialTier: "common", sceneNeeds: { minUrban: "settlement" }, excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"], excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], anyWorldTags: ["hive", "civilised", "terra", "industrial"], excludeTags: ["noble", "astartes", "custodes", "inquisitor"] },
     text: "옆집 세입자가 '황제 폐하의 옥좌가 좀 불편하지 않으실까'라고 중얼거렸다는 밀고가 들어가자 10분 만에 아르비테스 장갑차가 골목을 들이받았다.",
     effect: { stats: { WP: 1 }, faith: 2 }
   },
@@ -310,7 +329,7 @@ export default [
     id: "ch_absurd_ex_7",
     badge: "식량 배급",
     priority: 1,
-    req: { minAge: 12, maxSocialTier: "common", excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], anyWorldTags: ["hive", "industrial", "forge", "terra", "voidborn"], excludeTags: ["noble", "astartes", "custodes", "inquisitor", "rogue_trader"] },
+    req: { minAge: 12, maxSocialTier: "common", excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"], excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], anyWorldTags: ["hive", "industrial", "forge", "terra", "voidborn"], excludeTags: ["noble", "astartes", "custodes", "inquisitor", "rogue_trader"] },
     text: "오늘 배급된 회색 영양 젤리에 특별히 '딸기향(추정)' 화학 색소가 섞여 나왔다. 사람들은 10년 만의 특식이라며 감격해 눈물을 훔쳤다.",
     effect: { wounds: 2 }
   },
@@ -318,7 +337,7 @@ export default [
     id: "ch_absurd_ex_8",
     badge: "귀족의 자선",
     priority: 2,
-    req: { minAge: 16, anyTags: ["noble", "rogue_trader"], excludeRealms: ["heretic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes"] },
+    req: { minAge: 16, anyTags: ["noble", "rogue_trader"], sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }, excludeHabitats: ["void"], excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "living_saint", "assassin"] },
     text: "자선 무도회에서 은화 500닢을 하층 구역 성당에 기부하고 성대한 언론 찬사를 받았다. 정작 무도회 샴페인 값만 은화 8,000닢이 들었다.",
     effect: { stats: { Inf: 2, Fel: 1 }, faith: 2 }
   },
@@ -350,7 +369,7 @@ export default [
     id: "ch_grim_deep_2",
     badge: "제국 부조리",
     priority: 1,
-    req: { minAge: 14, maxSocialTier: "elite", maxCareerTier: 4, excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "inquisitor"], excludeWorldTags: ["feral", "krieg"] },
+    req: { minAge: 14, maxSocialTier: "elite", maxRoleBand: "specialist_officer", sceneNeeds: { minUrban: "settlement" }, excludeHabitats: ["void"], excludeRealms: ["heretic", "cloistered", "mechanicus"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "inquisitor", "assassin"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"], excludeWorldTags: ["feral", "krieg"] },
     text: "구역 행정처에서 380년 전 증조할아버지가 과납한 통행세 1.5 쓰론을 환급해 주겠다며 서류 19장을 작성하라고 통보했다. 수수료는 4 쓰론이었다.",
     effect: { stats: { Int: 1 } }
   },
@@ -358,7 +377,7 @@ export default [
     id: "ch_grim_deep_3",
     badge: "제국 부조리",
     priority: 1,
-    req: { minAge: 14, maxSocialTier: "common", maxCareerTier: 4, excludeHabitats: ["void"], excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "heretic"], excludeWorldTags: ["feral"] },
+    req: { minAge: 14, maxSocialTier: "common", maxRoleBand: "rank_and_file", sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }, excludeHabitats: ["void"], excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "heretic"], excludeWorldTags: ["feral"] },
     text: "노점상이 '고위 주교 친필 축성 순결의 인장'을 헐값에 팔다 아르비테스 순찰대에 적발되었다. 밀랍을 긁어 보니 공업용 윤활유 찌꺼기였다.",
     effect: { stats: { Int: 1 } }
   },
@@ -366,7 +385,7 @@ export default [
     id: "ch_grim_deep_4",
     badge: "제국 부조리",
     priority: 1,
-    req: { minAge: 14, maxSocialTier: "elite", excludeHabitats: ["void"], excludeRealms: ["heretic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], anyWorldTags: ["hive", "forge", "civilised", "terra"], excludeTags: ["astartes", "custodes"] },
+    req: { minAge: 14, maxSocialTier: "elite", maxRoleBand: "specialist_officer", sceneNeeds: { minUrban: "settlement" }, excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], anyWorldTags: ["hive", "forge", "civilised", "terra"], excludeTags: ["astartes", "custodes", "assassin", "high_lord_terra"] },
     text: "거리를 청소하던 서비터가 회로 오류로 행인의 장화를 쓰레기로 인식해 끝없이 빗자루로 쓸어 댔다. 기계교 수리 요청 대기 순번은 9개월 뒤였다.",
     effect: { stats: { Ag: 1 } }
   },
@@ -374,7 +393,7 @@ export default [
     id: "ch_grim_deep_5",
     badge: "제국 일상",
     priority: 2,
-    req: { anyCareers: ["underhive_ganger"] },
+    req: { anyCareers: ["underhive_ganger"], excludeHabitats: ["void"], sceneNeeds: { minUrban: "hive" }, excludeWorldTags: ["feral", "death", "krieg"] },
     text: "녹슨 환기구 틈에서 적대 갱단의 밀수 경로를 엿들었다. 언더하이브에서는 탄알만큼이나 소문이 비싼 화폐다.",
     effect: { stats: { Ag: 1, Int: 1 } }
   },
@@ -382,7 +401,7 @@ export default [
     id: "ch_grim_deep_6",
     badge: "제국 일상",
     priority: 2,
-    req: { anyCareers: ["menial_worker"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral"] },
+    req: { anyCareers: ["menial_worker"], excludeHabitats: ["void"], sceneNeeds: { hasManufactorum: true }, excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"], excludeWorldTags: ["feral"] },
     text: "교대 사이렌이 울리자 피로에 절은 동료들과 함께 쇳가루 묻은 손으로 아퀼라 성호를 긋고 4시간짜리 쪽잠을 청했다.",
     effect: { stats: { T: 1 } }
   },
@@ -438,7 +457,7 @@ export default [
     id: "ch_s2_prodigy_1",
     badge: "전술 천재",
     priority: 3,
-    req: { minAge: 14, allTags: ["prodigy"] },
+    req: { minAge: 14, allTags: ["prodigy"], excludeHabitats: ["void"], excludeWorlds: ["krieg"], sceneNeeds: { minUrban: "settlement" }, excludeBodyClasses: ["dreadnought", "daemonic"] },
     text: "평범한 광장을 걸으면서도 무의식중에 교차 사격 지점과 보급 차단 경로를 머릿속으로 계산했다. 타고난 전술안은 쉬는 법이 없다.",
     effect: { stats: { Int: 2 } }
   },
@@ -478,7 +497,7 @@ export default [
     id: "ch_s5_focus_survival_2",
     badge: "생존 전문가",
     priority: 3,
-    req: { minAge: 30, anyFocus: ["survival"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"] },
+    req: { minAge: 30, maxRoleBand: "specialist_officer", anyFocus: ["survival"], excludeRealms: ["heretic", "cloistered", "mechanicus"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "living_saint", "saint_vessel", "assassin", "mechanicus", "magos", "daemon_prince"] },
     text: "오랜 보양과 절제 덕분에 동기들이 하나둘 앓아눕는 계절에도 끄떡없이 버텨 냈다. 제국에서 가장 귀한 재산은 끝내 버티는 육신이다.",
     effect: { stats: { T: 2 }, wounds: 3 }
   },
@@ -494,11 +513,13 @@ export default [
     id: "ch_s5_focus_faith_2",
     badge: "깊어지는 신앙",
     priority: 3,
+    alignBias: "dogmatic",
     req: {
       minAge: 30,
       anyFocus: ["faith"],
+      excludeRealms: ["heretic"],
       excludeBodyClasses: ["daemonic"],
-      excludeTags: ["heretic", "chaos_aligned"]
+      excludeTags: ["heretic", "chaos_aligned", "daemon_prince"]
     },
     text: "새벽 종소리에 맞추어 올리는 묵상 기도가 이제는 흔들림 없는 마음의 성채가 되었다. 어떤 불길한 속삭임도 문턱을 넘지 못한다.",
     effect: { stats: { WP: 1 }, faith: 3, corruption: -2 }
@@ -517,10 +538,14 @@ export default [
     priority: 3,
     req: {
       minAge: 30,
+      maxRoleBand: "command_elite",
       anyFocus: ["politics"],
-      excludeRealms: ["heretic"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
+      excludeRealms: ["heretic", "cloistered"],
+      excludeWorlds: ["terra", "krieg", "mars"],
+      excludeWorldTags: ["feral", "death"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
-      excludeTags: ["astartes", "custodes", "grey_knight"]
+      excludeTags: ["astartes", "custodes", "grey_knight", "high_lord_terra", "planetary_governor", "sector_lord", "warmaster", "assassin", "living_saint", "saint_vessel"]
     },
     text: "만찬장의 사소한 자리 배치와 총독 서기의 안색만 보고도 다음 분기 권력 구도의 변동을 정확히 읽어 냈다.",
     effect: { stats: { Fel: 1, Inf: 1 } }
@@ -537,7 +562,7 @@ export default [
     id: "ch_s5_xenos_tau_1",
     badge: "동부 변경",
     priority: 3,
-    req: { minAge: 14, minYear: 745, anySegmenta: ["ultima"], excludeWorldTags: ["feral"], excludeRealms: ["heretic"] },
+    req: { minAge: 14, minYear: 745, anySegmenta: ["ultima"], sceneNeeds: { minUrban: "settlement" }, excludeHabitats: ["void"], excludeWorlds: ["krieg", "mars", "baal", "fenris", "catachan", "nocturne", "generic_feral"], excludeWorldTags: ["feral", "death", "krieg"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["custodes", "grey_knight", "living_saint", "high_lord_terra"] },
     text: "동부 변경 부두에서 타우 제국의 선전 전단지가 밀수 상자 속에 섞여 발견되었다. 아르비테스 단속반이 즉시 모든 종이를 화염으로 소각했다.",
     effect: { stats: { Int: 1, WP: 1 } }
   },
@@ -548,7 +573,11 @@ export default [
     req: {
       minAge: 16,
       minYear: 745,
+      maxRoleBand: "command_elite",
       excludeRealms: ["heretic"],
+      excludeWorldTags: ["feral"],
+      excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
+      excludeTags: ["astartes", "custodes", "grey_knight", "living_saint"],
       or: [{ anySegmenta: ["ultima"] }, { allTags: ["damocles_veteran"] }]
     },
     text: "사격 교범 여백에 적힌 '외계인의 푸른 펄스 광선이 보이면 즉시 지근거리 엄폐물로 파고들라'는 다모클레스 참전병의 경고를 되새겼다.",
@@ -558,7 +587,7 @@ export default [
     id: "ch_s5_xenos_drukhari_1",
     badge: "어둠의 약탈자",
     priority: 3,
-    req: { minAge: 14, excludeWorlds: ["terra", "mars"], excludeRealms: ["heretic"] },
+    req: { minAge: 14, sceneNeeds: { minUrban: "settlement" }, excludeWorlds: ["terra", "mars", "krieg", "baal", "fenris", "catachan", "nocturne", "generic_feral"], excludeHomeWorlds: ["krieg"], excludeWorldTags: ["feral", "death", "krieg"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"] },
     text: "이웃 행성의 해안 도시 주민 수만 명이 단 하룻밤 만에 시신 한 구 남기지 않고 사라졌다는 전보가 돌았다. 선원들은 낮게 '코모라의 어둠'이라 속삭였다.",
     effect: { stats: { WP: 1, Ag: 1 } }
   },
@@ -566,7 +595,7 @@ export default [
     id: "ch_s5_xenos_drukhari_2",
     badge: "밤의 경계",
     priority: 3,
-    req: { minAge: 16, excludeWorlds: ["terra", "mars"], excludeRealms: ["heretic"] },
+    req: { minAge: 16, maxRoleBand: "specialist_officer", sceneNeeds: { minUrban: "settlement" }, excludeWorlds: ["terra", "mars", "krieg"], excludeWorldTags: ["feral"], excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "living_saint", "assassin", "high_lord_terra"] },
     text: "드루카리 약탈선 경보가 한 차례 스쳐 지나간 뒤로, 구역 주민들 모두가 밤마다 베개 밑에 단검과 마지막 탄환 한 발을 숨겨 두고 잠들었다.",
     effect: { stats: { WP: 2 } }
   },
@@ -574,7 +603,7 @@ export default [
     id: "ch_s5_xenos_aeldari_1",
     badge: "유령 함선",
     priority: 3,
-    req: { minAge: 14, excludeWorlds: ["terra", "mars"], excludeWorldTags: ["feral"], excludeRealms: ["heretic"] },
+    req: { minAge: 14, excludeWorlds: ["terra", "mars", "krieg"], excludeWorldTags: ["feral"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"] },
     text: "궤도 감시망에 가늘고 우아한 아엘다리 함선 실루엣이 잠시 스쳤다가 흔적도 없이 사라졌다. 해군 장교들은 저들이 나타난 성계엔 반드시 큰 피바람이 분다며 긴장했다.",
     effect: { stats: { Int: 1, Ag: 1 } }
   },
@@ -582,7 +611,7 @@ export default [
     id: "ch_s5_xenos_aeldari_2",
     badge: "크래프트월드 소문",
     priority: 3,
-    req: { minAge: 16, excludeWorlds: ["terra", "mars"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"] },
+    req: { minAge: 16, maxRoleBand: "specialist_officer", sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }, excludeHabitats: ["void"], excludeWorlds: ["terra", "mars", "krieg", "baal", "fenris", "catachan", "nocturne", "generic_feral"], excludeHomeWorlds: ["krieg"], excludeWorldTags: ["feral", "death", "krieg"], excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "living_saint", "assassin", "high_lord_terra"] },
     text: "오래된 순례자 선술집에서 아엘다리 할리퀸 극단의 기묘한 가면을 보았다는 선원의 허풍을 들으며, 은하의 오래된 종족들이 품은 수수께끼를 떠올렸다.",
     effect: { stats: { Int: 1, WP: 1 } }
   },
@@ -590,7 +619,7 @@ export default [
     id: "ch_s5_xenos_necron_1",
     badge: "잠든 금속",
     priority: 3,
-    req: { minAge: 16, excludeWorlds: ["terra", "mars"], excludeRealms: ["heretic"] },
+    req: { minAge: 16, excludeWorlds: ["terra", "mars"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"] },
     text: "인접 광산 행성의 지하 깊숙한 곳에서 에메랄드빛으로 맥동하는 정체불명의 검은 석비가 발견되어 기계교가 즉시 전역 출입을 봉쇄했다는 소식이 전해졌다.",
     effect: { stats: { Int: 1, WP: 1 } }
   },
@@ -598,7 +627,7 @@ export default [
     id: "ch_s5_xenos_votann_1",
     badge: "보탄 상단 소문",
     priority: 3,
-    req: { minAge: 16, excludeWorlds: ["terra", "krieg"], excludeWorldTags: ["feral"], excludeRealms: ["heretic"] },
+    req: { minAge: 16, excludeWorlds: ["terra", "krieg"], excludeWorldTags: ["feral"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"] },
     text: "은하 핵 변경에서 돌아온 상선 선장이 보탄 연맹의 중장갑 킨 탐사대와 희귀 광물을 교환한 일화를 조용히 들려주었다. 제국 바깥에도 여전히 굳건한 세력이 숨 쉬고 있다.",
     effect: { stats: { Int: 1, Fel: 1 } }
   },
@@ -606,7 +635,7 @@ export default [
     id: "ch_s5_traitor_dg",
     badge: "역병 경계",
     priority: 3,
-    req: { minAge: 16, excludeHabitats: ["void"], excludeWorlds: ["terra"], excludeWorldTags: ["feral"], excludeRealms: ["heretic"] },
+    req: { minAge: 16, maxRoleBand: "specialist_officer", sceneNeeds: { minUrban: "settlement" }, excludeHabitats: ["void"], excludeWorlds: ["terra", "krieg"], excludeWorldTags: ["feral"], excludeRealms: ["heretic", "mechanicus"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "living_saint", "high_lord_terra", "warmaster", "planetary_governor", "sector_lord", "magos"] },
     text: "인근 성계에서 데스 가드 함대의 흔적이 포착되었다는 경보와 함께, 도시 전역의 방독면 필터와 방역 소독제 배급이 일제히 강화되었다.",
     effect: { stats: { T: 1, WP: 1 } }
   },
@@ -614,7 +643,7 @@ export default [
     id: "ch_s5_traitor_al",
     badge: "이중 첩자 경계",
     priority: 3,
-    req: { minAge: 16, excludeWorldTags: ["feral"], excludeRealms: ["heretic"] },
+    req: { minAge: 16, maxRoleBand: "command_elite", excludeWorldTags: ["feral"], excludeRealms: ["heretic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "living_saint", "high_lord_terra"] },
     text: "사령부 암호가 하루가 멀다 하고 교체되며 '누구도 쉽게 믿지 말라'는 방첩 회람이 내려왔다. 알파 리전의 그림자가 성역 어딘가에 스며들었다는 소문이 파다하다.",
     effect: { stats: { Int: 1, WP: 1 } }
   },
@@ -622,7 +651,7 @@ export default [
     id: "ch_s5_traitor_nl",
     badge: "공포의 야간 경보",
     priority: 3,
-    req: { minAge: 16, excludeWorlds: ["terra", "mars"], excludeWorldTags: ["feral"], excludeRealms: ["heretic"] },
+    req: { minAge: 16, maxRoleBand: "specialist_officer", sceneNeeds: { minUrban: "settlement" }, excludeHabitats: ["void"], excludeWorlds: ["terra", "mars", "krieg"], excludeWorldTags: ["feral"], excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "living_saint", "assassin", "high_lord_terra"] },
     text: "복스 채널에 정체불명의 잡음과 비명이 잠시 섞여 들리자 고참 병사들이 얼굴을 굳히며 즉시 전 구역 탐조등 점등을 요청했다.",
     effect: { stats: { WP: 2 } }
   },
@@ -630,7 +659,7 @@ export default [
     id: "ch_s5_traitor_ts",
     badge: "푸른 불꽃의 경고",
     priority: 3,
-    req: { minAge: 16, excludeWorlds: ["terra"], excludeRealms: ["heretic"] },
+    req: { minAge: 16, maxRoleBand: "specialist_officer", sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }, excludeHabitats: ["void"], excludeWorlds: ["terra", "krieg"], excludeWorldTags: ["feral"], excludeRealms: ["heretic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "living_saint", "assassin", "high_lord_terra"] },
     text: "성당 사제가 미사 도중 '시간을 왜곡하고 푸른 불꽃을 부리는 먼지 군단의 마법을 경계하라'며 신도들에게 순결한 정신을 당부했다.",
     effect: { stats: { WP: 1 }, faith: 2 }
   },
@@ -641,7 +670,9 @@ export default [
     req: {
       minAge: 14,
       gender: "female",
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeHabitats: ["void"],
+      excludeWorlds: ["krieg"],
       allTags: ["blank"],
       excludeTags: ["sister_of_silence"]
     },
@@ -657,9 +688,10 @@ export default [
       anyFocus: ["survival"],
       excludeRealms: ["heretic"],
       excludeBodyClasses: ["daemonic"],
+      excludeTags: ["living_saint"],
       or: [
-        { anySocialTiers: ["apex"] },
-        { anyBodyClasses: ["transhuman", "dreadnought"] },
+        { anyBodyClasses: ["transhuman", "dreadnought", "augmetic"] },
+        { anyTags: ["power_armor", "bionic", "mechanicus", "imperial_knight"] },
         { anyWorlds: ["krieg"], minSocialTier: "elite" }
       ]
     },

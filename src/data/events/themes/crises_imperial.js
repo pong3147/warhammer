@@ -163,12 +163,15 @@ export default [
     once: true,
     req: {
       minAge: 15,
+      maxRoleBand: "specialist_officer",
       excludeHabitats: ["void"],
+      excludeWorldTags: ["feral", "death"],
+      sceneNeeds: { minUrban: "hive" },
       or: [
         { anyWorldTags: ["underhive", "gang"] },
         { anyCareers: ["underhive_ganger"] }
       ],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
       excludeTags: [
         "astartes", "transhuman", "power_armor", "custodes", "grey_knight", "dreadnought",
@@ -320,6 +323,12 @@ export default [
     },
     reqLabel: "16세 이상 · 행정·관료·귀족 · 크리그·야만 행성 제외",
     weight: 16,
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "성역 특별 감사관이 무장 아르비테스를 대동하고 집무실에 들이닥쳤다. 과거 그대의 명의로 인준된 행성 십일조 결제 문서에서 곡물 40만 톤의 소수점 누락이 적발되었다며 연대 책임을 추궁하고 있다. 고위 직위라 해도 성역 감사의 칼날 앞에서는 즉각 해명하지 못하면 치명적인 실각과 징벌을 피할 수 없다."
+      }
+    ],
     text: "성역 특별 감사관이 무장 아르비테스를 대동하고 청사에 들이닥쳤다! 그대가 서명한 3년 전 행성 십일조 장부에서 곡물 40만 톤의 소수점 누락이 발견되었다며, '반역적 직무 유기 — 즉각 서비터 개조형'을 선고하려 한다. 차가운 수갑을 든 집행관들이 집무실 출입구를 에워싸고 있다.",
     choices: [
       {
@@ -403,9 +412,11 @@ export default [
         { anyTags: ["noble", "wealthy", "terra_elite", "rogue_trader"] },
         { anyCareers: ["administratum", "rogue_trader"] }
       ],
-      excludeWorlds: ["krieg", "voidborn", "baal", "catachan"],
+      excludeHabitats: ["void"],
+      excludeWorlds: ["krieg", "voidborn", "baal", "catachan", "nocturne"],
       excludeHomeWorlds: ["krieg"],
-      excludeWorldTags: ["feral"],
+      excludeWorldTags: ["feral", "death"],
+      sceneNeeds: { minUrban: "hive", hasCivicMarkets: true },
       excludeTags: [
         "astartes", "transhuman", "custodes", "grey_knight", "dreadnought",
         "living_saint", "saint_vessel", "assassin",
@@ -490,6 +501,7 @@ export default [
     once: true,
     req: {
       minAge: 18,
+      maxRoleBand: "specialist_officer",
       excludeHabitats: ["void"],
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
@@ -510,6 +522,14 @@ export default [
       {
         label: "[의지 판정] 《렉티티오 디비니타투스》의 정통 교리를 한 글자도 틀리지 않고 암송하며 꺾이지 않는 신앙으로 결백을 증명한다",
         check: { stat: "WP", diff: -5 },
+        critSuccess: {
+          text: "죽음의 법정 앞에서도 쩌렁쩌렁 울려 퍼진 정통 교리 변론에 주교와 심문관이 일제히 고개를 끄덕였다. 거짓 고발자는 즉각 체포되었고, 극한의 공포를 딛고 강철의 신경이 각성했다.",
+          stats: { WP: 8, Inf: 8 },
+          faith: 12,
+          removeTags: ["shell_shocked"],
+          addTags: ["iron_nerves"],
+          align: { dogmatic: 10 }
+        },
         success: {
           text: "강철 같은 신앙심과 당당한 기개에 주교가 고개를 끄덕였다! 오히려 거짓 고발을 꾸민 정적이 이단 선동죄로 체포되었다.",
           stats: { WP: 7, Inf: 6 },
@@ -524,6 +544,11 @@ export default [
       {
         label: "[지성 판정] 고발장에 적힌 날짜·봉인 인장·필적의 치명적 모순 세 가지를 냉철히 논파한다",
         check: { stat: "Int", diff: -5 },
+        critSuccess: {
+          text: "모순된 서류 한 장에서 위조범의 필적까지 역으로 추론해 내자 심문관이 감탄하며 무죄 방면과 함께 심문소 후원을 약조했다.",
+          stats: { Int: 8, Inf: 7, WP: 4 },
+          addTags: ["inquisition_favor", "tactician_eye"]
+        },
         success: {
           text: "날카로운 논리가 조작된 증거를 산산조각 냈다! 심문관이 흥미로운 눈빛으로 석방 명령서에 서명했다.",
           stats: { Int: 7, Inf: 5, WP: 3 },
@@ -533,6 +558,12 @@ export default [
           text: "교묘한 말장난이 '오만한 이단적 궤변'으로 찍혀 참혹한 고문 심문을 받은 뒤에야 석방되었다.",
           wounds: -38,
           stats: { Inf: -6 }
+        },
+        critFail: {
+          text: "위조 문서의 함정에 역으로 말려들며 혹독한 고문과 함께 '잠재적 요주의 인물' 징벌 낙인까지 찍힌 채 간신히 풀려났다.",
+          wounds: -42,
+          stats: { Inf: -8 },
+          addTags: ["penal_mark"]
         }
       },
       {
@@ -568,12 +599,16 @@ export default [
     once: true,
     req: {
       minAge: 16,
+      excludeHabitats: ["void"],
+      excludeWorlds: ["krieg"],
+      excludeHomeWorlds: ["krieg"],
+      excludeWorldTags: ["feral"],
+      sceneNeeds: { minUrban: "settlement" },
       or: [
         { anyCareers: ["tech_priest", "archmagos", "skitarii"] },
         { anyTags: ["mechanicus", "mechanicus_blood"] },
         { anyFocus: ["lore"] }
       ],
-      excludeWorldTags: ["feral"],
       excludeTags: [
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince",
         "custodes", "grey_knight", "dreadnought",
@@ -652,6 +687,7 @@ export default [
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: [
         "astartes", "transhuman", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince",
@@ -661,6 +697,12 @@ export default [
     },
     reqLabel: "17세 이상 · 국교 · 행정 · 귀족 · 신앙·인맥 초점",
     weight: 15,
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "십일조 과징과 기근으로 격앙된 하층민 수천 명이 횃불과 쇠파이프를 들고 그대가 시찰 중이던 대성당 겸 행정 청사를 에워쌌다. 외곽 경비병들이 무너지고 불붙은 기름병이 정문으로 날아드는 가운데, 최고위 책임자로서 폭도를 설득하거나 즉각 질서 진압을 지시해야 할 순간이다."
+      }
+    ],
     text: "십일조 과징으로 굶주린 하층민 수천 명이 횃불과 쇠파이프를 들고 그대가 머무는 대성당 겸 행정 청사를 포위했다! 경비병들은 이미 흩어졌고, 불붙은 기름병이 정문을 향해 날아든다. 철문 빗장이 흔들리는 굉음 너머로 굶주림과 광기가 뒤섞인 성난 함성이 광장을 메운다.",
     choices: [
       {
@@ -728,6 +770,7 @@ export default [
     once: true,
     req: {
       minAge: 18,
+      maxRoleBand: "command_elite",
       or: [
         { anyCareers: ["rogue_trader", "imperial_navy"] },
         { anyTags: ["rogue_trader", "rogue_trader_blood", "navy", "voidborn"] }
@@ -735,11 +778,17 @@ export default [
       excludeTags: [
         "astartes", "transhuman", "custodes", "grey_knight", "dreadnought",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince",
-        "high_lord_terra", "warmaster", "sector_lord", "planetary_governor", "navy_admiral"
+        "high_lord_terra", "warmaster", "sector_lord", "planetary_governor", "navy_admiral", "rt_lord_captain"
       ]
     },
     reqLabel: "18세 이상 · 로그 트레이더 · 제국 해군 · 보이드본",
     weight: 16,
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "보급이 끊긴 채 3개월째 변방 성계에 표류하자, 하층 기관실 선원 수백 명이 무기고를 털고 함교를 향해 반란을 일으켰다. 설상가상으로 궤도 밖 해적 사략선까지 항복을 요구해 오는 가운데, 함선 지휘관으로서 선내 반란과 외적의 포위를 동시에 제압해야 할 위기다."
+      }
+    ],
     text: "보급이 끊긴 채 3개월째 변방 성계에 표류하자, 하층 기관실 선원 수백 명이 무기고를 털고 함교를 향해 반란을 일으켰다! 설상가상으로 궤도 밖에서는 정체불명의 해적 사략선이 항복을 요구해 온다. 함교 방폭문 너머로 용접 불꽃이 튀어 오르며 선내 복스망이 반란군의 고함으로 뒤덮였다.",
     choices: [
       {
@@ -805,6 +854,7 @@ export default [
     once: true,
     req: {
       minAge: 18,
+      maxRoleBand: "command_elite",
       excludeHabitats: ["void"],
       or: [
         { anyCareers: ["administratum", "menial_worker", "underhive_ganger", "arbites", "ecclesiarchy_priest", "rogue_trader"] },
@@ -813,6 +863,7 @@ export default [
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTrees: ["sororitas", "officio_assassinorum", "living_saint", "custodes", "grey_knights", "astartes"],
       excludeTags: [
         "astartes", "transhuman", "custodes", "grey_knight", "dreadnought",
@@ -826,11 +877,23 @@ export default [
     },
     reqLabel: "18세 이상 · 비전투 직군 · 인맥·학문 초점 · 크리그·야만 행성·초인·수도회·암살청 제외",
     weight: 15,
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "집무실로 검은 밀랍 인장이 찍힌 협박장과 암살 청부 계약서 사본이 전달되었다. 행성 지하를 주무르는 암흑 길드가 비밀 장부를 빌미로 공갈을 걸어온 것이다. 고위 직위조차 방심하면 정적의 칼날이 될 수 있는 첩보 암투가 시작되었다."
+      }
+    ],
     text: "거처 문틈으로 검은 밀랍 인장이 찍힌 협박장과 암살 청부 계약서 사본이 밀려 들어왔다! 행성 지하를 주무르는 암흑 길드가 그대의 비밀 장부를 손에 넣었다며, 내일 새벽까지 굴복하지 않으면 자객을 보내겠다고 경고한다. 어두운 창밖 골목 건너편에서 감시자의 매서운 시선이 번뜩인다.",
     choices: [
       {
         label: "[지성 판정] 길드의 자금 세탁 암호와 은신처 동선을 역추적해 오히려 길드 간부의 치명적 비리를 손에 넣는다",
         check: { stat: "Int", diff: -5 },
+        critSuccess: {
+          text: "완벽한 역추적으로 암흑 길드 수뇌부의 약점과 계좌를 통째로 장악했고, 첩보 판세를 꿰뚫는 백전노장의 전술안까지 각성했다.",
+          stats: { Int: 8, Inf: 8 },
+          addTags: ["tactician_eye"],
+          align: { ruthless: 8 }
+        },
         success: {
           text: "완벽한 역추적에 길드가 꼬리를 내리고 협박장을 거둬들였다! 오히려 지하 세계가 그대를 두려워하게 되었다.",
           stats: { Int: 7, Inf: 6 },

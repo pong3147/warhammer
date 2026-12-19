@@ -16,6 +16,12 @@ export default [
     },
     reqLabel: "행성: 아마겟돈 · 942.M41 이후",
     weight: 24,
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "헬스리치 하이브 외곽 방어선을 순시하던 중, 유독성 잿빛 황무지 깊숙이에서 지난 전쟁의 오크 포자가 야생 페럴 오크 무리로 번식한 정황이 보고되었다. 산성 폭풍이 몰려오기 전에 소각 부대를 이끌고 친히 화염 정화에 나서 둥지를 태워 버려야 한다."
+      }
+    ],
     text: "헬스리치 하이브 외곽의 유독성 잿빛 황무지에서 지난 전쟁 때 흩어진 오크 포자가 야생 페럴 오크 무리로 자라났다! 산성 폭풍이 몰려오기 전에 화염방사기로 둥지를 태워야 한다.",
     choices: [
       {
@@ -108,6 +114,7 @@ export default [
     once: true,
     req: {
       minAge: 14,
+      maxRoleBand: "rank_and_file",
       anyWorlds: ["armageddon"],
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
@@ -229,6 +236,7 @@ export default [
     once: true,
     req: {
       minAge: 14,
+      maxRoleBand: "rank_and_file",
       anyWorlds: ["armageddon"],
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
@@ -285,6 +293,7 @@ export default [
     once: true,
     req: {
       minAge: 14,
+      maxRoleBand: "specialist_officer",
       anyWorlds: ["armageddon"],
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",

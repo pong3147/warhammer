@@ -10,11 +10,16 @@ export default [
       minAge: 16,
       minYear: 139,
       maxYear: 151,
-      excludeWorlds: ["terra", "mars"],
-      excludeWorldTags: ["feral"],
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "custodes", "grey_knight", "high_lord_terra", "dreadnought", "met_ravensburg"]
+      excludeWorlds: ["terra", "mars", "krieg", "catachan", "baal", "fenris", "nocturne"],
+      excludeWorldTags: ["feral", "krieg", "death"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "custodes", "grey_knight", "high_lord_terra", "dreadnought", "met_ravensburg"],
+      or: [
+        { anyHabitats: ["void"] },
+        { anySegmenta: ["obscurus"] },
+        { anyTags: ["navy", "rogue_trader", "navigator", "militarum", "imperial_military", "officer", "inquisition_agent", "inquisitor"] }
+      ]
     },
-    reqLabel: "139~151.M41 · 16세 이상 · 제국 충성파",
+    reqLabel: "139~151.M41 · 16세 이상 · 고딕 성역·함대·제국 무관 충성파",
     weight: 34,
     text: "거센 워프 폭풍에 고립된 고딕 섹터 외곽 항로에서 카오스 약탈 함대의 기습을 받아 제국 순양함 전대가 만신창이가 되었다. 함교 홀로 투영기에 잡음을 뚫고 흉터 가득한 노련한 사내가 모습을 드러낸다. 기함 '디바인 라이트'의 함교에 선 배틀플리트 고딕 총사령관 코르넬리우스 폰 레이븐스버그 제독이다. '후퇴할 항구는 없다. 대열을 추슬러 아바돈의 사냥개들에게 제국 해군의 포화가 아직 살아 있음을 보여 주자.'",
     choices: [
@@ -34,7 +39,7 @@ export default [
           wounds: -20,
           stats: { BS: -2, T: 2 },
           align: { dogmatic: 4 },
-          addTags: ["met_ravensburg", "gothic_war_vet"]
+          addTags: ["met_ravensburg"]
         }
       },
       {
@@ -51,7 +56,7 @@ export default [
           wounds: -18,
           stats: { Inf: -2 },
           align: { humane: 5 },
-          addTags: ["met_ravensburg", "gothic_war_vet"]
+          addTags: ["met_ravensburg"]
         }
       },
       {
@@ -68,7 +73,7 @@ export default [
           wounds: -22,
           stats: { Fel: -3 },
           align: { ruthless: 5, humane: -3 },
-          addTags: ["met_ravensburg", "gothic_war_vet"]
+          addTags: ["met_ravensburg"]
         }
       },
       {
@@ -94,11 +99,16 @@ export default [
       minAge: 16,
       minYear: 392,
       maxYear: 400,
-      excludeWorlds: ["terra", "mars"],
-      excludeWorldTags: ["feral"],
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "custodes", "astartes", "grey_knight", "living_saint", "high_lord_terra", "dreadnought", "met_macharius"]
+      excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "krieg", "baal", "fenris", "catachan", "nocturne"],
+      excludeWorldTags: ["feral", "krieg", "death"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "custodes", "astartes", "grey_knight", "living_saint", "high_lord_terra", "dreadnought", "met_macharius"],
+      or: [
+        { anySegmenta: ["pacificus"] },
+        { anyTags: ["militarum", "imperial_military", "officer", "commissar", "navy", "rogue_trader", "macharian_veteran"] }
+      ]
     },
-    reqLabel: "392.M41~400.M41 · 16세 이상 · 제국 충성파",
+    reqLabel: "392.M41~400.M41 · 16세 이상 · 파시피쿠스 성전선·제국 무관 충성파",
     weight: 36,
     text: "아스트로노미칸의 등불마저 희미하게 깜박이는 은하 서부 변경의 최전선. 수백 개 행성을 쉼 없이 정복하며 지쳐 버린 마카리우스 대성전 연대들 사이에 불온한 침묵이 감돌던 밤, 황금빛 지휘 갑주 위로 빗물을 맞으며 한 필멸자가 진흙 참호선을 따라 홀로 걸어왔다. 천 개 행성의 정복자, 로드 솔라 마카리우스다. 깊은 피로가 서린 눈동자 속에서도 꺼지지 않는 불꽃을 품은 채 그가 그대 앞에 멈춰 서서 묻는다. '인류의 빛이 여기서 멈춰야 한다고 믿는가?'",
     choices: [
@@ -117,7 +127,7 @@ export default [
           wounds: -16,
           stats: { WP: -2, T: 2 },
           align: { dogmatic: 4 },
-          addTags: ["met_macharius", "macharian_veteran"]
+          addTags: ["met_macharius"]
         }
       },
       {
@@ -134,7 +144,7 @@ export default [
           wounds: -18,
           stats: { Inf: -3 },
           align: { humane: 5 },
-          addTags: ["met_macharius", "macharian_veteran"]
+          addTags: ["met_macharius"]
         }
       },
       {
@@ -151,7 +161,7 @@ export default [
           wounds: -22,
           stats: { Fel: -2 },
           align: { ruthless: 5, humane: -3 },
-          addTags: ["met_macharius", "macharian_veteran"]
+          addTags: ["met_macharius"]
         }
       },
       {
@@ -176,11 +186,13 @@ export default [
     req: {
       minAge: 16,
       minYear: 901,
-      excludeWorlds: ["terra", "mars"],
-      excludeWorldTags: ["feral"],
+      excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "krieg", "catachan", "baal", "fenris", "nocturne"],
+      excludeWorldTags: ["feral", "krieg", "death"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "high_lord_terra", "dreadnought", "gk_supreme_master", "met_kaldor_draigo"]
     },
-    reqLabel: "901.M41+ · 16세 이상 · 제국 충성파",
+    reqLabel: "901.M41+ · 16세 이상 · 상업 도시 · 제국 충성파",
     weight: 34,
     text: "방어선이 완전히 무너진 절망의 밤, 찢어진 허공에서 거대한 상급 악마가 강림해 요새 광장을 지옥불로 물들였다. 모든 것이 끝났다고 여긴 바로 그 순간, 보랏빛 워프 불꽃을 가르고 눈부신 은빛 균열이 열렸다! 성흔이 새겨진 은빛 터미네이터 갑주를 두른 전설의 기사, 칼도르 드라이고가 '타이탄소드'를 치켜들고 워프 유배지에서 잠시 현세로 걸어 나와 상급 악마의 심장을 향해 돌진한다!",
     choices: [
@@ -264,10 +276,18 @@ export default [
       minAge: 16,
       minYear: 1001,
       greatRift: true,
-      excludeWorldTags: ["feral"],
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "imperial_nihilus", "dreadnought", "grey_knight", "custodes", "met_morvenn_vahl"]
+      excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "krieg", "catachan", "baal", "fenris", "nocturne"],
+      excludeWorldTags: ["feral", "krieg", "death", "forge"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "imperial_nihilus", "dreadnought", "grey_knight", "custodes", "met_morvenn_vahl"],
+      or: [
+        { anyWorlds: ["ophelia7"] },
+        { anyWorldTags: ["shrine", "ecclesiarchy"] },
+        { anyTags: ["sororitas", "ecclesiarchy", "inquisitor", "inquisition_agent", "militarum", "officer", "saint_vessel", "living_saint", "high_lord_terra", "indomitus_crusader"] }
+      ]
     },
-    reqLabel: "001.M42+ · 대균열 이후 · 16세 이상 · 제국 충성파",
+    reqLabel: "001.M42+ · 대균열 이후 · 성지·도시 전선 · 16세 이상 · 제국 충성파",
     weight: 36,
     text: "성지 요새의 공성전이 교착 상태에 빠진 가운데 테라 상원 특사들은 궤도에서 십일조 지분만 다투고 있었다. 그때 화염을 뚫고 성벽 중앙에 강하선이 내리꽂히더니, 황금 유물 파라곤 워슈트 '연옥'을 걸치고 '성광의 창'을 든 여전사가 포연 속으로 걸어 나왔다. 아뎁타 소로리타스 총원장이자 테라의 하이 로드, 모르벤 발이다! '의회의 꼭두각시가 될 생각은 없다. 성벽을 지키려는 자는 내 창 끝을 따르라!'",
     choices: [
@@ -349,11 +369,13 @@ export default [
       minAge: 16,
       minYear: 997,
       maxYear: 1003,
-      excludeWorlds: ["terra", "mars"],
-      excludeWorldTags: ["feral"],
+      excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "krieg", "catachan", "baal", "fenris", "nocturne", "voidborn", "generic_forge"],
+      excludeWorldTags: ["feral", "death", "krieg", "forge"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought", "custodes", "high_lord_terra", "met_kryptman"]
     },
-    reqLabel: "997.M41~003.M42 · 16세 이상 · 제국 충성파",
+    reqLabel: "997.M41~003.M42 · 16세 이상 · 변경 상업·문명 도시 · 제국 충성파",
     weight: 35,
     text: "타이라니드 하이브 함대의 촉수가 닿기 직전인 변경 행성 궤도 지휘실. 수척하고 냉혹한 오르도 제노스 이단심문관 피두스 크립트만이 홀로 성계도 위에 붉은 익스터미나투스 인장을 내려놓았다. 궤도 아래 행성에는 아직 수천만 제국 시민이 숨 쉬고 있지만, 그는 외계 포식자에게 단 한 줌의 생체 질량도 내주지 않아야 후방 수천억을 살릴 수 있다고 단언한다. 크립트만의 차가운 시선이 그대를 꿰뚫는다.",
     choices: [
@@ -367,11 +389,11 @@ export default [
           addTags: ["met_kryptman", "kryptman_cordon_vet", "macro_exterminatus_scar"]
         },
         fail: {
-          text: "포격 개시 직전 행성 방어 포대의 필사적 반격이 지휘 갑판을 스쳐 큰 부상을 입었다. 결국 행성은 재로 변했고, 씻을 수 없는 잿빛 상처와 악명만 남았다.",
+          text: "포격 개시 직전 행성 방어 포대의 필사적 반격이 지휘 갑판을 스쳐 큰 부상을 입었고, 결국 지휘권을 넘긴 채 피투성이로 물러나야 했다.",
           wounds: -20,
           stats: { Fel: -3, WP: 2 },
-          align: { dogmatic: 5, ruthless: 5, humane: -5 },
-          addTags: ["met_kryptman", "kryptman_cordon_vet", "macro_exterminatus_scar"]
+          align: { dogmatic: 4, ruthless: 3 },
+          addTags: ["met_kryptman"]
         }
       },
       {
@@ -385,11 +407,11 @@ export default [
           addTags: ["met_kryptman", "kryptman_cordon_vet", "macro_mercy_sanctuary"]
         },
         fail: {
-          text: "이단심문소 강습대가 격납고를 봉쇄하며 충돌이 벌어져 중상을 입었다. 가까스로 몇 척의 피난선만 화염 너머로 띄워 보냈을 뿐이다.",
+          text: "이단심문소 강습대가 격납고를 봉쇄하며 충돌이 벌어져 중상을 입었고, 끝내 한 척의 피난선도 더 띄우지 못한 채 물러나야 했다.",
           wounds: -22,
           stats: { Inf: -4 },
-          align: { humane: 7, dogmatic: -3 },
-          addTags: ["met_kryptman", "kryptman_cordon_vet", "macro_mercy_sanctuary"]
+          align: { humane: 5, dogmatic: -2 },
+          addTags: ["met_kryptman"]
         }
       },
       {
@@ -402,11 +424,11 @@ export default [
           addTags: ["met_kryptman", "kryptman_cordon_vet", "macro_exterminatus_scar"]
         },
         fail: {
-          text: "회수 셔틀이 포자 폭풍에 휩쓸려 기체가 반파되며 큰 상처를 입고 귀환했다. 욕심을 부린 대가로 표본마저 태반을 잃었다.",
+          text: "회수 셔틀이 포자 폭풍에 휩쓸려 기체가 반파되며 큰 상처를 입고 표본마저 잃은 채 빈손으로 귀환했다.",
           wounds: -20,
           stats: { Int: -2, Inf: -2 },
-          align: { ruthless: 6, humane: -4 },
-          addTags: ["met_kryptman", "kryptman_cordon_vet", "macro_exterminatus_scar"]
+          align: { ruthless: 4, humane: -2 },
+          addTags: ["met_kryptman"]
         }
       },
       {
@@ -430,11 +452,13 @@ export default [
     req: {
       minAge: 16,
       minYear: 980,
-      excludeWorlds: ["terra", "mars", "voidborn"],
-      excludeWorldTags: ["feral"],
+      excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "voidborn", "krieg", "catachan", "baal", "fenris", "nocturne"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "custodes", "grey_knight", "high_lord_terra", "dreadnought", "met_canis_rex"]
     },
-    reqLabel: "980.M41+ · 16세 이상 · 제국 충성파",
+    reqLabel: "980.M41+ · 16세 이상 · 변경 광산 도시 · 제국 충성파",
     weight: 34,
     text: "아이언 워리어 약탈대와 결탁한 폭군 영주가 변경 광산 도시를 철조망 수용소로 바꾸어 놓았다. 처형장에 포로들이 끌려 나온 절체절명의 순간, 대지를 울리는 거대한 발걸음과 함께 포연을 뚫고 끊어진 사슬 문장을 새긴 은빛 퀘스토리스 나이트 '카니스 렉스'가 홀로 걸어 나왔다! 이온 실드가 반역자들의 중화기를 삼켜 버리고, 외부 확성기 너머로 전설적 프리블레이드 기사 서 헤크투르 세르베란의 흔들림 없는 목소리가 울려 퍼진다. '폭군의 사슬은 오늘 여기서 끊어진다!'",
     choices: [
@@ -468,11 +492,11 @@ export default [
           addTags: ["met_canis_rex", "macro_mercy_sanctuary"]
         },
         fail: {
-          text: "무너지는 감시탑 파편에 다리를 크게 베였으나, 카니스 렉스의 라스 임펄서가 추격자들을 증발시킨 사이 포로들을 끝내 대피시켰다.",
+          text: "무너지는 감시탑 파편에 다리를 크게 베여 쓰러지는 바람에 포로 대피를 끝까지 지휘하지 못했다. 카니스 렉스의 엄호 덕분에 겨우 목숨만 건졌다.",
           wounds: -18,
           stats: { Ag: -2, T: 2 },
-          align: { humane: 6 },
-          addTags: ["met_canis_rex", "macro_mercy_sanctuary"]
+          align: { humane: 5 },
+          addTags: ["met_canis_rex"]
         }
       },
       {
@@ -516,11 +540,17 @@ export default [
       minYear: 1013,
       maxYear: 1020,
       greatRift: true,
-      excludeWorlds: ["terra", "mars"],
-      excludeWorldTags: ["feral"],
-      excludeTags: ["imperial_nihilus", "dreadnought", "high_lord_terra", "met_mortarion"]
+      excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "voidborn", "krieg", "catachan", "baal", "fenris", "nocturne"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      excludeTags: ["imperial_nihilus", "dreadnought", "high_lord_terra", "met_mortarion"],
+      or: [
+        { anySegmenta: ["ultima"] },
+        { anyWorlds: ["macragge"] },
+        { anyTags: ["astartes", "plague_war_vet", "militarum", "sororitas", "inquisitor", "chaos_aligned", "heretic"] }
+      ]
     },
-    reqLabel: "013~020.M42 · 대균열 이후 · 역병 전쟁기 · 16세 이상",
+    reqLabel: "013~020.M42 · 대균열 이후 · 울티마·역병 전쟁기 · 16세 이상",
     weight: 35,
     text: "잿빛 구름이 순식간에 독성 녹색 안개로 썩어 내리며 놋쇠 향로의 불길한 종소리가 전장을 짓눌렀다. 찢어진 나방 날개를 펼친 거대한 그림자가 참호 위로 내려앉자 강철 장갑판조차 순식간에 녹슬어 부서진다. 거대한 대낫 '침묵'을 쥔 너글의 데몬 프라이마크, 창백한 왕 모타리온이다! 역병의 포효가 공기를 썩히는 가운데 그의 낮고 메마른 음성이 울린다. '저항은 고통만 늘릴 뿐이다. 모든 제국은 결국 부패 앞에 무릎 꿇으리라.'",
     choices: [
@@ -541,7 +571,7 @@ export default [
           wounds: -28,
           stats: { T: 3, WP: 2 },
           align: { dogmatic: 6 },
-          addTags: ["met_mortarion", "plague_war_vet"]
+          addTags: ["met_mortarion"]
         }
       },
       {
@@ -561,7 +591,7 @@ export default [
           wounds: -24,
           stats: { T: 2, Ag: -2 },
           align: { humane: 6 },
-          addTags: ["met_mortarion", "plague_war_vet"]
+          addTags: ["met_mortarion"]
         }
       },
       {
@@ -581,7 +611,7 @@ export default [
           corruption: 10,
           stats: { T: 3 },
           align: { ruthless: 6 },
-          addTags: ["met_mortarion", "plague_war_vet"]
+          addTags: ["met_mortarion"]
         }
       },
       {
@@ -605,14 +635,16 @@ export default [
     req: {
       minAge: 16,
       minYear: 897,
-      excludeWorlds: ["terra", "mars"],
-      excludeWorldTags: ["feral"],
+      excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "voidborn", "krieg", "catachan", "baal", "fenris", "nocturne"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: [
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince",
         "custodes", "grey_knight", "living_saint", "dreadnought", "high_lord_terra", "met_trazyn"
       ]
     },
-    reqLabel: "897.M41+ · 16세 이상 · 제국 충성파 · 테라·화성 제외",
+    reqLabel: "897.M41+ · 16세 이상 · 문명·상업 도시 · 제국 충성파 · 테라·화성·데스 월드 제외",
     weight: 32,
     text: "적 매복 부대에 포위되어 불타는 제국 기록보관소 성유물실에 갇혀 버렸다. 출입구마다 폭발음이 울리는 아수라장 한가운데, 깨진 정지장 진열대 옆에서 비취빛 차원막이 열리더니 은빛 금속 외계 군주가 태연히 고대 연대 군기를 감상하며 돌아본다. 솔렘나스 박물관의 주인, 무한의 트라진이다! 손가락 사이로 테서랙트 미궁 입방체를 굴리며 그가 익살스럽게 제안한다. '이 훌륭한 유물들과 흥미로운 목격자가 재가 되기엔 아깝지 않소? 저 군기 한 점만 내게 양보하면, 문밖의 무례한 침입자들을 치워 줄 훌륭한 구경거리를 꺼내 드리지.'",
     choices: [
@@ -630,7 +662,7 @@ export default [
           wounds: -18,
           stats: { Inf: -2, Ag: 3 },
           align: { ruthless: 6, dogmatic: -3 },
-          addTags: ["met_trazyn", "solemnace_debt", "xenos_contact"]
+          addTags: ["met_trazyn", "solemnace_debt"]
         }
       },
       {

@@ -9,9 +9,10 @@ export default [
       minAge: 54,
       stats: { Inf: 74 },
       excludeHabitats: ["void"],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTrees: ["navis_navigator"],
       excludeTags: [
@@ -21,7 +22,7 @@ export default [
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
       ]
     },
-    reqLabel: "나이 54세+ · 권위 74+ · 필멸자 최상류층 · 크리그·야만 행성·항법사 제외",
+    reqLabel: "나이 54세+ · 권위 74+ · 상업 도시 · 필멸자 최상류층 · 크리그·녹턴·야만 행성·항법사 제외",
     weight: 16,
     text: "황혼기에 접어든 그대에게 저명한 마고스 바이올로기스가 은밀히 리주버냇 세포 회춘 시술을 제안했다. 제국의 평민은 꿈도 꾸지 못할 200년 수명의 특권이다.",
     choices: [
@@ -383,19 +384,32 @@ export default [
     req: {
       minAge: 55,
       excludeHabitats: ["void"],
-      anyTags: ["militarum", "navy", "officer", "commissar", "arbites"],
+      anyTags: [
+        "militarum", "navy", "officer", "commissar", "arbites",
+        "astartes", "general_rank", "commissar_general", "navy_admiral", "arbites_marshal", "warmaster"
+      ],
       excludeTags: [
-        "astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "navigator",
-        "high_lord_terra", "warmaster", "general_rank", "commissar_general", "navy_admiral", "arbites_marshal",
+        "custodes", "grey_knight", "dreadnought", "living_saint", "saint_vessel", "assassin", "navigator",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
       ],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
-    reqLabel: "55세+ · 제국 무관·치안 노병 · 크리그·야만 행성 제외",
+    reqLabel: "55세+ · 제국 무관·아스타르테스·치안 노병 · 상업 도시 · 크리그·녹턴·야만 행성 제외",
     weight: 34,
     alignBias: "humane",
+    textVariants: [
+      {
+        req: { anyTags: ["astartes"] },
+        text: "출정 전야 합동 주둔지 연병장에서, 방위군 신병들과 네오파이트 견습생들이 노장 스페이스 마린인 그대에게 조심스레 경례를 올린다. 한 앳된 신병이 떨리는 목소리로 물었다. '위대한 전사여, 첫 포화 속에서 두려움을 어찌 이겨 내야 합니까?'"
+      },
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "전선 출정을 하루 앞둔 야전 막사 시찰 도중, 긴장한 얼굴의 신병들이 최고 지휘관인 그대 앞에 정자세로 서서 마른침을 삼켰다. 한 앳된 신병이 차마 눈을 맞추지 못한 채 물었다. '각하, 내일 진짜 첫 전투에 들어가면 어떻게 살아남아 임무를 완수할 수 있습니까?'"
+      }
+    ],
     text: "전선 출정을 하루 앞둔 주둔지 주점에서 앳된 신병들이 잔뜩 긴장한 얼굴로 늙은 백전노장인 그대의 주변으로 모여든다. '선배님, 진짜 첫 전투에 들어가면 어떻게 살아남습니까?'",
     choices: [
       {
@@ -429,9 +443,9 @@ export default [
         }
       },
       {
-        label: "빈 잔을 내려놓고 내일 떠날 신병들의 등 뒤로 말없이 아퀼라 성호를 그어 준다",
+        label: "더 이상의 긴 말 대신 내일 떠날 신병들의 등 뒤로 말없이 아퀼라 성호를 그어 주며 격려한다",
         effect: {
-          text: "부디 이들 중 절반이라도 살아서 돌아오기를. 노병의 짧은 기도가 주점의 소음 속으로 스며들었다.",
+          text: "부디 이들 중 다수가 맡은 바를 다하고 살아 돌아오기를. 노병의 짧은 축복이 출정 전야의 정적 속으로 스며들었다.",
           stats: { WP: 4 },
           faith: 5,
           align: { humane: 4 }
@@ -475,11 +489,10 @@ export default [
           align: { humane: 6 }
         },
         fail: {
-          text: "어색한 침묵 속에 밤새 빗물과 먼지를 뒤집어쓰며 고생했지만, 위기를 함께 넘긴 뒤 {bond_comrade:와/과} 말없는 연대가 싹텄다.",
-          wounds: -6,
-          stats: { WP: 2 },
-          addTags: ["bond_comrade"],
-          align: { humane: 4 }
+          text: "어색한 침묵과 폭격의 여파 속에 물통마저 깨지고, 날이 밝자 서로 이름도 묻지 못한 채 다른 전선으로 흩어지고 말았다.",
+          wounds: -8,
+          stats: { Fel: -1, WP: 1 },
+          align: { humane: 2 }
         }
       },
       {
@@ -512,6 +525,7 @@ export default [
     },
     reqLabel: "이력: 등을 맡긴 전우(5년+) · 크리그·야만 행성 제외",
     weight: 34,
+    logPremise: "각지로 흩어진 뒤, 옛날 물통을 나누었던 전우가 치열한 붕괴 구역에 고립되어 위독하다는 전갈이 도착했다.",
     text: "세월이 흘러 각자의 전선과 구역으로 흩어진 뒤, 옛날 마지막 물통을 나누었던 전우 {bond_comrade:이/가} 치열한 붕괴 구역에 고립되어 위독하다는 다급한 전갈이 도착했다! 지금 달려가면 위험하지만, 외면하면 평생 그 얼굴이 눈에 밟힐 것이다.",
     choices: [
       {
@@ -596,10 +610,9 @@ export default [
           addTags: ["bond_mentor"]
         },
         fail: {
-          text: "수차례 호통과 혹독한 잡무에 진이 빠졌으나, 끝까지 포기하지 않는 성실함을 인정받아 {bond_mentor}의 제자로 받아들여졌다.",
-          wounds: -5,
-          stats: { Int: 2 },
-          addTags: ["bond_mentor"]
+          text: "거센 호통과 혹독한 잡무에 시달리다 결국 늙은 장인의 성미를 맞추지 못해 수첩을 돌려받고 물러나야 했다.",
+          wounds: -6,
+          stats: { Int: -1, Inf: -2 }
         }
       },
       {
@@ -644,11 +657,10 @@ export default [
           addTags: ["bond_mentor_legacy"]
         },
         fail: {
-          text: "밤낮없이 매달려 몸이 상할 만큼 애썼으나 과업은 일부만 이루었다. 그래도 끝까지 애쓴 제자의 진심에 {bond_mentor_legacy:은/는} 고맙다는 말을 남기고 영면했다.",
-          wounds: -6,
-          stats: { Int: 2, WP: 3 },
-          removeTags: ["bond_mentor"],
-          addTags: ["bond_mentor_legacy"]
+          text: "밤낮없이 매달렸으나 핵심 도표를 해독하지 못한 채 {bond_mentor:은/는} 눈을 감았고, 미완의 기록만 남아 깊은 회한과 탈진을 겪었다.",
+          wounds: -10,
+          stats: { Int: 1, Inf: -3 },
+          removeTags: ["bond_mentor"]
         }
       },
       {
@@ -662,11 +674,10 @@ export default [
           addTags: ["bond_mentor_legacy"]
         },
         fail: {
-          text: "상실감에 며칠간 기력을 잃었으나, {bond_mentor_legacy}의 가르침을 되새기며 다시 일어섰다.",
-          wounds: -6,
-          stats: { WP: 5 },
-          removeTags: ["bond_mentor"],
-          addTags: ["bond_mentor_legacy"]
+          text: "임종의 밤을 지키다 밀려든 상실감과 탈진으로 실신해 마지막 유훈을 온전히 듣지 못했고, {bond_mentor:은/는} 끝내 말을 잇지 못한 채 떠났다.",
+          wounds: -10,
+          stats: { WP: -1 },
+          removeTags: ["bond_mentor"]
         }
       },
       {
@@ -715,9 +726,8 @@ export default [
           addTags: ["bond_rival"]
         },
         fail: {
-          text: "{bond_rival}의 교묘한 말재간에 잠시 밀렸으나, 이를 갈며 설욕을 다짐하는 숙명의 정적이 생겼다.",
-          stats: { WP: 4, Inf: -2 },
-          addTags: ["bond_rival"]
+          text: "상대의 교묘한 말재간에 눌려 말문이 막히며 회의석에서 체면과 점수를 한꺼번에 잃고 물러났다.",
+          stats: { Inf: -3, Fel: -2 }
         }
       },
       {
@@ -762,12 +772,10 @@ export default [
           align: { humane: 8 }
         },
         fail: {
-          text: "탈출에는 성공했으나 {bond_rival_resolved:와/과} 쌓인 앙금은 끝내 완전히 풀리지 않았다. 그래도 서로의 등 뒤에 칼을 꽂지 않는 암묵적 존중은 남았다.",
-          wounds: -12,
-          stats: { Fel: 3, Inf: 3 },
-          removeTags: ["bond_rival"],
-          addTags: ["bond_rival_resolved"],
-          align: { humane: 4 }
+          text: "포화를 뚫고 간신히 빠져나왔으나 끝내 합의를 보지 못한 채 크게 다쳤고, {bond_rival:와/과} 맺힌 숙명의 악연은 여전히 남았다.",
+          wounds: -14,
+          stats: { Fel: -2, Inf: -2 },
+          align: { humane: 3 }
         }
       },
       {
@@ -781,12 +789,10 @@ export default [
           align: { ruthless: 9 }
         },
         fail: {
-          text: "{bond_rival_resolved}의 거센 반격에 휘말려 함께 중상을 입고 겨우 현장을 빠져나왔다.",
+          text: "{bond_rival}의 거센 반격에 휘말려 중상을 입고 증거마저 불타 버린 채 겨우 현장을 빠져나왔다.",
           wounds: -20,
-          stats: { Inf: -3 },
-          removeTags: ["bond_rival"],
-          addTags: ["bond_rival_resolved"],
-          align: { ruthless: 6 }
+          stats: { Inf: -4 },
+          align: { ruthless: 4 }
         }
       },
       {
@@ -810,9 +816,10 @@ export default [
       minAge: 20,
       maxAge: 45,
       excludeHabitats: ["void"],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTrees: ["navis_navigator"],
       excludeTags: [
         "bond_family",
@@ -826,8 +833,18 @@ export default [
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
       ]
     },
-    reqLabel: "20~45세 필멸자 · 초인·수도회·기계교·항법사·크리그·야만 행성 제외",
+    reqLabel: "20~45세 필멸자 · 상업 도시 · 초인·수도회·기계교·항법사·크리그·녹턴·야만 행성 제외",
     weight: 28,
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "전시 동원과 정무의 격무가 이어지던 어느 밤, 오랜 세월 곁에서 정략과 시련을 함께 견뎌 온 유력 인연이 조용히 혼약 서약을 청해 왔다. 내일 당장 어느 성역으로 파견될지 모르는 41번째 천년기이지만, 가문과 명예를 잇는 서약 아래 동반자를 얻고 싶다는 진심 어린 청혼이다."
+      },
+      {
+        req: { anyOriginClasses: ["noble", "high_noble"] },
+        text: "등화관제가 깔린 첨탑 회랑 아래에서, 몇 해 동안 가문의 책무와 고단한 시국을 함께 나누던 인연이 조용히 손을 잡아 왔다. 내일 당장 원정령이나 정변이 닥칠지 모르는 제국이지만, 그래도 황제 폐하의 대성당 앞에서 가문을 이을 혼약을 올리고 싶다는 진심 어린 청혼이다."
+      }
+    ],
     text: "공습 경보가 멎은 뒤 등화관제가 깔린 밤거리에서, 몇 해 동안 배급표와 고단한 일상을 함께 나누던 인연이 조용히 손을 잡아 왔다. 내일 당장 성간 징집령이나 폭격이 떨어질지 모르는 제국이지만, 그래도 황제 폐하의 성당 앞에서 작은 가정을 꾸리고 싶다는 진심 어린 청혼이다.",
     choices: [
       {
@@ -896,9 +913,8 @@ export default [
           addTags: ["bond_heir"]
         },
         fail: {
-          text: "문턱 높은 추천 심사는 통과하지 못해 인맥과 비용만 소모했으나, {bond_heir}에게 제국 법전과 교양을 손수 가르치며 단단히 키워 냈다.",
-          stats: { Int: 3, Inf: -2 },
-          addTags: ["bond_heir"]
+          text: "추천 심사에서 떨어져 인맥과 비용만 소모했고, 자녀는 먼 변경의 관립 위탁 학원으로 떠나가면서 집안의 후계자로 삼을 기회가 멀어졌다.",
+          stats: { Inf: -4, Fel: -2 }
         }
       },
       {
@@ -910,10 +926,9 @@ export default [
           addTags: ["bond_heir"]
         },
         fail: {
-          text: "고된 일상 속에 밤잠을 줄여 가며 가르쳐 몸이 축났으나, {bond_heir:은/는} 부모의 성실한 등 뒤를 보며 바르게 자랐다.",
-          wounds: -5,
-          stats: { WP: 3 },
-          addTags: ["bond_heir"]
+          text: "고된 노역과 전란이 겹쳐 가족과 떨어져 지내며 몸이 크게 축났고, 끝내 아이에게 가업을 잇게 할 여력을 잃고 말았다.",
+          wounds: -8,
+          stats: { WP: -2 }
         }
       },
       {

@@ -41,7 +41,13 @@ export function createTravelModule(deps) {
     const tree = career ? career.tree : "civilian";
     const tier = career ? career.tier : 1;
     const isNative = state.homeWorldId === world.id;
-    const isHeretic = tree === "chaos" || tags.includes("heretic") || tags.includes("chaos_aligned");
+    const isHeretic =
+      tree === "chaos" ||
+      tags.includes("heretic") ||
+      tags.includes("chaos_aligned") ||
+      tags.includes("renegade_marine") ||
+      tags.includes("chaos_lord") ||
+      tags.includes("daemon_prince");
     const isInq = tree === "inquisition" || tags.includes("inquisitor") || tags.includes("inquisition_agent");
     const isHighRank = tier >= 4;
     const isCmdT5 = tier >= 5 || (career && career.transitTier === "autonomous");
@@ -52,7 +58,7 @@ export function createTravelModule(deps) {
       ((state.stats && state.stats.Inf) || 0) >= 45;
 
     // 이단·카오스 낙인 신분은 제국 핵심 성역과 챕터 모성 정상 입항 불가
-    if (isHeretic && ["terra", "mars", "baal", "fenris", "nocturne", "ophelia7"].includes(world.id)) {
+    if (isHeretic && ["terra", "mars", "baal", "fenris", "nocturne", "ophelia7", "macragge"].includes(world.id)) {
       return { allowed: false, reason: "이단 낙인 신분으로는 제국 핵심 성역과 챕터 모성에 정상 입항할 수 없다." };
     }
 
@@ -123,7 +129,7 @@ export function createTravelModule(deps) {
         "militarum", "commissariat", "inquisition", "mechanicus", "astartes",
         "navy", "rogue_trader", "imperial_knight", "officio_assassinorum", "grey_knights"
       ].includes(tree);
-      if (militaryAccess || isHighRank || isNative || isHeretic) {
+      if (!isHeretic && (militaryAccess || isHighRank || isNative)) {
         return { allowed: true };
       }
       return {

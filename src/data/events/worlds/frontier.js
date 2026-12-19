@@ -345,6 +345,7 @@ export default [
     },
     reqLabel: "행성: 오펠리아 VII",
     weight: 34,
+    logPremise: "오펠리아 VII의 콘벤트 상크토룸과 시노드 미니스트라를 잇는 황금 대로에서 장엄한 성유물 행렬이 펼쳐진 가운데 수상한 폭파 음모가 포착되었다.",
     text: "세그멘툼 템페스투스의 성지 행성 오펠리아 VII, 아뎁타 소로리타스 2대 본산 중 하나인 '콘벤트 상크토룸'과 국교 의회 '시노드 미니스트라'를 잇는 황금 대로를 따라 장엄한 성유물 행렬이 펼쳐진다. 구름 같은 순례 인파 틈에서 수상한 폭파 음모의 기척이 포착되었다.",
     choices: [
       {
@@ -834,6 +835,7 @@ export default [
     req: {
       minAge: 14,
       maxYear: 764,
+      maxRoleBand: "specialist_officer",
       anyWorlds: ["tanith"],
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",

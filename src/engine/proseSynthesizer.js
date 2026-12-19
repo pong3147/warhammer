@@ -113,12 +113,12 @@ export const PROSE_SKELETONS = [
   },
   {
     id: "skel_astartes_void",
-    match: (ctx) => ctx.tags.includes("astartes") && !ctx.isChaos && ctx.career.id !== "child" && ctx.habitat === "void",
+    match: (ctx) => ctx.tags.includes("astartes") && !ctx.tags.includes("dreadnought") && !ctx.isChaos && ctx.career.id !== "child" && ctx.habitat === "void",
     build: (ctx) => `챕터 전투 바지선의 무기고와 갑판에서 [${ctx.title}]의 강하 전술과 ${ctx.focusObj} 단련했다.`
   },
   {
     id: "skel_astartes_surface",
-    match: (ctx) => ctx.tags.includes("astartes") && !ctx.isChaos && ctx.career.id !== "child",
+    match: (ctx) => ctx.tags.includes("astartes") && !ctx.tags.includes("dreadnought") && !ctx.isChaos && ctx.career.id !== "child",
     build: (ctx) => `${ctx.world.name} 성역의 전초를 순찰하며 [${ctx.title}]의 실전 교리와 ${ctx.focusObj} 다듬었다.`
   },
   {

@@ -53,6 +53,7 @@ export default [
     id: "ch_s27_bond_03",
     badge: "가정의 온기",
     priority: 3,
+    alignBias: "humane",
     req: {
       minAge: 22,
       maxSocialTier: "common",
@@ -76,6 +77,7 @@ export default [
     id: "ch_s27_bond_04",
     badge: "자녀의 성장",
     priority: 3,
+    alignBias: "humane",
     req: {
       minAge: 26,
       allTags: ["bond_heir"],
@@ -139,6 +141,7 @@ export default [
     id: "ch_s27_bond_07",
     badge: "스승의 유훈",
     priority: 3,
+    alignBias: "humane",
     req: {
       minAge: 22,
       allTags: ["bond_mentor_legacy"],
@@ -203,8 +206,10 @@ export default [
     id: "ch_s27_bond_10",
     badge: "생귀날라의 밤",
     priority: 2,
+    alignBias: "humane",
     req: {
       minAge: 18,
+      maxRoleBand: "command_elite",
       excludeHabitats: ["void"],
       excludeRealms: ["cloistered", "mechanicus", "heretic"],
       excludeWorlds: ["krieg"],
@@ -214,7 +219,8 @@ export default [
       excludeTags: [
         "custodes", "grey_knight", "astartes", "dreadnought",
         "living_saint", "saint_vessel", "daemon_prince", "assassin",
-        "mechanicus", "high_lord_terra", "warmaster", "heretic", "chaos_aligned"
+        "mechanicus", "high_lord_terra", "warmaster", "planetary_governor",
+        "sector_lord", "knight_high_king", "rt_lord_captain", "heretic", "chaos_aligned"
       ]
     },
     text: "생귀날라 축일 밤, 창가에 작은 붉은 촛불 하나를 켜 두고 올 한 해 무사히 살아남은 이웃과 동료들의 이름을 조용히 되뇌었다.",

@@ -160,6 +160,7 @@ export default [
         lead: "화려한 가문 배경 하나 없이 오직 실력과 전공으로 현재 직책까지 올라왔지만, 조직 안의 보이지 않는 벽은 여전히 높다."
       }
     ],
+    logPremise: "작전 회의에서 귀족 출신 부참모와 보좌관들이 고대 관용구와 은어를 섞어 보고서를 지연시키며 출신이 미천한 지휘관을 흔들려 든다.",
     text: "작전 회의가 시작되자 귀족 혈통의 부참모와 보좌관들이 일부러 난해한 고대 하이 고딕 관용구와 사교계 은어를 섞어 보고서를 낭독하며 그대의 지시를 교묘하게 비틀고 지연시킨다. 명령 계통을 정면으로 거역하진 않으면서도, 출신이 미천한 지휘관을 무능해 보이게 만들어 축출하려는 노골적인 태업이다.",
     choices: [
       {
@@ -246,11 +247,10 @@ export default [
           addTags: ["streetwise"]
         },
         fail: {
-          text: "증기가 걷히기도 전에 진압대의 열감지 오스펙스에 덜미를 잡혀 쇼크 마울 세례를 맞고 결국 징집 수송선에 떠밀려 실렸다!",
-          forceCareer: "astra_militarum",
-          addTags: ["militarum", "imperial_military"],
-          wounds: -18,
-          stats: { T: 3, Inf: -3 }
+          text: "증기가 걷히기도 전에 진압대의 열감지 오스펙스에 덜미를 잡혀 쇼크 마울 세례를 맞고 징벌 노역 낙인이 찍힌 채 작업장 중노동 구역으로 끌려갔다!",
+          wounds: -20,
+          stats: { Inf: -4 },
+          addTags: ["penal_mark"]
         }
       },
       {
@@ -370,8 +370,9 @@ export default [
           stats: { Fel: 7, WP: 5, Inf: 5 }
         },
         fail: {
-          text: "감정만 앞선 말대꾸가 되어 호위병들의 비웃음을 샀으나, 자존심만은 끝내 굽히지 않았다.",
-          stats: { WP: 3, Inf: -2 }
+          text: "감정만 앞선 말대꾸가 되어 호위병들에게 밀쳐진 채 구경꾼들의 조롱을 받으며 체면을 크게 구겼다.",
+          wounds: -4,
+          stats: { Inf: -3, Fel: -2 }
         }
       },
       {
@@ -537,6 +538,7 @@ export default [
     once: true,
     req: {
       minAge: 19,
+      maxRoleBand: "specialist_officer",
       anyOriginClasses: ["schola", "noble", "high_noble"],
       excludeHabitats: ["void"],
       excludeTrees: ["civil", "mechanicus", "officio_assassinorum", "chaos"],

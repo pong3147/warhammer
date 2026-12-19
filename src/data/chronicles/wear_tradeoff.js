@@ -4,7 +4,7 @@ export default [
     id: "ch_s21_wt_01",
     badge: "백병전 숙달",
     priority: 2,
-    req: { minAge: 16, anyRealms: ["military"], anyFocus: ["combat"], excludeWorldTags: ["feral"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["ogryn"] },
+    req: { minAge: 16, maxRoleBand: "command_elite", anyRealms: ["military"], anyFocus: ["combat"], excludeWorldTags: ["feral"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["ogryn", "custodes", "grey_knight", "chapter_master", "warmaster"] },
     text: "체인소드와 단검을 하루 종일 휘두르며 반사 신경을 극한까지 끌어올렸다. 전술 교범을 읽을 시간은 줄었지만 백병전의 감각만큼은 날카롭게 벼려졌다.",
     effect: { stats: { WS: 2, Int: -1 } }
   },
@@ -12,7 +12,7 @@ export default [
     id: "ch_s21_wt_02",
     badge: "정밀 저격 훈련",
     priority: 2,
-    req: { minAge: 16, anyRealms: ["military"], excludeWorldTags: ["feral"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["ogryn"] },
+    req: { minAge: 16, maxRoleBand: "specialist_officer", anyRealms: ["military"], excludeWorldTags: ["feral"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["ogryn", "astartes", "custodes", "grey_knight"] },
     text: "호흡을 멈추고 풍속을 계산하며 하루 종일 조준경 너머만 응시했다. 사격 정밀도는 눈에 띄게 올랐으나 말수가 줄어 동료들과 어울리는 데는 서툴러졌다.",
     effect: { stats: { BS: 2, Fel: -1 } }
   },
@@ -20,7 +20,7 @@ export default [
     id: "ch_s21_wt_03",
     badge: "중화기 운용",
     priority: 2,
-    req: { minAge: 16, anyRealms: ["military"], excludeWorldTags: ["feral"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["ratling"] },
+    req: { minAge: 16, maxRoleBand: "specialist_officer", anyRealms: ["military"], excludeWorldTags: ["feral"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["ratling", "astartes", "custodes", "grey_knight", "warmaster", "general_rank"] },
     text: "묵직한 탄약통과 중화기 총신을 어깨에 메고 행군을 거듭해 맷집과 근력이 붙었다. 대신 몸이 무거워져 민첩한 회피 기동은 예전보다 둔해졌다.",
     effect: { stats: { T: 1, Ag: -1 } }
   },
@@ -28,7 +28,7 @@ export default [
     id: "ch_s21_wt_04",
     badge: "척후 기동 훈련",
     priority: 2,
-    req: { minAge: 15, anyFocus: ["combat", "survival"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["custodes", "living_saint", "ogryn", "high_lord_terra"] },
+    req: { minAge: 15, maxRoleBand: "specialist_officer", anyFocus: ["combat", "survival"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "living_saint", "ogryn", "high_lord_terra", "warmaster", "planetary_governor", "sector_lord"] },
     text: "불필요한 짐을 덜어 내고 좁은 통로와 폐허를 은밀히 주파하는 훈련에 매달렸다. 발놀림은 한결 가벼워졌으나 정면 힘싸움을 버틸 맷집은 다소 빠졌다.",
     effect: { stats: { Ag: 1, T: -1 } }
   },
@@ -36,7 +36,7 @@ export default [
     id: "ch_s21_wt_05",
     badge: "서기관실 감사",
     priority: 2,
-    req: { minAge: 16, anyRealms: ["civilian"], minSocialTier: "common", excludeWorldTags: ["feral"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"], excludeTags: ["ogryn", "high_lord_terra"] },
+    req: { minAge: 16, maxRoleBand: "specialist_officer", anyRealms: ["civilian"], minSocialTier: "common", excludeWorldTags: ["feral"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"], excludeTags: ["ogryn", "high_lord_terra", "planetary_governor", "sector_lord"] },
     text: "곰팡내 나는 양피지와 데이터 슬레이트 더미 속에서 십일조 장부를 밤새 대조했다. 복잡한 행정 계산은 훤해졌지만 햇빛을 못 본 육신은 부쩍 약해졌다.",
     effect: { stats: { Int: 2, T: -1 } }
   },
@@ -44,7 +44,7 @@ export default [
     id: "ch_s21_wt_06",
     badge: "격실 사격 교정",
     priority: 2,
-    req: { minAge: 16, anyRealms: ["void"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["ogryn"] },
+    req: { minAge: 16, maxRoleBand: "specialist_officer", anyRealms: ["void"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["ogryn", "rogue_trader", "rt_lord_captain", "navy_admiral", "nav_novator", "paternoval_envoy"] },
     text: "함선 선창의 인공 표적을 향해 어두컴컴한 격실에서 사격 연습을 반복했다. 조준 감각은 익혔으나 좁은 실내에만 틀어박힌 탓에 기동 반응과 주변 경계심이 무뎌졌다.",
     effect: { stats: { BS: 1, Ag: -1 } }
   },
@@ -68,7 +68,7 @@ export default [
     id: "ch_s21_wt_09",
     badge: "밀실 인맥 거래",
     priority: 2,
-    req: { minAge: 18, anyRealms: ["civilian", "cloistered"], minSocialTier: "common", excludeWorldTags: ["feral"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"], excludeTags: ["assassin", "ogryn", "sororitas", "saint_vessel"] },
+    req: { minAge: 18, maxRoleBand: "command_elite", anyRealms: ["civilian", "cloistered"], minSocialTier: "common", excludeWorldTags: ["feral"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"], excludeTags: ["assassin", "ogryn", "sororitas", "saint_vessel", "high_lord_terra", "planetary_governor", "sector_lord", "inquisitor", "lord_inquisitor"] },
     text: "수면 시간을 쪼개 청원서와 밀실 거래를 조율하며 권력의 줄을 넓혔다. 영향력은 커졌지만 누적된 과로와 독한 리카프 탓에 체력이 바닥났다.",
     effect: { stats: { Inf: 1, T: -1 } }
   },
@@ -76,7 +76,7 @@ export default [
     id: "ch_s21_wt_10",
     badge: "초계 경계 숙달",
     priority: 2,
-    req: { minAge: 15, anyRealms: ["civilian", "military", "void"], maxCareerTier: 4, excludeWorldTags: ["feral"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["high_lord_terra", "sector_lord", "planetary_governor", "warmaster"] },
+    req: { minAge: 15, maxRoleBand: "specialist_officer", anyRealms: ["civilian", "military", "void"], maxCareerTier: 4, sceneNeeds: { minUrban: "settlement" }, excludeWorldTags: ["feral"], excludeWorlds: ["krieg", "catachan", "baal", "fenris"], excludeHomeWorlds: ["krieg"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["high_lord_terra", "sector_lord", "planetary_governor", "warmaster"] },
     text: "교대 근무마다 그림자 속 작은 기척과 복스 잡음까지 놓치지 않으려 신경을 곤두세웠다. 기척에 반응하는 감각은 극도로 예민해졌으나 날 선 태도 탓에 주변 사람들이 접근을 꺼렸다.",
     effect: { stats: { Ag: 2, Fel: -1 } }
   },
@@ -84,7 +84,7 @@ export default [
     id: "ch_s21_wt_11",
     badge: "기계교 회로 동조",
     priority: 3,
-    req: { minAge: 16, anyRealms: ["mechanicus"], excludeBodyClasses: ["dreadnought", "daemonic"] },
+    req: { minAge: 16, anyRealms: ["mechanicus"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["fabricator_general"] },
     text: "육성 대화를 줄이고 이진법 성가로 데이터 노드를 직접 동기화하는 데 몰두했다. 연산 능력은 비약적으로 올랐으나 필멸자의 감정과 대화를 이해하는 감각은 옅어졌다.",
     effect: { stats: { Int: 2, Fel: -1 } }
   },
@@ -92,7 +92,7 @@ export default [
     id: "ch_s21_wt_12",
     badge: "내구 행군 단련",
     priority: 2,
-    req: { minAge: 15, anyRealms: ["military", "cloistered"], excludeTrees: ["ecclesiarchy", "officio_assassinorum", "custodes", "grey_knights", "living_saint", "psyker"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["custodes", "grey_knight", "living_saint", "assassin", "high_lord_terra", "warmaster"] },
+    req: { minAge: 15, maxRoleBand: "specialist_officer", anyRealms: ["military", "cloistered"], excludeRealms: ["heretic"], excludeTrees: ["ecclesiarchy", "officio_assassinorum", "custodes", "grey_knights", "living_saint", "psyker"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "living_saint", "assassin", "inquisitor", "lord_inquisitor", "high_lord_terra", "warmaster"] },
     text: "거친 자갈밭과 독기 어린 진창을 완전 군장으로 행군하며 고통을 견디는 법을 배웠다. 맷집은 단단해졌으나 무거운 근육과 굳은살 탓에 민첩함은 줄었다.",
     effect: { stats: { T: 2, Ag: -1 } }
   },
@@ -100,6 +100,7 @@ export default [
     id: "ch_s21_wt_13",
     badge: "이단 심문과 취조",
     priority: 3,
+    alignBias: "dogmatic",
     req: { minAge: 18, anyTags: ["inquisition_agent", "inquisitor", "arbites", "commissar", "ecclesiarchy"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"] },
     text: "용의자들의 변명을 냉혹하게 꺾으며 진실을 캐내는 심문 기법을 갈고닦았다. 흔들리지 않는 정신력을 얻었으나 차가운 눈빛 때문에 친교를 맺기는 어려워졌다.",
     effect: { stats: { WP: 1, Fel: -1 }, align: { dogmatic: 2 } }
@@ -116,7 +117,7 @@ export default [
     id: "ch_s21_wt_15",
     badge: "함교 항법 연산",
     priority: 3,
-    req: { minAge: 16, anyRealms: ["void"], anyTags: ["navy", "navigator", "rogue_trader"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["ogryn"] },
+    req: { minAge: 16, maxRoleBand: "command_elite", anyRealms: ["void"], anyTags: ["navy", "navigator", "rogue_trader"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["ogryn", "high_lord_terra", "paternoval_envoy"] },
     text: "성도와 중력 방정식을 계산하며 무중력 함교에 오래 머물렀다. 공간 판단력은 정교해졌으나 무술 훈련을 거른 탓에 근접전 감각이 무뎌졌다.",
     effect: { stats: { Int: 1, WS: -1 } }
   },
@@ -156,7 +157,7 @@ export default [
     id: "ch_s21_wt_20",
     badge: "보이드 암흑 감시",
     priority: 3,
-    req: { minAge: 16, anyTags: ["voidborn", "scion", "assassin", "ratling"], excludeWorldTags: ["feral"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["high_lord_terra", "ogryn"] },
+    req: { minAge: 16, maxRoleBand: "command_elite", anyTags: ["voidborn", "scion", "assassin", "ratling"], excludeWorldTags: ["feral"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["high_lord_terra", "ogryn", "grand_master_assassins"] },
     text: "조명 없는 격벽 틈에 숨어 적의 발소리와 미세한 공기 진동만 추적하는 임무를 거듭했다. 오감과 잠입 감각은 날카로워졌으나 웅크린 자세를 오래 유지한 탓에 정면 백병에 쓸 완력은 줄었다.",
     effect: { stats: { Ag: 1, WS: -1 } }
   },
@@ -196,7 +197,7 @@ export default [
     id: "ch_s21_wt_25",
     badge: "워프 오염의 잠식",
     priority: 2,
-    req: { minAge: 14, minCorruption: 50, excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["custodes", "grey_knight", "living_saint", "saint_vessel", "blank", "omega_pariah"] },
+    req: { minAge: 14, minCorruption: 50, excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["custodes", "grey_knight", "living_saint", "saint_vessel", "blank", "omega_pariah", "heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"] },
     text: "혈관 속을 기어 다니는 듯한 냉기와 귓속의 기이한 웅성거림이 잠을 앗아 갔다. 영혼의 균열이 깊어질수록 신앙의 위안도 육신의 기력도 함께 마르고 있다.",
     effect: { stats: { WP: -1 }, faith: -3, wounds: -4 }
   },
@@ -236,7 +237,7 @@ export default [
     id: "ch_s21_wt_30",
     badge: "참호의 동상과 궤양",
     priority: 2,
-    req: { minAge: 14, anyRealms: ["military"], anyWorldTags: ["fortress", "krieg", "cold"], excludeTrees: ["imperial_knight"], excludeWorldTags: ["feral", "jungle", "volcanic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"] },
+    req: { minAge: 14, maxRoleBand: "specialist_officer", anyRealms: ["military"], anyWorldTags: ["fortress", "krieg", "cold"], excludeTrees: ["imperial_knight"], excludeWorldTags: ["feral", "jungle", "volcanic"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "warmaster", "general_rank", "lord_commissar"] },
     text: "진창과 얼음물이 고인 참호에서 며칠째 장화를 벗지 못해 발끝의 감각이 무뎌졌다. 전선이 멈추지 않는 한 동상과 곪아 가는 살을 돌볼 틈이 없다.",
     effect: { stats: { Ag: -1 }, wounds: -5 }
   },
@@ -244,7 +245,7 @@ export default [
     id: "ch_s21_wt_31",
     badge: "보이드 방사선 피로",
     priority: 2,
-    req: { minAge: 14, anyRealms: ["void"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"] },
+    req: { minAge: 14, maxRoleBand: "specialist_officer", anyRealms: ["void"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["rogue_trader", "rt_lord_captain", "navy_admiral", "nav_novator", "paternoval_envoy", "high_lord_terra"] },
     text: "워프 도약 직후 겔러 필드 주변의 미세 누출과 저중력 생활이 겹쳐 잇몸이 붓고 뼈가 쑤신다. 함선 밖으로 나설 수 없는 삶은 서서히 몸을 상하게 한다.",
     effect: { stats: { T: -1 }, wounds: -4 }
   },
@@ -252,7 +253,7 @@ export default [
     id: "ch_s21_wt_32",
     badge: "행정 과로와 시력 감퇴",
     priority: 2,
-    req: { minAge: 20, anyFocus: ["lore", "politics"], minSocialTier: "common", excludeRealms: ["mechanicus", "heretic"], excludeWorldTags: ["feral"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"], excludeTags: ["ogryn", "assassin"] },
+    req: { minAge: 20, maxRoleBand: "command_elite", anyFocus: ["lore", "politics"], minSocialTier: "common", excludeRealms: ["mechanicus", "heretic"], excludeWorldTags: ["feral"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"], excludeTags: ["ogryn", "assassin", "high_lord_terra"] },
     text: "희미한 루멘 등불 아래서 깨알 같은 문서를 수년간 판독한 탓에 시야가 자주 침침해진다. 서류 더미는 줄지 않고 등줄기만 굽어 간다.",
     effect: { stats: { BS: -1 }, wounds: -4 }
   },

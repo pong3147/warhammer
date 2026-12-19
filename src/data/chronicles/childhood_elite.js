@@ -62,9 +62,12 @@ export default [
       anyCareers: ["child"],
       allTags: ["noble"],
       excludeRealms: ["void"],
+      excludeHabitats: ["void"],
       excludeWorlds: ["krieg", "voidborn"],
       excludeHomeWorlds: ["krieg", "voidborn"],
-      excludeTags: ["knight_blood", "navigator", "terra_elite", "voidborn"]
+      excludeWorldTags: ["feral", "death", "krieg"],
+      excludeTags: ["knight_blood", "navigator", "terra_elite", "voidborn"],
+      sceneNeeds: { minUrban: "settlement" }
     },
     text: "구름층 위로 솟아오른 상층 첨탑 저택의 수정 돔 아래에서 여과된 맑은 공기를 마시며 자랐다. 가문 문장이 수놓인 비단 이불 곁에서는 서보스컬이 실내 온도와 공기의 청정도를 쉼 없이 점검했다.",
     effect: { stats: { Fel: 1, T: 1 } },
@@ -80,9 +83,12 @@ export default [
       anyCareers: ["child"],
       allTags: ["noble"],
       excludeRealms: ["void"],
+      excludeHabitats: ["void"],
       excludeWorlds: ["krieg", "voidborn"],
       excludeHomeWorlds: ["krieg", "voidborn"],
-      excludeTags: ["knight_blood", "navigator", "terra_elite", "voidborn"]
+      excludeWorldTags: ["feral", "death", "krieg"],
+      excludeTags: ["knight_blood", "navigator", "terra_elite", "voidborn"],
+      sceneNeeds: { minUrban: "settlement" }
     },
     text: "가문의 제사장이 축성한 향유를 이마에 바르는 의식 속에서 친족과 가신들이 일제히 무릎을 꿇었다. 아득한 하층 구역의 소음은 두꺼운 방음 대리석 벽 너머로 단 한 줄기도 스며들지 못했다.",
     effect: { stats: { Inf: 1, WP: 1 }, faith: 1 },
@@ -98,9 +104,12 @@ export default [
       anyCareers: ["child"],
       allTags: ["noble"],
       excludeRealms: ["void"],
+      excludeHabitats: ["void"],
       excludeWorlds: ["krieg", "voidborn"],
       excludeHomeWorlds: ["krieg", "voidborn"],
-      excludeTags: ["knight_blood", "navigator", "terra_elite", "voidborn"]
+      excludeWorldTags: ["feral", "death", "krieg"],
+      excludeTags: ["knight_blood", "navigator", "terra_elite", "voidborn"],
+      sceneNeeds: { minUrban: "settlement" }
     },
     text: "저택 서재에서 집사장과 마주 앉아 하층 공업 지구의 십일조 산출표와 경쟁 가문의 혼맥 계보를 분석했다. 숫자 한 줄이 수만 명의 노동 시간을 바꾼다는 냉정한 통치 감각이 어린 머릿속에 자리 잡았다.",
     effect: { stats: { Int: 1, Inf: 1 } },
@@ -116,9 +125,12 @@ export default [
       anyCareers: ["child"],
       allTags: ["noble"],
       excludeRealms: ["void"],
+      excludeHabitats: ["void"],
       excludeWorlds: ["krieg", "voidborn"],
       excludeHomeWorlds: ["krieg", "voidborn"],
-      excludeTags: ["knight_blood", "navigator", "terra_elite", "voidborn"]
+      excludeWorldTags: ["feral", "death", "krieg"],
+      excludeTags: ["knight_blood", "navigator", "terra_elite", "voidborn"],
+      sceneNeeds: { minUrban: "settlement" }
     },
     text: "가문 연회장 발코니에서 수정 잔을 부딪치는 귀족들의 미소와 은밀한 시선 교환을 관찰했다. 겉으로 건네는 찬사 뒤에 숨겨진 이해관계와 독침을 읽어 내는 법을 어른들의 대화 속에서 조용히 터득했다.",
     effect: { stats: { Fel: 1, Int: 1 } },
@@ -134,9 +146,12 @@ export default [
       anyCareers: ["child"],
       allTags: ["noble"],
       excludeRealms: ["void"],
+      excludeHabitats: ["void"],
       excludeWorlds: ["krieg", "voidborn"],
       excludeHomeWorlds: ["krieg", "voidborn"],
-      excludeTags: ["knight_blood", "navigator", "terra_elite", "voidborn"]
+      excludeWorldTags: ["feral", "death", "krieg"],
+      excludeTags: ["knight_blood", "navigator", "terra_elite", "voidborn"],
+      sceneNeeds: { minUrban: "settlement" }
     },
     text: "가문 전용 실내 사격장에서 상아 손잡이가 달린 소형 라스 피스톨과 결투용 펜싱검을 다루며 손목을 단련했다. 훌륭한 지도자는 말로 굴복시키지 못할 때 주저 없이 방아쇠를 당길 줄 알아야 한다고 사부가 일렀다.",
     effect: { stats: { BS: 1, WS: 1 } },

@@ -88,10 +88,12 @@ export default [
     req: {
       minAge: 16,
       excludeWorldTags: ["feral"],
+      excludeWorlds: ["nocturne"],
+      sceneNeeds: { minUrban: "settlement" },
       excludeBodyClasses: ["dreadnought", "daemonic"],
       excludeTags: ["blade_master", "crippled_limb", "ogryn"]
     },
-    reqLabel: "16세 이상 · 비야만 행성 · 드레드노트/악마/오그린 제외 · 검성의 경지/불구 미보유",
+    reqLabel: "16세 이상 · 도시·정착지 · 비야만·비녹턴 · 드레드노트/악마/오그린 제외 · 검성의 경지/불구 미보유",
     weight: 34,
     text: "피와 쇠 냄새가 진동하는 좁은 통로 끝에서 흉포한 검기를 뿜어내는 적의 정예 결투자들과 마주쳤다. 총탄을 재장전할 틈조차 없는 초근접 거리에서, 상대의 무기가 공기를 가르며 목덜미를 향해 쇄도한다. 단 한 번의 합으로 생사와 검술의 경지가 갈리는 찰나가 찾아왔다.",
     choices: [
@@ -232,14 +234,15 @@ export default [
     once: true,
     req: {
       minAge: 18,
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
       excludeRealms: ["heretic"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
-      excludeWorldTags: ["feral"],
+      excludeWorldTags: ["feral", "death"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: ["silver_tongue", "imperial_debt", "astartes", "custodes", "grey_knight", "living_saint", "dreadnought", "daemon_prince", "ogryn", "assassin", "heretic", "chaos_aligned"]
     },
-    reqLabel: "18세 이상 · 충성파 필멸자(오그린/암살자 제외) · 크리그/야만 행성 제외 · 은빛 혀/거액의 채무 미보유",
+    reqLabel: "18세 이상 · 상업 도시 · 충성파 필멸자(오그린/암살자 제외) · 크리그/야만·데스 월드 제외 · 은빛 혀/거액의 채무 미보유",
     weight: 30,
     text: "성계 상업 길드와 아드미니스트라툼 회계 감사관, 그리고 욕심 많은 용병 중개인들이 얽힌 막대한 보급 계약 테이블에 불려 나왔다. 지금 여기서 유리한 조건으로 서명권을 쥐면 막대한 권세와 인맥을 얻지만, 한 번 문서의 올가미에 걸리면 평생을 바쳐도 갚지 못할 빚더미에 올라앉을 수 있다.",
     choices: [
@@ -510,9 +513,11 @@ export default [
     req: {
       allTags: ["crippled_limb"],
       excludeWorldTags: ["feral"],
+      excludeWorlds: ["nocturne"],
+      sceneNeeds: { minUrban: "settlement" },
       excludeBodyClasses: ["dreadnought", "daemonic"]
     },
-    reqLabel: "불구 보유 · 드레드노트/악마 제외 · 비야만 행성",
+    reqLabel: "불구 보유 · 도시·정착지 · 드레드노트/악마 제외 · 비야만·비녹턴 행성",
     weight: 38,
     text: "뒤틀린 관절과 삐걱거리는 상흔은 매 걸음마다 뼈아픈 고통을 일깨웠다. 기계교의 의체 시술과 의무관의 혹독한 재활 처방이 눈앞에 놓였다. 평생 반쪽짜리 몸으로 물러날 것인가, 아니면 뼈를 깎는 고통을 견뎌 내고 온전한 전사로 되돌아갈 것인가.",
     choices: [
@@ -724,14 +729,15 @@ export default [
     once: true,
     req: {
       allTags: ["imperial_debt"],
-      excludeWorlds: ["krieg"],
+      excludeWorlds: ["krieg", "nocturne"],
       excludeHomeWorlds: ["krieg"],
-      excludeWorldTags: ["feral", "krieg"],
+      excludeWorldTags: ["feral", "krieg", "death"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeRealms: ["heretic"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTags: ["astartes", "custodes", "grey_knight", "living_saint", "dreadnought", "daemon_prince", "assassin", "heretic", "chaos_aligned"]
     },
-    reqLabel: "거액의 채무 보유 · 충성파 필멸자 · 크리그/야만 행성 제외",
+    reqLabel: "거액의 채무 보유 · 상업 도시 · 충성파 필멸자 · 크리그/야만·데스 월드 제외",
     weight: 38,
     text: "산더미처럼 불어난 이자와 채권단의 독촉장이 목을 조여 온다. 바로 이때, 변경 성계의 버려진 무역선 잔해와 상업 길드의 미수금 장부를 엮어 단숨에 빚을 청산하고 판세를 뒤집을 기막힌 기회가 눈앞에 떨어졌다.",
     choices: [

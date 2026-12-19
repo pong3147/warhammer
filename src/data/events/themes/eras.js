@@ -28,10 +28,9 @@ export default [
           addTags: ["sabbat_veteran"]
         },
         fail: {
-          text: "적의 맹렬한 박격포 반격에 참호가 무너져 부상을 입었으나 새벽까지 버텨 냈다.",
+          text: "적의 맹렬한 박격포 반격에 참호가 무너져 중상을 입고 후송되었으며, 기지는 후속 병력이 도착할 때까지 혹독한 피해를 견뎌야 했다.",
           wounds: -20,
-          stats: { T: 3 },
-          addTags: ["sabbat_veteran"]
+          stats: { Inf: -2 }
         }
       },
       {
@@ -96,7 +95,9 @@ export default [
       minAge: 12,
       minYear: 942,
       maxYear: 958,
+      maxRoleBand: "specialist_officer",
       anyWorlds: ["armageddon"],
+      excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTags: [
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
       ]
@@ -238,6 +239,7 @@ export default [
     },
     reqLabel: "001~006.M42 · 신성한 테라",
     weight: 34,
+    logPremise: "길리먼이 떠난 뒤 보수파 하이 로드 여섯 명이 꾸민 '육두정치' 쿠데타 음모로 테라 상층 첨탑에 첩보전과 암살전이 번졌다.",
     text: "로부테 길리먼이 인도미투스 성전을 떠나자, 섭정의 개혁에 반발한 보수파 전·현직 테라 하이 로드 여섯 명이 '육두정치' 쿠데타를 꾸미며 황궁 외곽의 반란 병력과 사설 무장대를 은밀히 움직이기 시작했다! 테라 상층 첨탑 전역에 숨 막히는 첩보전과 암살 음모가 번지고 있다.",
     choices: [
       {
@@ -292,10 +294,9 @@ export default [
           addTags: ["indomitus_crusader"]
         },
         fail: {
-          text: "살인적인 출정 준비와 사고 속에 부상을 입었으나, 끝내 성전 출정 명단에 이름을 올렸다.",
+          text: "출정 준비 도중 발생한 연료 폭발 사고로 중상을 입고 후송되면서 인도미투스 성전 선봉 편성 명단에서 제외되었다.",
           wounds: -12,
-          stats: { T: 3, Inf: 3 },
-          addTags: ["indomitus_crusader"]
+          stats: { Inf: -2 }
         }
       },
       {
@@ -511,6 +512,7 @@ export default [
     },
     reqLabel: "400~470.M41 · 마카리우스 이단 내전기",
     weight: 30,
+    logPremise: "로드 솔라 마카리우스 사후 후계 장군들이 패권을 다투는 참혹한 '마카리우스 이단 내전'의 불길이 서부 은하와 보급로에 번졌다.",
     text: "전설적인 로드 솔라 마카리우스가 단 7년 만에 1,000여 행성을 정복한 위대한 대성전이 막을 내린 뒤, 그의 후계 장군들이 패권을 다투며 끝없는 참혹한 '마카리우스 이단 내전'의 불길이 은하 서부와 보급로에 번지고 있다!",
     choices: [
       {
@@ -555,6 +557,7 @@ export default [
     },
     reqLabel: "813~830.M41 · 크리그 / 옵스쿠루스·템페스투스",
     weight: 28,
+    logPremise: "브락스 공성전이 역병 독가스와 카오스 타이탄이 얽힌 지옥으로 번지며 크리그와 주변 성역에 막대한 보급 징발령이 떨어졌다.",
     text: "무기고 행성 브락스의 끝없는 참호전이 너글의 역병 독가스와 카오스 타이탄까지 얽힌 지옥으로 번지면서, 주변 성역과 크리그 전역에 막대한 병력·포탄·방독면 추가 징발령이 떨어졌다!",
     choices: [
       {
@@ -598,11 +601,23 @@ export default [
     },
     reqLabel: "998~999.M41 · 아마겟돈",
     weight: 34,
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "아마겟돈의 생명줄인 거대 항만 도시 '헬스리치' 부두에 수십만 오크 대군이 쇄도했다. 블랙 템플러와 스틸 리전, 민간 민병대까지 불타는 성당 앞 최후의 바리케이드에 선 가운데, 고위 지휘관이자 제국의 중진으로서 부두 방어선의 사생결단을 지휘해야 할 순간이다."
+      }
+    ],
     text: "아마겟돈의 생명줄인 거대 항만 도시 '헬스리치' 부두에 수십만 오크 대군이 밀려들었다! 블랙 템플러와 스틸 리전, 심지어 민간 부두 노동자 민병대까지 용접기와 샷건을 들고 불타는 성당 앞 최후의 바리케이드를 세우고 있다.",
     choices: [
       {
         label: "[사격 판정] 부두 민병대와 스틸 리전 곁에서 오크 가간트의 발밑까지 맞서 싸운다",
         check: { stat: "BS", diff: -5 },
+        critSuccess: {
+          text: "스톰헤럴드의 포효 속에서 오크 놉과 선봉 표적을 잇달아 꿰뚫으며 헬스리치를 지켜 냈고 백발백중 명사수의 경지에 올랐다!",
+          stats: { BS: 8, WP: 8, Inf: 9 },
+          faith: 14,
+          addTags: ["armageddon_3_vet", "deadeye_marksman"]
+        },
         success: {
           text: "임페라토르급 타이탄 '스톰헤럴드'의 포효와 함께 오크 선봉을 꺾어 놓았다! 헬스리치는 무너지지 않았다!",
           stats: { BS: 6, WP: 7, Inf: 7 },
@@ -610,10 +625,15 @@ export default [
           addTags: ["armageddon_3_vet"]
         },
         fail: {
-          text: "무너진 성당 잔해에 깔려 중상을 입었으나, 끝까지 총을 놓지 않은 채 구원군을 맞이했다.",
+          text: "무너진 성당 잔해에 깔려 중상을 입은 채 후방 의무소로 실려 가며 헬스리치 최전선 수훈 대열에서 이탈했다.",
           wounds: -24,
-          stats: { WP: 5 },
-          addTags: ["armageddon_3_vet"]
+          stats: { Inf: -2 }
+        },
+        critFail: {
+          text: "무너진 성당 기둥에 다리가 깔리고 오크 파편 폭풍에 휘말려 뼈가 부서지는 중상을 입은 채 간신히 후송되었다.",
+          wounds: -32,
+          stats: { Inf: -4 },
+          addTags: ["crippled_limb"]
         }
       },
       {
@@ -722,9 +742,11 @@ export default [
       minAge: 14,
       minYear: 1010,
       maxYear: 1020,
+      excludeHabitats: ["void"],
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["krieg", "feral"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: [
         "astartes", "grey_knight", "custodes", "dreadnought",
         "inquisitor", "lord_inquisitor", "high_lord_terra",
@@ -797,10 +819,9 @@ export default [
           addTags: ["tyranic_war_vet"]
         },
         fail: {
-          text: "산성 생체 탄환에 중상을 입고 후송되었으나, 그대가 번 시간 덕에 궤도 포대가 적 모함을 격추했다.",
+          text: "산성 생체 탄환에 중상을 입고 전선에서 이탈하며 솔블레이드 정예 수훈 대열에는 오르지 못했다.",
           wounds: -22,
-          stats: { T: 4 },
-          addTags: ["tyranic_war_vet"]
+          stats: { Inf: -2 }
         }
       },
       {
@@ -889,6 +910,12 @@ export default [
     },
     reqLabel: "002.M42+ · 임페리움 니힐루스 고립",
     weight: 34,
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "아스트로노미칸의 등불이 닿지 않는 암흑 제국 임페리움 니힐루스에 고립된 지 오래다. 제국 식량 수송선이 3년째 끊기고 행성 비축 창고가 바닥을 드러내자, 절망한 구역들이 반란을 일으키려 하는 가운데 고립 성계의 질서와 생존을 책임질 비상 결단이 요구되고 있다."
+      }
+    ],
     text: "아스트로노미칸의 등불이 닿지 않는 암흑 제국 임페리움 니힐루스에 고립된 지 오래다. 제국 식량 수송선이 3년째 끊기며 비축 창고가 바닥을 드러냈고, 일부 절망한 구역에서는 총독을 몰아내려는 반란의 불씨가 피어오르고 있다.",
     choices: [
       {

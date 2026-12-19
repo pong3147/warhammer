@@ -21,7 +21,8 @@ export default [
     req: {
       minAge: 14,
       anyWorlds: ["terra"],
-      excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought", "high_lord_terra", "custodes", "astartes", "grey_knight"]
+      excludeHabitats: ["void"],
+      excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought", "high_lord_terra", "custodes", "astartes", "grey_knight", "assassin"]
     },
     text: "외성 구역의 아드미니스트라툼 서고 회랑을 지나는 동안 수천 개의 깃펜이 양피지를 긁는 소리가 빗소리처럼 이어졌다. 서기들은 백 년 전 이미 함락되었을지도 모를 변방 성계의 십일조 장부에 오늘도 붉은 밀랍 인장을 찍어 내렸다.",
     effect: { stats: { Int: 1, WP: 1 } }
@@ -574,8 +575,9 @@ export default [
     req: {
       minAge: 14,
       anyWorlds: ["ophelia7"],
+      excludeHabitats: ["void"],
       excludeHomeWorlds: ["ophelia7"],
-      excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought", "high_lord_terra"]
+      excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought", "high_lord_terra", "living_saint", "custodes", "grey_knight", "astartes"]
     },
     text: "오펠리아 VII의 순례 항만에 들어서자, 항구 방파제부터 도열한 황금 성인상과 자욱한 유향 연기가 타 행성 방문객의 숨을 멎게 했다. 부두 관문마다 국교 부제들이 순결 인장과 신앙 문서를 꼼꼼히 확인하며 세속의 소란을 철저히 가려냈다.",
     effect: { stats: { WP: 1 }, faith: 2 }

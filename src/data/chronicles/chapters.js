@@ -132,7 +132,7 @@ export default [
     id: "ch_chap_sa_2",
     badge: "샐러맨더",
     priority: 3,
-    req: { allTags: ["astartes"], anyChapters: ["salamanders"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"] },
+    req: { allTags: ["astartes"], anyChapters: ["salamanders"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "krieg"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"], sceneNeeds: { minUrban: "settlement" } },
     text: "전투가 끝난 폐허에서 울고 있는 제국 아이에게 물통을 건네고 무너진 대피소 입구를 치워 주었다. 불칸의 아들들은 인류를 지키기 위해 싸운다.",
     effect: { stats: { Fel: 2 }, faith: 2 }
   },
@@ -252,7 +252,7 @@ export default [
     id: "ch_s6_chap_sal_ba_if",
     badge: "인류의 방패",
     priority: 3,
-    req: { allTags: ["astartes"], anyChapters: ["salamanders", "imperial_fists", "blood_angels"], excludeRealms: ["heretic"], excludeBodyClasses: ["daemonic"] },
+    req: { allTags: ["astartes"], anyChapters: ["salamanders", "imperial_fists", "blood_angels"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "krieg"], excludeRealms: ["heretic"], excludeBodyClasses: ["daemonic"], sceneNeeds: { minUrban: "settlement" } },
     text: "전투가 끝난 폐허에서 떨고 있던 필멸자 아이가 조심스레 내민 꽃 한 송이를 바라보며, 죽음의 천사가 지켜야 할 진짜 의미를 되새겼다.",
     effect: { stats: { WP: 1 }, faith: 2 }
   },

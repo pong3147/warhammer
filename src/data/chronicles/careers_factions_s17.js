@@ -25,7 +25,7 @@ export default [
     id: "ch_s17_nav_novator",
     badge: "노바토르의 혈통 장부",
     priority: 3,
-    req: { anyCareers: ["nav_novator"] },
+    req: { anyCareers: ["nav_novator"], excludeWorldTags: ["feral", "death", "krieg"], or: [{ anyHabitats: ["void"] }, { sceneNeeds: { minUrban: "settlement" } }] },
     text: "나비스 노빌리테 대가문의 밀실에서 수 세기에 걸쳐 기록된 혈통 순도 장부와 성역 독점 항로 계약서를 나란히 검수했다. 워프를 오래 응시한 대가로 손끝과 피부에 미세한 변이가 스며들고 있으나, 로브 자락 아래로 흔적을 감춘 채 전투함대 제독과 로그 트레이더 총수의 청탁을 저울질했다. 가문의 혈통과 항로 지분을 지키는 냉철한 계산이 곧 제국의 성간 혈맥을 좌우한다.",
     effect: { stats: { Int: 1, Inf: 2 } },
     source: "Rogue Trader: The Navis Primer / Lexicanum: Novator"
@@ -34,7 +34,7 @@ export default [
     id: "ch_s17_paternoval_envoy",
     badge: "파테르노발 특사의 의석",
     priority: 3,
-    req: { anyCareers: ["paternoval_envoy"] },
+    req: { anyCareers: ["paternoval_envoy"], excludeWorlds: ["voidborn"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "settlement" } },
     text: "신성한 테라의 항법사 지구에서 파테르노바의 밀명을 전해 받은 뒤, 세나토룸 임페리알리스 대의사당의 열한 번째 의석에 고요히 착석했다. 성전군 원수들과 해군 제독들이 항로 개방과 항법사 배치를 두고 격론을 벌였으나, 파테르노발 특사가 서류철을 가볍게 덮는 순간 의사당 전체에 서늘한 정적이 내려앉았다. 그대의 인장 하나가 찍히지 않으면 제국의 어떤 함대도 별 사이를 건널 수 없다.",
     effect: { stats: { WP: 1, Inf: 2, Fel: 1 } },
     source: "Watchers of the Throne / Lexicanum: Paternoval Envoy"
@@ -43,6 +43,7 @@ export default [
     id: "ch_s17_assassin_initiate",
     badge: "이름 없는 신전의 시련",
     priority: 3,
+    alignBias: "ruthless",
     req: { anyCareers: ["assassin_initiate"] },
     text: "신성한 테라 지하의 비밀 훈련실에서 열두 종류의 맹독 희석액을 차례로 견뎌 낸 뒤, 암흑 속에서 심장 박동을 분당 스무 번 이하로 늦추는 호흡 수련을 마쳤다. 오피시오 아사시노룸에 징발된 날 과거의 이름과 출신 기록은 이미 불에 타 사라졌다. 오직 네 개의 암살 템플 가운데 하나가 택해 줄 차가운 병기로 거듭나기 위해 오늘도 고통을 침묵 속에 삼켰다.",
     effect: { stats: { Ag: 1, WP: 1 }, align: { ruthless: 1 } },
@@ -52,6 +53,7 @@ export default [
     id: "ch_s17_assassin_operative",
     badge: "정지장 각성과 암살 칙령",
     priority: 3,
+    alignBias: "ruthless",
     req: { anyCareers: ["assassin_operative"] },
     text: "표식 없는 검은 수송선 내부의 정지장 동면관에서 깨어나자마자 신경 안정제를 주입하고 합성 위장복의 밀폐 상태를 점검했다. 암호 해독판 위에는 테라 원로원의 비밀 인장이 찍힌 반역 총독의 동선과 제거 기한이 간결하게 떠올라 있었다. 오피시오 아사시노룸의 정예 어쌔신 단 한 명이 움직이면 연대 열 개가 흘릴 피가 단 하룻밤 만에 끝난다.",
     effect: { stats: { Ag: 1, WS: 1, BS: 1 }, align: { ruthless: 1 } },
@@ -61,7 +63,8 @@ export default [
     id: "ch_s17_grand_master_assassins",
     badge: "암살청 총수의 그림자",
     priority: 3,
-    req: { anyCareers: ["grand_master_of_assassins"] },
+    alignBias: "ruthless",
+    req: { anyCareers: ["grand_master_of_assassins"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "settlement" } },
     text: "세나토룸 임페리알리스의 가장 어두운 그림자 의석에 앉아 빈디카레와 칼리두스, 에버서와 쿨렉수스 네 템플이 올린 극비 작전 보고서를 차례로 승인했다. 다른 하이 로드들조차 그대의 침묵 어린 시선 앞에서는 목덜미를 스치는 서늘한 예감을 감추지 못한 채 말수를 줄였다. 제국의 심장을 갉아먹는 반역이 싹트기 전에 소리 없이 뿌리를 도려내는 것이 암살청 총수의 숙명이다.",
     effect: { stats: { Int: 1, WP: 1, Inf: 2 }, align: { ruthless: 1 } },
     source: "Watchers of the Throne / Lexicanum: Grand Master of Assassins"
@@ -154,6 +157,7 @@ export default [
     id: "ch_s17_clade_eversor",
     badge: "에버서의 광란 대기",
     priority: 3,
+    alignBias: "ruthless",
     req: {
       anyCareers: ["assassin_initiate", "assassin_operative"],
       allTags: ["clade_eversor"],
@@ -261,5 +265,34 @@ export default [
     text: "기적의 그릇으로 불리던 필멸의 시절에는 성광의 열기 하나에도 무릎이 꺾여 숨을 몰아쉬며 기도문을 붙들곤 했다. 한 줌 재로 타 버릴지도 모른다는 그 두려움마저 이제는 아득한 옛일이 되어, 두 손에는 흔들리지 않는 황금빛이 고요히 감돈다. 불멸의 살아 있는 성인으로 거듭난 뒤에도 연약했던 인간의 밤을 잊지 않기에, 전장의 가장 낮은 절규가 늘 먼저 귀에 닿는다.",
     effect: { stats: { WP: 2, Fel: 1 }, faith: 2 },
     source: "Celestine: The Living Saint / Lexicanum: Living Saint"
+  },
+  {
+    id: "ch_s30_saint_vessel_2",
+    badge: "참호의 황금 잔광",
+    priority: 3,
+    alignBias: "humane",
+    req: { anyCareers: ["saint_vessel", "living_saint"], excludeRealms: ["heretic"] },
+    text: "포격으로 무너진 야전 구호소에서 붕대가 바닥난 메디카에 요원들 곁을 지키며 피 흘리는 병사들의 이마를 짚어 주었다. 상처 위로 스며드는 고요한 황금빛 온기가 떨리던 숨결을 붙잡아 주자, 지친 장병들 사이에 죽음을 두려워하지 않는 조용한 평화가 번졌다.",
+    effect: { stats: { Fel: 1, WP: 1 }, faith: 2, align: { humane: 1 } },
+    source: "Celestine: The Living Saint / Codex: Adepta Sororitas"
+  },
+  {
+    id: "ch_s30_living_saint_2",
+    badge: "성광의 심판 검",
+    priority: 3,
+    alignBias: "dogmatic",
+    req: { anyCareers: ["living_saint"], excludeRealms: ["heretic"] },
+    text: "무너진 성채 성벽 위에 홀로 서서 황금 성검을 치켜들자, 어둠 속에서 몰려오던 불경한 기운이 눈부신 빛에 부딪혀 재로 흩어졌다. 살아 있는 성인의 발걸음 하나가 흔들리던 성전군 전체의 전열을 다시 하나로 세웠다.",
+    effect: { stats: { WS: 1, WP: 1 }, faith: 3, align: { dogmatic: 1 } },
+    source: "Celestine: The Living Saint / Lexicanum: Living Saint"
+  },
+  {
+    id: "ch_s30_living_saint_gd",
+    badge: "순교의 불꽃과 고독",
+    priority: 2,
+    req: { difficulty: "grimdark", anyCareers: ["saint_vessel", "living_saint"], excludeRealms: ["heretic"] },
+    text: "기적을 간구하는 수만 명의 절박한 시선 아래서 스스로의 생명력을 태워 성벽을 감싸는 방호의 빛을 지탱했다. 육신이 타들어 가는 고통을 참아 내는 사이, 살아 있는 성인조차 인간의 감정을 내어주고 성유물처럼 소비되는 고독을 삼켜야 했다.",
+    effect: { wounds: -3, stats: { WP: 1 }, faith: 2 },
+    source: "Celestine: The Living Saint / Our Martyred Lady"
   }
 ];

@@ -4,7 +4,7 @@ export default [
     id: "ch_job_menial_1",
     badge: "매뉴팩토룸 부조리",
     priority: 3,
-    req: { anyCareers: ["menial_worker", "guild_artisan"], excludeHabitats: ["void"], excludeWorldTags: ["feral"] },
+    req: { anyCareers: ["menial_worker", "guild_artisan"], sceneNeeds: { hasManufactorum: true }, excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral"] },
     text: "16시간 교대 근무 중 옆자리 노동자의 팔이 유압 프레스에 빨려 들어갔다. 감독관은 즉시 외쳤다. '생산 라인 멈추지 마라! 성스러운 기계령에 피가 튀지 않았는지부터 확인해!'",
     effect: { stats: { T: 1 }, wounds: -4, faith: -2 }
   },
@@ -12,7 +12,7 @@ export default [
     id: "ch_job_menial_2",
     badge: "노동자의 일상",
     priority: 3,
-    req: { anyCareers: ["menial_worker", "guild_artisan"], excludeHabitats: ["void"], excludeWorldTags: ["feral"] },
+    req: { anyCareers: ["menial_worker", "guild_artisan"], sceneNeeds: { minUrban: "settlement" }, excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral"] },
     text: "휴일 없는 연속 교대 끝에 할당량을 102% 달성했다. 포상으로 '황제 폐하께서 그대의 수고를 기억하신다'는 종이쪽지 한 장과 5분 추가 휴식을 받았다.",
     effect: { stats: { WP: 1 }, wounds: -2 }
   },
@@ -20,7 +20,7 @@ export default [
     id: "ch_job_menial_3",
     badge: "서비터의 눈동자",
     priority: 3,
-    req: { anyCareers: ["menial_worker", "underhive_ganger"], excludeHabitats: ["void"], excludeWorldTags: ["feral"] },
+    req: { anyCareers: ["menial_worker", "underhive_ganger"], sceneNeeds: { minUrban: "settlement", hasManufactorum: true }, excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeHomeWorlds: ["krieg"], excludeWorldTags: ["feral"] },
     text: "공장 입구 문을 여닫는 서비터의 텅 빈 눈동자에서 지난겨울 작업 거부로 잡혀간 이웃의 얼굴을 본 것 같았다. 서둘러 시선을 내리고 일터로 뛰어들어갔다.",
     effect: { stats: { WP: 1 }, faith: -1 }
   },
@@ -28,7 +28,7 @@ export default [
     id: "ch_job_ganger_1",
     badge: "언더하이브 생존",
     priority: 3,
-    req: { anyCareers: ["underhive_ganger", "underhive_boss", "hive_crime_lord"], excludeHabitats: ["void"] },
+    req: { anyCareers: ["underhive_ganger", "underhive_boss", "hive_crime_lord"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "krieg"], sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true } },
     text: "암시장에서 유통기한이 80년 지난 군용 합성 육포와 녹슨 스터브 권총 탄환을 맞바꾸었다. 하층 구역에선 탄환이 화폐보다 신용도가 높다.",
     effect: { stats: { BS: 1, Ag: 1 } }
   },
@@ -36,7 +36,7 @@ export default [
     id: "ch_job_pdf_1",
     badge: "행성 방위군",
     priority: 3,
-    req: { anyCareers: ["pdf_trooper"], excludeHabitats: ["void"] },
+    req: { anyCareers: ["pdf_trooper"], sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }, excludeHabitats: ["void"], excludeWorlds: ["krieg", "catachan", "baal", "fenris", "nocturne", "mars"], excludeWorldTags: ["feral"], excludeRealms: ["heretic"] },
     text: "총독 관저 외곽을 보초 서며 낡은 오토건을 닦았다. 귀족 영식들이 술에 취해 정원 조각상에 총을 쏘며 놀았지만, 제국법상 경비병은 눈을 감고 있어야 했다.",
     effect: { stats: { BS: 1, WP: 1 } }
   },
@@ -148,7 +148,7 @@ export default [
     id: "ch_job_inquisition_1",
     badge: "심문소의 그림자",
     priority: 3,
-    req: { anyCareers: ["inquisition_acolyte", "inquisition_interrogator", "inquisitor", "lord_inquisitor"], excludeRealms: ["heretic"] },
+    req: { anyCareers: ["inquisition_acolyte", "inquisition_interrogator", "inquisitor", "lord_inquisitor"], excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral", "krieg"], excludeRealms: ["heretic"], sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true } },
     text: "이단 첩보 하나를 확인하기 위해 선술집 손님 14명을 전원 연행해 심문했다. 13명은 무고했지만 1명의 품에서 여덟 갈래 별 부적이 나왔다. '무고함은 아무것도 증명하지 못한다.'",
     effect: { stats: { Int: 1, Inf: 1 }, faith: 1 }
   },
@@ -156,7 +156,7 @@ export default [
     id: "ch_job_inquisition_2",
     badge: "로제트의 무게",
     priority: 3,
-    req: { anyCareers: ["inquisitor", "lord_inquisitor", "inquisitor_representative"], excludeRealms: ["heretic"] },
+    req: { anyCareers: ["inquisitor", "lord_inquisitor", "inquisitor_representative"], excludeHabitats: ["void"], excludeWorlds: ["krieg", "mars"], excludeWorldTags: ["feral", "death", "krieg"], excludeRealms: ["heretic"], sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true } },
     text: "행성 총독이 화려한 뇌물과 연회로 호의를 구했으나, 품속에서 황금 로제트를 꺼내 탁자에 올려놓자 그 자리에서 창백하게 무릎을 꿇었다.",
     effect: { stats: { Inf: 2, WP: 1 } }
   },
@@ -188,7 +188,7 @@ export default [
     id: "ch_job_arbites_1",
     badge: "제국법 집행",
     priority: 3,
-    req: { maxCareerTier: 4, anyCareers: ["arbites", "arbites_judge_rank"], excludeHabitats: ["void"] },
+    req: { maxCareerTier: 4, anyCareers: ["arbites", "arbites_judge_rank"], sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }, excludeHabitats: ["void"], excludeWorldTags: ["feral", "krieg"], excludeRealms: ["heretic"] },
     text: "십일조 곡물 창고에서 빵 한 덩이를 훔친 굶주린 부랑자에게 제국법 제412조를 적용해 '서비터 전환형'을 선고했다. 법은 자비가 아니라 제국의 생존 기계다.",
     effect: { stats: { WP: 1, Inf: 1 } }
   },
@@ -196,7 +196,7 @@ export default [
     id: "ch_job_admin_1",
     badge: "아드미니스트라툼 부조리",
     priority: 3,
-    req: { maxCareerTier: 5, anyCareers: ["administratum", "admin_prefect_rank", "admin_departmento_head", "planetary_governor"], excludeTags: ["high_lord_terra", "sector_lord"] },
+    req: { maxCareerTier: 5, anyCareers: ["administratum", "admin_prefect_rank", "admin_departmento_head", "planetary_governor"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "krieg"], excludeTags: ["high_lord_terra", "sector_lord"], sceneNeeds: { minUrban: "settlement" } },
     text: "420년 전에 오크 와아아!와 워프 폭풍으로 소실된 행성으로 농기구 5만 대를 보내라는 칙령을 발견했다. 하지만 '전임 하이 로드의 서명은 취소할 수 없다'는 규정에 따라 올해도 수송선을 배정했다.",
     effect: { stats: { Int: 1, Inf: 1 } }
   },
@@ -204,7 +204,7 @@ export default [
     id: "ch_job_admin_2",
     badge: "서기관의 최후",
     priority: 3,
-    req: { maxCareerTier: 2, anyCareers: ["administratum"] },
+    req: { maxCareerTier: 2, anyCareers: ["administratum"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "krieg"], sceneNeeds: { minUrban: "settlement" } },
     text: "옆 책상에서 50년째 십일조 영수증을 검수하던 노서기관이 펜을 쥔 채 조용히 숨을 거두었다. 주임 아뎁트는 시신을 치우기도 전에 그의 책상 위 미결 서류부터 나에게 넘겼다.",
     effect: { stats: { Int: 1 }, wounds: -2 }
   },
@@ -212,7 +212,7 @@ export default [
     id: "ch_job_priest_1",
     badge: "에클레시아키 설교",
     priority: 3,
-    req: { maxCareerTier: 5, anyCareers: ["ecclesiarchy_priest", "ministorum_confessor", "ecclesiarchy_cardinal"], excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["death", "feral"], excludeRealms: ["heretic"] },
+    req: { maxCareerTier: 5, anyCareers: ["ecclesiarchy_priest", "ministorum_confessor", "ecclesiarchy_cardinal"], sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }, excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["death", "feral"], excludeRealms: ["heretic"] },
     text: "광장에서 4시간 동안 '고통은 축복이며 가난은 영혼을 맑게 한다'고 열변을 토했다. 설교가 끝난 뒤 순금 향로와 고급 포도주가 담긴 추기경 마차에 올랐다.",
     effect: { stats: { Fel: 1, Inf: 1 }, faith: 3 }
   },
@@ -220,7 +220,7 @@ export default [
     id: "ch_job_rogue_trader_1",
     badge: "로그 트레이더 항해",
     priority: 3,
-    req: { anyCareers: ["rt_seneschal", "rogue_trader", "rt_lord_captain"] },
+    req: { anyCareers: ["rt_seneschal", "rogue_trader", "rt_lord_captain"], excludeWorlds: ["baal", "fenris", "catachan", "nocturne", "krieg", "generic_feral"], excludeWorldTags: ["feral", "death", "krieg"], or: [{ anyHabitats: ["void"] }, { sceneNeeds: { minUrban: "settlement" } }] },
     text: "제국 성도 밖 미개척 행성에서 희귀 향신료와 고대 문명의 황금을 가득 싣고 귀환했다. 세관원이 의심스러운 눈초리를 보냈으나, 황제의 친필 무역 영장을 들이밀자 즉시 경례했다.",
     effect: { stats: { Inf: 2, Fel: 1 } }
   },
@@ -236,7 +236,7 @@ export default [
     id: "ch_job_cultist_1",
     badge: "암흑의 비밀 집회",
     priority: 3,
-    req: { anyCareers: ["chaos_cultist", "chaos_champion"], excludeHabitats: ["void"] },
+    req: { anyCareers: ["chaos_cultist", "chaos_champion"], excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral", "krieg"], sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true } },
     text: "폐기된 하수도 제단에서 촛불을 켜고 여덟 갈래 별을 그렸다. 배고픔과 채찍에 지친 하층 노동자들이 하나둘 거짓 황제를 저주하며 우리의 대열에 합류했다.",
     effect: { stats: { Fel: 1, WP: 1 }, corruption: 4 }
   },
@@ -252,7 +252,7 @@ export default [
     id: "ch_job_guard_krieg_shovel",
     badge: "데스 코어 오브 크리그",
     priority: 3,
-    req: { anyCareers: ["astra_militarum", "militarum_sergeant"], anyWorlds: ["krieg"] },
+    req: { anyCareers: ["astra_militarum", "militarum_sergeant"], anyWorlds: ["krieg"], anyHomeWorlds: ["krieg"] },
     text: "참호 보강용 야전삽의 날을 면도날처럼 갈며 출격 명령을 기다렸다. 옆의 신병이 18세 생일이냐고 물었으나, 크리그 병사에게 나이란 그저 복무 효율 지표일 뿐이다.",
     effect: { stats: { WS: 1, T: 1 }, faith: 2 }
   },
@@ -284,7 +284,7 @@ export default [
     id: "ch_job_rogue_trader_court",
     badge: "무역 영장의 권세",
     priority: 3,
-    req: { anyCareers: ["rt_seneschal", "rogue_trader", "rt_lord_captain", "guild_magnate"], excludeRealms: ["heretic"] },
+    req: { anyCareers: ["rt_seneschal", "rogue_trader", "rt_lord_captain", "guild_magnate"], excludeWorlds: ["baal", "fenris", "catachan", "nocturne", "krieg", "generic_feral"], excludeWorldTags: ["feral", "death", "krieg"], excludeRealms: ["heretic"], or: [{ anyHabitats: ["void"] }, { sceneNeeds: { minUrban: "settlement" } }] },
     text: "함선 브리지에 진열된 외계 수정과 고대 테라 회화를 둘러보며 다음 개척 성계를 골랐다. 변방 총독 셋이 서로 내 함대의 기항을 청원하며 금괴를 보내왔다.",
     effect: { stats: { Inf: 2 } }
   },
@@ -420,7 +420,7 @@ export default [
     id: "ch_job_ex_inquisitor",
     badge: "이단심문관의 식사",
     priority: 3,
-    req: { anyCareers: ["inquisitor", "lord_inquisitor", "inquisitor_representative"], excludeHabitats: ["void"], excludeRealms: ["heretic"] },
+    req: { anyCareers: ["inquisitor", "lord_inquisitor", "inquisitor_representative"], excludeHabitats: ["void"], excludeWorlds: ["krieg", "mars"], excludeWorldTags: ["feral", "death", "krieg"], excludeRealms: ["heretic"], sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true } },
     text: "행성 총독궁 만찬에 예고 없이 방문해 독살 탐지 서보스컬을 띄운 채 포도주를 음미했다. 식탁에 둘러앉은 귀족 20명 중 아무도 땀을 닦지 못했다.",
     effect: { stats: { Inf: 2, Int: 1 } }
   },
@@ -476,7 +476,7 @@ export default [
     id: "ch_job_ex_arbites_2",
     badge: "아르비테스 야간 순찰",
     priority: 3,
-    req: { anyCareers: ["arbites", "arbites_judge_rank", "arbites_marshal", "grand_provost_marshal"], excludeHabitats: ["void"], excludeRealms: ["heretic"] },
+    req: { anyCareers: ["arbites", "arbites_judge_rank", "arbites_marshal", "grand_provost_marshal"], sceneNeeds: { minUrban: "settlement" }, excludeHabitats: ["void"], excludeWorldTags: ["feral", "krieg"], excludeRealms: ["heretic"] },
     text: "아르비테스 요새 법정에서 하루 400건의 약식 재판을 3시간 만에 끝냈다. 판결은 대개 벌금, 징역 탄광, 서비터 전환 셋 중 하나였다.",
     effect: { stats: { WP: 1, Int: 1 } }
   },
@@ -484,7 +484,7 @@ export default [
     id: "ch_job_ex_priest_2",
     badge: "국교의 설교",
     priority: 3,
-    req: { anyCareers: ["ecclesiarchy_priest", "ministorum_confessor", "ecclesiarchy_cardinal", "ecclesiarch"], excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["death", "feral"], excludeRealms: ["heretic"] },
+    req: { anyCareers: ["ecclesiarchy_priest", "ministorum_confessor", "ecclesiarchy_cardinal", "ecclesiarch"], sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }, excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["death", "feral"], excludeRealms: ["heretic"] },
     text: "체인소드 끝을 치켜들고 광장에서 이단 근절을 부르짖자 흥분한 신도들이 봉헌함에 은화를 쏟아부었다.",
     effect: { stats: { Fel: 1, Inf: 1 }, faith: 3 }
   },
@@ -500,7 +500,7 @@ export default [
     id: "ch_job_ex_cultist_2",
     badge: "암흑의 속삭임",
     priority: 3,
-    req: { anyCareers: ["chaos_cultist", "chaos_champion"], excludeHabitats: ["void"] },
+    req: { anyCareers: ["chaos_cultist", "chaos_champion"], excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral", "krieg"], sceneNeeds: { minUrban: "settlement", hasManufactorum: true } },
     text: "폐공장 지하에서 훔친 제국 보급품에 카오스의 룬을 새겼다. 아르비테스 순찰 사이렌이 가까워질 때마다 아슬아슬한 전율이 등줄기를 탔다.",
     effect: { stats: { Ag: 1, Int: 1 }, corruption: 3 }
   },
@@ -516,7 +516,7 @@ export default [
     id: "ch_rank_deep_pdf_1",
     badge: "행성 방위군",
     priority: 3,
-    req: { anyCareers: ["pdf_trooper"], excludeHabitats: ["void"] },
+    req: { anyCareers: ["pdf_trooper"], sceneNeeds: { minUrban: "settlement" }, excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral"] },
     text: "고향 행성 외곽 검문소에서 14시간 보초를 서며 밀수 화물차를 단속했다. 아스트라 밀리타룸 차출 명단이 내려올 때마다 막사가 술렁인다.",
     effect: { stats: { BS: 1 } }
   },
@@ -628,7 +628,7 @@ export default [
     id: "ch_rank_deep_acolyte_1",
     badge: "어콜라이트",
     priority: 3,
-    req: { anyCareers: ["inquisition_acolyte", "inquisition_interrogator"], excludeRealms: ["heretic"] },
+    req: { anyCareers: ["inquisition_acolyte", "inquisition_interrogator"], sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }, excludeHabitats: ["void"], excludeWorldTags: ["feral", "krieg"], excludeRealms: ["heretic"] },
     text: "가짜 상인 통행증 세 장을 갈아 끼우며 하층 선술집에서 이단 결사 암구호를 채집했다. 정체가 들키는 순간 아무도 나를 구하러 오지 않는다.",
     effect: { stats: { Int: 1, Ag: 1 } }
   },
@@ -676,7 +676,7 @@ export default [
     id: "ch_rank_deep_arbites_1",
     badge: "아르비테스",
     priority: 3,
-    req: { anyCareers: ["arbites", "arbites_judge_rank", "arbites_marshal", "grand_provost_marshal"], excludeHabitats: ["void"] },
+    req: { anyCareers: ["arbites", "arbites_judge_rank", "arbites_marshal", "grand_provost_marshal"], sceneNeeds: { minUrban: "settlement" }, excludeHabitats: ["void"], excludeWorldTags: ["feral", "krieg"], excludeRealms: ["heretic"] },
     text: "렉스 임페리얼리스 법전 420권을 암송한 뒤 컴뱃 샷건에 특수 집행탄을 장전했다. 법 앞에 귀천도, 자비도 없다.",
     effect: { stats: { BS: 1, WP: 1 } }
   },
@@ -684,7 +684,7 @@ export default [
     id: "ch_rank_deep_admin_1",
     badge: "아드미니스트라툼",
     priority: 3,
-    req: { maxCareerTier: 3, anyCareers: ["administratum", "admin_prefect_rank", "admin_departmento_head"], excludeHabitats: ["void"] },
+    req: { maxCareerTier: 3, anyCareers: ["administratum", "admin_prefect_rank", "admin_departmento_head"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "krieg"], sceneNeeds: { minUrban: "settlement" } },
     text: "서류 산더미 사이에서 240년 전에 접수된 행성 도로 보수 민원서를 발견해 '관할 이관 대기' 도장을 정성스럽게 찍어 다음 책상으로 넘겼다.",
     effect: { stats: { Int: 1, Inf: 1 } }
   },
@@ -716,7 +716,7 @@ export default [
     id: "ch_s2_cultist_1",
     badge: "암흑 교단",
     priority: 3,
-    req: { anyCareers: ["chaos_cultist", "chaos_champion"], excludeHabitats: ["void"] },
+    req: { anyCareers: ["chaos_cultist", "chaos_champion"], excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral", "krieg"], sceneNeeds: { minUrban: "settlement", hasManufactorum: true } },
     text: "하층 배수구 아래 비밀 회합에서 굶주린 공장 인부들에게 암호문을 나누어 주었다. 절망은 카오스 신들이 가장 사랑하는 거름이다.",
     effect: { stats: { Fel: 1 }, corruption: 2 }
   },
@@ -724,7 +724,7 @@ export default [
     id: "ch_s2_cultist_2",
     badge: "암흑 교단",
     priority: 3,
-    req: { anyCareers: ["chaos_cultist", "chaos_champion"], excludeHabitats: ["void"] },
+    req: { anyCareers: ["chaos_cultist", "chaos_champion"], excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral", "krieg"], sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true } },
     text: "아르비테스 순찰대의 감시망을 피해 밀수 탄약과 금지된 의식 초를 지하 은신처로 옮겼다. 반란의 날은 조용히 다가오고 있다.",
     effect: { stats: { Ag: 1, Int: 1 }, corruption: 2 }
   },
@@ -813,7 +813,7 @@ export default [
       minAge: 16,
       gender: "female",
       excludeHabitats: ["void"],
-      anyCareers: ["pdf_trooper", "astra_militarum", "militarum_officer", "commissar", "arbites", "imperial_navy"],
+      anyCareers: ["pdf_trooper", "astra_militarum", "militarum_officer", "commissar", "arbites"],
       excludeWorlds: ["krieg"],
       excludeRealms: ["heretic"]
     },
@@ -824,7 +824,7 @@ export default [
     id: "ch_s13_high_lord_council",
     badge: "테라의 하이 로드",
     priority: 3,
-    req: { allTags: ["high_lord_terra"], excludeRealms: ["heretic"] },
+    req: { allTags: ["high_lord_terra"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], excludeRealms: ["heretic"], sceneNeeds: { minUrban: "settlement" } },
     text: "황궁 대의회 세나토룸 임페리알리스의 거대한 황금 원탁 앞에서, 수백 개 성계의 십일조와 성전군 증원 칙령에 옥새를 눌렀다.",
     effect: { stats: { Inf: 1, Int: 1 } }
   },
@@ -832,7 +832,7 @@ export default [
     id: "ch_s13_governor_tithe",
     badge: "행성 통치부",
     priority: 3,
-    req: { anyCareers: ["planetary_governor", "sector_lord"], excludeHabitats: ["void"], excludeRealms: ["heretic"] },
+    req: { anyCareers: ["planetary_governor", "sector_lord"], excludeHabitats: ["void"], excludeWorlds: ["baal", "fenris", "catachan", "nocturne", "krieg", "generic_feral"], excludeWorldTags: ["feral", "death", "krieg"], excludeRealms: ["heretic"], sceneNeeds: { minUrban: "hive" } },
     text: "첨탑 궁정 발코니 아래로 펼쳐진 하이브와 궤도 십일조 수송선을 내려다보며, 아드미니스트라툼 감사 보고서와 방위군 예산을 결재했다.",
     effect: { stats: { Inf: 1, Fel: 1 } }
   },

@@ -10,11 +10,10 @@ export default [
       minAge: 16,
       minYear: 445,
       maxYear: 449,
-      excludeWorlds: ["terra", "mars"],
-      excludeWorldTags: ["feral"],
+      anyWorlds: ["fenris"],
       excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "custodes", "high_lord_terra"]
     },
-    reqLabel: "445~449.M41 · 16세 이상 · 제국 충성파",
+    reqLabel: "445~449.M41 · 펜리스 궤도 · 16세 이상 · 제국 충성파",
     weight: 34,
     text: "제1차 아마겟돈 전쟁에서 앙그론을 추방한 뒤 수개월이 흐른 펜리스 상공, 빙결된 대기를 가르며 제국 함대끼리 포문을 겨누는 초유의 대치가 벌어졌다. 앞서 휴전 회담에서 그랜드 마스터 조로스가 그림나르에게 베인 뒤 격화된 대치 끝에, 오르도 말레우스 로드 이단심문관 키스나로스와 그레이 나이트 함대가 스페이스 울프의 요새 더 팽을 포위하자 모르카이의 도끼를 움켜쥔 그레이트 울프 로간 그림나르가 기함 통신망을 열어 포효했다. 같은 황제를 섬기는 형제들이 무고한 생존자의 생사를 놓고 격발 직전에 선 순간, 함교의 모든 시선이 그대에게 향한다.",
     choices: [
@@ -34,7 +33,7 @@ export default [
           wounds: -18,
           stats: { WP: 3, Inf: -2 },
           align: { humane: 7, dogmatic: -3 },
-          addTags: ["shame_protector", "met_grimnar", "crossover_oath"]
+          addTags: ["met_grimnar"]
         }
       },
       {
@@ -53,7 +52,7 @@ export default [
           wounds: -22,
           stats: { WP: 2, Inf: -2 },
           align: { dogmatic: 6, ruthless: 3, humane: -4 },
-          addTags: ["shame_purger", "met_grimnar", "crossover_oath"]
+          addTags: ["met_grimnar"]
         }
       },
       {
@@ -70,7 +69,7 @@ export default [
           wounds: -14,
           stats: { Inf: -5 },
           align: { ruthless: 5 },
-          addTags: ["met_grimnar", "crossover_oath"]
+          addTags: ["met_grimnar"]
         }
       },
       {
@@ -97,18 +96,13 @@ export default [
       minYear: 998,
       maxYear: 999,
       greatRift: false,
-      excludeWorldTags: ["feral"],
+      anyWorlds: ["cadia"],
       excludeTags: [
         "heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince",
         "cadia_stands", "custodes", "grey_knight", "living_saint", "dreadnought", "high_lord_terra"
-      ],
-      or: [
-        { anyWorlds: ["cadia"] },
-        { anySegmenta: ["obscurus"] },
-        { anyTags: ["militarum", "astartes", "mechanicus", "inquisitor", "inquisition_agent", "sororitas", "navy", "imperial_knight"] }
       ]
     },
-    reqLabel: "998~999.M41 · 대균열 직전 · 16세 이상 · 카디아 전선",
+    reqLabel: "998~999.M41 · 카디아 · 대균열 직전 · 16세 이상 · 제국 충성파",
     weight: 34,
     text: "공포의 눈이 핏빛으로 부풀어 오르는 카디아 붕괴 전야, 엘리시온 평원의 거대한 흑요석 파일런 지하 제어실에 기이한 공조가 성사되었다. 수십 개의 기계 팔을 바삐 움직이던 화성의 대현자 벨리사리우스 카울 뒤로 에메랄드빛 차원문이 열리더니, 미소를 머금은 네크론 대군주 무한의 트라진이 걸어 나온 것이다. 카울은 경멸을 숨기지 않으면서도 공포의 눈을 닫기 위해 외계인이 건네는 암호화된 파일런 조율 코드를 받아 적고 있었고, 트라진은 흥미로운 표정으로 그대에게도 은밀한 제안을 던졌다.",
     choices: [
@@ -126,7 +120,7 @@ export default [
           wounds: -20,
           stats: { Int: 3, T: -2 },
           align: { ruthless: 4, dogmatic: -2 },
-          addTags: ["met_cawl", "met_trazyn", "solemnace_debt", "crossover_oath"]
+          addTags: ["met_cawl", "met_trazyn", "solemnace_debt"]
         }
       },
       {
@@ -143,7 +137,7 @@ export default [
           wounds: -22,
           stats: { Fel: 2, Inf: -3 },
           align: { humane: 5, ruthless: 3 },
-          addTags: ["met_cawl", "met_trazyn", "solemnace_debt", "crossover_oath"]
+          addTags: ["met_cawl", "met_trazyn", "solemnace_debt"]
         }
       },
       {
@@ -162,7 +156,7 @@ export default [
           stats: { WP: 4 },
           faith: 6,
           align: { dogmatic: 7 },
-          addTags: ["met_cawl", "met_trazyn", "crossover_oath"]
+          addTags: ["met_cawl", "met_trazyn"]
         }
       },
       {
@@ -187,15 +181,14 @@ export default [
       minAge: 16,
       minYear: 1001,
       greatRift: true,
-      excludeWorldTags: ["feral"],
+      anyWorlds: ["terra"],
       excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "imperial_nihilus"],
       or: [
-        { anyWorlds: ["terra"] },
         { anyTags: ["high_lord_terra", "sororitas", "canoness", "ecclesiarchy", "astartes", "custodes", "inquisitor", "imperial_knight", "living_saint", "navy", "militarum", "administratum"] },
         { stats: { Inf: 45 } }
       ]
     },
-    reqLabel: "001.M42+ · 대균열 이후 · 16세 이상 · 제국 충성파",
+    reqLabel: "001.M42+ · 신성한 테라 황궁 · 대균열 이후 · 16세 이상 · 제국 충성파",
     weight: 32,
     text: "인도미투스 성전의 진격로를 정하는 테라 황궁 전쟁 의회실, 홀로그램 성도 위로 두 거인의 시선이 불꽃처럼 부딪혔다. 제국 섭정 로부테 길리먼은 냉철한 병참 수치를 짚으며 보급선이 끊긴 변경 성지 성계들을 일단 포기하고 주력 함대를 집중해야 한다고 선언했다. 그러나 파라곤 워슈트 연옥에 몸을 실은 아베스 상크토룸 모르벤 발이 성광의 창을 바닥에 내려찍으며 반박했다. 황제의 신앙이 불타는 성지를 책상 위 숫자로 버린다면 제국의 영혼부터 무너질 것이라는 외침에 의회실이 팽팽히 얼어붙는다.",
     choices: [
@@ -214,7 +207,7 @@ export default [
           text: "두 거인의 기세에 눌려 병참 수치와 교리 해석 사이에서 논리가 흔들렸다. 두 지도자는 각자의 노선을 고수했고 그대의 정치적 입지가 크게 위축되었다.",
           stats: { Inf: -6, WP: 3 },
           align: { humane: 3, dogmatic: 2 },
-          addTags: ["met_guilliman", "met_morvenn_vahl", "crossover_oath"]
+          addTags: ["met_guilliman", "met_morvenn_vahl"]
         }
       },
       {
@@ -230,7 +223,7 @@ export default [
           text: "모르벤 발이 병참표에 적히지 않은 순교자들의 피와 성지의 방어 가치를 날카롭게 반박하자 말문이 막혀 권위를 잃었다.",
           stats: { Inf: -5, Int: 2 },
           align: { ruthless: 4 },
-          addTags: ["met_guilliman", "met_morvenn_vahl", "crossover_oath"]
+          addTags: ["met_guilliman", "met_morvenn_vahl"]
         }
       },
       {
@@ -249,7 +242,7 @@ export default [
           stats: { Inf: -3, WP: 3 },
           faith: 6,
           align: { dogmatic: 6, humane: 3 },
-          addTags: ["met_guilliman", "met_morvenn_vahl", "crossover_oath"]
+          addTags: ["met_guilliman", "met_morvenn_vahl"]
         }
       },
       {
@@ -275,11 +268,18 @@ export default [
       minAge: 16,
       minYear: 1001,
       greatRift: true,
-      excludeWorlds: ["terra", "mars"],
-      excludeWorldTags: ["feral"],
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "imperial_nihilus"]
+      excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "krieg", "catachan", "baal", "fenris", "nocturne", "voidborn"],
+      excludeWorldTags: ["feral", "death", "krieg", "forge"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "imperial_nihilus"],
+      or: [
+        { anyWorlds: ["ophelia7"] },
+        { anyWorldTags: ["shrine", "ecclesiarchy"] },
+        { anyTags: ["sororitas", "canoness", "ecclesiarchy", "confessor", "cardinal", "saint_vessel", "living_saint", "inquisitor", "militarum", "astartes", "indomitus_crusader"] }
+      ]
     },
-    reqLabel: "001.M42+ · 대균열 이후 · 16세 이상 · 제국 충성파",
+    reqLabel: "001.M42+ · 대균열 이후 · 성지·상업 도시 전선 · 16세 이상 · 제국 충성파",
     weight: 34,
     text: "카오스 공성군에 포위된 성지 행성의 대성당 광장이 붕괴하기 직전, 잿빛 먹구름을 찢고 눈부신 황금빛 화염이 쏟아져 내렸다. 불타는 성검을 치켜들고 황금 날개를 펼친 살아 있는 성녀 셀레스틴이 강림한 바로 그 곁에서, 아베스 상크토룸 모르벤 발이 파라곤 워슈트 연옥의 포화를 뿜어내며 성광의 창으로 악마 무리를 베어 넘긴다. 초월적 기적과 강철 같은 필멸의 신앙이 나란히 타오르는 광경 속에서, 피난민 성소가 적의 측면 돌격에 노출되었다.",
     choices: [
@@ -301,7 +301,7 @@ export default [
           stats: { WP: 4 },
           faith: 10,
           align: { humane: 5, dogmatic: 5 },
-          addTags: ["met_celestine", "met_morvenn_vahl", "macro_mercy_sanctuary", "crossover_oath"]
+          addTags: ["met_celestine", "met_morvenn_vahl"]
         }
       },
       {
@@ -321,7 +321,7 @@ export default [
           stats: { T: 3, WP: 3 },
           faith: 6,
           align: { humane: 8 },
-          addTags: ["met_celestine", "met_morvenn_vahl", "macro_mercy_sanctuary", "crossover_oath"]
+          addTags: ["met_celestine", "met_morvenn_vahl"]
         }
       },
       {
@@ -340,7 +340,7 @@ export default [
           stats: { WS: 3, T: 2 },
           faith: 6,
           align: { dogmatic: 7, ruthless: 2 },
-          addTags: ["met_celestine", "met_morvenn_vahl", "crossover_oath"]
+          addTags: ["met_celestine", "met_morvenn_vahl"]
         }
       },
       {
@@ -367,10 +367,15 @@ export default [
       minAge: 16,
       minYear: 1000,
       greatRift: true,
-      excludeWorlds: ["terra", "mars"],
-      excludeWorldTags: ["feral"]
+      excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "krieg", "catachan", "baal", "fenris", "nocturne", "voidborn"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      or: [
+        { anySegmenta: ["ultima", "obscurus"] },
+        { anyTags: ["grey_knight", "astartes", "inquisitor", "militarum", "sororitas", "plague_war_vet", "daemon_bane", "heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"] }
+      ]
     },
-    reqLabel: "000.M42+ · 대균열 이후 · 16세 이상",
+    reqLabel: "000.M42+ · 대균열 이후 · 역병·악마 침공 전선 · 16세 이상",
     weight: 35,
     text: "역병 안개가 숨통을 조이는 전선의 균열 너머로 부패한 나방 날개가 펼쳐졌다. 거대한 대낫 침묵을 끌며 나타난 너글의 악마 프라이마크 모타리온이 썩어 가는 제국을 조롱하며 독기를 내뿜는 순간, 허공이 눈부신 은빛 불꽃으로 찢어졌다! 워프 심연의 저주를 뚫고 도약한 그레이 나이트 슈프림 그랜드 마스터 칼도르 드라이고가 '타이탄소드'를 치켜들며 외쳤다. 코르노빈에서 모타리온의 심장에 옛 이름을 새겼던 숙적들이 백 년의 원한을 다시 불태우며 격돌한다!",
     choices: [
@@ -392,7 +397,7 @@ export default [
           stats: { T: 3, WP: 3 },
           faith: 5,
           align: { dogmatic: 6 },
-          addTags: ["met_kaldor_draigo", "met_mortarion", "crossover_oath"]
+          addTags: ["met_kaldor_draigo", "met_mortarion"]
         }
       },
       {
@@ -411,7 +416,7 @@ export default [
           wounds: -24,
           stats: { T: 3 },
           align: { humane: 7 },
-          addTags: ["met_kaldor_draigo", "met_mortarion", "crossover_oath"]
+          addTags: ["met_kaldor_draigo", "met_mortarion"]
         }
       },
       {
@@ -431,7 +436,7 @@ export default [
           corruption: 6,
           stats: { T: 3 },
           align: { ruthless: 6 },
-          addTags: ["met_kaldor_draigo", "met_mortarion", "crossover_oath"]
+          addTags: ["met_kaldor_draigo", "met_mortarion"]
         }
       },
       {
@@ -457,11 +462,13 @@ export default [
       minAge: 16,
       minYear: 1004,
       maxYear: 1007,
-      excludeWorlds: ["terra", "mars"],
-      excludeWorldTags: ["feral"],
+      excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "krieg", "catachan", "baal", "fenris", "nocturne", "voidborn"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "custodes", "high_lord_terra"]
     },
-    reqLabel: "004~007.M42 · 16세 이상 · 옥타리우스 봉쇄선",
+    reqLabel: "004~007.M42 · 16세 이상 · 옥타리우스 봉쇄선 · 상업·문명 행성",
     weight: 32,
     text: "옥타리우스 성계 외곽의 제국 관측 요새가 붉은 경보등 속에 요동쳤다. 타이라니드 하이브 함대 레비아탄을 오크 제국으로 유인해 서로 죽이게 만들려던 파문당한 전직 이단심문관 피두스 크립트만이 차가운 얼굴로 전술판 앞에 서 있었다. 그러나 그 도박이 끔찍한 변수를 불러냈다. 오크 대군주 가즈쿨 막 우룩 스라카가 옥타리우스의 모든 워보스를 짓밟고 규합하며, 타이라니드 촉수와 맞부딪치는 사상 최대의 대와아아를 일으켜 요새 궤도로 쇄도해 온 것이다!",
     choices: [
@@ -479,7 +486,7 @@ export default [
           wounds: -24,
           stats: { Int: 3, Inf: -3 },
           align: { ruthless: 6, humane: -4 },
-          addTags: ["met_kryptman", "met_ghazghkull", "octarius_survivor", "kryptman_cordon_vet", "crossover_oath"]
+          addTags: ["met_kryptman", "met_ghazghkull", "octarius_survivor"]
         }
       },
       {
@@ -497,7 +504,7 @@ export default [
           wounds: -26,
           stats: { T: 3, BS: 2 },
           align: { dogmatic: 6 },
-          addTags: ["met_kryptman", "met_ghazghkull", "octarius_survivor", "crossover_oath"]
+          addTags: ["met_kryptman", "met_ghazghkull", "octarius_survivor"]
         }
       },
       {
@@ -515,7 +522,7 @@ export default [
           wounds: -20,
           stats: { Fel: 3, Inf: -2 },
           align: { humane: 8 },
-          addTags: ["met_kryptman", "met_ghazghkull", "octarius_survivor", "crossover_oath"]
+          addTags: ["met_kryptman", "met_ghazghkull", "octarius_survivor"]
         }
       },
       {
@@ -540,11 +547,16 @@ export default [
       minAge: 16,
       minYear: 770,
       maxYear: 795,
-      excludeWorlds: ["terra", "mars"],
-      excludeWorldTags: ["feral"],
-      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "custodes", "high_lord_terra"]
+      excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "krieg", "catachan", "baal", "fenris", "nocturne", "voidborn"],
+      excludeWorldTags: ["feral", "death", "krieg"],
+      excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "custodes", "high_lord_terra"],
+      or: [
+        { anySegmenta: ["pacificus"] },
+        { anyTags: ["sabbat_veteran", "tanith_ghost", "militarum", "commissar", "officer"] }
+      ]
     },
-    reqLabel: "770~795.M41 · 16세 이상 · 사바트 월드 성전",
+    reqLabel: "770~795.M41 · 16세 이상 · 사바트 월드 성전선",
     weight: 32,
     text: "사바트 성역의 폭우 쏟아지는 폐허 사원, 카오스 블러드 팩트 역습군의 포위망 한가운데서 대령-커미사르 이브람 건트가 사바트 성전군 의장 정찰대를 이끌고 있었다. 수백 년 전 서부 변경을 정복했던 성인 로드 솔라 마카리우스의 대성전 시절 잃어버렸던 고대 제국 연대 군기가 이 지하 성소에 잠들어 있었기 때문이다. 적 포격이 지붕을 무너뜨리는 가운데 건트가 검을 뽑아 들며 그대를 돌아보았다. 성인의 유산을 되찾아 전선의 사기를 살릴지, 부상병 탈출에 화력을 집중할지 결단해야 한다.",
     choices: [
@@ -564,7 +576,7 @@ export default [
           stats: { WS: 3, WP: 3 },
           faith: 6,
           align: { dogmatic: 6 },
-          addTags: ["met_gaunt", "sabbat_veteran", "crossover_oath"]
+          addTags: ["met_gaunt"]
         }
       },
       {
@@ -582,7 +594,7 @@ export default [
           wounds: -20,
           stats: { BS: 3, T: 2 },
           align: { humane: 7 },
-          addTags: ["met_gaunt", "sabbat_veteran", "crossover_oath"]
+          addTags: ["met_gaunt"]
         }
       },
       {
@@ -599,7 +611,7 @@ export default [
           wounds: -22,
           stats: { Int: 2, Inf: -3 },
           align: { ruthless: 5 },
-          addTags: ["met_gaunt", "sabbat_veteran", "crossover_oath"]
+          addTags: ["met_gaunt"]
         }
       },
       {
@@ -625,12 +637,14 @@ export default [
       minAge: 16,
       minYear: 931,
       maxYear: 999,
-      excludeWorlds: ["krieg"],
+      excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "voidborn", "krieg", "catachan", "baal", "fenris", "nocturne", "generic_forge"],
       excludeHomeWorlds: ["krieg"],
-      excludeWorldTags: ["feral", "krieg"],
+      excludeWorldTags: ["feral", "krieg", "death", "forge"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought", "custodes", "grey_knight"]
     },
-    reqLabel: "931~999.M41 · 16세 이상 · 제국 충성파",
+    reqLabel: "931~999.M41 · 16세 이상 · 문명·상업 도시 · 제국 충성파",
     weight: 34,
     text: "화려한 샹들리에가 반짝이는 총독 첨탑의 귀족 연회장, 제국의 영웅 커미사르 카이아파스 케인이 능청스러운 미소로 고급 와인 잔을 기울이고 있었다. 그 옆에 화려한 귀부인으로 변장한 오르도 제노스 이단심문관 앰벌리 베일이 낮은 목소리로 속삭였다. 연회장 아래 비밀 포도주 저장고에 진스틸러 컬트 지도부와 외계 감염자들이 숨어 들어 총독 암살을 노리고 있다는 것이다. 케인이 본능적으로 가장 안전한 출구를 살피는 찰나, 앰벌리가 그대에게 은밀한 눈짓을 보냈다.",
     choices: [
@@ -649,7 +663,7 @@ export default [
           wounds: -20,
           stats: { Ag: 3, WP: 3 },
           align: { dogmatic: 4 },
-          addTags: ["met_cain", "met_amberley_vail", "crossover_oath"]
+          addTags: ["met_cain", "met_amberley_vail"]
         }
       },
       {
@@ -667,7 +681,7 @@ export default [
           wounds: -20,
           stats: { WS: 3, T: 2 },
           align: { humane: 7 },
-          addTags: ["met_cain", "met_amberley_vail", "crossover_oath"]
+          addTags: ["met_cain", "met_amberley_vail"]
         }
       },
       {
@@ -685,7 +699,7 @@ export default [
           wounds: -18,
           stats: { Inf: -3, Int: 2 },
           align: { dogmatic: 5, ruthless: 4 },
-          addTags: ["met_cain", "met_amberley_vail", "crossover_oath"]
+          addTags: ["met_cain", "met_amberley_vail"]
         }
       },
       {
@@ -710,16 +724,11 @@ export default [
       minAge: 16,
       minYear: 998,
       maxYear: 999,
-      excludeWorlds: ["terra", "mars"],
-      excludeWorldTags: ["feral"],
-      excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "custodes", "grey_knight", "high_lord_terra", "dreadnought"],
-      or: [
-        { anyWorlds: ["armageddon"] },
-        { anySegmenta: ["solar"] },
-        { anyTags: ["militarum", "commissar", "officer", "astartes", "imperial_knight", "sororitas", "inquisitor", "inquisition_agent", "navy", "rogue_trader", "armageddon_hero"] }
-      ]
+      anyWorlds: ["armageddon"],
+      excludeHabitats: ["void"],
+      excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "custodes", "grey_knight", "high_lord_terra", "dreadnought"]
     },
-    reqLabel: "998~999.M41 · 제3차 아마겟돈 전쟁기 · 16세 이상 · 제국 충성파",
+    reqLabel: "998~999.M41 · 아마겟돈 · 제3차 아마겟돈 전쟁기 · 16세 이상 · 제국 충성파",
     weight: 36,
     text: "궤도 소행성 폭격으로 잿더미가 된 하데스 하이브 폐허 너머, 타르타루스 하이브 외곽 방벽에 포연이 뒤엉켰다. 굉음을 울리며 쇄도하는 오크 대군 선두에 거대한 강철 갑주를 두른 워로드 가즈쿨 막 우룩 스라카가 모습을 드러내자 방어선 전체가 진동했다. 바로 그 순간, 회수 복구된 초중전차 베인블레이드 '오만의 요새' 포탑 위에 한 노인이 우뚝 섰다. 붉은 레이저 의안 '사안'을 번뜩이며 노획한 오크 파워 클로를 치켜든 커미사르 세바스찬 야릭이다. 야수가 그 옛 호적을 알아보고 천둥 같은 웃음을 터뜨리자, 야릭은 흔들리지 않는 목소리로 방벽의 모든 총구를 지목했다.",
     choices: [
@@ -739,7 +748,7 @@ export default [
           wounds: -22,
           stats: { BS: 2, T: 3 },
           align: { dogmatic: 5 },
-          addTags: ["met_yarrick", "met_ghazghkull", "armageddon_3_vet", "crossover_oath"]
+          addTags: ["met_yarrick", "met_ghazghkull"]
         }
       },
       {
@@ -757,7 +766,7 @@ export default [
           wounds: -24,
           stats: { WP: 4, T: 2 },
           align: { dogmatic: 5 },
-          addTags: ["met_yarrick", "met_ghazghkull", "armageddon_3_vet", "crossover_oath"]
+          addTags: ["met_yarrick", "met_ghazghkull"]
         }
       },
       {
@@ -775,7 +784,7 @@ export default [
           wounds: -20,
           stats: { Ag: 2, T: 2 },
           align: { humane: 7 },
-          addTags: ["met_yarrick", "met_ghazghkull", "armageddon_3_vet", "crossover_oath"]
+          addTags: ["met_yarrick", "met_ghazghkull"]
         }
       },
       {
@@ -802,16 +811,11 @@ export default [
       minYear: 998,
       maxYear: 998,
       greatRift: false,
-      excludeWorlds: ["terra", "mars"],
-      excludeWorldTags: ["feral"],
-      excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "custodes", "high_lord_terra", "dreadnought", "cadia_stands", "rift_survivor"],
-      or: [
-        { anyWorlds: ["cadia"] },
-        { anySegmenta: ["obscurus"] },
-        { anyTags: ["militarum", "sororitas", "ecclesiarchy", "commissar", "astartes", "inquisitor", "inquisition_agent", "navy", "imperial_knight"] }
-      ]
+      anyWorlds: ["cadia"],
+      excludeHabitats: ["void"],
+      excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "custodes", "high_lord_terra", "dreadnought", "cadia_stands", "rift_survivor"]
     },
-    reqLabel: "998.M41 · 제13차 블랙 크루세이드 공방전 · 대균열 이전 · 16세 이상 · 제국 충성파",
+    reqLabel: "998.M41 · 카디아 · 제13차 블랙 크루세이드 공방전 · 대균열 이전 · 16세 이상 · 제국 충성파",
     weight: 38,
     text: "제13차 블랙 크루세이드의 포화가 카디아의 검은 파일런 평원을 불바다로 바꾼 공방전 전야. 포격에 흔들리는 카스르 크라프 지휘 참호에서 로드 카스텔란 우르사카르 E. 크리드가 낡은 라호 시가를 문 채 한 치도 물러서지 않고 반격 방어선을 긋고 있었다. 바로 그 머리 위로 보랏빛 워프 먹구름이 갈라지며 황금빛 날개를 펼친 살아 있는 성녀 셀레스틴이 불타는 대검을 들고 강림했다. 파일런 외곽선이 무너지면 카디아의 운명이 기울 위기 속에서, 필멸의 명장과 황제의 기적이 동시에 그대를 부른다.",
     choices: [
@@ -833,7 +837,7 @@ export default [
           stats: { WP: 4, T: 2 },
           faith: 6,
           align: { dogmatic: 6 },
-          addTags: ["met_creed", "met_celestine", "cadia_stands", "crossover_oath"]
+          addTags: ["met_creed", "met_celestine"]
         }
       },
       {
@@ -851,7 +855,7 @@ export default [
           wounds: -20,
           stats: { Fel: 3, T: 2 },
           align: { humane: 7 },
-          addTags: ["met_creed", "met_celestine", "cadia_stands", "crossover_oath"]
+          addTags: ["met_creed", "met_celestine"]
         }
       },
       {
@@ -868,7 +872,7 @@ export default [
           wounds: -20,
           stats: { Int: 2, Inf: -2 },
           align: { ruthless: 4 },
-          addTags: ["met_creed", "met_celestine", "cadia_stands", "crossover_oath"]
+          addTags: ["met_creed", "met_celestine"]
         }
       },
       {
@@ -895,16 +899,11 @@ export default [
       minYear: 1001,
       maxYear: 1015,
       greatRift: true,
-      excludeWorlds: ["terra", "mars"],
-      excludeWorldTags: ["feral"],
-      excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "custodes", "grey_knight", "high_lord_terra", "dreadnought"],
-      or: [
-        { anyWorlds: ["baal"] },
-        { anySegmenta: ["ultima"] },
-        { anyTags: ["astartes", "militarum", "sororitas", "navy", "imperial_knight", "inquisitor", "inquisition_agent", "indomitus_crusader", "baal_survivor"] }
-      ]
+      anyWorlds: ["baal"],
+      excludeHabitats: ["void"],
+      excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "custodes", "grey_knight", "high_lord_terra", "dreadnought"]
     },
-    reqLabel: "001~015.M42 · 대균열 이후 · 인도미투스 성전기 · 16세 이상 · 제국 충성파",
+    reqLabel: "001~015.M42 · 바알 · 대균열 이후 · 인도미투스 성전기 · 16세 이상 · 제국 충성파",
     weight: 35,
     text: "하이브 함대 레비아탄의 참혹한 공세가 막 끝난 바알의 요새 수도원 아르크스 안젤리쿰 폐허. 갈라진 황금 갑주와 피 묻은 데스 마스크, 부서진 황금 점프 팩 차림으로 천오백 년을 버텨 온 블러드 엔젤 챕터 마스터 사령관 단테가 마침내 안식을 바라며 무릎을 꿇었다. 그 앞에 인도미투스 구원 함대를 이끌고 강림한 푸른 거인, 부활한 프라이마크 로부테 길리먼이 서 있었다. 길리먼은 늙은 영웅의 팔을 잡아 일으켜 세우며, 대균열 너머 영구 암흑에 잠긴 임페리움 니힐루스의 섭정직을 단테의 어깨에 맡겼다.",
     choices: [
@@ -924,14 +923,14 @@ export default [
           wounds: -14,
           stats: { WP: 4, T: 2 },
           align: { dogmatic: 5 },
-          addTags: ["met_dante", "met_guilliman", "baal_survivor", "crossover_oath"]
+          addTags: ["met_dante", "met_guilliman", "baal_survivor"]
         }
       },
       {
-        label: "[교섭 판정] 바알의 생존 민간인과 방사능 황무지 재건 구호 계획을 길리먼의 참모진에 직언한다",
+        label: "[교섭 판정] 바알의 생존 부족민과 방사능 황무지 재건 구호 계획을 길리먼의 참모진에 직언한다",
         check: { stat: "Fel", diff: -6 },
         success: {
-          text: "길리먼은 황무지 시민들을 고통 속에 방치해선 안 된다며 단테에게 바알의 테라포밍과 구호 보급을 명했고, 그대의 구호안이 그대로 채택되었다! 단테가 조용히 감사의 경례를 올렸다.",
+          text: "길리먼은 황무지 부족민들을 고통 속에 방치해선 안 된다며 단테에게 바알의 테라포밍과 구호 보급을 명했고, 그대의 구호안이 그대로 채택되었다! 단테가 조용히 감사의 경례를 올렸다.",
           stats: { Fel: 8, Int: 5, Inf: 7 },
           faith: 6,
           align: { humane: 10, ruthless: -4 },
@@ -941,7 +940,7 @@ export default [
           text: "보급난을 앞세운 인도미투스 군수관들의 반발에 부딪혀 계획의 절반만 반영되었으나, 바알 구호의 불씨만은 지켜 냈다.",
           stats: { Fel: 3, Inf: -2 },
           align: { humane: 6 },
-          addTags: ["met_dante", "met_guilliman", "baal_survivor", "crossover_oath"]
+          addTags: ["met_dante", "met_guilliman", "baal_survivor"]
         }
       },
       {
@@ -957,7 +956,7 @@ export default [
           text: "프라이마크의 냉철한 감사망에 무리한 물자 배정 시도가 적발되어 날카로운 문책과 권한 축소를 당했다.",
           stats: { Inf: -4, Int: 2 },
           align: { ruthless: 5 },
-          addTags: ["met_dante", "met_guilliman", "crossover_oath"]
+          addTags: ["met_dante", "met_guilliman"]
         }
       },
       {
@@ -1012,7 +1011,7 @@ export default [
           text: "화성 보수파와 카울 지지파 양쪽의 교리 논쟁에 끼여 호된 질책을 받았으나, 핵심 성전 보급표만은 끝내 지켜 냈다.",
           stats: { Int: 3, Inf: -3 },
           align: { dogmatic: 3 },
-          addTags: ["met_guilliman", "met_cawl", "crossover_oath"]
+          addTags: ["met_guilliman", "met_cawl"]
         }
       },
       {
@@ -1029,7 +1028,7 @@ export default [
           text: "카울의 방대한 만 년 기억 데이터에 논리가 역공당해 회의실에서 체면을 구겼다. 다만 원칙을 꺾지 않은 기개는 길리먼의 기억에 남았다.",
           stats: { Inf: -3, WP: 3 },
           align: { dogmatic: 6 },
-          addTags: ["met_guilliman", "met_cawl", "crossover_oath"]
+          addTags: ["met_guilliman", "met_cawl"]
         }
       },
       {
@@ -1045,7 +1044,7 @@ export default [
           text: "은밀한 접촉이 길리먼 직속 정보망의 눈에 걸려 엄중한 경고를 받았고, 카울 역시 시치미를 떼며 손을 떼 버렸다.",
           stats: { Inf: -5, WP: 2 },
           align: { ruthless: 5, dogmatic: -3 },
-          addTags: ["met_guilliman", "met_cawl", "crossover_oath"]
+          addTags: ["met_guilliman", "met_cawl"]
         }
       },
       {
@@ -1071,8 +1070,9 @@ export default [
       minYear: 1008,
       maxYear: 1015,
       greatRift: true,
-      excludeWorlds: ["terra", "mars"],
-      excludeWorldTags: ["feral"],
+      excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "krieg", "catachan", "baal", "fenris", "nocturne"],
+      excludeWorldTags: ["feral", "death", "krieg"],
       excludeTags: ["custodes", "high_lord_terra", "dreadnought"],
       or: [
         { anySegmenta: ["obscurus"] },
@@ -1100,7 +1100,7 @@ export default [
           wounds: -26,
           stats: { WS: 3, T: 3 },
           align: { dogmatic: 6 },
-          addTags: ["met_calgar", "met_abaddon", "vigilus_veteran", "crossover_oath"]
+          addTags: ["met_calgar", "met_abaddon"]
         }
       },
       {
@@ -1119,7 +1119,7 @@ export default [
           wounds: -20,
           stats: { Int: 3, T: 2 },
           align: { dogmatic: 5 },
-          addTags: ["met_calgar", "met_abaddon", "vigilus_veteran", "crossover_oath"]
+          addTags: ["met_calgar", "met_abaddon"]
         }
       },
       {
@@ -1139,7 +1139,7 @@ export default [
           corruption: 8,
           stats: { WS: 3 },
           align: { ruthless: 6 },
-          addTags: ["met_calgar", "met_abaddon", "vigilus_veteran", "crossover_oath"]
+          addTags: ["met_calgar", "met_abaddon"]
         }
       },
       {
@@ -1165,8 +1165,9 @@ export default [
       minYear: 1013,
       maxYear: 1016,
       greatRift: true,
-      excludeWorlds: ["terra", "mars"],
-      excludeWorldTags: ["feral"],
+      excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "krieg", "catachan", "baal", "fenris", "nocturne"],
+      excludeWorldTags: ["feral", "death", "krieg"],
       excludeTags: ["imperial_nihilus", "high_lord_terra", "dreadnought"],
       or: [
         { anySegmenta: ["ultima"] },
@@ -1197,7 +1198,7 @@ export default [
           stats: { WP: 4, T: 2 },
           faith: 6,
           align: { dogmatic: 6 },
-          addTags: ["met_guilliman", "met_mortarion", "plague_war_vet", "crossover_oath"]
+          addTags: ["met_guilliman", "met_mortarion"]
         }
       },
       {
@@ -1217,7 +1218,7 @@ export default [
           wounds: -22,
           stats: { Int: 3, T: 2 },
           align: { humane: 7 },
-          addTags: ["met_guilliman", "met_mortarion", "plague_war_vet", "crossover_oath"]
+          addTags: ["met_guilliman", "met_mortarion"]
         }
       },
       {
@@ -1237,7 +1238,7 @@ export default [
           corruption: 10,
           stats: { WS: 3 },
           align: { ruthless: 6 },
-          addTags: ["met_guilliman", "met_mortarion", "plague_war_vet", "crossover_oath"]
+          addTags: ["met_guilliman", "met_mortarion"]
         }
       },
       {

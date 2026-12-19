@@ -51,7 +51,7 @@ export default [
         },
         fail: {
           text: "대리인이 연루된 서류를 먼저 소각해 완전한 압박은 실패했으나, 동반자의 증언 덕분에 불공정 압류만큼은 막아 냈다.",
-          stats: { Inf: 3, Fel: 2 }
+          stats: { Inf: -3, Fel: 1 }
         }
       },
       {
@@ -119,7 +119,7 @@ export default [
         },
         fail: {
           text: "첩보의 출처를 두고 심문이 길어지며 곤욕을 치렀으나, 결국 왕조의 법적 면책 특권을 지켜 내는 데는 성공했다.",
-          stats: { Inf: 3, WP: 3 }
+          stats: { Inf: -3, WP: 2 }
         }
       },
       {
@@ -210,7 +210,8 @@ export default [
     req: {
       anyCareers: ["guild_artisan"],
       excludeHabitats: ["void"],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasManufactorum: true }
     },
     reqLabel: "직군: 길드 장인 · 성간 함선·야만·크리그 제외",
     weight: 35,
@@ -278,7 +279,8 @@ export default [
     req: {
       anyCareers: ["guild_artisan"],
       excludeHabitats: ["void"],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true, hasManufactorum: true }
     },
     reqLabel: "직군: 길드 장인 · 성간 함선·야만·크리그 제외",
     weight: 35,
@@ -355,7 +357,8 @@ export default [
     req: {
       anyCareers: ["guild_magnate"],
       excludeHabitats: ["void"],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
     reqLabel: "직군: 상업 길드 거두 · 성간 함선·야만·크리그 제외",
     weight: 35,
@@ -400,7 +403,7 @@ export default [
         },
         fail: {
           text: "우회 경로의 하역 속도가 떨어져 일부 물자가 지연되었으나, 십일조 총량 미달 사태만큼은 가까스로 막아 냈다.",
-          stats: { Int: 4, Inf: 3 }
+          stats: { Inf: -3, Int: 2 }
         }
       },
       {
@@ -422,7 +425,8 @@ export default [
     req: {
       anyCareers: ["guild_magnate"],
       excludeHabitats: ["void"],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
     reqLabel: "직군: 상업 길드 거두 · 성간 함선·야만·크리그 제외",
     weight: 35,
@@ -438,7 +442,7 @@ export default [
         },
         fail: {
           text: "눈치 빠른 내부 서기가 기록을 태우고 도주해 배후 입증은 놓쳤으나, 신관은 제때 제거해 출항 일정을 지켰다.",
-          stats: { Int: 4, Inf: 2 }
+          stats: { Inf: -3, Int: 2 }
         }
       },
       {
@@ -467,7 +471,7 @@ export default [
         },
         fail: {
           text: "정적이 이미 보안을 강화해 역공작이 들통날 뻔했으나, 발 빠르게 흔적을 지우고 화물창만 지켜 냈다.",
-          stats: { Inf: 2, Int: 3 },
+          stats: { Inf: -3, Ag: 2 },
           align: { ruthless: 4 }
         }
       },
@@ -490,7 +494,8 @@ export default [
     req: {
       anyCareers: ["underhive_boss"],
       excludeHabitats: ["void"],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "hive" }
     },
     reqLabel: "직군: 언더하이브 두목 · 성간 함선·야만·크리그 제외",
     weight: 35,
@@ -568,7 +573,8 @@ export default [
     req: {
       anyCareers: ["underhive_boss"],
       excludeHabitats: ["void"],
-      excludeWorldTags: ["feral", "krieg"]
+      excludeWorldTags: ["feral", "krieg"],
+      sceneNeeds: { minUrban: "hive" }
     },
     reqLabel: "직군: 언더하이브 두목 · 성간 함선·야만·크리그 제외",
     weight: 35,
@@ -681,7 +687,7 @@ export default [
         },
         fail: {
           text: "동료와 의견이 엇갈리며 추적이 지연되었으나, 비밀이 외부로 새어 나가는 최악의 상황만은 막아 냈다.",
-          stats: { Fel: 3, WP: 2 }
+          stats: { Inf: -3, Fel: -1 }
         }
       },
       {
@@ -748,7 +754,7 @@ export default [
         },
         fail: {
           text: "사이커의 혼란스러운 진술에서 핵심 암호 하나를 놓쳐 기습 시기를 늦추었으나, 감금실의 안전만큼은 지켜 냈다.",
-          stats: { Int: 4, WP: 2 }
+          stats: { Inf: -3, Int: -1 }
         }
       },
       {
@@ -1002,6 +1008,7 @@ export default [
     },
     reqLabel: "직군: 성역 추기경",
     weight: 36,
+    logPremise: "테라 홀리 시노드 의사당에서 정적 추기경이 그대의 대교구를 향해 이단적 십일조 유용 의혹을 제기했다.",
     text: "테라로 소집된 홀리 시노드의 대리석 의사당에 진홍빛 법의의 추기경들이 도열한 가운데, 차기 총대주교 후보를 노리는 정적 추기경이 돌연 그대의 대교구를 향해 이단적 십일조 유용 의혹을 제기했다. 그대가 변경 성전 방어와 순례자 구호소에 전용한 성당 기금을 '교리 허가 없는 사적 군비 조성'이라 몰아세우며, 방청석 상단에 배석한 오르도 헤레티쿠스 감찰관의 시선을 끌어들이는 치밀한 정쟁이다. 성역 최고위 성직자로서 흔들림 없는 위엄과 서늘한 정치력으로 이 공세를 꺾어야 한다.",
     choices: [
       {
@@ -1016,8 +1023,8 @@ export default [
         },
         fail: {
           text: "정적 파벌이 미리 서류를 감춰 완전한 실각까지는 몰아붙이지 못했으나, 근거 없는 이단 혐의만큼은 단호히 기각시켰다.",
-          stats: { Inf: 4, WP: 4 },
-          faith: 3
+          stats: { Inf: -3, Fel: -2 },
+          faith: 2
         }
       },
       {
@@ -1073,6 +1080,7 @@ export default [
     },
     reqLabel: "직군: 템페스투스 프라임",
     weight: 36,
+    logPremise: "강습 순양함 출격을 5분 앞두고 지휘 단말기에 두 개의 최고 등급 암호 지령이 동시에 떨어졌다.",
     text: "제국 해군 강습 순양함의 출격 격납고에서 발키리 강습정과 그라브-슈트 강하 출격이 5분 앞으로 다가온 찰나, 지휘 단말기에 두 개의 최고 등급 암호 지령이 동시에 떨어졌다. 성역 군사령부는 적 대공 포대 중앙 통제실에 전 병력을 일제 강하하라고 명했고, 오르도 헤레티쿠스 파견 대표자는 같은 시각 12킬로미터 떨어진 적 배교 사령관의 탈출 셔틀부터 참수하라는 우선 징발 코드를 송출했다. 대공 화망이 하늘을 메우는 가운데, 프라임의 지휘봉이 어느 좌표를 가리키느냐에 작전 전체의 운명이 갈린다.",
     choices: [
       {

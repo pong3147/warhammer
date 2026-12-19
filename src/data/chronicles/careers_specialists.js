@@ -137,7 +137,7 @@ export default [
     id: "ch_s12_tag_arbites_judge",
     badge: "아르비테스 판관",
     priority: 3,
-    req: { anyCareers: ["arbites", "arbites_judge_rank", "arbites_marshal"], allTags: ["arbites_judge"], excludeHabitats: ["void"], excludeRealms: ["heretic"] },
+    req: { anyCareers: ["arbites", "arbites_judge_rank", "arbites_marshal"], allTags: ["arbites_judge"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], excludeRealms: ["heretic"], sceneNeeds: { minUrban: "settlement" } },
     text: "아다만티움 법대 위에서 수백 페이지에 달하는 제국법 판례집을 대조하며 반역자들의 최종 형량을 선고했다. 판관의 의사봉 소리에 행성 전체가 숨을 죽인다.",
     effect: { stats: { Inf: 1, WP: 1 } }
   },
@@ -161,7 +161,7 @@ export default [
     id: "ch_s12_tag_ganger_baron",
     badge: "언더하이브 두목",
     priority: 3,
-    req: { anyCareers: ["underhive_ganger", "underhive_boss", "hive_crime_lord"], allTags: ["ganger_baron"], excludeHabitats: ["void"], excludeRealms: ["heretic"] },
+    req: { anyCareers: ["underhive_ganger", "underhive_boss", "hive_crime_lord"], allTags: ["ganger_baron"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], excludeRealms: ["heretic"], sceneNeeds: { minUrban: "hive", hasCivicMarkets: true } },
     text: "하층 돔 암시장 상인들과 정화수 배관 관리자들이 차례로 찾아와 상납금과 경호 의뢰를 올렸다. 어두운 지하 세계의 법은 이제 그대의 입에서 나온다.",
     effect: { stats: { Inf: 1, Fel: 1 } }
   },
@@ -195,7 +195,7 @@ export default [
     id: "ch_s12_rt_2",
     badge: "무역 영장 연회",
     priority: 3,
-    req: { anyCareers: ["rt_seneschal", "rogue_trader", "rt_lord_captain", "guild_magnate"], excludeWorlds: ["voidborn"], excludeRealms: ["heretic"] },
+    req: { anyCareers: ["rt_seneschal", "rogue_trader", "rt_lord_captain", "guild_magnate"], excludeWorlds: ["voidborn"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], excludeRealms: ["heretic"], sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true } },
     text: "행성 총독궁 만찬에서 변경에서 들여온 진귀한 보석과 술을 풀어 상류층 귀족들의 환심을 샀다. 로그 트레이더에게 사교장은 곧 전장이다.",
     effect: { stats: { Fel: 1, Inf: 1 } }
   },
@@ -203,7 +203,7 @@ export default [
     id: "ch_s12_acolyte_1",
     badge: "심문소 잠입",
     priority: 3,
-    req: { anyCareers: ["inquisition_acolyte", "inquisition_interrogator"], excludeRealms: ["heretic"] },
+    req: { anyCareers: ["inquisition_acolyte", "inquisition_interrogator"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], excludeRealms: ["heretic"], sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true } },
     text: "위조 신분증 세 장과 낡은 노동자 외투로 변장한 채 하층 술집 구석에서 이단 밀수책의 접선 암호를 엿들었다.",
     effect: { stats: { Ag: 1, Int: 1 } }
   },
@@ -211,7 +211,7 @@ export default [
     id: "ch_s12_acolyte_2",
     badge: "심문소 암호 보고",
     priority: 3,
-    req: { anyCareers: ["inquisition_acolyte", "inquisition_interrogator"], excludeRealms: ["heretic"] },
+    req: { anyCareers: ["inquisition_acolyte", "inquisition_interrogator"], excludeHabitats: ["void"], excludeRealms: ["heretic"] },
     text: "비밀 안전가옥에서 촛불 하나로 암호문을 해독한 뒤 잿더미 하나 남기지 않고 불태웠다. 이단심문소의 그림자는 기록을 남기지 않는다.",
     effect: { stats: { Int: 1, WP: 1 } }
   },
@@ -219,7 +219,7 @@ export default [
     id: "ch_s12_ganger_1",
     badge: "언더하이브 거래",
     priority: 3,
-    req: { anyCareers: ["underhive_ganger", "underhive_boss", "hive_crime_lord"], excludeHabitats: ["void"] },
+    req: { anyCareers: ["underhive_ganger", "underhive_boss", "hive_crime_lord"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "hive", hasCivicMarkets: true } },
     text: "녹슨 돔 환기구 아래 비밀 공방에서 사제 산탄총의 총열을 다듬고 불법 개조 탄환을 챙겼다. 하층 구역에서는 탄창이 곧 생명줄이다.",
     effect: { stats: { BS: 1, Ag: 1 } }
   },
@@ -227,7 +227,7 @@ export default [
     id: "ch_s12_ganger_2",
     badge: "언더하이브 순찰",
     priority: 3,
-    req: { anyCareers: ["underhive_ganger", "underhive_boss", "hive_crime_lord"], excludeHabitats: ["void"] },
+    req: { anyCareers: ["underhive_ganger", "underhive_boss", "hive_crime_lord"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], sceneNeeds: { minUrban: "hive", hasCivicMarkets: true } },
     text: "유독 안개가 깔린 구역 경계에서 라이벌 갱단의 낙서를 지우고 아군 표식을 새로 그렸다. 작은 방심 하나에 구역 전체를 빼앗긴다.",
     effect: { stats: { WS: 1, T: 1 } }
   },
@@ -235,7 +235,7 @@ export default [
     id: "ch_s12_admin_1",
     badge: "아드미니스트라툼 서고",
     priority: 3,
-    req: { maxCareerTier: 3, anyCareers: ["administratum", "admin_prefect_rank", "admin_departmento_head"], excludeRealms: ["heretic"] },
+    req: { maxCareerTier: 3, anyCareers: ["administratum", "admin_prefect_rank", "admin_departmento_head"], sceneNeeds: { minUrban: "settlement" }, excludeHabitats: ["void"], excludeWorldTags: ["feral", "krieg"], excludeRealms: ["heretic"] },
     text: "깃펜 끝이 닳아 없어지도록 12시간 내내 성계 곡물 할당량 전표 4,000장에 붉은 밀랍 인장을 찍었다. 제국은 볼터와 양피지 위에서 돌아간다.",
     effect: { stats: { Int: 1, WP: 1 } }
   },
@@ -243,7 +243,7 @@ export default [
     id: "ch_s12_arbites_1",
     badge: "아르비테스 기동 순찰",
     priority: 3,
-    req: { anyCareers: ["arbites", "arbites_judge_rank", "arbites_marshal"], excludeHabitats: ["void"], excludeRealms: ["heretic"] },
+    req: { anyCareers: ["arbites", "arbites_judge_rank", "arbites_marshal"], excludeHabitats: ["void"], excludeWorldTags: ["feral", "death", "krieg"], excludeRealms: ["heretic"], sceneNeeds: { minUrban: "hive" } },
     text: "장갑 사이버-마스티프 사냥개와 함께 야간 하이브 간선도로를 순찰하며 통행 금지 위반자와 불법 무기 밀수꾼을 즉결 제압했다.",
     effect: { stats: { WS: 1, WP: 1 } }
   },
@@ -259,7 +259,7 @@ export default [
     id: "ch_s12_menial_1",
     badge: "매뉴팩토룸 교대",
     priority: 3,
-    req: { anyCareers: ["menial_worker", "guild_artisan"], excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral"] },
+    req: { anyCareers: ["menial_worker", "guild_artisan"], sceneNeeds: { hasManufactorum: true }, excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeWorldTags: ["feral"] },
     text: "14시간 조업을 마치고 쇠맛 나는 정화수 한 컵과 배급 죽으로 허기를 달랬다. 기어 소리 가득한 작업장에서도 내일을 버텨 낼 작은 요령을 익혔다.",
     effect: { stats: { T: 1, Int: 1 } }
   },
@@ -267,7 +267,7 @@ export default [
     id: "ch_s12_pdf_1",
     badge: "행성 방위군 경계",
     priority: 3,
-    req: { anyCareers: ["pdf_trooper"], excludeHabitats: ["void"], excludeRealms: ["heretic"] },
+    req: { anyCareers: ["pdf_trooper"], sceneNeeds: { minUrban: "settlement" }, excludeHabitats: ["void"], excludeWorlds: ["baal", "fenris", "catachan", "nocturne", "krieg", "generic_feral"], excludeWorldTags: ["feral", "death", "krieg"], excludeRealms: ["heretic"] },
     text: "행성 우주 항구 검문소에서 화물 컨테이너를 일일이 검문하며 불법 이단 서적과 밀수 오토건을 적발했다.",
     effect: { stats: { BS: 1, Int: 1 } }
   },

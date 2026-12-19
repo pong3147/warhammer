@@ -283,6 +283,7 @@ export default [
     once: true,
     req: {
       minAge: 14,
+      maxRoleBand: "rank_and_file",
       anyWorlds: ["generic_agri"],
       excludeRealms: ["heretic"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
@@ -354,6 +355,7 @@ export default [
     once: true,
     req: {
       minAge: 14,
+      maxRoleBand: "specialist_officer",
       anyWorlds: ["generic_agri"],
       excludeRealms: ["heretic"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
@@ -515,6 +517,7 @@ export default [
     once: true,
     req: {
       minAge: 16,
+      maxRoleBand: "specialist_officer",
       anyWorlds: ["generic_paradise"],
       excludeRealms: ["heretic"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
@@ -792,10 +795,10 @@ export default [
           align: { dogmatic: 9, humane: -4 }
         },
         fail: {
-          text: "보고 절차는 지켰으나 감찰 지연 책임을 추궁당하며 차가운 경고를 들었다. 그래도 정통성에 대한 의심만은 깨끗이 씻어 냈다.",
-          stats: { WP: 3, Inf: 2 },
-          faith: 3,
-          align: { dogmatic: 6 }
+          text: "감찰 지연 책임을 추궁당하며 차가운 견책 처분과 함께 감찰 권한 일부를 박탈당했다. 정통성 의심만 겨우 피했으나 입지가 크게 좁아졌다.",
+          stats: { Inf: -4 },
+          wounds: -6,
+          align: { dogmatic: 3 }
         }
       },
       {
@@ -838,9 +841,10 @@ export default [
           align: { humane: 9, dogmatic: 3 }
         },
         fail: {
-          text: "관료주의의 벽이 높아 정규 함대 파견은 지연되었으나, 사비를 털어 무장 호송선 두 척만은 꾸려 보내며 최소한의 신의를 지켰다.",
-          stats: { Fel: 4, Inf: 2, WP: 3 },
-          align: { humane: 5 }
+          text: "관료주의의 벽이 높아 정규 함대 파견이 무산되었다. 사비까지 털어 무장 호송선 두 척만 겨우 보냈으나 재정과 영향력에 큰 손실을 입었다.",
+          wounds: -6,
+          stats: { Inf: -4 },
+          align: { humane: 4 }
         }
       },
       {

@@ -52,9 +52,11 @@ export default [
     priority: 3,
     req: {
       minAge: 14,
+      maxRoleBand: "specialist_officer",
       anyHabitats: ["void"],
       excludeRealms: ["heretic"],
-      excludeBodyClasses: ["dreadnought", "daemonic"]
+      excludeBodyClasses: ["dreadnought", "daemonic"],
+      excludeTags: ["rogue_trader", "rt_lord_captain", "navy_admiral", "nav_novator", "paternoval_envoy"]
     },
     text: "교대 침묵 시각에 복스가 끊긴 격실 사이로 파이프를 두드리는 짧은 보이드 은어 신호가 울려 퍼졌다. 몇 번의 리듬만으로 상부 갑판의 정박 소식과 보급 상태를 주고받는 것은 성간 선원만의 오래된 지혜였다.",
     effect: { stats: { Int: 1, Fel: 1 } },

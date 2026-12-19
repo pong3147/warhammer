@@ -129,6 +129,7 @@ export default [
     req: {
       minAge: 16,
       excludeHabitats: ["void"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true, hasManufactorum: true },
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought", "transhuman",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince",
@@ -222,6 +223,7 @@ export default [
       anyCareers: ["menial_worker"],
       excludeHabitats: ["void"],
       excludeWorldTags: ["feral"],
+      sceneNeeds: { hasManufactorum: true },
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "daemon_prince"]
     },
     reqLabel: "직업: 행성 노동자 · 길드원",
@@ -459,6 +461,7 @@ export default [
       maxSocialTier: "common",
       excludeHabitats: ["void"],
       excludeWorldTags: ["feral"],
+      sceneNeeds: { minUrban: "settlement", hasManufactorum: true },
       excludeRealms: ["cloistered", "heretic", "mechanicus"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTags: [
@@ -512,6 +515,7 @@ export default [
       minAge: 14,
       excludeHabitats: ["void"],
       anyWorldTags: ["hive", "industrial", "civilised", "terra"],
+      sceneNeeds: { minUrban: "hive" },
       excludeTags: [
         "noble", "wealthy",
         "astartes", "custodes", "grey_knight", "dreadnought", "transhuman",
@@ -651,6 +655,7 @@ export default [
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral"],
+      sceneNeeds: { hasManufactorum: true },
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "daemon_prince"]
     },
     reqLabel: "직군: 행성 노동자 · 길드원, 크리그 제외",
@@ -701,6 +706,8 @@ export default [
     category: "직군 고유",
     req: {
       anyCareers: ["underhive_ganger"],
+      excludeHabitats: ["void"],
+      sceneNeeds: { minUrban: "hive" },
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "daemon_prince"]
     },
     reqLabel: "직군: 언더하이브 갱단원",
@@ -798,6 +805,7 @@ export default [
     req: {
       anyCareers: ["arbites", "arbites_judge_rank", "arbites_marshal"],
       excludeHabitats: ["void"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "daemon_prince"]
     },
     reqLabel: "직군: 아뎁투스 아르비테스",
@@ -877,6 +885,8 @@ export default [
     once: true,
     req: {
       anyCareers: ["underhive_ganger"],
+      excludeHabitats: ["void"],
+      sceneNeeds: { minUrban: "hive" },
       excludeTags: ["ganger_baron", "heretic", "chaos_aligned", "chaos_champion", "daemon_prince"]
     },
     reqLabel: "직군: 언더하이브 갱단원",
@@ -933,6 +943,7 @@ export default [
     req: {
       anyCareers: ["underhive_ganger"],
       excludeHabitats: ["void"],
+      sceneNeeds: { minUrban: "hive" },
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "daemon_prince"]
     },
     reqLabel: "직군: 언더하이브 갱단원",
@@ -1039,6 +1050,7 @@ export default [
     },
     reqLabel: "직군: 아드미니스트라툼",
     weight: 26,
+    logPremise: "지하 서고의 고대 천체 대장을 정리하다 400년 전 장부에서 누락된 변경 광산 행성을 발견했다.",
     text: "지하 서고의 고대 천체 대장을 정리하던 중, 400년 전 워프 폭풍 이후 관할 이관이 누락되어 제국 장부에서 영구 말소되었던 인구 8억의 변경 광산 행성이 실은 멀쩡히 번영 중임을 발견했다. 그 행성은 4세기 동안 십일조를 한 푼도 내지 않은 채 독자적인 자치 문명을 일구어 온 상태다.",
     choices: [
       {
@@ -1058,6 +1070,13 @@ export default [
       {
         label: "[권위 판정] 급격한 소급 징수로 반란이 나지 않게 '신규 발견 개척 행성'으로 재등록해 완만한 과세를 설계한다",
         check: { stat: "Inf", diff: 0 },
+        critSuccess: {
+          text: "행성 대표단과 성역 재무국 양쪽을 설득해 낸 절묘한 헌장 협상이었다! 행성의 자발적 답례와 본부 포상으로 거액의 채무를 단숨에 털어 내고 정계를 쥐락펴락하는 은빛 혀로 이름 높였다.",
+          stats: { Inf: 10, Fel: 8, Int: 7 },
+          removeTags: ["imperial_debt"],
+          addTags: ["silver_tongue"],
+          align: { humane: 9 }
+        },
         success: {
           text: "제국은 새로운 자원 창고를 얻고 행성은 반란을 피했다! 진정한 제국 행정의 달인이다.",
           stats: { Inf: 8, Fel: 6, Int: 5 },
@@ -1067,6 +1086,12 @@ export default [
           text: "감사부에서 절차 위반을 지적받아 시말서를 쓰고 징계 감봉을 당했다.",
           stats: { Inf: -4, Fel: -2 },
           align: { humane: 5 }
+        },
+        critFail: {
+          text: "성역 감사부가 400년 치 누락 세수 책임을 담당 부서에 연대 전가하며 막대한 변상금을 부과했다! 뼈아픈 문책과 함께 거액의 채무를 짊어지고 말았다.",
+          stats: { Inf: -7, Fel: -4, WP: -3 },
+          addTags: ["imperial_debt"],
+          align: { humane: 4 }
         }
       },
       {
@@ -1087,6 +1112,8 @@ export default [
     once: true,
     req: {
       anyCareers: ["arbites"],
+      excludeHabitats: ["void"],
+      sceneNeeds: { minUrban: "hive", hasCivicMarkets: true },
       excludeTags: ["arbites_judge", "heretic", "chaos_aligned", "chaos_champion", "daemon_prince"]
     },
     reqLabel: "직군: 아뎁투스 아르비테스",
@@ -1141,6 +1168,8 @@ export default [
     category: "직군 심화",
     req: {
       anyCareers: ["arbites"],
+      excludeHabitats: ["void"],
+      sceneNeeds: { minUrban: "settlement" },
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "daemon_prince"]
     },
     reqLabel: "직군: 아뎁투스 아르비테스",
@@ -1293,6 +1322,7 @@ export default [
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral"],
+      sceneNeeds: { hasManufactorum: true },
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "daemon_prince"]
     },
     reqLabel: "직군: 행성 노동자, 크리그 제외",

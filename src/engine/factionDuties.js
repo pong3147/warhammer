@@ -71,11 +71,11 @@ export const FACTION_DUTY_PROFILES = {
   },
   underworld: {
     key: "underworld",
-    actionTitle: "[암흑가 임무] 언더하이브 밀수망·영역 장악",
+    actionTitle: "[암흑가 임무] 하층 암흑가 밀수망·영역 장악",
     actionDesc: "하층 구역 밀수 경로와 경쟁 패거리를 정리해 암흑가 영향력과 전리품을 챙긴다",
     category: "직군 임무 · 암흑가",
-    eventTitle: "언더하이브 폐쇄 선창의 야간 밀수",
-    deedLabel: "폐쇄 선창 밀수선 장악",
+    eventTitle: "암흑가 비밀 선창의 야간 밀수",
+    deedLabel: "비밀 선창 밀수선 장악",
     sceneHook: "경비대의 순찰이 뜸해진 하층 폐쇄 선창으로 정체불명의 무기 상자 밀수선이 접안했다.",
     primaryStat: "WS",
     primaryLabel: "경쟁 감시조를 제압하고 화물을 가로챈다",
@@ -600,7 +600,7 @@ export function createFactionDutiesModule(deps) {
         ? `${doctrineName}${josa(doctrineName, "을/를")} 극한까지 응용해 다음 고비를 뚫어 낼 예리한 대비책을 마련했다!`
         : `${doctrineName}${josa(doctrineName, "을/를")} 발판 삼아 부작용을 최소화하며 현장의 신뢰를 다졌다.`,
       stats: isAltCapped ? (career.tier >= 5 ? {} : { Inf: 1 }) : { [p.altStat]: 1 },
-      align: isChaos ? { ruthless: 2 } : (["inquisition", "arbites", "commissariat", "sororitas", "custodes"].includes(p.key) ? { dogmatic: 2 } : { humane: 2 }),
+      align: isChaos ? { ruthless: 2 } : (p.key === "underworld" ? { ruthless: 1 } : (["inquisition", "arbites", "commissariat", "sororitas", "custodes"].includes(p.key) ? { dogmatic: 2 } : { humane: 2 })),
       corruption: !isChaos && !incorruptible && (state.corruption || 0) > 10 ? -2 : 0,
       grantPreparedCheck: { label: `${doctrineName} 응용`, bonus: isAltCapped ? 8 : 6 }
     };

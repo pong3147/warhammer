@@ -72,11 +72,15 @@ export default [
       maxSocialTier: "common",
       allTags: ["disowned_noble"],
       excludeHabitats: ["void"],
+      excludeWorlds: ["krieg"],
+      excludeHomeWorlds: ["krieg"],
+      excludeWorldTags: ["feral", "death", "krieg"],
       excludeRealms: ["cloistered", "mechanicus"],
       excludeTags: [
         "heretic", "chaos_aligned", "daemon_prince",
         "astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "high_lord_terra"
-      ]
+      ],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
     text: "옛 가문 문장이 새겨진 낡은 인장 반지를 팔아치운 돈으로 튼튼한 작업복과 며칠 치 식량을 장만했다. 과거의 영광보다 당장 내일의 생존이 더 무겁다.",
     effect: { stats: { Int: 1, T: 1 } },
@@ -196,7 +200,8 @@ export default [
       excludeHomeWorlds: ["krieg"],
       excludeWorldTags: ["feral"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
-      excludeTags: ["heretic", "chaos_aligned", "daemon_prince", "high_lord_terra"]
+      excludeTags: ["heretic", "chaos_aligned", "daemon_prince", "high_lord_terra"],
+      sceneNeeds: { minUrban: "settlement", hasManufactorum: true }
     },
     text: "교대 종이 울린 뒤에도 추가 노역 할당이 떨어져 어두운 통로 바닥에 주저앉았다. 하층민의 폐와 관절은 기계 부품보다 싸게 취급된다는 사실을 다시 실감했다.",
     effect: { wounds: -2, stats: { T: 1 } },
@@ -227,11 +232,16 @@ export default [
       minAge: 18,
       maxSocialTier: "common",
       allTags: ["disowned_noble"],
+      excludeHabitats: ["void"],
+      excludeWorlds: ["krieg"],
+      excludeHomeWorlds: ["krieg"],
+      excludeWorldTags: ["feral", "death", "krieg"],
       excludeRealms: ["cloistered", "mechanicus"],
       excludeTags: [
         "heretic", "chaos_aligned", "daemon_prince",
         "astartes", "custodes", "grey_knight", "dreadnought", "living_saint", "high_lord_terra"
-      ]
+      ],
+      sceneNeeds: { minUrban: "settlement" }
     },
     text: "한파가 스며드는 비좁은 숙소에서 동전 몇 푼을 세며 밤을 넘겼다. 가문의 후원 없이 홀로 버티는 제국의 밑바닥은 생각보다 훨씬 차갑고 비정했다.",
     effect: { wounds: -2, stats: { WP: 1 } },

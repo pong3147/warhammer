@@ -82,6 +82,9 @@ export default [
       maxAge: 35,
       maxCareerTier: 3,
       excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "krieg", "nocturne"],
+      excludeWorldTags: ["feral", "death"],
+      sceneNeeds: { minUrban: "hive" },
       excludeRealms: ["heretic"],
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTags: [
@@ -300,6 +303,12 @@ export default [
     },
     reqLabel: "행성: 낙원 행성",
     weight: 24,
+    textVariants: [
+      {
+        req: { minRoleBand: "command_elite" },
+        text: "에메랄드빛 해변 너머 비공개 사유림을 시찰하던 중, 타락한 제국 귀족들이 죄수복을 입힌 하층민을 풀어놓고 사냥총을 겨누며 '인간 사냥'을 벌이는 추악한 축제를 적발했다."
+      }
+    ],
     text: "에메랄드빛 해변 너머 비공개 사유림. 제국 고위 귀족들이 '사냥감이 말을 하면 더 스릴 있다'며 죄수복을 입힌 하층민을 풀어놓고 사냥총을 겨누고 있다. 그대는 우연히 이 추악한 축제를 목격했다.",
     choices: [
       {
@@ -344,6 +353,7 @@ export default [
     category: "행성 고유",
     req: {
       minAge: 14,
+      maxRoleBand: "specialist_officer",
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
         "high_lord_terra", "warmaster", "sector_lord", "navy_admiral", "rt_lord_captain",
@@ -353,6 +363,7 @@ export default [
     },
     reqLabel: "보이드본 / 임페리얼 네이비 / 로그 트레이더",
     weight: 24,
+    logPremise: "고대 순양함 최하층, 400년 전 봉인된 78번 유령 갑판에서 미세한 구조 신호와 원자로 전력 누수가 감지되었다.",
     text: "길이 6킬로미터에 달하는 고대 순양함 최하층, 400년 전 워프 폭풍 사고 이후 용접해 닫아 두었던 78번 유령 갑판에서 미세한 구조 신호와 원자로 전력 누수가 감지되었다.",
     choices: [
       {
@@ -607,6 +618,7 @@ export default [
     once: true,
     req: {
       minAge: 15,
+      maxRoleBand: "rank_and_file",
       excludeHabitats: ["void"],
       anyWorldTags: ["hive"],
       excludeWorlds: ["terra", "krieg"],

@@ -355,10 +355,9 @@ export default [
           addTags: ["sister_of_silence"]
         },
         fail: {
-          text: "가혹한 침묵 수련 도중 탈진해 쓰러졌으나, 끝내 집념을 인정받아 예비 자매단 서약을 허락받았다.",
+          text: "가혹한 침묵 수련 도중 탈진해 쓰러지면서 평온의 서약 심사를 통과하지 못했고, 자매단의 검은 함선은 다음 기약을 남긴 채 출항했다.",
           wounds: -14,
-          stats: { WP: 5, WS: 3 },
-          addTags: ["sister_of_silence"]
+          stats: { WP: 2, Inf: -3 }
         }
       },
       {
@@ -371,10 +370,9 @@ export default [
           addTags: ["sister_of_silence"]
         },
         fail: {
-          text: "압도적인 무예 앞에 무릎을 꿇었으나, 물러서지 않은 담력을 높이 평가받아 자매단에 편입되었다.",
+          text: "압도적인 무예 앞에 무릎을 꿇어 검술 시험에서는 탈락했으나, 비질레이터의 칼날을 마주하며 벼려 낸 투지만은 몸에 남았다.",
           wounds: -18,
-          stats: { WS: 4, T: 3 },
-          addTags: ["sister_of_silence"]
+          stats: { WS: 2, Inf: -3 }
         }
       },
       {

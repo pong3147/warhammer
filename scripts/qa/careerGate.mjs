@@ -16,6 +16,8 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
   const worldIds = new Set(DATA.WORLDS.map((w) => w.id));
   const chapterIds = new Set(DATA.CHAPTERS.map((c) => c.id));
   const socialTierOrder = Engine.SOCIAL_TIER_ORDER || ["underclass", "common", "elite", "apex"];
+  const roleBandOrder = Engine.ROLE_BAND_ORDER || ["menial", "rank_and_file", "specialist_officer", "command_elite", "apex_sovereign"];
+  const urbanLevelOrder = Engine.URBAN_LEVEL_ORDER || ["none", "outpost", "settlement", "hive", "ecumenopolis"];
 
   // 7A. Career Transition Reachability Graph & anyPastCareers Contradiction Audit
   const forceCareerTargets = new Set();
@@ -220,6 +222,56 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
       return null;
     }
 
+    if (b.minRoleBand) {
+      if (!out.minRoleBand || roleBandOrder.indexOf(b.minRoleBand) > roleBandOrder.indexOf(out.minRoleBand)) {
+        out.minRoleBand = b.minRoleBand;
+      }
+    }
+    if (b.maxRoleBand) {
+      if (!out.maxRoleBand || roleBandOrder.indexOf(b.maxRoleBand) < roleBandOrder.indexOf(out.maxRoleBand)) {
+        out.maxRoleBand = b.maxRoleBand;
+      }
+    }
+    if (out.minRoleBand && out.maxRoleBand && roleBandOrder.indexOf(out.minRoleBand) > roleBandOrder.indexOf(out.maxRoleBand)) {
+      return null;
+    }
+
+    if (b.maxYearsOnWorld !== undefined) {
+      out.maxYearsOnWorld = out.maxYearsOnWorld !== undefined ? Math.min(out.maxYearsOnWorld, b.maxYearsOnWorld) : b.maxYearsOnWorld;
+    }
+    if (b.firstVisitOnly !== undefined) {
+      if (out.firstVisitOnly !== undefined && out.firstVisitOnly !== b.firstVisitOnly) return null;
+      out.firstVisitOnly = b.firstVisitOnly;
+    }
+
+    if (b.sceneNeeds && typeof b.sceneNeeds === "object") {
+      const prevSn = out.sceneNeeds ? Object.assign({}, out.sceneNeeds) : {};
+      const nextSn = b.sceneNeeds;
+      if (nextSn.minUrban !== undefined) {
+        if (!prevSn.minUrban || urbanLevelOrder.indexOf(nextSn.minUrban) > urbanLevelOrder.indexOf(prevSn.minUrban)) {
+          prevSn.minUrban = nextSn.minUrban;
+        }
+      }
+      for (const bk of ["hasManufactorum", "hasCivicMarkets", "hasSpaceportTraffic", "frontline"]) {
+        if (nextSn[bk] !== undefined) {
+          if (prevSn[bk] !== undefined && Boolean(prevSn[bk]) !== Boolean(nextSn[bk])) return null;
+          prevSn[bk] = Boolean(nextSn[bk]);
+        }
+      }
+      if (Array.isArray(nextSn.anyClimates)) {
+        prevSn.anyClimates = prevSn.anyClimates ? intersectArrays(prevSn.anyClimates, nextSn.anyClimates) : [...nextSn.anyClimates];
+        if (prevSn.anyClimates.length === 0) return null;
+      }
+      if (Array.isArray(nextSn.excludeClimates)) {
+        prevSn.excludeClimates = [...new Set([...(prevSn.excludeClimates || []), ...nextSn.excludeClimates])];
+      }
+      if (prevSn.anyClimates && prevSn.excludeClimates) {
+        const rem = prevSn.anyClimates.filter((c) => !prevSn.excludeClimates.includes(c));
+        if (rem.length === 0) return null;
+      }
+      out.sceneNeeds = prevSn;
+    }
+
     if (b.difficulty) {
       if (out.difficulty && out.difficulty !== b.difficulty) return null;
       out.difficulty = b.difficulty;
@@ -377,6 +429,21 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
       for (const grp of (cl._anyWorldTagGroups || [])) {
         if (!grp.some((t) => (w.tags || []).includes(t))) return false;
       }
+      if (cl.sceneNeeds && typeof cl.sceneNeeds === "object") {
+        const caps = (w && w.capabilities) || {};
+        const sn = cl.sceneNeeds;
+        if (sn.minUrban !== undefined) {
+          const wRank = urbanLevelOrder.indexOf(caps.urbanLevel);
+          const reqRank = urbanLevelOrder.indexOf(sn.minUrban);
+          if ((wRank === -1 ? 0 : wRank) < (reqRank === -1 ? 0 : reqRank)) return false;
+        }
+        if (sn.hasManufactorum !== undefined && Boolean(caps.hasManufactorum) !== Boolean(sn.hasManufactorum)) return false;
+        if (sn.hasCivicMarkets !== undefined && Boolean(caps.hasCivicMarkets) !== Boolean(sn.hasCivicMarkets)) return false;
+        if (sn.hasSpaceportTraffic !== undefined && Boolean(caps.hasSpaceportTraffic) !== Boolean(sn.hasSpaceportTraffic)) return false;
+        if (sn.frontline !== undefined && Boolean(caps.isWarzone) !== Boolean(sn.frontline)) return false;
+        if (Array.isArray(sn.anyClimates) && sn.anyClimates.length > 0 && !sn.anyClimates.includes(caps.climate)) return false;
+        if (Array.isArray(sn.excludeClimates) && sn.excludeClimates.includes(caps.climate)) return false;
+      }
       return true;
     });
     if (worldCandidates.length === 0) return null;
@@ -404,6 +471,7 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
     const exclTrees = new Set(cl.excludeTrees || []);
     const needsStratSearch = Boolean(
       cl.minSocialTier || cl.maxSocialTier || cl.anySocialTiers ||
+      cl.minRoleBand || cl.maxRoleBand ||
       cl.anyOriginClasses || cl.excludeOriginClasses ||
       cl.anyHabitats || cl.excludeHabitats ||
       cl.anyRealms || cl.excludeRealms ||
@@ -514,6 +582,8 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
       minSocialTier: cl.minSocialTier,
       maxSocialTier: cl.maxSocialTier,
       anySocialTiers: cl.anySocialTiers,
+      minRoleBand: cl.minRoleBand,
+      maxRoleBand: cl.maxRoleBand,
       anyOriginClasses: cl.anyOriginClasses,
       excludeOriginClasses: cl.excludeOriginClasses,
       anyHabitats: cl.anyHabitats,
@@ -569,7 +639,7 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
             gender,
             worldId: chosenWorld.id,
             homeWorldId,
-            segmentum: chosenWorld.segmentum,
+            segmentum: chosenWorld.segmentum === "random" ? ((cl.anySegmenta && cl.anySegmenta[0]) || "solar") : chosenWorld.segmentum,
             careerId,
             careerHistory: pastHistory,
             chapterId,
@@ -581,6 +651,14 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
             maxWounds: Math.max(100, wounds),
             alignment,
             tags: tagArr,
+            worldVisits: {
+              [chosenWorld.id]: {
+                firstArrivedYear: year,
+                arrivedYear: year,
+                arrivedQuarter: 1,
+                visits: 1
+              }
+            },
             globalFlags: {
               greatRiftOpened: cl.greatRift !== undefined ? cl.greatRift : year >= 999
             }
@@ -643,6 +721,12 @@ export function runCareerAuditGate({ DATA, Engine, eventSourceByIndex, chronSour
     auditPastCareerReq(tl.filter, owner, null);
     synthChecked++;
     proveReachable(tl.filter, owner, tl.filter);
+    if (tl.deployOffer && tl.deployOffer.eligibleReq) {
+      const deployOwner = `timeline:${tl.id}:deployOffer`;
+      auditPastCareerReq(tl.deployOffer.eligibleReq, deployOwner, null);
+      synthChecked++;
+      proveReachable(tl.deployOffer.eligibleReq, deployOwner, tl.deployOffer.eligibleReq);
+    }
     (tl.choices || []).forEach((ch, idx) => {
       if (!ch.req) return;
       const chOwner = `timeline:${tl.id}:choice[${idx}]`;

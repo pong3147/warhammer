@@ -45,9 +45,10 @@ export default [
           align: { dogmatic: 7 }
         },
         fail: {
-          text: "서류 확인이 지연되어 일반 보충 소대로 편입되었으나, 기본 제식만큼은 모병관의 눈도장을 받았다.",
+          text: "서류 확인이 지연되어 모병소 구타와 횡포 속에 일반 보충 소대로 떠밀렸으나, 기본 제식만큼은 모병관의 눈도장을 받았다.",
           forceCareer: "astra_militarum",
-          stats: { BS: 4, WS: 4, T: 3 },
+          wounds: -8,
+          stats: { BS: 2, WS: 2, Inf: -4 },
           addTags: ["militarum", "imperial_military"],
           align: { dogmatic: 5 }
         }
@@ -163,6 +164,14 @@ export default [
       {
         label: "[의지 판정] 규율대로 선동자 1명을 즉결 처형해 철의 군기를 세운다",
         check: { stat: "WP", diff: 10 },
+        critSuccess: {
+          text: "단 한 발의 정확한 볼트 탄환이 공황에 휩싸인 전열을 얼음처럼 정렬시켰다! 과거의 전장 악몽마저 떨쳐 내고 어떤 공포도 꿰뚫는 강철의 신경을 다졌다.",
+          stats: { WP: 8, Inf: 7, Fel: -1 },
+          faith: 8,
+          removeTags: ["shell_shocked"],
+          addTags: ["iron_nerves"],
+          align: { dogmatic: 10 }
+        },
         success: {
           text: "차가운 총성 한 발에 전선이 즉시 정렬되었다. 병사들은 두려움에 떨면서도 적진으로 돌격했다.",
           stats: { WP: 5, Inf: 5, Fel: -2 },
@@ -174,6 +183,13 @@ export default [
           wounds: -20,
           stats: { Fel: -5 },
           align: { dogmatic: 7 }
+        },
+        critFail: {
+          text: "성급한 총격이 오히려 병사들의 원성을 폭발시켜 유혈 난투와 암살 미수 속에 중상을 입었고, 부대 전체에 악명 높은 냉혈한이라는 오명이 퍼졌다.",
+          wounds: -26,
+          stats: { Fel: -6, Inf: -5 },
+          addTags: ["notorious_ruthless"],
+          align: { dogmatic: 5 }
         }
       }
     ],
@@ -718,6 +734,7 @@ export default [
     },
     reqLabel: "여성 · 제국 정규 무관·치안 직군",
     weight: 28,
+    logPremise: "변방 봉건 귀족 가문 출신의 신임 연락관이 그대의 전술 보고를 듣지도 않은 채 거만하게 비웃었다.",
     text: "인류제국의 라스건과 포탄은 성별을 가리지 않건만, 보수적인 변방 봉건 귀족 가문에서 낙하산으로 내려온 신임 연락관은 그대의 전술 보고를 듣지도 않은 채 '전선 지휘는 거친 사내들의 몫'이라며 거만하게 비웃었다. 바로 그때 전초 기지 외곽에서 적 강습대의 경보가 터졌다.",
     choices: [
       {
@@ -788,6 +805,12 @@ export default [
       {
         label: "[지성 판정] 정면 돌파 대신 환기구 침투와 연막 교란을 결합해 사상자 0명으로 목표를 장악한다",
         check: { stat: "Int", diff: 0 },
+        critSuccess: {
+          text: "교관의 매복 함정과 예비 포탑 배치까지 한 수 앞서 꿰뚫고 무손실로 레이더 기지를 점령했다! 과거의 전장 충격을 극복하고 템페스투스 프라임 임명과 함께 백전노장의 전술안을 각성했다.",
+          stats: { Int: 9, Ag: 6, Inf: 10 },
+          removeTags: ["shell_shocked"],
+          addTags: ["tempestus_prime", "tactician_eye"]
+        },
         success: {
           text: "교과서에 실릴 완벽한 특전 지휘였다! 즉시 템페스투스 프라임으로 임명되어 정예 강하 소대를 지휘하게 되었다.",
           stats: { Int: 7, Ag: 5, Inf: 8 },
@@ -796,6 +819,12 @@ export default [
         fail: {
           text: "우회 경로가 봉쇄되어 제한 시간을 12초 넘기는 바람에 실격 처리되고 감점을 받았으나, 귀중한 교훈을 얻었다.",
           stats: { Inf: -3, Int: 2 }
+        },
+        critFail: {
+          text: "교란 작전이 빗나가며 훈련용 실탄 폭격에 휘말렸고, 탈출에만 급급해 동료 분대원을 엄폐 없이 내몬 대가로 악명 높은 냉혈한이라는 낙인이 찍혔다.",
+          wounds: -18,
+          stats: { Inf: -5, Int: -3 },
+          addTags: ["notorious_ruthless"]
         }
       },
       {
@@ -818,6 +847,7 @@ export default [
     },
     reqLabel: "직군: 템페스투스 사이온",
     weight: 26,
+    logPremise: "적 지휘소 타격 명령 직후 오르도 제노스 이단심문관이 로제트를 내밀며 비밀 호위로의 전환을 징발했다.",
     text: "아스트라 밀리타룸 군단장이 그대의 소대에 적 지휘소 타격을 명한 직후, 검은 코트의 오르도 제노스 이단심문관이 로제트를 내밀며 '내 비밀 작전 호위로 즉각 전환하라'고 징발령을 내렸다. 두 명령은 동시에 수행할 수 없다.",
     choices: [
       {
