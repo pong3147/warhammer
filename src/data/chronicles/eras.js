@@ -209,7 +209,7 @@ export default [
     req: { minAge: 14, minYear: 398, maxYear: 407, excludeRealms: ["heretic"], excludeWorldTags: ["feral"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "custodes", "grey_knight"] },
     text: "서부 변경의 천 개 행성을 정복한 로드 솔라 마카리우스의 위업이 연일 찬양받는 한편, 지나치게 넓어진 정복지의 패권을 둘러싼 장군들의 불협화음도 은밀히 흘러나왔다.",
     effect: { stats: { Int: 1, Inf: 1 } },
-    source: "Lexicanum: Macharian Crusade / Macharian Heresy (398~407.M41)"
+    source: "Lexicanum: Macharian Crusade / Macharian Heresy (초기 400~407.M41; 전체 ~70년)"
   },
   {
     id: "ch_s18_era_first_armageddon_1",
@@ -233,10 +233,10 @@ export default [
     id: "ch_s18_era_third_tyranic_1",
     badge: "은하 아래의 거대한 그림자",
     priority: 3,
-    req: { minAge: 12, minYear: 997, maxYear: 1001, excludeRealms: ["heretic"], excludeWorldTags: ["feral"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "custodes", "grey_knight"] },
-    text: "은하 평면 아래쪽 성좌도마다 붉은 경보등이 연쇄 점멸했다. 하이브 함대 레비아탄의 두 거대한 촉수가 제국의 복부를 향해 치솟고 있다는 비상 전문이 쏟아졌다.",
+    req: { minAge: 12, minYear: 998, maxYear: 1002, excludeRealms: ["heretic"], excludeWorldTags: ["feral"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "custodes", "grey_knight"] },
+    text: "방화선 소각 이후에도 궤도 감시망에는 외계 생체 신호가 끊이지 않았다. 각 성역 사령부는 보급선을 재편하며 끝나지 않는 총동원 경보를 울렸다.",
     effect: { stats: { WP: 1 } },
-    source: "Lexicanum: Third Tyrannic War / Codex: Tyranids (997.M41)"
+    source: "Lexicanum: Third Tyrannic War / Codex: Tyranids (997.M41+)"
   },
   {
     id: "ch_s18_era_third_tyranic_2",
@@ -269,7 +269,7 @@ export default [
     id: "ch_s18_era_plague_wars_2",
     badge: "이악스의 황금 불꽃",
     priority: 3,
-    req: { minAge: 14, minYear: 1014, maxYear: 1020, excludeRealms: ["heretic"], excludeWorldTags: ["feral"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["heretic", "chaos_aligned", "daemon_prince", "imperial_nihilus", "custodes", "grey_knight"] },
+    req: { minAge: 14, minYear: 1015, maxYear: 1020, excludeRealms: ["heretic"], excludeWorldTags: ["feral"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["heretic", "chaos_aligned", "daemon_prince", "imperial_nihilus", "custodes", "grey_knight"] },
     text: "제국 섭정 로부테 길리먼이 황금 불꽃으로 모타리온의 역병 가마솥을 부수고 울트라마를 지켜 냈다는 승전보가 아스트로패스 망을 타고 은하 전역으로 퍼져 나갔다.",
     effect: { stats: { WP: 1 }, faith: 3 },
     source: "Lexicanum: Plague Wars / Dark Imperium: Godblight"

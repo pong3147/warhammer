@@ -755,7 +755,7 @@ export function createOutcomeChronicleModule(deps) {
             onWorldMovedActors(state, retWorld.id);
             addLog(
               state,
-              `'${ev.title}' 원정 임무를 마치고 원래 주둔지인 ${retWorld.name}${josa(retWorld.name, "으로/로")} 복귀했다.`,
+              `[${ev.title}] 원정 임무를 마치고 원래 주둔지인 ${retWorld.name}${josa(retWorld.name, "으로/로")} 복귀했다.`,
               "event",
               null,
               { badge: "원정 복귀" }
@@ -1060,6 +1060,7 @@ export function createOutcomeChronicleModule(deps) {
     const chronText = resolveBondText(picked.text, state);
     if (eff.removeTags && eff.removeTags.length) {
       cleanupRemovedBonds(state, eff.removeTags);
+      syncActorsWithBonds(state, randInt);
     }
 
     const effForDelta = Object.assign(
@@ -1105,12 +1106,19 @@ export function createOutcomeChronicleModule(deps) {
     return false;
   }
 
-  function buildQuietMontageText(state, yearsElapsed = 1) {
-    return synthesizeQuietMontageText(state, yearsElapsed, {
-      getWorld,
-      getCareer,
-      getCareerDisplayTitle
-    });
+  function buildQuietMontageText(state, yearsElapsed = 1, extraDeps = null) {
+    return synthesizeQuietMontageText(
+      state,
+      yearsElapsed,
+      Object.assign(
+        {
+          getWorld,
+          getCareer,
+          getCareerDisplayTitle
+        },
+        extraDeps || null
+      )
+    );
   }
 
   function emitSynthesizedChronicle(state) {

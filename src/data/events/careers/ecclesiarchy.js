@@ -229,6 +229,7 @@ export default [
     category: "계급 고유",
     once: true,
     req: {
+      excludeWorlds: ["terra", "mars", "ophelia7", "generic_paradise"],
       anyCareers: ["adepta_sororitas", "sororitas_celestian"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "daemon_prince"]
     },

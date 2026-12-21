@@ -374,6 +374,14 @@ describe("Phase 1A Overhaul — UX, SR Ordering, Dynamic Time, lifeRatio & Compl
   });
 
   it("5. Enforces 5-band dynamic time compression (incl. age-0 beat & 150+ milestone chronicles), Drama Zoom-In, and lore-accurate montages", () => {
+    // 비결정적 유년기 급사 플레이키 방지를 위한 결정론적 PRNG 시드 고정
+    let rngSeed = 2026041;
+    vi.spyOn(Math, "random").mockImplementation(() => {
+      rngSeed = (rngSeed + 0x6d2b79f5) | 0;
+      let t = Math.imul(rngSeed ^ (rngSeed >>> 15), 1 | rngSeed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    });
     const engine = createImperiumEngine(FULL_DATA);
 
     // A) 유아기(0~5세): 첫 틱에서 0세 신생아 전용 연대기(ch_s26_inf0_*)가 반드시 실발동하고 7틱으로 6세 진입
@@ -549,6 +557,13 @@ describe("Phase 1A Overhaul — UX, SR Ordering, Dynamic Time, lifeRatio & Compl
         let expected = ch.label.trim();
         const stripped = expected.replace(/^(?:\[[^\]]+\]\s*)+/, "").trim();
         if (stripped.length >= 4) expected = stripped;
+        const previewRe = /\s*\((?:[^()]*(?:성공\s*시|대성공\s*시|실패\s*시|재제안\s*보류|재사용|하위\s*직군\s*해금|[+-]\d+))[^()]*\)\s*$/;
+        let prevExp;
+        do {
+          prevExp = expected;
+          const noPreview = expected.replace(previewRe, "").trim();
+          if (noPreview.length >= 6) expected = noPreview;
+        } while (expected !== prevExp);
         if (expected.length > 85) {
           const noTailParen = expected.replace(/\s*\([^)]{6,}\)\s*$/, "").trim();
           if (noTailParen.length >= 6) expected = noTailParen;

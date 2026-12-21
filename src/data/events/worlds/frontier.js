@@ -899,14 +899,17 @@ export default [
     req: {
       minAge: 14,
       maxYear: 764,
+      maxRoleBand: "specialist_officer",
       anyWorlds: ["tanith"],
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
+        "lord_inquisitor", "inquisitor", "cardinal", "canoness",
+        "commissar_general", "navy_admiral", "arbites_marshal",
         "high_lord_terra", "warmaster", "sector_lord", "planetary_governor", "fabricator_general",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
       ]
     },
-    reqLabel: "행성: 타니스 · 765.M41 이전",
+    reqLabel: "행성: 타니스 · 765.M41 이전 · 일선·장교급",
     weight: 34,
     text: "수도 타니스 마그나 시 외곽의 깊은 밤숲 훈련장에서 타니스 민병대와 합동 야간 사격 훈련이 열렸다. 빛과 그림자에 맞춰 무늬가 흐려지는 신형 위장망토를 두른 교관이 어둠 속으로 스며든 뒤, 실전과 다름없는 모의 침투와 야간 사격 시험을 선포했다.",
     choices: [

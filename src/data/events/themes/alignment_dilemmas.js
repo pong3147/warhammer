@@ -301,6 +301,7 @@ export default [
     once: true,
     req: {
       minAge: 30,
+      sceneNeeds: { minUrban: "hive" },
       anyTags: [
         "planetary_governor", "sector_lord", "high_lord_terra", "inquisitor",
         "rogue_trader", "general_rank", "warmaster", "navy_admiral", "cardinal", "magos"

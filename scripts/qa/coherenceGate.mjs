@@ -1,6 +1,7 @@
 // Gate 9 (9A ~ 9I): 서사 정합성 불변량 통합 정본 QA 게이트 (CI 상시 승격)
 // phase3Gate.mjs에서 이관된 9B·9C·9F·9I 단언 + 신규 9A·9D·9E·9G·9H 전수 검증
 import { SUPERSEDE_TAG_RULES } from "../../src/engine/narrativeMemory.js";
+import { ACQUIRED_TRAIT_EFFECTS } from "../../src/engine/statCaps.js";
 import { runCoherenceSimGates } from "./coherenceSimGate.mjs";
 
 const BANNED_TERMS = [
@@ -22,14 +23,14 @@ const BANNED_TERMS = [
 ];
 const BANNED_SYMBOLS_RE = /[★↗←✓↑↓]/;
 
-const ACQUIRED_NEG_SET = new Set([
-  "crippled_limb",
-  "shell_shocked",
-  "warp_scarred",
-  "chronic_toxins",
-  "notorious_ruthless",
-  "imperial_debt"
-]);
+const ACQUIRED_NEG_SET = new Set(
+  Object.entries(ACQUIRED_TRAIT_EFFECTS || {})
+    .filter(([, meta]) => meta && meta.kind === "negative")
+    .map(([k]) => k)
+);
+if (ACQUIRED_NEG_SET.size < 6) {
+  throw new Error(`[coherenceGate] ACQUIRED_NEG_SET unexpectedly thin (${ACQUIRED_NEG_SET.size})`);
+}
 
 const FAIL_ALLOWED_SHARED_EXACT = new Set([
   "solemnace_debt",
@@ -191,6 +192,27 @@ export async function runCoherenceGate({
           fail("9I", `premise has trailing ellipsis in ${owner}: ${effPremise}`);
         }
       }
+      if (Array.isArray(ev.leadVariants)) {
+        for (const [vi, lv] of ev.leadVariants.entries()) {
+          if (!lv || typeof lv !== "object") continue;
+          checkCleanText(`${owner}.leadVariants[${vi}].lead`, lv.lead || "", fail, 3);
+          const combined = `${lv.lead || ""} ${ev.text || ""}`.trim();
+          const lvPrem = Engine.extractEventPremise(combined, ev.logPremise || null);
+          if (!lvPrem || lvPrem.length > 95 || /(\.\.\.|…)$/.test(lvPrem)) {
+            fail("9I", `leadVariant[${vi}] premise invalid/over 95 chars (${(lvPrem || "").length}) in ${owner}: ${lvPrem}`);
+          }
+        }
+      }
+      if (Array.isArray(ev.textVariants)) {
+        for (const [vi, tv] of ev.textVariants.entries()) {
+          if (!tv || typeof tv !== "object") continue;
+          checkCleanText(`${owner}.textVariants[${vi}].text`, tv.text || "", fail, 3);
+          const tvPrem = Engine.extractEventPremise(tv.text || "", ev.logPremise || null);
+          if (!tvPrem || tvPrem.length > 95 || /(\.\.\.|…)$/.test(tvPrem)) {
+            fail("9I", `textVariant[${vi}] premise invalid/over 95 chars (${(tvPrem || "").length}) in ${owner}: ${tvPrem}`);
+          }
+        }
+      }
       for (const [ci, ch] of (ev.choices || []).entries()) {
         const chOwner = `${owner}.c[${ci}]`;
         if (ch.logSummary !== undefined) {
@@ -331,13 +353,41 @@ export async function runCoherenceGate({
     ];
     let landmarkLeaks = 0;
     for (const ev of DATA.EVENTS) {
-      if (hasTopLevelLocationLock(ev.req)) continue;
-      const body = `${ev.title || ""} ${ev.text || ""}`;
-      for (const lp of FIXED_LANDMARK_RES) {
-        const m = body.match(lp.re);
-        if (m) {
-          landmarkLeaks++;
-          fail("9C", `Fixed-bastion landmark "${m[0]}" (${lp.label}) in event ${ev.id} lacks top-level location lock`);
+      const evLocked = hasTopLevelLocationLock(ev.req);
+      if (!evLocked) {
+        const body = `${ev.title || ""} ${ev.text || ""}`;
+        for (const lp of FIXED_LANDMARK_RES) {
+          const m = body.match(lp.re);
+          if (m) {
+            landmarkLeaks++;
+            fail("9C", `Fixed-bastion landmark "${m[0]}" (${lp.label}) in event ${ev.id} lacks top-level location lock`);
+          }
+        }
+      }
+      if (Array.isArray(ev.leadVariants)) {
+        for (const [vi, lv] of ev.leadVariants.entries()) {
+          if (!lv || typeof lv !== "object" || evLocked || hasTopLevelLocationLock(lv.req)) continue;
+          const body = String(lv.lead || "");
+          for (const lp of FIXED_LANDMARK_RES) {
+            const m = body.match(lp.re);
+            if (m) {
+              landmarkLeaks++;
+              fail("9C", `Fixed-bastion landmark "${m[0]}" (${lp.label}) in event ${ev.id}.leadVariants[${vi}] lacks location lock`);
+            }
+          }
+        }
+      }
+      if (Array.isArray(ev.textVariants)) {
+        for (const [vi, tv] of ev.textVariants.entries()) {
+          if (!tv || typeof tv !== "object" || evLocked || hasTopLevelLocationLock(tv.req)) continue;
+          const body = String(tv.text || "");
+          for (const lp of FIXED_LANDMARK_RES) {
+            const m = body.match(lp.re);
+            if (m) {
+              landmarkLeaks++;
+              fail("9C", `Fixed-bastion landmark "${m[0]}" (${lp.label}) in event ${ev.id}.textVariants[${vi}] lacks location lock`);
+            }
+          }
         }
       }
     }

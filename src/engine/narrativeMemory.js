@@ -367,7 +367,15 @@ export function summarizeChoiceLabel(label, overrideSummary = null) {
     cursor = next;
   }
   clean = cursor;
-  // 85자를 넘을 때만 말미 수치·부연 괄호 정리 (전 코퍼스 2,820선택지 100% 어절 절단 0건)
+  // 기계적 UI 미리보기 수치·쿨다운 괄호는 길이에 무관하게 제거하되 목적지 설명 괄호((블러드 엔젤 모성) 등)는 보존
+  const MECHANICAL_PREVIEW_PAREN_RE = /\s*\((?:[^()]*(?:성공\s*시|대성공\s*시|실패\s*시|재제안\s*보류|재사용|하위\s*직군\s*해금|[+-]\d+))[^()]*\)\s*$/;
+  let prevClean;
+  do {
+    prevClean = clean;
+    const stripped = clean.replace(MECHANICAL_PREVIEW_PAREN_RE, "").trim();
+    if (stripped.length >= 6) clean = stripped;
+  } while (clean !== prevClean);
+  // 85자를 넘을 때만 말미 수치·부연 괄호 정리 (전 코퍼스 어절 절단 0건)
   if (clean.length > 85) {
     const noTailParen = clean.replace(/\s*\([^)]{6,}\)\s*$/, "").trim();
     if (noTailParen.length >= 6) clean = noTailParen;
@@ -1013,16 +1021,87 @@ export function syncBondsBeforeOutcomeText(state, addTags, removeTags, namesPool
   }
 }
 
+const DECEASED_BOND_SLOTS = ["bond_family", "bond_heir"];
+
 // outcome.text / instantDeath 치환 직후에 호출: state.tags에서 제거된 단절 인연 슬롯 정리
+// 단, 노환 작별(actor.status === "deceased")로 영면한 배우자·후계자는 부고 전용 state.deceasedBonds에 경량 보관
 export function cleanupRemovedBonds(state, removeTags) {
   if (!state || !state.bonds || typeof state.bonds !== "object" || !Array.isArray(removeTags)) return;
   const tagSet = new Set(Array.isArray(state.tags) ? state.tags : []);
+  const actors = state.actors && typeof state.actors === "object" && !Array.isArray(state.actors) ? state.actors : null;
   for (let i = 0; i < removeTags.length; i++) {
     const t = removeTags[i];
     if (BOND_TAG_KEY_SET.has(t) && !FORBIDDEN_BOND_KEYS.has(t) && !tagSet.has(t)) {
+      if (
+        DECEASED_BOND_SLOTS.includes(t) &&
+        actors &&
+        Object.prototype.hasOwnProperty.call(actors, t) &&
+        actors[t] &&
+        actors[t].status === "deceased"
+      ) {
+        const bondName =
+          Object.prototype.hasOwnProperty.call(state.bonds, t) &&
+          typeof state.bonds[t] === "string" &&
+          state.bonds[t].trim()
+            ? state.bonds[t].trim().slice(0, 40)
+            : typeof actors[t].name === "string" && actors[t].name.trim()
+            ? actors[t].name.trim().slice(0, 40)
+            : "";
+        if (bondName) {
+          if (!state.deceasedBonds || typeof state.deceasedBonds !== "object" || Array.isArray(state.deceasedBonds)) {
+            state.deceasedBonds = {};
+          }
+          state.deceasedBonds[t] = bondName;
+        }
+      }
       delete state.bonds[t];
     }
   }
+}
+
+// migrateState(SAVE_VERSION 8 -> 9) 전용: state.deceasedBonds 엄격 새니타이징 및 memoryHooks 무손실 백필
+export function sanitizeDeceasedBonds(state, options = {}) {
+  if (!state || typeof state !== "object") return;
+  const tagSet = new Set(Array.isArray(state.tags) ? state.tags : []);
+  const raw =
+    state.deceasedBonds && typeof state.deceasedBonds === "object" && !Array.isArray(state.deceasedBonds)
+      ? state.deceasedBonds
+      : {};
+  const clean = {};
+  for (let i = 0; i < DECEASED_BOND_SLOTS.length; i++) {
+    const slot = DECEASED_BOND_SLOTS[i];
+    if (FORBIDDEN_BOND_KEYS.has(slot) || tagSet.has(slot)) continue;
+    if (Object.prototype.hasOwnProperty.call(raw, slot) && typeof raw[slot] === "string") {
+      const trimmed = raw[slot].trim().slice(0, 40);
+      if (trimmed) clean[slot] = trimmed;
+    }
+  }
+  const allowMemoryBackfill = options.allowMemoryBackfill !== false;
+  if (allowMemoryBackfill) {
+    const hooks = Array.isArray(state.memoryHooks) ? state.memoryHooks : [];
+    for (let i = 0; i < hooks.length; i++) {
+      const h = hooks[i];
+      if (!h || typeof h !== "object" || typeof h.id !== "string") continue;
+      let slot = null;
+      if (h.id.startsWith("mem_family_")) slot = "bond_family";
+      else if (h.id.startsWith("mem_heir_")) slot = "bond_heir";
+      if (!slot || tagSet.has(slot) || Object.prototype.hasOwnProperty.call(clean, slot)) continue;
+      let extracted = "";
+      if (typeof h.label === "string") {
+        const lm = h.label.match(/^(.+)의 마지막 기억$/);
+        if (lm && lm[1]) extracted = lm[1].trim().slice(0, 40);
+      }
+      if (!extracted && typeof h.leadText === "string") {
+        const tm = h.leadText.match(/(?:배우자|후계자)\s+(.+?)\s+남긴/);
+        if (tm && tm[1]) {
+          const stripped = tm[1].trim().replace(/[이가]$/, "").trim();
+          if (stripped) extracted = stripped.slice(0, 40);
+        }
+      }
+      if (extracted) clean[slot] = extracted;
+    }
+  }
+  state.deceasedBonds = clean;
 }
 
 // migrateState(SAVE_VERSION 5 -> 6) 전용: state.bonds 새니타이징 + 기존 bond_* 태그 누락 인명 자동 백필

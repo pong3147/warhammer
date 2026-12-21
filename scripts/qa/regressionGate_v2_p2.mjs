@@ -36,10 +36,10 @@ export async function runV2Phase2RegressionGate({ DATA, Engine, fail }) {
 
   try {
     // -------------------------------------------------------------------------
-    // Branch 8A: SAVE_VERSION === 8 & v1~v7 -> v8 무손실 마이그레이션 · 프로토타입 오염 차단
+    // Branch 8A: SAVE_VERSION >= 8 (현행 9) & v1~v8 -> v9 무손실 마이그레이션 · 프로토타입 오염 차단
     // -------------------------------------------------------------------------
-    if (Engine.SAVE_VERSION !== 8) {
-      fail(4, `Phase 2 expected SAVE_VERSION === 8, got ${Engine.SAVE_VERSION}`);
+    if (Engine.SAVE_VERSION < 8) {
+      fail(4, `Phase 2 expected SAVE_VERSION >= 8, got ${Engine.SAVE_VERSION}`);
     }
 
     const legacyV7 = Engine.createCharacter({
@@ -67,6 +67,7 @@ export async function runV2Phase2RegressionGate({ DATA, Engine, fail }) {
     delete legacyV7.preparedCheck;
     delete legacyV7.quietStartYear;
     delete legacyV7.recentStorylets;
+    delete legacyV7.deceasedBonds;
     // JSON.parse를 통해 실제 저장본 역직렬화 중 유입될 수 있는 __proto__ 키 시뮬레이션
     const parsedWithProto = JSON.parse(
       JSON.stringify(legacyV7).replace(
@@ -77,7 +78,7 @@ export async function runV2Phase2RegressionGate({ DATA, Engine, fail }) {
     const migV8 = Engine.migrateState(parsedWithProto);
     if (
       !migV8 ||
-      migV8.saveVersion !== 8 ||
+      migV8.saveVersion !== Engine.SAVE_VERSION ||
       !Array.isArray(migV8.activeArcs) ||
       !Array.isArray(migV8.completedArcs) ||
       !Array.isArray(migV8.scheduledEvents) ||
@@ -85,12 +86,47 @@ export async function runV2Phase2RegressionGate({ DATA, Engine, fail }) {
       !Array.isArray(migV8.recentStorylets) ||
       !migV8.worldLedger ||
       typeof migV8.worldLedger !== "object" ||
+      !migV8.deceasedBonds ||
+      typeof migV8.deceasedBonds !== "object" ||
       !migV8.actors ||
       !migV8.actors.bond_childhood_friend ||
       migV8.actors.bond_childhood_friend.name !== "카엘" ||
       Object.prototype.hasOwnProperty.call(migV8.bonds || {}, "__proto__")
     ) {
-      fail(4, `Phase 2 v7->v8 migration or actor backfill failed: ${JSON.stringify(migV8 && migV8.actors)}`);
+      fail(4, `Phase 2 v7->v${Engine.SAVE_VERSION} migration or actor backfill failed: ${JSON.stringify(migV8 && migV8.actors)}`);
+    }
+
+    // v8 -> v9 deceasedBonds 무손실 memoryHooks 백필 & 프로토타입 오염 차단
+    const legacyV8 = Engine.createCharacter({
+      mode: "custom",
+      worldId: "macragge",
+      originId: "planetary_noble",
+      traitId: "none",
+      eraId: "armageddon",
+      gender: "male"
+    });
+    legacyV8.saveVersion = 8;
+    legacyV8.age = 140;
+    legacyV8.memoryHooks = [
+      { id: "mem_family_990", label: "세라피나의 마지막 기억", category: "인연", statHint: "WP", bonus: 5, leadText: "먼저 떠난 배우자 세라피나가 남긴 부적." }
+    ];
+    delete legacyV8.deceasedBonds;
+    const rawV8 = JSON.parse(
+      JSON.stringify(legacyV8).replace(
+        '"age":140',
+        '"age":140,"deceasedBonds":{"__proto__":{"bad":1},"bond_heir":"  알렉시스  ","bond_rival":"불허"}'
+      )
+    );
+    const migV9 = Engine.migrateState(rawV8);
+    if (
+      !migV9 ||
+      migV9.saveVersion !== 9 ||
+      migV9.deceasedBonds.bond_family !== "세라피나" ||
+      migV9.deceasedBonds.bond_heir !== "알렉시스" ||
+      Object.prototype.hasOwnProperty.call(migV9.deceasedBonds, "bond_rival") ||
+      Object.prototype.hasOwnProperty.call(migV9.deceasedBonds, "__proto__")
+    ) {
+      fail(4, `v2.1 v8->v9 deceasedBonds migration failed: ${JSON.stringify(migV9 && migV9.deceasedBonds)}`);
     }
 
     // -------------------------------------------------------------------------
@@ -814,5 +850,5 @@ export async function runV2Phase2RegressionGate({ DATA, Engine, fail }) {
     Math.random = origRand;
   }
 
-  console.log("[Gate 4 - Phase 2] SAVE_VERSION 8, quietStartYear, proseSynthesizer, 25 faction duties, 5 arcs, actors, memoryHooks, worldLedger, 030.M42+ epochs & 60/250/450yr desert checks verified.");
+  console.log(`[Gate 4 - Phase 2] SAVE_VERSION ${Engine.SAVE_VERSION}, quietStartYear, proseSynthesizer, 25 faction duties, 5 arcs, actors, memoryHooks, worldLedger, 030.M42+ epochs & 60/250/450yr desert checks verified.`);
 }

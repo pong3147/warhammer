@@ -60,7 +60,7 @@ export default [
     id: "ch_job_guard_3",
     badge: "15시간 생존율",
     priority: 3,
-    req: { anyCareers: ["astra_militarum", "militarum_sergeant"], excludeHabitats: ["void"] },
+    req: { anyCareers: ["astra_militarum", "militarum_sergeant"], excludeHabitats: ["void"], excludeHomeWorlds: ["krieg"] },
     text: "진흙 참호 속에서 식은 레이션을 씹으며 신병들에게 '포탄이 떨어지면 기도보다 구덩이에 코 박는 게 빠르다'고 속삭여 주었다. 평균 생존 시간 15시간의 전선에서 또 한 해를 넘겼다.",
     effect: { stats: { T: 1, BS: 1 } }
   },
@@ -413,7 +413,7 @@ export default [
     badge: "커미사르의 경계",
     priority: 3,
     req: { anyCareers: ["commissar_cadet", "commissar", "lord_commissar", "commissar_general"] },
-    text: "야전 식당에서 병사가 내민 스프에서 낯선 약초 냄새가 났다. 말없이 병사에게 먼저 한 숟가락 먹어 보라고 권하자 얼굴이 사색이 되어 자백했다.",
+    text: "야전 식당에서 병사가 내민 수프에서 낯선 약초 냄새가 났다. 말없이 병사에게 먼저 한 숟가락 먹어 보라고 권하자 얼굴이 사색이 되어 자백했다.",
     effect: { stats: { Int: 1, WP: 1 } }
   },
   {

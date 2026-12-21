@@ -55,6 +55,7 @@ export function createTimeStepperModule(deps) {
     isIncorruptibleState,
     resolveFactionEndingKey,
     addLog,
+    pruneLogsToMax,
     finalizeDeath,
     createYouthFatalStandEvent,
     createCorruptionBrinkEvent,
@@ -71,6 +72,36 @@ export function createTimeStepperModule(deps) {
     pickDynamicStorylet,
     canAccessWorld
   } = deps;
+
+  function countTimelineNewNamed(tl, directMetSet) {
+    if (!tl || typeof tl !== "object") return 0;
+    let maxUnmet = Array.isArray(tl.characters)
+      ? tl.characters.filter((cid) => !directMetSet.has(cid)).length
+      : 0;
+    const choices = Array.isArray(tl.choices) ? tl.choices : [];
+    for (let i = 0; i < choices.length; i++) {
+      const ch = choices[i];
+      const outs = [ch && ch.effect, ch && ch.success, ch && ch.critSuccess, ch && ch.fail, ch && ch.critFail];
+      for (let j = 0; j < outs.length; j++) {
+        const tags = outs[j] && Array.isArray(outs[j].addTags) ? outs[j].addTags : null;
+        if (!tags) continue;
+        let unmet = 0;
+        const seenInOut = new Set();
+        for (let k = 0; k < tags.length; k++) {
+          const t = tags[k];
+          if (typeof t === "string" && t.startsWith("met_")) {
+            const cid = t.slice(4);
+            if (!directMetSet.has(cid) && !seenInOut.has(cid)) {
+              seenInOut.add(cid);
+              unmet += 1;
+            }
+          }
+        }
+        if (unmet > maxUnmet) maxUnmet = unmet;
+      }
+    }
+    return maxUnmet;
+  }
 
   function canReceiveTimelineDeployOffer(state, tl, reqCtx) {
     if (!tl || !tl.deployOffer || !tl.deployOffer.eligibleReq) return false;
@@ -94,12 +125,10 @@ export function createTimeStepperModule(deps) {
     if (Number.isFinite(state.lastTimelineDeployYear) && (state.year - state.lastTimelineDeployYear) < 10) {
       return false;
     }
-    if (Array.isArray(tl.characters) && tl.characters.length > 0) {
-      const directMet = new Set(Array.isArray(state.directMetCharacters) ? state.directMetCharacters : []);
-      const unmetCount = tl.characters.filter((cid) => !directMet.has(cid)).length;
-      if (unmetCount > 0 && directMet.size + unmetCount > getNamedEncounterBudget(state, getCareer(state.careerId))) {
-        return false;
-      }
+    const directMet = new Set(Array.isArray(state.directMetCharacters) ? state.directMetCharacters : []);
+    const unmetCount = countTimelineNewNamed(tl, directMet);
+    if (unmetCount > 0 && directMet.size + unmetCount > getNamedEncounterBudget(state, getCareer(state.careerId))) {
+      return false;
     }
     return checkReq(state, tl.deployOffer.eligibleReq, reqCtx);
   }
@@ -152,7 +181,15 @@ export function createTimeStepperModule(deps) {
     return (parseInt(m[2].slice(1), 10) - 41) * 1000 + parseInt(m[1], 10);
   }
 
-  function flushQuietMontage(state, yearsElapsed = 1, yearLabel = null, ageOverride = null) {
+  function parseLogEndYear(yrStr) {
+    if (typeof yrStr !== "string") return null;
+    const matches = [...yrStr.matchAll(/(\d{3})\.(M\d+)/g)];
+    if (matches.length === 0) return null;
+    const last = matches[matches.length - 1];
+    return (parseInt(last[2].slice(1), 10) - 41) * 1000 + parseInt(last[1], 10);
+  }
+
+  function flushQuietMontage(state, yearsElapsed = 1, yearLabel = null, ageOverride = null, montageOpts = null) {
     let effYears = yearsElapsed;
     let effLabel = yearLabel;
     let effAge = Number.isFinite(ageOverride) ? ageOverride : undefined;
@@ -185,8 +222,21 @@ export function createTimeStepperModule(deps) {
         effYears = Math.max(effYears, state.year - qStart + 1);
         effLabel = effYears > 1 ? formatYearSpanLabel(qStart, state.year) : undefined;
       }
+    } else if (effLabel) {
+      const effEndYear = parseLogEndYear(effLabel);
+      if (Number.isFinite(effEndYear)) {
+        let leadCount = 0;
+        while (leadCount < state.logs.length) {
+          const ly = parseLogStartYear(state.logs[leadCount] && state.logs[leadCount].year);
+          if (ly === null || ly <= effEndYear) break;
+          leadCount += 1;
+        }
+        if (leadCount > 0) {
+          newerLogs = state.logs.splice(0, leadCount);
+        }
+      }
     }
-    const montageText = buildQuietMontageText(state, effYears);
+    const montageText = buildQuietMontageText(state, effYears, montageOpts);
     addLog(state, montageText, "normal", null, {
       badge: "세월의 기록",
       yearLabel: effLabel || undefined,
@@ -195,6 +245,7 @@ export function createTimeStepperModule(deps) {
     });
     if (newerLogs && newerLogs.length > 0) {
       state.logs.unshift(...newerLogs);
+      if (typeof pruneLogsToMax === "function") pruneLogsToMax(state);
     }
     state.quietCompressedCount = 0;
     state.quietStartYear = null;
@@ -700,7 +751,24 @@ export function createTimeStepperModule(deps) {
           }
           continue;
         }
-        if (checkReq(state, tl.filter, reqCtx)) {
+        const isSegOnlyDispatchable = Boolean(
+          tl.dispatchText &&
+          tl.filter &&
+          Array.isArray(tl.filter.anySegmenta) &&
+          !Array.isArray(tl.filter.anyWorlds)
+        );
+        let segNamedBudgetExceeded = false;
+        if (isSegOnlyDispatchable) {
+          const directMetSet = new Set(Array.isArray(state.directMetCharacters) ? state.directMetCharacters : []);
+          const unmetCount = countTimelineNewNamed(tl, directMetSet);
+          if (
+            unmetCount > 0 &&
+            directMetSet.size + unmetCount > getNamedEncounterBudget(state, getCareer(state.careerId))
+          ) {
+            segNamedBudgetExceeded = true;
+          }
+        }
+        if (!segNamedBudgetExceeded && checkReq(state, tl.filter, reqCtx)) {
           state.seenTimeline.push(tl.id);
           if (!state.heardNews.includes(tl.id)) state.heardNews.push(tl.id);
           const previouslyMetCharacters = captureAndMarkSpotlights(tl);
@@ -1037,17 +1105,21 @@ export function createTimeStepperModule(deps) {
         Number.isFinite(state.quietStartYear) &&
         state.quietStartYear <= state.year
       ) {
-        const flushAge = state.quietStartYear < state.year ? state.age - 1 : state.age;
-        flushQuietMontage(state, state.quietCompressedCount, formatImperialYear(state.quietStartYear), flushAge);
+        const flushEndYear = state.quietStartYear < state.year ? state.year - 1 : state.year;
+        const flushYears = Math.max(1, flushEndYear - state.quietStartYear + 1);
+        const flushLabel = formatYearSpanLabel(state.quietStartYear, flushEndYear);
+        const flushAge = Math.max(0, state.age - (state.year - flushEndYear));
+        flushQuietMontage(state, flushYears, flushLabel, flushAge);
       }
       state.quietCompressedCount = 0;
       state.quietStartYear = null;
-      const insertMontageBeforeNewLogs = (prevHead, years, spanLabel, ageOverride) => {
+      const insertMontageBeforeNewLogs = (prevHead, years, spanLabel, ageOverride, montageOpts = null) => {
         let added = 0;
         while (added < state.logs.length && state.logs[added] !== prevHead) added++;
         const newerLogs = state.logs.splice(0, added);
-        flushQuietMontage(state, years, spanLabel, ageOverride);
+        flushQuietMontage(state, years, spanLabel, ageOverride, montageOpts);
         state.logs.unshift(...newerLogs);
+        if (typeof pruneLogsToMax === "function") pruneLogsToMax(state);
       };
 
       const targetSpan = randInt(3, 5);
@@ -1064,6 +1136,7 @@ export function createTimeStepperModule(deps) {
         yearsElapsed += 1;
 
         const prevHeadSettle = state.logs[0];
+        const prevActiveEpoch = state.activeEpoch ? { ...state.activeEpoch } : null;
         const settle = runAnnualSettlement(state, { allowHazard: !hazardUsed });
         if (settle.hazardLogged) hazardUsed = true;
         if (state.logs[0] !== prevHeadSettle) {
@@ -1072,7 +1145,8 @@ export function createTimeStepperModule(deps) {
               prevHeadSettle,
               segYears,
               formatYearSpanLabel(segStartYear, state.year - 1),
-              state.age - 1
+              state.age - 1,
+              { activeEpochOverride: prevActiveEpoch }
             );
           }
           segStartYear = state.year + 1;
@@ -1087,11 +1161,12 @@ export function createTimeStepperModule(deps) {
           true,
           () => {
             if (segYears >= 2) {
-              flushQuietMontage(
-                state,
+              insertMontageBeforeNewLogs(
+                prevHeadBeat,
                 segYears - 1,
                 formatYearSpanLabel(segStartYear, state.year - 1),
-                state.age - 1
+                state.age - 1,
+                { activeEpochOverride: prevActiveEpoch }
               );
               segStartYear = state.year + 1;
               segYears = 0;
@@ -1105,11 +1180,12 @@ export function createTimeStepperModule(deps) {
         // 미출력 100세+ 수작업 마일스톤 연대기가 열리면 에포크 몽타주보다 우선 출력 (단일 연도 라벨 중복 보정)
         if (!beat.infantWitnessLogged && hasUnseenFreshChronicle(state, beat.reqCtx, 100)) {
           if (segYears >= 2) {
-            flushQuietMontage(
-              state,
+            insertMontageBeforeNewLogs(
+              prevHeadBeat,
               segYears - 1,
               formatYearSpanLabel(segStartYear, state.year - 1),
-              state.age - 1
+              state.age - 1,
+              { activeEpochOverride: prevActiveEpoch }
             );
             segStartYear = state.year + 1;
             segYears = 0;
@@ -1124,7 +1200,8 @@ export function createTimeStepperModule(deps) {
               prevHeadBeat,
               segYears - 1,
               formatYearSpanLabel(segStartYear, state.year - 1),
-              state.age - 1
+              state.age - 1,
+              { activeEpochOverride: prevActiveEpoch }
             );
           }
           segStartYear = state.year + 1;
@@ -1187,6 +1264,7 @@ export function createTimeStepperModule(deps) {
     let hazardThisTick = false;
     if (isNewYear) {
       const prevHeadSettle = state.logs[0];
+      const prevActiveEpoch = state.activeEpoch ? { ...state.activeEpoch } : null;
       const settle = runAnnualSettlement(state, { allowHazard: true });
       hazardThisTick = Boolean(settle && settle.hazardLogged);
       if (
@@ -1202,9 +1280,11 @@ export function createTimeStepperModule(deps) {
           state,
           Math.max(1, state.year - state.quietStartYear),
           formatYearSpanLabel(state.quietStartYear, state.year - 1),
-          state.age - 1
+          state.age - 1,
+          { activeEpochOverride: prevActiveEpoch }
         );
         state.logs.unshift(...settleLogs);
+        if (typeof pruneLogsToMax === "function") pruneLogsToMax(state);
       }
     }
 

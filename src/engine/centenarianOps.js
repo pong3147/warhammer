@@ -1,6 +1,11 @@
 // 100세+ 초장수자 전용 동적 순찰 · 유물 회수 · 패권 작전 풀 (Stage 23-B · Stage 23.5 안정화)
 // 정적 EVENTS 풀 소진 후에도 maxRepeat <= 2 규칙을 해치지 않고 장수 후반부 서사 밀도를 유지한다.
 
+function pickOpText(state, variants) {
+  const seed = Math.abs((Number(state.age) || 0) + (Array.isArray(state.logs) ? state.logs.length : 0));
+  return variants[seed % variants.length];
+}
+
 const TRANSHUMAN_OPS = [
   {
     id: "dyn_cent_warp_patrol",
@@ -9,7 +14,11 @@ const TRANSHUMAN_OPS = [
     earlyCategory: "베테랑 특수 작전",
     isEligible: (ctx) => ctx.isTranshuman && !ctx.isTerraOrMars && !ctx.isLivingSaint && !ctx.isCustodes,
     build: (state, ctx) => ({
-      text: `${state.age >= 50 ? `${state.age}세의 백전 노장으로서` : `${state.age}세의 정예 전사로서`} ${ctx.worldName} 외곽 성계의 워프 균열 경계선을 순찰하던 중, 정체불명의 이단 조난 신호가 포착되었다.`,
+      text: pickOpText(state, [
+        `${state.age >= 50 ? `${state.age}세의 백전 노장으로서` : `${state.age}세의 정예 전사로서`} ${ctx.worldName} 외곽 성계의 워프 균열 경계선을 순찰하던 중, 정체불명의 이단 조난 신호가 포착되었다.`,
+        `${ctx.worldName} 외곽 암흑 항로에서 ${state.age}세의 노련한 지휘관이 이끄는 경계 함대가 요동치는 워프 균열 너머로 번지는 수상한 구조 파형을 잡아냈다.`,
+        `길어진 워프 폭풍이 ${ctx.worldName} 변경 방어망을 스치는 밤, ${state.age}세의 전사는 무인 부표 너머에서 되풀이되는 기묘한 묵시 신호와 마주했다.`
+      ]),
       choices: [
         {
           label: `[${ctx.isGreyKnight ? "의지" : "백병"} 판정] 경계 분대를 이끌고 신호 발신지까지 강행 정찰한다`,
@@ -57,7 +66,11 @@ const TRANSHUMAN_OPS = [
     earlyCategory: "베테랑 특수 작전",
     isEligible: (ctx) => ctx.isTranshuman && !ctx.isLivingSaint && !ctx.isCustodes,
     build: (state, ctx) => ({
-      text: `수천 년을 표류한 거대 스페이스 헐크가 ${ctx.worldName} 궤도 근처로 출현했다. ${state.age >= 50 ? `${state.age}세의 노련한 전사인` : `${state.age}세의 정예 전사인`} 그대에게 선봉 정찰 지휘가 맡겨졌다.`,
+      text: pickOpText(state, [
+        `수천 년을 표류한 거대 스페이스 헐크가 ${ctx.worldName} 궤도 근처로 출현했다. ${state.age >= 50 ? `${state.age}세의 노련한 전사인` : `${state.age}세의 정예 전사인`} 그대에게 선봉 정찰 지휘가 맡겨졌다.`,
+        `${ctx.worldName} 항로 경계 밖 워프 잔광 속에서 찌그러진 제국 함선 수십 척이 엉겨 붙은 스페이스 헐크가 모습을 드러냈다. ${state.age}세의 지휘관이 선봉 침투조의 방호 격벽을 점검했다.`,
+        `조난 비콘과 외계 생체 신호가 뒤섞인 고대 난파선 군락이 ${ctx.worldName} 중력권에 걸려들었다. ${state.age}세의 전사에게 정찰 봉인 임무가 하달되었다.`
+      ]),
       choices: [
         {
           label: "[강인 판정] 고대 함선 잔해 깊숙이 침투해 외계 둥지와 데이터 코어를 확보한다",
@@ -146,7 +159,7 @@ const TRANSHUMAN_OPS = [
             diff: -8
           },
           success: {
-            text: "그대의 검술과 전술 지도를 받은 신병들이 눈부신 성장을 이루어냈다.",
+            text: "그대의 검술과 전술 지도를 받은 신병들이 눈부신 성장을 이루어 냈다.",
             stats: { WS: 1, Inf: 1 },
             align: { dogmatic: 1 }
           },
@@ -323,7 +336,7 @@ const TRANSHUMAN_OPS = [
             align: { humane: 1, dogmatic: 1 }
           },
           fail: {
-            text: "워프의 역풍을 정면으로 받아내며 육신에 깊은 소모를 입었으나, 방어선이 완전히 붕괴하는 것만은 막아 냈다.",
+            text: "워프의 역풍을 정면으로 받아 내며 육신에 깊은 소모를 입었으나, 방어선이 완전히 붕괴하는 것만은 막아 냈다.",
             wounds: -12,
             faith: 1
           },
@@ -366,7 +379,11 @@ const MORTAL_ELDER_OPS = [
       !ctx.isOgryn &&
       (!ctx.isAssassin || ctx.isGrandMasterAssassins),
     build: (state, ctx) => ({
-      text: `${state.age}세의 원로로서 ${ctx.worldName} 권역의 장기 체납 십일조와 물자 장부를 감사하던 중, 대규모 은닉 창고의 정황이 드러났다.`,
+      text: pickOpText(state, [
+        `${state.age}세의 원로로서 ${ctx.worldName} 권역의 장기 체납 십일조와 물자 장부를 감사하던 중, 대규모 은닉 창고의 정황이 드러났다.`,
+        `${ctx.worldName} 방면에서 올라온 분기별 곡물·탄약 출하량이 수상히 줄어들었다. ${state.age}세의 노련한 눈길이 이중 장부의 미세한 필체 차이를 포착했다.`,
+        `정기 순시에 나선 ${state.age}세의 감사관 앞에 하위 관료들이 바친 황금 인장 보고서가 놓였다. 수치가 너무 완벽하게 맞아떨어지는 곳마다 어김없이 부패의 냄새가 배어 있었다.`
+      ]),
       choices: [
         {
           label: `[권위 판정] ${state.age >= 100 ? "백 년 묵은" : "수십 년 묵은"} 관료제의 인맥과 위엄으로 부패 카르텔을 직접 압박한다`,
@@ -415,8 +432,12 @@ const MORTAL_ELDER_OPS = [
       !ctx.isUnderworld &&
       (!ctx.isAssassin || ctx.isGrandMasterAssassins) &&
       ctx.careerTier >= 2,
-    build: (state) => ({
-      text: `세월이 ${state.age}년에 달하자, 젊은 서기들은 읽지도 못하는 고대 하이 고딕 암호와 낡은 코지테이터 테이프들이 그대의 책상 위로 모인다.`,
+    build: (state, ctx) => ({
+      text: pickOpText(state, [
+        `세월이 ${state.age}년에 달하자, 젊은 서기들은 읽지도 못하는 고대 하이 고딕 암호와 낡은 코지테이터 테이프들이 그대의 책상 위로 모인다.`,
+        `${state.age}세의 연륜을 믿고 대서고 깊은 서고에서 봉인이 바랜 고문서 상자가 올라왔다. 잉크가 번진 주석 사이로 수 세기 전 사라진 설계도의 파편이 어른거린다.`,
+        `신참 기록관들이 해석을 포기한 ${ctx.worldName} 구시대 행정·기술 장부가 ${state.age}세의 원로 앞에 놓였다. 먼지 낀 데이터슬레이트가 위험한 지식을 품은 채 침묵한다.`
+      ]),
       choices: [
         {
           label: "[지성 판정] 며칠 밤을 새워 훼손된 고문서와 STC 단편 기록을 직접 대조한다",
@@ -456,10 +477,14 @@ const MORTAL_ELDER_OPS = [
       !ctx.isChaos &&
       (ctx.hasRejuvenat || ctx.hasBionic || ctx.isMechanicus),
     build: (state, ctx) => ({
-      text: `${state.age}세의 육신을 지탱하는 ${ctx.hasBionic || ctx.isMechanicus ? "기계교 의체 접합부" : "리주버냇 세포 대사"}가 주기적인 재조율을 요구하고 있다. 오래전 기억들마저 희미하게 겹쳐 보인다.`,
+      text: pickOpText(state, [
+        `${state.age}세의 육신을 지탱하는 ${ctx.hasBionic || ctx.isMechanicus ? "기계교 의체 접합부" : "리주버냇 세포 대사"}가 주기적인 재조율을 요구하고 있다. 오래전 기억들마저 희미하게 겹쳐 보인다.`,
+        `깊은 밤, ${state.age}세의 세월을 버텨 온 ${ctx.hasBionic || ctx.isMechanicus ? "보조 신경 케이블과 관절 서보" : "혈액 여과 체계와 시술 흉터"}에서 불길한 마모 신호가 감지되었다. 수명이 늘수록 인간적 기억의 모서리는 무뎌진다.`,
+        `${ctx.hasBionic || ctx.isMechanicus ? "담당 마고스의 진단서가" : "전속 의관의 세포 점검표가"} 다시금 ${state.age}세의 몸에 전면 조율이 필요하다고 경고했다. 옛 얼굴들의 이름을 떠올리려 애쓸수록 아득한 안개가 드리워진다.`
+      ]),
       choices: [
         {
-          label: "[의지 판정] 고통스러운 신경 재보정을 견뎌내며 정밀 시술을 완수한다",
+          label: "[의지 판정] 고통스러운 신경 재보정을 견뎌 내며 정밀 시술을 완수한다",
           check: {
             stat: "WP",
             diff: -10
@@ -757,7 +782,7 @@ const CHAOS_IMMORTAL_OPS = [
       text: `공포의 눈 심층부의 다크 메카니쿰 악마 대장간이 ${state.age}세의 그대에게 병기와 갑주 개수의 대가로 산 제물과 블랙스톤 파편, 워프 합금 공물을 요구했다.`,
       choices: [
         {
-          label: "[의지 판정] 워프의 비술과 포로들의 영혼을 직접 제어해 병기를 벼려낸다",
+          label: "[의지 판정] 워프의 비술과 포로들의 영혼을 직접 제어해 병기를 벼려 낸다",
           check: {
             stat: "WP",
             diff: -12
@@ -794,7 +819,7 @@ const CHAOS_IMMORTAL_OPS = [
       text: `${state.age >= 100 ? `${state.age}년의 세월 동안` : "끝없는 전란 속에서"} 수없이 보아온 워프의 성좌가 다시 일그러지고 있다. 사대신의 속삭임이 새로운 원정의 방향을 가리킨다.`,
       choices: [
         {
-          label: "[지성 판정] 고통스러운 의식을 치르며 워프 계시의 정확한 좌표를 읽어낸다",
+          label: "[지성 판정] 고통스러운 의식을 치르며 워프 계시의 정확한 좌표를 읽어 낸다",
           check: {
             stat: "Int",
             diff: -10
@@ -1031,12 +1056,26 @@ export function createDynamicCentenarianEvent(state, reqCtx, helpers, options = 
   if (eligible.length === 0) return null;
 
   const fresh = eligible.filter((op) => !recent.includes(op.id));
-  const candidates = fresh.length > 0 ? fresh : eligible;
+  let candidates = fresh;
+  if (candidates.length === 0) {
+    if (eligible.length > 1) {
+      const byRecency = [...eligible].sort(
+        (a, b) => recent.indexOf(a.id) - recent.indexOf(b.id)
+      );
+      const banSize = Math.min(eligible.length - 1, 2);
+      candidates = byRecency.slice(banSize);
+    } else {
+      candidates = eligible;
+    }
+  }
   const picked = candidates[Math.floor(Math.random() * candidates.length)];
   const built = picked.build(state, ctx);
 
   state.lastCentenarianOpYear = state.year;
-  state.recentCentenarianOps = [picked.id, ...recent].slice(0, 6);
+  state.recentCentenarianOps = [
+    picked.id,
+    ...recent.filter((id) => id !== picked.id)
+  ].slice(0, 6);
 
   const isEarly = state.age < 100;
   const title = isEarly ? (picked.earlyTitle || picked.title) : picked.title;

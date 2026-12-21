@@ -21,8 +21,8 @@ describe("Imperialis Vita — Phase 2 Director, 25-Faction Duties, Prose Synthes
     vi.useRealTimers();
   });
 
-  it("enforces SAVE_VERSION 8 lossless v7->v8 migration and strips prototype keys cleanly", () => {
-    expect(realEngine.SAVE_VERSION).toBe(8);
+  it("enforces SAVE_VERSION >= 8 lossless v7->latest migration and strips prototype keys cleanly", () => {
+    expect(realEngine.SAVE_VERSION).toBeGreaterThanOrEqual(8);
     const v7 = realEngine.createCharacter({
       mode: "custom",
       worldId: "terra",
@@ -44,7 +44,7 @@ describe("Imperialis Vita — Phase 2 Director, 25-Faction Duties, Prose Synthes
 
     const mig = realEngine.migrateState(v7)!;
     expect(mig).not.toBeNull();
-    expect(mig.saveVersion).toBe(8);
+    expect(mig.saveVersion).toBe(realEngine.SAVE_VERSION);
     expect(Array.isArray(mig.activeArcs)).toBe(true);
     expect(Array.isArray(mig.memoryHooks)).toBe(true);
     expect(mig.actors?.bond_childhood_friend?.name).toBe("카엘");

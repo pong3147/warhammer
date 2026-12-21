@@ -211,6 +211,7 @@ export default [
     },
     reqLabel: "삶의 초점: 학문과 기계 교리",
     weight: 26,
+    logPremise: "폐기 서고 구석에서 성계 항로와 기계 정비 주석이 뒤섞인 고대 하이 고딕 양피지 묶음을 발견했다.",
     leadVariants: [
       { req: {"anyOriginClasses":["schola","military_caste"]}, lead: "스콜라와 군 교본으로 다진 정통 고딕 판독력 덕분에," },
       { req: {"anyOriginClasses":["noble","high_noble"]}, lead: "가문 서고의 인장을 내밀어 제한 구역 출입을 얻어 낸 덕에," }
@@ -463,6 +464,7 @@ export default [
     },
     reqLabel: "32세 이상 · 삶의 초점: 무예와 전투 훈련",
     weight: 28,
+    logPremise: "혈기 왕성한 젊은 정예 전사가 연병장 한복판에서 공개 대련을 청해 왔다.",
     leadVariants: [
       { req: {"anyOriginClasses":["military_caste","schola"]}, lead: "제국 군문과 교련장을 거치며 쌓아 올린 실전 이력이 널리 퍼진 결과였다." },
       { req: {"anyOriginClasses":["underclass"]}, lead: "뒷골목 싸움판에서 시작해 정식 무인의 반열까지 기어오른 이력이 화제가 되면서," }

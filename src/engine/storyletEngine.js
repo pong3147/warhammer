@@ -232,12 +232,12 @@ export const EPOCH_STORYLETS = [
           label: "[사격 · 집중 포화] 시냅스 지휘 생물을 우선 저격해 무리의 통제를 끊는다",
           check: { stat: "BS", diff: -8 },
           success: {
-            text: "조어스로프와 워리어 지휘 개체가 쓰러지자 포식자 무리가 본능으로 흩어지며 격퇴되었다!",
+            text: "조안스로프와 워리어 지휘 개체가 쓰러지자 포식자 무리가 본능으로 흩어지며 격퇴되었다!",
             stats: { BS: 2, Inf: 1 },
             recordWorldDeed: `${ctx.worldName} 타이라니드 시냅스 개체 사살`
           },
           fail: {
-            text: "생체 산성과 호르마건트 무리에 휩싸여 큰 부상을 입고 화염 방벽 뒤로 물러섰다.",
+            text: "생체 산성과 호마건트 무리에 휩싸여 큰 부상을 입고 화염 방벽 뒤로 물러섰다.",
             wounds: -15
           }
         },
@@ -461,7 +461,7 @@ export const GENERAL_STORYLETS = [
     build: (ctx) => ({
       title: `${ctx.worldName} 대용광로 과열 경보`,
       reqLabel: "공업 구획",
-      text: `무리한 군수 할당량 때문에 ${ctx.worldName} 공업 구역의 대형 플라스마 용광로 압력이 한계치를 넘보고 있다.`,
+      text: `무리한 군수 할당량 때문에 ${ctx.worldName} 공업 구역의 대형 플라즈마 용광로 압력이 한계치를 넘보고 있다.`,
       choices: [
         {
           label: "[지성 판정] 옴니시아의 안전 수칙에 따라 냉각 밸브를 순서대로 개방한다",
@@ -1053,16 +1053,25 @@ export const GENERAL_STORYLETS = [
       const ledgerKeys = Object.keys(ctx.state.worldLedger || {});
       const pastWid = ledgerKeys.find((k) => k !== ctx.world.id) || (ctx.state.visitedWorlds || []).find((k) => k !== ctx.world.id) || ctx.world.id;
       const pastWorldName = ctx.getWorld(pastWid).name;
+      const fromVoid = pastWid === "voidborn";
+      const toVoid = ctx.world.id === "voidborn";
+      const recvPlace = toVoid ? "이 함대" : ctx.worldName;
       return {
-        title: `${pastWorldName}에서 건너온 옛 전우와 상인의 소식`,
+        title: fromVoid
+          ? "성간 함대 시절의 옛 전우와 상인의 소식"
+          : `${pastWorldName}에서 건너온 옛 전우와 상인의 소식`,
         reqLabel: "성간 인연 · 여운",
-        text: `${pastWorldName} 방면 화물선 편으로 그대가 한때 머물던 성역의 근황과 낡은 지인들의 안부 소문이 ${ctx.worldName}까지 건너왔다.`,
+        text: fromVoid
+          ? `성간 화물선 편으로 그대가 한때 몸담았던 함대 항로의 근황과 옛 승무원 지인들의 안부 소문이 ${recvPlace}까지 건너왔다.`
+          : `${pastWorldName} 방면 화물선 편으로 그대가 한때 머물던 성역의 근황과 낡은 지인들의 안부 소문이 ${recvPlace}까지 건너왔다.`,
         choices: [
           {
             label: "[교섭 판정] 순회 상인·사관과 이야기를 나누며 타 성역의 최신 정세를 파악한다",
             check: { stat: "Fel", diff: -2 },
             success: {
-              text: `${pastWorldName}의 변동을 미리 파악하고 유용한 성간 인맥을 한 줄 더 얻었다.`,
+              text: fromVoid
+                ? "성간 항로의 변동을 미리 파악하고 유용한 성간 인맥을 한 줄 더 얻었다."
+                : `${pastWorldName}의 변동을 미리 파악하고 유용한 성간 인맥을 한 줄 더 얻었다.`,
               stats: { Fel: 1, Int: 1 },
               grantPreparedCheck: { label: "성간 정세 안목", bonus: 5 }
             },
@@ -1072,7 +1081,9 @@ export const GENERAL_STORYLETS = [
             }
           },
           {
-            label: `${pastWorldName} 시절을 짧게 회상하고 현재의 임무에 마음을 모은다`,
+            label: fromVoid
+              ? "성간 함대 시절을 짧게 회상하고 현재의 임무에 마음을 모은다"
+              : `${pastWorldName} 시절을 짧게 회상하고 현재의 임무에 마음을 모은다`,
             effect: {
               text: "지나온 별들의 기억을 가슴에 묻고 오늘 맡은 자리에서 기운을 얻었다.",
               stats: { WP: 1 }

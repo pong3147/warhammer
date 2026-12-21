@@ -548,7 +548,7 @@ export const GLOSSARY_TERMS = [
     category: "worlds_society",
     summary: "하이브 월드를 먹여 살리는 식량 기지, 제국의 표준 문명 행성, 그리고 성당과 귀족 휴양 행성.",
     body: "제국은 행성 단위로 역할을 극단적으로 분업한다. 농업 행성인 아그리 월드는 대륙 전체를 단일 작물이나 가축 농장으로 채워 인근 하이브에 식량을 공급한다. 오펠리아 VII 같은 성지 행성은 수많은 순례자가 몰려드는 국교의 성지이며, 낙원 행성은 제국 최상위 귀족과 공훈자가 여생을 보내는 희귀한 휴양지다.",
-    inGameNote: "게임 내 농업·문명·낙원·야만·하이브·포지 6종의 무명 행성과 오펠리아 VII·마크라그가 각 행성 유형의 생활상과 고유 부조리 연대기를 담고 있다.",
+    inGameNote: "게임 내 농업·문명·낙원·야만·하이브·포지·기사 7종의 무명 행성형(보이드본 포함 총 8종)과 오펠리아 VII·마크라그가 각 행성 유형의 생활상과 고유 부조리 연대기를 담고 있다.",
     relatedGlossaryIds: ["imperial_tithe", "ecclesiarchy_creed", "hive_world"],
     relatedCodexLinks: [
       { label: "오펠리아 VII", href: "/codex/worlds/#ophelia7" },
@@ -563,7 +563,7 @@ export const GLOSSARY_TERMS = [
     en: "Voidborn & Abhumans (Ogryn / Ratling)",
     category: "worlds_society",
     summary: "평생을 우주 함선 안에서 살아가는 함선 토박이들과, 특수 행성 중력에 적응해 공인된 아인류 아종.",
-    body: "보이드본은 대대로 수 킬로미터 길이의 성간 함선이나 우주 정거장에서 태어나 죽는 이들로, 저중력 탓에 키가 크고 창백하며 함선 미신에 밝다. 한편 앱휴먼은 고중력 행성에서 거구로 진화한 충직한 '오그린', 저중력 농업 행성에서 작고 눈 밝은 저격수로 진화한 '래틀링'처럼 유전 안정성이 인정되어 제국 군에 복무하는 아인류다.",
+    body: "보이드본은 대대로 수 킬로미터 길이의 성간 함선이나 우주 정거장에서 태어나 죽는 이들로, 저중력 탓에 키가 크고 창백하며 함선 미신에 밝다. 한편 앱휴먼은 고중력 행성에서 거구로 진화한 충직한 '오그린', 저중력 농업 행성에서 작고 눈 밝은 저격수로 진화한 '래틀링'처럼 유전 안정성이 인정되어 제국군에 복무하는 아인류다.",
     inGameNote: "보이드본 행성 출생과 선천 자질 '앱휴먼 · 오그린'·'앱휴먼 · 래틀링' 각각에 고유 능력치 보정과 전용 사건·연대기가 마련되어 있다.",
     relatedGlossaryIds: ["imperial_navy", "geller_field_warp_travel", "astra_militarum_commissar"],
     relatedCodexLinks: [

@@ -122,14 +122,24 @@ export function createObituaryModule(deps) {
   }
 
   function buildBondEpilogueLine(state, tags, mode) {
-    const hasAnyBond = tags.some((t) => typeof t === "string" && t.startsWith("bond_"));
-    if (!hasAnyBond) return "";
-
     const bonds = state && state.bonds && typeof state.bonds === "object" ? state.bonds : {};
+    const deceasedBonds =
+      state && state.deceasedBonds && typeof state.deceasedBonds === "object" ? state.deceasedBonds : {};
     const bn = (slot) =>
       Object.prototype.hasOwnProperty.call(bonds, slot) && typeof bonds[slot] === "string" && bonds[slot].trim()
         ? bonds[slot].trim()
         : "";
+    const dec = (slot) =>
+      Object.prototype.hasOwnProperty.call(deceasedBonds, slot) &&
+      typeof deceasedBonds[slot] === "string" &&
+      deceasedBonds[slot].trim()
+        ? deceasedBonds[slot].trim()
+        : "";
+
+    const hasAnyBond =
+      tags.some((t) => typeof t === "string" && t.startsWith("bond_")) ||
+      Boolean(dec("bond_family") || dec("bond_heir"));
+    if (!hasAnyBond) return "";
 
     if (mode === "spawn") {
       return "과거 맺었던 인연들마저 이단심문소의 기억 소거 속에 흔적 없이 지워졌다.";
@@ -145,8 +155,10 @@ export function createObituaryModule(deps) {
     }
 
     const isLongLived = (state.age || 0) >= 110;
+    const decFam = dec("bond_family");
+    const decHeir = dec("bond_heir");
 
-    // 1) 가족·후계자
+    // 1) 가족·후계자 (영면 보관 deceasedBonds 포함)
     if (tags.includes("bond_heir") && tags.includes("bond_family")) {
       const fam = bn("bond_family");
       const heir = bn("bond_heir");
@@ -162,20 +174,39 @@ export function createObituaryModule(deps) {
     }
     if (tags.includes("bond_heir")) {
       const heir = bn("bond_heir");
+      if (decFam) {
+        return heir
+          ? `먼저 영면한 배우자 ${decFam}의 반지와 그대의 유품을 물려받은 자녀 ${heir}${josa(heir, "이/가")} 가문 예배당의 촛불 아래 두 사람의 이름을 함께 기렸다.`
+          : `먼저 영면한 배우자 ${decFam}의 기억과 함께 남겨진 자녀가 가문 예배당의 촛불 아래 그대를 조용히 기렸다.`;
+      }
       return heir
         ? `그대의 피와 가르침을 물려받은 자녀 ${heir}${josa(heir, "이/가")} 성당의 촛불 아래 그대의 이름을 조용히 기렸다.`
         : "그대의 피와 가르침을 물려받은 자녀가 성당의 촛불 아래 그대의 이름을 조용히 기렸다.";
     }
     if (tags.includes("bond_family")) {
       const fam = bn("bond_family");
+      if (decHeir) {
+        return fam
+          ? `먼저 세상을 떠난 자녀 ${decHeir}의 흔적과 함께 남은 배우자 ${fam}${josa(fam, "이/가")} 등불 아래 그대의 유품을 고이 간직했다.`
+          : `먼저 세상을 떠난 자녀 ${decHeir}의 흔적과 함께 홀로 남은 배우자가 등불 아래 그대의 유품을 고이 간직했다.`;
+      }
       if (isLongLived) {
         return fam
           ? `오래전 먼저 떠난 배우자 ${fam}의 낡은 반지를 마지막 순간까지 품에 지닌 채 생애를 마쳤다.`
           : "오래전 먼저 떠난 배우자의 낡은 반지를 마지막 순간까지 품에 지닌 채 생애를 마쳤다.";
       }
       return fam
-        ? `홀로 남은 배우자 ${fam}${josa(fam, "이/가")} 등불 아래 그대의 인식표와 반지를 고이 간직하며 긴 밤을 버텼다.`
-        : "홀로 남은 배우자가 등불 아래 그대의 인식표와 반지를 고이 간직하며 긴 밤을 버텼다.";
+        ? `홀로 남은 배우자 ${fam}${josa(fam, "이/가")} 등불 아래 그대의 유품과 반지를 고이 간직하며 긴 밤을 버텼다.`
+        : "홀로 남은 배우자가 등불 아래 그대의 유품과 반지를 고이 간직하며 긴 밤을 버텼다.";
+    }
+    if (decFam && decHeir) {
+      return `오래전 먼저 떠난 배우자 ${decFam}${josa(decFam, "와/과")} 자녀 ${decHeir}의 후손들이 가문 예배당의 촛불 아래 그대의 낡은 유품을 기렸다.`;
+    }
+    if (decHeir) {
+      return `긴 세월 끝 먼저 영면한 자녀 ${decHeir}의 후손들이 가문 예배당의 촛불 아래 그대의 이름과 유품을 조용히 기렸다.`;
+    }
+    if (decFam) {
+      return `오래전 먼저 떠난 배우자 ${decFam}의 낡은 반지를 마지막 순간까지 품에 지닌 채 생애를 마쳤다.`;
     }
 
     // 2) 지켜 낸 전우애 · 초인 배틀 브라더 · 동료
@@ -732,11 +763,11 @@ export function createObituaryModule(deps) {
       });
     }
 
-    if (tags.includes("stc_finder") || (factionKey === "mechanicus" && tags.includes("magos"))) {
+    if (factionKey === "mechanicus" && (tags.includes("stc_finder") || tags.includes("magos"))) {
       return withEpilogue({
         rank: "OMNISSIAH'S CHOSEN — MARS ARCHIVE",
         title: "화성 대서고 등재 현자",
-        verdict: "잊혀진 암흑기 기술의 불꽃을 되살린 옴니시아의 사도였다. 화성 대성전의 이진법 찬가가 그대의 업적을 영원히 송출한다."
+        verdict: "잊힌 암흑기 기술의 불꽃을 되살린 옴니시아의 사도였다. 화성 대성전의 이진법 찬가가 그대의 업적을 영원히 송출한다."
       });
     }
 
@@ -835,6 +866,14 @@ export function createObituaryModule(deps) {
         rank: "ADEPTUS MECHANICUS — SERVANT OF THE OMNISSIAH",
         title: mechTitle,
         verdict: "살과 뼈의 한계를 강철과 이진법 찬가로 극복하며 포지 월드의 성화를 지켰던 아뎁투스 메카니쿠스의 사도였다. 그대의 연산 로그는 성소 데이터 저장소에 보존되었다."
+      });
+    }
+
+    if (tags.includes("stc_finder")) {
+      return withEpilogue({
+        rank: "OMNISSIAH'S CHOSEN — MARS ARCHIVE",
+        title: "화성 대서고 등재 현자",
+        verdict: "잊힌 암흑기 기술의 불꽃을 되살린 공훈으로 화성 대서고에 이름이 새겨졌다. 기계교의 이진법 찬가가 그대의 업적을 영원히 송출한다."
       });
     }
 

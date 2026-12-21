@@ -526,9 +526,13 @@ function buildResonanceSentence(state, ctx, deps = {}) {
     if (picked) return picked;
   }
 
-  // 2순위: 030.M42+ 포스트-캐논 활성 은하 위기 긴장
-  if (state.activeEpoch && state.activeEpoch.name) {
-    const ep = state.activeEpoch.name;
+  // 2순위: 030.M42+ 포스트-캐논 활성 은하 위기 긴장 (직전 스냅샷 override 지원)
+  const effectiveEpoch =
+    deps && Object.prototype.hasOwnProperty.call(deps, "activeEpochOverride")
+      ? deps.activeEpochOverride
+      : state.activeEpoch;
+  if (effectiveEpoch && effectiveEpoch.name) {
+    const ep = effectiveEpoch.name;
     const picked = ctx.isChaos
       ? pickCooled([
           `은하를 뒤흔드는 '${ep}'의 혼란 틈에서 워밴드의 다음 도약을 엿보았다.`,
@@ -676,7 +680,11 @@ function countChronicleTexts(state) {
   const recentLogs = Array.isArray(state && state.logs) ? state.logs : [];
   for (let i = 0; i < recentLogs.length; i++) {
     const l = recentLogs[i];
-    if (l && (l.kind === "chronicle" || l.kind === "chronicle-grim") && typeof l.text === "string") {
+    if (
+      l &&
+      (l.kind === "chronicle" || l.kind === "chronicle-grim" || (l.kind === "normal" && l.badge === "세월의 기록")) &&
+      typeof l.text === "string"
+    ) {
       counts.set(l.text, (counts.get(l.text) || 0) + 1);
     }
   }

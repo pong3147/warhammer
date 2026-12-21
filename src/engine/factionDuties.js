@@ -234,7 +234,7 @@ export const FACTION_DUTY_PROFILES = {
     primaryStat: "Int",
     primaryLabel: "연산 프로토콜로 발원지와 설계 단편을 해독한다",
     altStat: "T",
-    altLabel: "고압 전류를 견디며 낡은 플라스마 코어를 수리한다",
+    altLabel: "고압 전류를 견디며 낡은 플라즈마 코어를 수리한다",
     safeLabel: "기계령 축성 기름을 바르고 기어 정렬을 점검한다",
     prepLabel: "누스피어 연산 최적화",
     safePrepLabel: "기계령 축성 정비",

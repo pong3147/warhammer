@@ -9,7 +9,7 @@ import {
   normalizeAlignment
 } from "./formatters.js";
 import { getStatCap } from "./statCaps.js";
-import { sanitizeAndBackfillBonds } from "./narrativeMemory.js";
+import { sanitizeAndBackfillBonds, sanitizeDeceasedBonds } from "./narrativeMemory.js";
 import { sanitizePhase2State, syncActorsWithBonds } from "./narrativeDirector.js";
 
 const FORBIDDEN_PROTO_KEYS = new Set(["__proto__", "constructor", "prototype"]);
@@ -250,6 +250,7 @@ export function createStateLifecycleModule(deps) {
       traitId: trait.id,
       careerId: "child",
       careerHistory: ["child"],
+      deceasedBonds: {},
       chapterId: null,
       chapterName: world.astartesChapter || null,
       focus: "survival",
@@ -548,6 +549,7 @@ export function createStateLifecycleModule(deps) {
     st.seenTimeline = cleanIdArr(st.seenTimeline);
     st.heardNews = cleanIdArr(st.heardNews);
     st.recentChronicles = cleanIdArr(st.recentChronicles);
+    st.recentCentenarianOps = Array.from(new Set(cleanIdArr(st.recentCentenarianOps))).slice(0, 6);
 
     // SAVE_VERSION 4 -> 5: state.tags에 남아 있던 met_* raw ID를 directMetCharacters/metCharacters로 무손실 이관
     const cleanedTags = [];
@@ -622,6 +624,8 @@ export function createStateLifecycleModule(deps) {
     // SAVE_VERSION 7 -> 8: 서사 디렉터·스토리렛·은하 위기·인연 개체(actors) 무손실 백필 및 새니타이징
     sanitizePhase2State(st, DATA.WORLDS, randInt);
     syncActorsWithBonds(st, randInt);
+    // SAVE_VERSION 8 -> 9: 부고용 영면 배우자·후계자(deceasedBonds) 새니타이징 및 구버전 memoryHooks 무손실 백필
+    sanitizeDeceasedBonds(st, { allowMemoryBackfill: prevSaveVer < 9 });
 
     st.logs = st.logs.filter(
       (entry) => entry && typeof entry === "object" && !Array.isArray(entry) && typeof entry.text === "string"

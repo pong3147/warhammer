@@ -333,10 +333,18 @@ function runSingleLife(arch, seed) {
             lastDutyAge = st.age;
             const beforeW = st.wounds;
             const beforeC = st.corruption;
+            const beforeF = st.faith || 0;
+            const beforePrep = Boolean(st.preparedCheck);
+            const beforeStatsSum = Object.values(st.stats || {}).reduce((s, v) => s + (Number(v) || 0), 0);
             const res = Engine.performAction(st, "faction_duty");
             if (res && res.ok) {
               dutyCalls++;
-              if (!st.pendingEvent && st.wounds < beforeW && st.corruption > beforeC) {
+              const afterStatsSum = Object.values(st.stats || {}).reduce((s, v) => s + (Number(v) || 0), 0);
+              const hasPositiveGain =
+                afterStatsSum > beforeStatsSum ||
+                (st.faith || 0) > beforeF ||
+                (!beforePrep && Boolean(st.preparedCheck));
+              if (!st.pendingEvent && (st.wounds < beforeW || st.corruption > beforeC) && !hasPositiveGain) {
                 anomalies.selfHarmActions.push(`age ${st.age}: faction_duty pure self-harm`);
               }
             }
@@ -397,7 +405,11 @@ function runSingleLife(arch, seed) {
       if (arch.id === "02_krieg_guardsman" && KRIEG_FAMILY_RE.test(txt)) {
         anomalies.contradictions.push(`age ${l.age}: krieg family leak in "${txt.slice(0, 60)}"`);
       }
-      if (l.kind === "chronicle" || l.kind === "chronicle-grim") {
+      if (
+        l.kind === "chronicle" ||
+        l.kind === "chronicle-grim" ||
+        (l.kind === "normal" && l.badge === "일상 기록")
+      ) {
         const cnt = (seenChronText.get(txt) || 0) + 1;
         seenChronText.set(txt, cnt);
         if (cnt >= 3) {
@@ -511,6 +523,9 @@ for (const arch of ARCHETYPES) {
   );
   for (const [k, list] of Object.entries(res.anomalies)) {
     for (const msg of list) console.error(`  ERROR [${arch.id}/${k}] ${msg}`);
+  }
+  if (!res.goalMet) {
+    console.warn(`  WARN [${arch.id}/goal] archetype goal not met (career=${st.careerId}, age=${st.age}, alive=${st.alive})`);
   }
   totalErrors += res.totalAnomalies;
 }

@@ -439,6 +439,7 @@ export interface GameState extends CharacterSummaryState {
   corruption: number;
   tags: string[];
   bonds?: Record<string, string>;
+  deceasedBonds?: Partial<Record<"bond_family" | "bond_heir", string>>;
   usedYouthFatalStand?: boolean;
   youthFatalStandAge?: number | null;
   worldVisits?: Record<string, WorldVisitRecord>;

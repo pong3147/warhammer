@@ -386,8 +386,8 @@ export default [
     badge: "제국 부조리",
     priority: 1,
     req: { minAge: 14, maxSocialTier: "elite", maxRoleBand: "specialist_officer", sceneNeeds: { minUrban: "settlement" }, excludeHabitats: ["void"], excludeWorlds: ["krieg"], excludeRealms: ["heretic", "cloistered"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], anyWorldTags: ["hive", "forge", "civilised", "terra"], excludeTags: ["astartes", "custodes", "assassin", "high_lord_terra"] },
-    text: "거리를 청소하던 서비터가 회로 오류로 행인의 장화를 쓰레기로 인식해 끝없이 빗자루로 쓸어 댔다. 기계교 수리 요청 대기 순번은 9개월 뒤였다.",
-    effect: { stats: { Ag: 1 } }
+    text: "구역 가로등 하나가 나갔는데 아드미니스트라툼 호적 창구에서 '등불 사망 신고서'에 파란 잉크 대신 검은 잉크를 썼다는 이유로 반려 도장을 찍어 돌려보냈다. 수리 기사는 기계교 축성 허가가 나지 않았다며 어두운 골목에서 석 달째 대기 중이었다.",
+    effect: { stats: { WP: 1 } }
   },
   {
     id: "ch_grim_deep_5",
@@ -482,7 +482,7 @@ export default [
     badge: "기계교 도제 혈통",
     priority: 3,
     req: { minAge: 14, allTags: ["mechanicus_blood"], excludeTags: ["astartes", "custodes"] },
-    text: "주변 사람들은 시끄럽다며 인상을 찌푸리는 대형 발전기의 규칙적인 굉음이 오히려 자장가처럼 편안하게 들렸다.",
+    text: "주변 사람들은 시끄럽다며 인상을 찌푸리는 대형 발전기의 규칙적인 굉음이 오히려 안정된 심장 박동처럼 편안하게 들렸다.",
     effect: { stats: { Int: 1, T: 1 } }
   },
   {

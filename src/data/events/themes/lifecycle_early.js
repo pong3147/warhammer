@@ -840,12 +840,15 @@ export default [
       maxAge: 22,
       anyTags: ["noble", "terra_elite", "rogue_trader_blood", "navigator"],
       excludeTags: [
+        "disowned_noble",
         "astartes", "custodes", "grey_knight", "dreadnought",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
       ],
       excludeHabitats: ["void"],
-      excludeWorlds: ["krieg"],
-      excludeHomeWorlds: ["krieg"]
+      excludeWorldTags: ["feral", "death"],
+      excludeWorlds: ["krieg", "baal", "fenris", "catachan", "nocturne", "mars"],
+      excludeHomeWorlds: ["krieg"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }
     },
     reqLabel: "14~22세 · 귀족 / 상류층 / 로그 트레이더 / 항해사 혈통",
     weight: 30,
@@ -885,4 +888,154 @@ export default [
     ],
     source: "Lexicanum: Imperial Nobility / Dark Heresy"
   },
+  {
+    id: "ev_v21_schola_live_fire",
+    title: "스콜라 프로제니움 — 드릴-애벗의 실탄 전술 종합 평가",
+    category: "직군 심화",
+    once: true,
+    req: { minAge: 14, maxAge: 18, anyCareers: ["schola_cadet"], excludeRealms: ["heretic"] },
+    reqLabel: "14~18세 · 스콜라 프로제니움 생도",
+    weight: 38,
+    logPremise: "실탄이 오가는 야간 폐허 교장에서 드릴-애벗이 졸업 전 전술 종합 평가를 선포했다.",
+    text: "실탄이 오가는 야간 폐허 교장에서 드릴-애벗이 생도 전원에게 모의가 아닌 실전 화력 평가를 선포했다. 교관의 호루라기와 함께 조명탄이 터지고, 생도 분대는 교리대로 정면 제압할지 측면을 우회할지 순식간에 결단해야 한다.",
+    choices: [
+      {
+        label: "[사격 판정] 조명탄 불빛이 흔들리는 틈에 표적 제어선을 정밀 사격으로 단숨에 무력화한다",
+        check: { stat: "BS", diff: -2 },
+        success: {
+          text: "연속 정밀 사격이 움직이는 모든 철판 표적을 꿰뚫었다! 드릴-애벗이 침묵 속에 최고 등급 인장을 평가표에 찍었다.",
+          stats: { BS: 6, WP: 4, Inf: 3 },
+          grantPreparedCheck: { label: "스콜라 실탄 평가 수석", bonus: 5 }
+        },
+        fail: {
+          text: "도탄된 파편이 어깨를 스쳐 화끈거렸으나, 끝까지 총구를 내리지 않고 평가를 완주했다.",
+          wounds: -12,
+          stats: { T: 2, BS: 2 }
+        }
+      },
+      {
+        label: "[권위 판정] 겁에 질린 동기 생도들을 호령으로 통솔해 교본대로 완벽한 엄호 사격을 전개한다",
+        check: { stat: "Inf", diff: 0 },
+        success: {
+          text: "짧고 매서운 구령 아래 분대가 기계처럼 맞물려 움직였다! 지휘관 후보감이라는 평가가 장부에 기록되었다.",
+          stats: { Inf: 5, Fel: 4, WP: 3 },
+          align: { dogmatic: 5 }
+        },
+        fail: {
+          text: "교전 소음 속에 신호가 엇갈려 분대 대열이 흐트러졌고 교관의 가혹한 감점을 받았다.",
+          stats: { Inf: -3, WP: 2 }
+        }
+      },
+      {
+        label: "무모한 돌격 대신 교본에 적힌 표준 엄폐 절차를 묵묵히 지켜 생존율과 탄약 효율을 증명한다",
+        effect: {
+          text: "화려함은 없었으나 단 한 발의 낭비도 없이 목표를 달성했다. 교관이 견실한 기본기를 인정했다.",
+          stats: { BS: 3, T: 3, WP: 2 }
+        }
+      }
+    ],
+    source: "Lexicanum: Schola Progenium / Codex: Militarum Tempestus"
+  },
+  {
+    id: "ev_v21_schola_dorm_oath",
+    title: "스콜라 프로제니움 — 야간 기숙사 점호와 동기 연대 책임",
+    category: "직군 심화",
+    once: true,
+    req: { minAge: 14, maxAge: 18, anyCareers: ["schola_cadet"], excludeRealms: ["heretic"] },
+    reqLabel: "14~18세 · 스콜라 프로제니움 생도",
+    weight: 36,
+    logPremise: "기숙사 무기고에서 분실된 예비 탄창 하나 때문에 생활관 전체에 연대 처벌이 내려졌다.",
+    text: "기숙사 무기고에서 예비 탄창 하나가 사라진 밤, 규율 교관이 생활관 생도 전원을 차가운 연병장에 세웠다. 자진 신고자가 나오지 않으면 동이 틀 때까지 연대 체벌이 이어지고, 신고하면 부주의했던 동기는 즉시 가혹한 징벌방으로 끌려간다.",
+    choices: [
+      {
+        label: "[의지 판정] 규율의 신성함을 지키기 위해 기숙사 전체의 책임을 냉엄하게 고발하고 조사를 이끈다",
+        check: { stat: "WP", diff: -2 },
+        success: {
+          text: "냉철한 추궁 끝에 잃어버린 탄창이 환기구 틈에서 발견되었다. 교관은 단 한 치의 망설임도 없는 기강을 높이 샀다.",
+          stats: { WP: 6, Int: 3, Inf: 3 },
+          faith: 4,
+          align: { dogmatic: 7, humane: -3 }
+        },
+        fail: {
+          text: "성급한 지목이 어긋나 동기들의 싸늘한 침묵과 교관의 엄한 훈계를 함께 떠안았다.",
+          stats: { Fel: -3, WP: 2 },
+          align: { dogmatic: 4 }
+        }
+      },
+      {
+        label: "[교섭 판정] 침묵 속에 흔들리는 동기의 눈빛을 감싸고, 밤새 탄약 대장을 함께 대조해 조용히 수습한다",
+        check: { stat: "Fel", diff: 0 },
+        success: {
+          text: "자정 무렵 오기재된 불출 전표를 찾아내어 징벌을 막아 냈다! 고비를 함께 넘긴 동기가 평생 잊지 못할 전우가 되었다.",
+          stats: { Fel: 5, WP: 4, Int: 2 },
+          addTags: ["bond_comrade"],
+          align: { humane: 7 }
+        },
+        fail: {
+          text: "전표를 제때 찾지 못해 추운 연병장에서 무릎을 꿇은 채 밤을 보냈으나, 동기들의 신의만은 지켜 냈다.",
+          wounds: -10,
+          stats: { T: 2, WP: 2 },
+          align: { humane: 4 }
+        }
+      },
+      {
+        label: "말없이 연대 체벌의 자리를 지키며 새벽 점호 종이 울릴 때까지 고통을 참고 버틴다",
+        effect: {
+          text: "차가운 밤공기 속에서 뼈와 마음이 단단해졌다. 스콜라의 규율 앞에서는 누구나 같은 무게를 견딘다.",
+          stats: { T: 4, WP: 3 }
+        }
+      }
+    ],
+    source: "Lexicanum: Schola Progenium / Dark Heresy Core"
+  },
+  {
+    id: "ev_v21_schola_branch_panel",
+    title: "스콜라 프로제니움 — 제국 각 부서 징집관 합동 예비 심사",
+    category: "직군 심화",
+    once: true,
+    req: { minAge: 16, maxAge: 18, anyCareers: ["schola_cadet"], excludeRealms: ["heretic"] },
+    reqLabel: "16~18세 · 스콜라 프로제니움 상급 생도",
+    weight: 37,
+    logPremise: "졸업을 앞두고 커미사리아트, 아르비테스, 국교와 심문소 연락관들이 강당에 모였다.",
+    text: "졸업을 앞두고 검은 외투의 커미사리아트 장교, 철갑을 두른 아르비테스 집행관, 국교 서기와 신원을 감춘 심문소 연락관이 석조 강당에 나란히 앉았다. 짧은 구술 문답과 실기 기록 한 줄이 앞으로 평생 짊어질 제국 기관의 인장을 가른다.",
+    choices: [
+      {
+        label: "[지성 판정] 법전 조항과 반역 사례의 허점을 날카롭게 지적해 수사·행정 적성을 강하게 각인시킨다",
+        check: { stat: "Int", diff: -2 },
+        success: {
+          text: "무표정하던 심사관들이 일제히 깃펜을 들었다. 냉철한 분석력이 각 기관의 예비 추천 명단에 굵은 밑줄로 올라갔다.",
+          stats: { Int: 6, Inf: 4, WP: 3 },
+          grantPreparedCheck: { label: "스콜라 졸업 추천서", bonus: 5 }
+        },
+        fail: {
+          text: "교묘한 유도 질문에 말려들어 논리가 흐트러졌고 심사관의 냉정한 감점 평을 받아야 했다.",
+          stats: { Inf: -3, Int: 2 }
+        }
+      },
+      {
+        label: "[의지 판정] 떨리는 침묵 속에서도 황제에 대한 절대적 헌신과 즉결 결단력을 당당히 선서한다",
+        check: { stat: "WP", diff: -2 },
+        success: {
+          text: "강당의 촛불이 일렁일 만큼 묵직한 선서에 국교 서기와 커미사르가 만족스러운 고갯짓을 보냈다.",
+          stats: { WP: 6, Fel: 4, Inf: 3 },
+          faith: 6,
+          align: { dogmatic: 6 }
+        },
+        fail: {
+          text: "과열된 어조 탓에 냉철함이 부족하다는 지적과 함께 재검토 기록이 남았다.",
+          stats: { Fel: -2, WP: 2 },
+          faith: 3
+        }
+      },
+      {
+        label: "특정 부서를 욕심내지 않고 황제께서 보내시는 자리라면 어디든 묵묵히 따르겠다고 답한다",
+        effect: {
+          text: "겸허한 복종의 자세가 스콜라 원장의 흡족한 평가를 끌어냈다. 이제 다가올 졸업 배치만 남았다.",
+          stats: { WP: 3, Int: 3, Fel: 2 },
+          faith: 3
+        }
+      }
+    ],
+    source: "Lexicanum: Schola Progenium / Imperium Maledictum"
+  }
 ];

@@ -518,6 +518,10 @@ export default [
       maxRoleBand: "specialist_officer",
       anyWorlds: ["macragge"],
       excludeHomeWorlds: ["macragge"],
+      or: [
+        { anyRealms: ["military"] },
+        { anyTags: ["militarum", "imperial_military", "officer", "commissar", "arbites", "sororitas", "navy"] }
+      ],
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
         "lord_inquisitor", "inquisitor", "cardinal", "canoness",
@@ -526,7 +530,7 @@ export default [
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
       ]
     },
-    reqLabel: "마크라그 파견 · 마크라그 외 출신 · 일선·장교급",
+    reqLabel: "마크라그 파견 · 마크라그 외 출신 · 군/치안/성전 일선·장교급",
     weight: 32,
     text: "마크라그 북부 고원 훈련장에서 외지 파견 인원과 울트라마 보조군 정예 중대가 합동 모의 기동훈련에 들어갔다. 《코덱스 아스타르테스》의 분초 단위 교전 시간표에 맞춰 움직이는 마크라그 장병들 사이에서, 험지 즉흥 기동에 익숙한 외지 분대가 연막 지대 돌파 시점을 두고 보조군 지휘관과 신경전을 벌인다.",
     choices: [

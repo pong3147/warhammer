@@ -551,7 +551,7 @@ export function createNarrativeDirectorModule(deps) {
           : world.id === "mars"
           ? "화성의 아뎁투스 메카니쿠스 대포지 내부"
           : world.id === "voidborn"
-          ? "성간 함대 핵심 지휘 선교와 항해 구획"
+          ? "성간 함대 핵심 지휘 함교와 항해 구획"
           : isHarshNonCivic
           ? `${world.name} 성역 방위 사령 거점 내부`
           : `${world.name} 행성 총독부 내부`;
@@ -1290,7 +1290,7 @@ export function createNarrativeDirectorModule(deps) {
             effect: {
               text: isDistant
                 ? `그대의 든든한 뒷받침 덕분에 ${nameWithSubj} ${actorWorld.name}에서 무사히 위기를 넘겼다.`
-                : `그대의 든든한 뒷받침 덕분에 ${nameWithSubj} 든든한 기반을 다질 수 있었다.`,
+                : `그대의 아낌없는 지원 덕분에 ${nameWithSubj} 흔들리지 않는 기반을 다질 수 있었다.`,
               stats: { Inf: 1, WP: 1 },
               grantPreparedCheck: { label: `${nameWithCom}의 연대감`, bonus: 5 }
             }

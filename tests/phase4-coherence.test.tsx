@@ -65,7 +65,7 @@ describe("Imperialis Vita — Phase 4 Coherence (GameApp focusTimerRef · P2 Lor
     const gothic = FULL_DATA.TIMELINE.find((t: any) => t.id === "tl_gothic_war");
     expect(gothic?.choices?.[0]?.success?.addTags).toContain("met_abaddon");
     expect(gothic?.choices?.[0]?.success?.text).toContain("아바돈");
-    expect(gothic?.choices?.[0]?.success?.text).toContain("복수심의 영혼");
+    expect(gothic?.choices?.[0]?.success?.text).toContain("복수의 영혼");
 
     const sabbat = FULL_DATA.TIMELINE.find((t: any) => t.id === "tl_sabbat_crusade");
     expect(sabbat?.deployOffer?.eligibleReq?.anyTags).toContain("astartes");

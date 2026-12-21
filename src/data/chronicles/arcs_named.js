@@ -140,8 +140,16 @@ export default [
     id: "ch_arc_lost_home",
     badge: "고향의 기억",
     priority: 3,
-    req: { anyTags: ["cadia_stands", "tanith_ghost", "tanith_survivor"], anyHomeWorlds: ["cadia", "tanith"], excludeWorlds: ["voidborn", "krieg"], excludeWorldTags: ["feral", "krieg"], excludeHabitats: ["void"], excludeRealms: ["heretic"], excludeBodyClasses: ["daemonic"], excludeTags: ["heretic"], sceneNeeds: { minUrban: "settlement" } },
-    text: "밤하늘의 낯선 별자리를 올려다보며 이제는 돌아갈 수 없는 고향 행성의 이름을 조용히 읊조렸다. 슬픔은 곧 흔들리지 않는 투지가 되었다.",
+    req: { allTags: ["cadia_stands"], anyHomeWorlds: ["cadia"], greatRift: true, excludeWorlds: ["cadia", "voidborn", "krieg"], excludeWorldTags: ["feral", "krieg"], excludeHabitats: ["void"], excludeRealms: ["heretic"], excludeBodyClasses: ["daemonic"], excludeTags: ["heretic"], sceneNeeds: { minUrban: "settlement" } },
+    text: "밤하늘의 낯선 별자리를 올려다보며 이제는 산산조각 나 돌아갈 수 없는 카디아의 이름을 조용히 읊조렸다. 슬픔은 곧 흔들리지 않는 투지가 되었다.",
+    effect: { stats: { WP: 2 }, faith: 2 }
+  },
+  {
+    id: "ch_arc_lost_tanith",
+    badge: "고향의 기억",
+    priority: 3,
+    req: { minYear: 765, anyTags: ["tanith_ghost", "tanith_survivor"], anyHomeWorlds: ["tanith"], excludeWorlds: ["tanith", "voidborn", "krieg"], excludeWorldTags: ["feral", "krieg"], excludeHabitats: ["void"], excludeRealms: ["heretic"], excludeBodyClasses: ["daemonic"], excludeTags: ["heretic"], sceneNeeds: { minUrban: "settlement" } },
+    text: "밤하늘의 낯선 별자리를 올려다보며 잿더미가 된 타니스의 숲과 이제는 돌아갈 수 없는 고향을 조용히 기렸다. 슬픔은 곧 흔들리지 않는 투지가 되었다.",
     effect: { stats: { WP: 2 }, faith: 2 }
   },
   {

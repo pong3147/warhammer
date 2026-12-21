@@ -382,6 +382,7 @@ export default [
     req: {
       minAge: 16,
       excludeHabitats: ["void"],
+      excludeWorlds: ["terra", "mars", "ophelia7", "generic_paradise"],
       anyTags: ["militarum", "imperial_military", "astartes", "sororitas", "mechanicus"],
       excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "high_lord_terra"]
     },

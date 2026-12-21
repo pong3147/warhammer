@@ -61,7 +61,7 @@ export default [
     badge: "네크로문다 · 챕터 사열",
     priority: 3,
     req: { anyWorlds: ["necromunda"], allTags: ["astartes"], excludeRealms: ["heretic"], excludeBodyClasses: ["daemonic"] },
-    text: "네크로문다 하이브 프리무스의 상공을 썬더호크로 선회하며 하층 갱단들의 항쟁을 내려다보았다. 저 잔혹한 싸움터가 다음 세대 임페리얼 피스트의 요람이 될 것이다.",
+    text: "네크로문다 하이브 프리무스의 상공을 썬더호크로 선회하며 하층 갱단들의 항쟁을 내려다보았다. 이 잔혹한 싸움터가 임페리얼 피스트 챕터의 신병 요람으로 이름난 까닭을 새삼 실감했다.",
     effect: { stats: { WP: 1, Inf: 1 } }
   },
   {
@@ -101,7 +101,7 @@ export default [
     badge: "보스트로야 혹한",
     priority: 3,
     req: { minAge: 14, maxRoleBand: "specialist_officer", anyWorlds: ["vostroya"], excludeHabitats: ["void"], excludeHomeWorlds: ["krieg"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeRealms: ["heretic"], excludeTags: ["astartes", "custodes", "grey_knight", "high_lord_terra"] },
-    text: "폭설과 매연 속에서 무기고 공장의 망치질이 밤낮없이 울렸다. 이웃 집 맏아들이 가문의 낡은 털모자와 플라즈마 총을 물려받고 출정 열차에 올랐다.",
+    text: "폭설과 매연 속에서 무기고 공장의 망치질이 밤낮없이 울렸다. 이웃집 맏아들이 가문의 낡은 털모자와 플라즈마 총을 물려받고 출정 열차에 올랐다.",
     effect: { stats: { BS: 1, WP: 1 } }
   },
   {
@@ -277,7 +277,7 @@ export default [
     badge: "테라 성가",
     priority: 3,
     req: { minAge: 8, anyWorlds: ["terra"], excludeRealms: ["heretic"], excludeBodyClasses: ["daemonic"] },
-    text: "히말라야 산맥 방향에서 희미하게 울려 퍼지는 아스트로노미칸의 금빛 공명이 밤공기를 진동시켰다. 온 행성의 백조 인구가 일제히 묵념을 올렸다.",
+    text: "히말라지아 산맥 방향에서 희미하게 울려 퍼지는 아스트로노미칸의 금빛 공명이 밤공기를 진동시켰다. 온 행성의 백조 인구가 일제히 묵념을 올렸다.",
     effect: { faith: 3, corruption: -2 }
   },
   {
@@ -301,7 +301,7 @@ export default [
     badge: "테라의 종소리",
     priority: 3,
     req: { minAge: 6, anyWorlds: ["terra"], excludeRealms: ["heretic"], excludeBodyClasses: ["daemonic"] },
-    text: "황궁 대성당의 '잃어버린 영혼의 종'이 묵직하게 울렸다. 제국 어딘가에서 또 하나의 위대한 영웅이 전사했음을 알리는 소리였다.",
+    text: "황궁 내 영웅의 탑에서 '잃어버린 영혼의 종'이 묵직하게 울렸다. 제국 어딘가에서 또 하나의 위대한 영웅이 전사했음을 알리는 소리였다.",
     effect: { faith: 2 }
   },
   {
@@ -477,7 +477,7 @@ export default [
     badge: "카타찬 생존법",
     priority: 3,
     req: { minAge: 14, anyWorlds: ["catachan"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeRealms: ["heretic"] },
-    text: "나무 껍질에 위장해 있던 흡혈 박쥐 떼를 정글 단검으로 베어 냈다. 카타찬에서 방심은 3초 만에 뼈만 남긴다.",
+    text: "나무껍질에 위장해 있던 흡혈 박쥐 떼를 정글 단검으로 베어 냈다. 카타찬에서 방심은 3초 만에 뼈만 남긴다.",
     effect: { stats: { WS: 1, Ag: 1 } }
   },
   {

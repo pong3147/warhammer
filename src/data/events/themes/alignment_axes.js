@@ -21,6 +21,7 @@ export default [
     },
     reqLabel: "성인 14세+ · 공업 도시",
     weight: 26,
+    logPremise: "공업 구역의 낡은 배수로 아래에 제국 의료 인가조차 없는 비밀 진료소가 숨겨져 있었다.",
     leadVariants: [
       { req: {"anyOriginClasses":["noble","high_noble"]}, lead: "상층 첨탑의 보고서에는 한 줄도 적히지 않던 하층 정비 구역으로 직접 발걸음을 옮기자," },
       { req: {"anyOriginClasses":["underclass"]}, lead: "어린 시절 숱하게 지나쳤던 녹슨 하층 통로 어귀에서 익숙한 소독약 냄새를 맡았을 때," }

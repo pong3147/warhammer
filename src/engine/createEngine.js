@@ -468,6 +468,43 @@ export function createImperiumEngine(DATA) {
     "황혼기": 6
   };
 
+  function pruneLogsToMax(state) {
+    if (!state || !Array.isArray(state.logs)) return;
+    while (state.logs.length > MAX_LOGS) {
+      // 0세 유년기(배열 말미)와 최근 기록(배열 선두)을 보호하고 중반기(25%~75%) 비하이라이트 일상 로그부터 우선 제거
+      const len = state.logs.length;
+      const midStart = Math.floor(len * 0.25);
+      const midEnd = Math.floor(len * 0.75);
+      let removeIdx = -1;
+      for (let i = midEnd; i >= midStart; i--) {
+        const item = state.logs[i];
+        if (!item.isHighlight && PRUNABLE_LOG_KINDS.has(item.kind)) {
+          removeIdx = i;
+          break;
+        }
+      }
+      if (removeIdx === -1) {
+        for (let i = len - 1; i >= 0; i--) {
+          const item = state.logs[i];
+          if (!item.isHighlight && PRUNABLE_LOG_KINDS.has(item.kind)) {
+            removeIdx = i;
+            break;
+          }
+        }
+      }
+      if (removeIdx === -1) {
+        for (let i = len - 1; i >= 0; i--) {
+          if (state.logs[i].kind !== "birth") {
+            removeIdx = i;
+            break;
+          }
+        }
+      }
+      if (removeIdx !== -1) state.logs.splice(removeIdx, 1);
+      else state.logs.pop();
+    }
+  }
+
   function addLog(state, text, kind = "normal", meta = null, extra = null) {
     const badge = extra && extra.badge ? extra.badge : null;
     const logAge = extra && Number.isFinite(extra.ageOverride) ? extra.ageOverride : state.age;
@@ -527,39 +564,7 @@ export function createImperiumEngine(DATA) {
     }
     if (isHighlight) entry.isHighlight = true;
     state.logs.unshift(entry);
-    if (state.logs.length > MAX_LOGS) {
-      // 0세 유년기(배열 말미)와 최근 기록(배열 선두)을 보호하고 중반기(25%~75%) 비하이라이트 일상 로그부터 우선 제거
-      const len = state.logs.length;
-      const midStart = Math.floor(len * 0.25);
-      const midEnd = Math.floor(len * 0.75);
-      let removeIdx = -1;
-      for (let i = midEnd; i >= midStart; i--) {
-        const item = state.logs[i];
-        if (!item.isHighlight && PRUNABLE_LOG_KINDS.has(item.kind)) {
-          removeIdx = i;
-          break;
-        }
-      }
-      if (removeIdx === -1) {
-        for (let i = len - 1; i >= 0; i--) {
-          const item = state.logs[i];
-          if (!item.isHighlight && PRUNABLE_LOG_KINDS.has(item.kind)) {
-            removeIdx = i;
-            break;
-          }
-        }
-      }
-      if (removeIdx === -1) {
-        for (let i = len - 1; i >= 0; i--) {
-          if (state.logs[i].kind !== "birth") {
-            removeIdx = i;
-            break;
-          }
-        }
-      }
-      if (removeIdx !== -1) state.logs.splice(removeIdx, 1);
-      else state.logs.pop();
-    }
+    pruneLogsToMax(state);
   }
 
   const stateLifecycleMod = createStateLifecycleModule({
@@ -809,6 +814,7 @@ export function createImperiumEngine(DATA) {
     isIncorruptibleState,
     resolveFactionEndingKey,
     addLog,
+    pruneLogsToMax,
     finalizeDeath,
     createYouthFatalStandEvent,
     createCorruptionBrinkEvent,

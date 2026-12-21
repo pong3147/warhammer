@@ -160,7 +160,7 @@ export default [
     },
     reqLabel: "행성: 신성한 테라",
     weight: 28,
-    text: "히말라지아 산맥 공허의 산에 우뚝 솟은 거대한 아스트로노미칸 성채를 향해, 흰 로브를 걸친 수천 명의 젊은 사이커들이 경건한 찬송을 부르며 걸어간다. 칠흑 같은 워프의 폭풍을 뚫고 인류의 항로를 비추는 황제의 등불을 지피기 위해, 저들은 매일 수백 명씩 영혼을 불태워 소멸할 운명이다.",
+    text: "히말라지아 산맥 공허의 산에 우뚝 솟은 거대한 아스트로노미칸 성채를 향해, 흰 로브를 걸친 수천 명의 젊은 사이커들이 경건한 찬송을 부르며 걸어간다. 칠흑 같은 워프의 폭풍을 뚫고 인류의 항로를 비추는 황제의 등불을 지피기 위해, 저들은 매일 백여 명씩 영혼을 불태워 소멸할 운명이다.",
     choices: [
       {
         label: "[사이커 전용 · 의지 판정] 그들의 영혼 공명에 정신을 맞추며 황제의 등불을 깊이 느낀다",
@@ -194,6 +194,7 @@ export default [
     id: "ev_terra_high_lords",
     title: "신성한 테라 — 테라의 하이 로드 행차와 도로 정화",
     category: "행성 고유",
+    once: true,
     req: {
       minAge: 14,
       anyWorlds: ["terra"],
@@ -207,8 +208,19 @@ export default [
     text: "테라의 하이 로드 중 한 명이 황금 반중력 가마를 타고 대로로 행차한다! 선두의 아르비테스와 군악대가 '길바닥에 3초 안에 엎드리지 않는 자는 즉결 처형'이라며 몽둥이를 휘두르고 있다.",
     choices: [
       {
-        label: "[권위 50+ 또는 귀족/아스타르테스 전용] 귀빈석 회랑에서 당당히 예의를 갖추어 눈도장을 찍는다",
-        req: { or: [{ stats: { Inf: 50 } }, { anyTags: ["noble", "astartes", "inquisitor", "lord_commissar", "canoness"] }] },
+        label: "[고위 지휘권 전용] 동등한 제국의 수호자로서 하이 로드 행렬에 절제된 경례를 교환한다",
+        req: { anyTags: ["chapter_master", "warmaster", "sector_lord", "lord_inquisitor", "fabricator_general", "cardinal", "canoness"] },
+        effect: {
+          text: "하이 로드가 가마의 휘장을 살짝 들어 올려 답례했고, 수행 의전관이 정식 전략 회동 서한을 전달했다.",
+          stats: { Inf: 6, WP: 4 }
+        }
+      },
+      {
+        label: "[권위 50+ 또는 귀족/아스타르테스 전용] 귀빈석 회랑에서 당당히 격식을 갖추어 예를 표한다",
+        req: {
+          or: [{ stats: { Inf: 50 } }, { anyTags: ["noble", "astartes", "inquisitor", "lord_commissar"] }],
+          excludeTags: ["chapter_master", "warmaster", "sector_lord", "lord_inquisitor", "fabricator_general", "cardinal", "canoness"]
+        },
         effect: {
           text: "하이 로드의 수행 비서관이 그대의 품격과 신분을 눈여겨보며 황궁 만찬 초대장을 건넸다!",
           stats: { Inf: 8, Fel: 4 }
@@ -446,6 +458,7 @@ export default [
     },
     reqLabel: "행성: 신성한 테라 · 16세 이상 · 비초인 제국인",
     weight: 28,
+    logPremise: "황궁 하층 대성당 회랑에서 성인의 유골함 안치 권한을 두고 에클레시아키와 상원 파벌 호위대가 대치했다.",
     textVariants: [
       {
         req: { minRoleBand: "command_elite" },
