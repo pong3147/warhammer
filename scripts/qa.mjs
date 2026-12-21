@@ -31,6 +31,7 @@ import { runStageRegressionGateS24To27 } from "./qa/regressionGate_s24_27.mjs";
 import { runV2Phase1BRegressionGate } from "./qa/regressionGate_v2_p1b.mjs";
 import { runV2Phase2RegressionGate } from "./qa/regressionGate_v2_p2.mjs";
 import { runV2Phase3Gate } from "./qa/phase3Gate.mjs";
+import { runCoherenceGate } from "./qa/coherenceGate.mjs";
 
 const DEEP_MODE = process.argv.includes("--deep");
 const CHECK_DIST = process.argv.includes("--check-dist");
@@ -1292,6 +1293,11 @@ console.log(`[Gate 4] Integrity, ${DATA.CAREERS.filter((c) => c.selectable).leng
 runPersonaAuditGate({ DATA, Engine, fail });
 
 // ============================================================================
+// Gate 9 (9A ~ 9I): 서사 정합성 불변량 통합 정본 게이트 (기본 qa / CI 상시 승격)
+// ============================================================================
+await runCoherenceGate({ DATA, Engine, eventSourceByIndex, chronSourceByIndex, deepMode: DEEP_MODE, fail });
+
+// ============================================================================
 // Gate 5: 소프트락 · 유년기 풀(22행성 각 4+) · fastChildhood · 2400로그 보존 · 중복률
 // ============================================================================
 let minAge2 = 999;
@@ -1748,5 +1754,5 @@ if (errors.length) {
   errors.forEach((e) => console.error("  ERROR: " + e));
   process.exit(1);
 }
-console.log(DEEP_MODE ? "ALL 7 QA GATES (INCLUDING --deep) PASSED WITH 0 ERRORS." : "ALL 6 QA GATES PASSED WITH 0 ERRORS.");
+console.log(DEEP_MODE ? "ALL 7 QA GATES + GATE 9 (INCLUDING --deep) PASSED WITH 0 ERRORS." : "ALL 6 QA GATES + GATE 9 PASSED WITH 0 ERRORS.");
 

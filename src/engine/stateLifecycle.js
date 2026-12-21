@@ -458,6 +458,7 @@ export function createStateLifecycleModule(deps) {
     st.lastRejuvenatAge = Number.isFinite(st.lastRejuvenatAge) ? st.lastRejuvenatAge : -99;
     st.lastAugmeticsAge = Number.isFinite(st.lastAugmeticsAge) ? st.lastAugmeticsAge : -99;
     st.lastPenanceYear = Number.isFinite(st.lastPenanceYear) ? st.lastPenanceYear : -999;
+    st.lastTimelineDeployYear = Number.isFinite(st.lastTimelineDeployYear) ? Math.floor(st.lastTimelineDeployYear) : null;
     st.lastTravelYear = Number.isFinite(st.lastTravelYear) ? st.lastTravelYear : -999;
     st.lastCareerActionYear = Number.isFinite(st.lastCareerActionYear) ? st.lastCareerActionYear : -999;
     st.lastCareerOfferYear = Number.isFinite(st.lastCareerOfferYear) ? st.lastCareerOfferYear : -999;

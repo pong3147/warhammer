@@ -30,7 +30,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Verify QA, Fuzz Health, Typecheck, Tests, Build, and Bundle Isolation
+      - name: Verify Full QA (Gates 1-6 + Gate 9), Fuzz Health, Typecheck, Tests, Build, and Bundle Isolation
         run: node scripts/qa.mjs && node scripts/audit-health.mjs --lives=100 && npm run typecheck && npm test && npm run build && node scripts/qa.mjs --only-dist
 
       - name: Configure GitHub Pages

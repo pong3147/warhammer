@@ -401,6 +401,7 @@ export default [
     once: true,
     req: {
       minAge: 12,
+      maxRoleBand: "rank_and_file",
       excludeHabitats: ["void"],
       anyWorldTags: ["feral"],
       excludeTags: [
@@ -562,6 +563,7 @@ export default [
     once: true,
     req: {
       minAge: 14,
+      maxRoleBand: "rank_and_file",
       excludeHabitats: ["void"],
       anyWorldTags: ["feral"],
       excludeTags: [

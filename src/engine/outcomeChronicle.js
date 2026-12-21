@@ -559,6 +559,9 @@ export function createOutcomeChronicleModule(deps) {
             Boolean(tl.deployOffer && tl.deployOffer.eligibleReq) &&
             checkReq(state, tl.deployOffer.eligibleReq, chainCtx));
         if (isAuthorizedChain) {
+          if (eventContext && eventContext.isTimelineDeployOffer) {
+            state.lastTimelineDeployYear = state.year;
+          }
           const chars = Array.isArray(tl.characters) ? tl.characters : [];
           let previouslyMetCharacters = null;
           if (chars.length > 0) {
@@ -805,15 +808,55 @@ export function createOutcomeChronicleModule(deps) {
     const world = getWorld(state.worldId);
     const career = getCareer(state.careerId);
     const focus = FOCUSES[state.focus];
+    const logs = Array.isArray(state.logs) ? state.logs : [];
+    const lastText = logs.length > 0 && logs[0] ? logs[0].text : "";
+    const pickLeastUsed = (variants) => {
+      const counts = new Map();
+      for (let i = 0; i < logs.length; i++) {
+        const t = logs[i] && logs[i].text;
+        if (t) counts.set(t, (counts.get(t) || 0) + 1);
+      }
+      const start = Math.abs((state.year || 0) + (state.age || 0) + logs.length) % variants.length;
+      let best = variants[start];
+      let bestScore = Infinity;
+      for (let i = 0; i < variants.length; i++) {
+        const cand = variants[(start + i) % variants.length];
+        const repeatPenalty = variants.length > 1 && cand === lastText ? 1000 : 0;
+        const score = (counts.get(cand) || 0) + repeatPenalty;
+        if (score < bestScore) {
+          bestScore = score;
+          best = cand;
+        }
+      }
+      return best;
+    };
 
-    if (state.age < 12) {
+    if (state.age < 14) {
       if (world.id === "krieg") {
-        return "크리그 지하 비타-움 보육 구획에서 속죄 교리 방송을 들으며 자랐다.";
+        return pickLeastUsed([
+          "크리그 지하 비타-움 보육 구획에서 속죄 교리 방송을 들으며 자랐다.",
+          "배양 구획 교관의 점호 구호에 맞춰 제식 걸음과 방독면 착용 순서를 익혔다.",
+          "회색 잿빛이 스미는 지하 훈련 통로에서 무언의 규율과 복종 수칙을 되뇌었다.",
+          "동일 기수 훈련생들과 나란히 줄지어 배급 식사와 기초 체력 검사를 받았다.",
+          "고정된 조명 아래서 황제께 바치는 속죄 서약문과 장비 번호 암기를 반복했다."
+        ]);
       }
       if (world.id === "voidborn") {
-        return `${world.name}의 강철 격벽 아래서 황제 찬송가와 선내 생존 수칙을 익히며 자랐다.`;
+        return pickLeastUsed([
+          `${world.name}의 강철 격벽 아래서 황제 찬송가와 선내 생존 수칙을 익히며 자랐다.`,
+          "낮은 엔진 진동이 울리는 선내 구획에서 격벽 봉쇄 신호와 비상 등불을 외웠다.",
+          "순환 공기의 쇠 냄새 속에서 구획 원로들이 전하는 항해 수칙을 귀담아들었다.",
+          "흔들리는 강철 복도를 오가며 야간 소등 교리와 기름등 점검 요령을 배웠다.",
+          "어두운 현창 너머 성간 공간을 바라보며 선내 규율과 묵묵한 인내를 익혔다."
+        ]);
       }
-      return `${world.name}의 하늘 아래서 황제 찬송가와 생존 수칙을 익히며 자랐다.`;
+      return pickLeastUsed([
+        `${world.name}의 하늘 아래서 황제 찬송가와 생존 수칙을 익히며 자랐다.`,
+        `${world.name}의 거친 바람 속에서 하루를 버티는 요령과 기본 규율을 몸에 익혔다.`,
+        `해 질 녘 울리는 황제 예배의 구호를 따라 부르며 ${world.name}의 일상에 적응했다.`,
+        `${world.name}의 낯선 풍토와 계절 변화를 지켜보며 성인 편입을 위한 체력을 길렀다.`,
+        "주변 어른들의 지시를 묵묵히 따르며 인류제국의 일원으로서 살아가는 법을 배웠다."
+      ]);
     }
     if (
       state.tags.includes("daemon_prince") ||
@@ -821,20 +864,45 @@ export function createOutcomeChronicleModule(deps) {
       state.tags.includes("renegade_marine") ||
       state.tags.includes("chaos_lord")
     ) {
-      return "워프의 속삭임 속에서 세력을 키우며 암흑 신들의 뜻을 좇았다.";
+      return pickLeastUsed([
+        "워프의 속삭임 속에서 세력을 키우며 암흑 신들의 뜻을 좇았다.",
+        "금지된 제단의 기운을 가다듬으며 워밴드의 결속과 야심을 다졌다.",
+        "균열 너머의 징조를 살피며 다음 약탈과 의식을 위한 때를 엿보았다."
+      ]);
     }
     if (state.tags.includes("astartes")) {
-      return "챕터의 전투 교리와 무구 정비를 반복하며 끝없는 성전을 준비했다.";
+      return pickLeastUsed([
+        "챕터의 전투 교리와 무구 정비를 반복하며 끝없는 성전을 준비했다.",
+        "전술 강론과 갑옷 축성을 되풀이하며 형제들과의 호흡을 날카롭게 다듬었다.",
+        "장갑의 스크래치를 닦고 탄약을 점검하며 다음 강습 출격 명령을 기다렸다."
+      ]);
     }
     if (state.tags.includes("custodes")) {
       return world.id === "terra"
-        ? "황궁의 금빛 회랑에서 철학과 무예를 연마하며 황금 옥좌를 수호했다."
-        : "실드 호스트의 원정 길에서 무예와 경계를 늦추지 않으며 황제의 뜻을 수호했다.";
+        ? pickLeastUsed([
+            "황궁의 금빛 회랑에서 철학과 무예를 연마하며 황금 옥좌를 수호했다.",
+            "천년의 침묵 속에서 경계 순찰과 고전 논술을 오가며 사명을 지켰다.",
+            "광택을 잃지 않는 창날을 점검하며 옥좌로 향하는 모든 기척을 살폈다."
+          ])
+        : pickLeastUsed([
+            "실드 호스트의 원정 길에서 무예와 경계를 늦추지 않으며 황제의 뜻을 수호했다.",
+            "멀리 떨어진 성역에서도 황금 옥좌의 법도를 품고 조용히 위협을 감시했다.",
+            "함내 훈련장에서 단련을 거듭하며 황제가 맡긴 원정 임무에 대비했다."
+          ]);
     }
     if (state.tags.includes("living_saint")) {
-      return "황제의 성광을 품고 절망에 빠진 제국 전선들을 순례하며 기적을 이어 갔다.";
+      return pickLeastUsed([
+        "황제의 성광을 품고 절망에 빠진 제국 전선들을 순례하며 기적을 이어 갔다.",
+        "쓰러진 신도들의 기도를 들으며 어두운 성역에 신앙의 불씨를 밝혔다.",
+        "끝없는 전선의 한복판에서 묵묵히 황제의 이름을 부르며 희망을 전했다."
+      ]);
     }
-    return `[${getCareerDisplayTitle(state, career)}] 복무 중 '${focus.name}'에 매진하며 한 해를 넘겼다.`;
+    const title = getCareerDisplayTitle(state, career);
+    return pickLeastUsed([
+      `[${title}] 복무 중 '${focus.name}'에 매진하며 한 해를 넘겼다.`,
+      `[${title}]의 일과를 묵묵히 소화하며 '${focus.name}'에 힘을 쏟았다.`,
+      `주어진 임무와 규율을 지키며 [${title}]로서 '${focus.name}'${josa(focus.name, "을/를")} 이어 갔다.`
+    ]);
   }
 
   function applyChronicle(state, reqCtx, opts = null) {
@@ -1051,10 +1119,13 @@ export function createOutcomeChronicleModule(deps) {
       getCareer,
       getCareerDisplayTitle
     });
+    if (synth && synth.exhausted) {
+      return { emitted: false, synthesized: false, exhausted: true };
+    }
     addLog(state, synth.text, synth.kind || "chronicle", null, {
       badge: synth.badge || "복무 일지"
     });
-    return { emitted: true, synthesized: true };
+    return { emitted: true, synthesized: true, skeletonId: synth.skeletonId };
   }
 
   return {

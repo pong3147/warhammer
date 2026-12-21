@@ -1204,6 +1204,64 @@ export function createNarrativeDirectorModule(deps) {
 
     if (slot === "bond_family" || slot === "bond_heir") {
       const labelWord = slot === "bond_heir" ? "후계자" : "배우자";
+      const metAge = Number.isFinite(actor && actor.metAge) ? actor.metAge : (state.age || 0);
+      const elapsed = (state.age || 0) - metAge;
+      const farewellLimit = slot === "bond_heir" ? 85 : 65;
+      if (elapsed >= farewellLimit) {
+        actor.status = "deceased";
+        const isHeir = slot === "bond_heir";
+        const farewellTitle = isDistant
+          ? `${actorWorld.name}에서 닿은 ${labelWord} ${name}의 마지막 전언`
+          : `${labelWord} ${name}의 마지막 숨결`;
+        const farewellText = isDistant
+          ? isHeir
+            ? `긴 세월이 흘러 ${actorWorld.name}에서 가문과 뜻을 지켜 온 필멸자 ${labelWord} ${nameWithSubj} 노환으로 영면했고, 남은 후손들이 그 인장을 이어받았다는 마지막 아스트로패스 부고가 도착했다.`
+            : `세월이 무상하게 흘러 ${actorWorld.name}에 남아 평생을 지켜 온 필멸자 ${labelWord} ${nameWithSubj} 노환으로 영면했다는 마지막 아스트로패스 부고와 낡은 성유물 반지가 도착했다.`
+          : isHeir
+            ? `장구한 세월의 끝에서, 한평생 가문과 사명을 이어 온 필멸자 ${labelWord} ${nameWithSubj} 백발이 성성한 얼굴로 마지막 인사와 인장을 건네고 조용히 황제의 품으로 떠났다.`
+            : `장구한 세월을 건너온 그대의 곁에서, 평생을 함께해 온 필멸자 ${labelWord} ${nameWithSubj} 주름진 손을 잡은 채 조용히 황제의 품으로 떠났다.`;
+        const memKey = isHeir ? `mem_heir_${state.year}` : `mem_family_${state.year}`;
+        const memLead = isHeir
+          ? `먼 옛날 세상을 떠난 ${labelWord} ${nameWithSubj} 남긴 가문의 인장이 손끝에서 묵직하게 울린다.`
+          : `먼 옛날 세상을 떠난 ${labelWord} ${nameWithSubj} 남긴 낡은 부적의 온기가 가슴을 붙잡아 준다.`;
+        return {
+          id: `dyn_actor_${slot}_farewell_${state.year}`,
+          isTimeline: false,
+          category: "인연 작별",
+          reqLabel: `${labelWord} ${name} 영면`,
+          title: farewellTitle,
+          text: farewellText,
+          choices: [
+            {
+              label: `${name}의 이름을 촛불 앞에 새기고 오랜 동행에 마지막 묵념을 올린다`,
+              effect: {
+                text: `${labelWord} ${nameWithSubj} 남긴 온기는 이제 사라지지 않는 기억이 되어 긴 세월을 지탱한다.`,
+                stats: { WP: 2, Fel: 1 },
+                faith: 4,
+                removeTags: [slot],
+                recordMemory: {
+                  id: memKey,
+                  label: `${name}의 마지막 기억`,
+                  category: "인연",
+                  statHint: "WP",
+                  bonus: 5,
+                  leadText: memLead
+                }
+              }
+            },
+            {
+              label: `남겨진 유품을 봉인하고 슬픔을 삼킨 채 제국의 의무에 집중한다`,
+              effect: {
+                text: `긴 애도의 시간은 사치다. ${name}의 유품을 품에 갈무리한 채 다시 앞을 향해 걸었다.`,
+                stats: { WP: 3, Inf: 1 },
+                removeTags: [slot],
+                grantPreparedCheck: { label: `${name}의 마지막 유훈`, bonus: 5 }
+              }
+            }
+          ],
+          source: "Rogue Trader / Imperium Domestic Correspondence"
+        };
+      }
       return {
         id: `dyn_actor_${slot}_${state.year}`,
         isTimeline: false,
@@ -1215,7 +1273,9 @@ export function createNarrativeDirectorModule(deps) {
           : `바쁜 제국 복무 틈바구니에서 잠깐의 휴식을 얻어 ${labelWord} ${nameWithCom} 마주 앉아 서로의 무사를 확인했다.`,
         choices: [
           {
-            label: "감사의 답신과 함께 앞날의 무사를 기원하며 마음을 다잡는다",
+            label: isDistant
+              ? "감사의 답신과 함께 앞날의 무사를 기원하며 마음을 다잡는다"
+              : "서로의 안부를 나누며 앞날의 무사를 기원하고 마음을 다잡는다",
             effect: {
               text: `${labelWord} ${name}의 안부를 확인한 그대는 다시 제국의 거친 세월을 버틸 힘을 얻었다.`,
               stats: { WP: 2, Fel: 1 },
@@ -1224,9 +1284,13 @@ export function createNarrativeDirectorModule(deps) {
             }
           },
           {
-            label: "전선에 쓰일 정예 보급품과 호위 지원금을 몰래 송금한다",
+            label: isDistant
+              ? "전선에 쓰일 정예 보급품과 호위 지원금을 몰래 송금한다"
+              : "정예 보급품과 호위 지원금을 직접 건네며 든든한 뒷받침을 약속한다",
             effect: {
-              text: `그대의 든든한 뒷받침 덕분에 ${nameWithSubj} ${actorWorld.name}에서 무사히 위기를 넘겼다.`,
+              text: isDistant
+                ? `그대의 든든한 뒷받침 덕분에 ${nameWithSubj} ${actorWorld.name}에서 무사히 위기를 넘겼다.`
+                : `그대의 든든한 뒷받침 덕분에 ${nameWithSubj} 든든한 기반을 다질 수 있었다.`,
               stats: { Inf: 1, WP: 1 },
               grantPreparedCheck: { label: `${nameWithCom}의 연대감`, bonus: 5 }
             }

@@ -83,7 +83,7 @@ export default [
     id: "ev_career_custodes_dark_cells",
     title: "아뎁투스 쿠스토데스 — 황궁 지하 어둠의 감방 봉인 경보",
     category: "직군 고유",
-    req: { anyCareers: ["adeptus_custodes", "custodes_warden"] },
+    req: { anyWorlds: ["terra"], anyCareers: ["adeptus_custodes", "custodes_warden"] },
     reqLabel: "직군: 아뎁투스 쿠스토데스 · 워든",
     weight: 28,
     text: "황궁 지하 수 킬로미터 아래, 투쟁의 시대부터 봉인되어 온 끔찍한 아키오테크와 고대 괴물들을 가둔 어둠의 감방 41번 격벽에서 정지장 출력 저하 경보가 울렸다! 섀도우키퍼 방패 부대의 긴급 출동이 요청되었다.",

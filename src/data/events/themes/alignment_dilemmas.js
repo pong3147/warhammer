@@ -12,10 +12,11 @@ export default [
       excludeRealms: ["cloistered", "void"],
       excludeWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
-      excludeWorldTags: ["feral", "krieg"],
+      excludeWorldTags: ["feral", "krieg", "death"],
+      sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true },
       excludeTags: ["astartes", "custodes", "grey_knight", "transhuman"]
     },
-    reqLabel: "유년기 8~13세 · 일반/하층 · 크리그 제외",
+    reqLabel: "유년기 8~13세 · 일반/하층 · 상업 거주구 · 크리그·데스 월드 제외",
     weight: 30,
     text: "북적이는 거주구 장터의 좁은 뒷골목에서 그대보다 어린 고아 소년이 낡은 외투 속에 훔친 해조류 배급빵 한 덩이를 급히 쑤셔 넣고 있었다. 저편에서는 화가 난 상인이 치안대원을 부르며 고함을 치고 있었다. 막다른 골목에 몰린 소년이 깡마른 두 손으로 빵을 꼭 끌어안은 채 공포에 질린 눈으로 그대를 올려다보았다.",
     choices: [

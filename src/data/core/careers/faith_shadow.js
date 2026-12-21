@@ -54,7 +54,12 @@ export const CAREERS_FAITH = [
       stats: { WP: 48, BS: 38, T: 36 },
       minFaith: 65,
       maxCorruption: 10,
-      or: [{ anyCareers: ["sororitas_novitiate"] }, { anyTags: ["schola", "pious", "saint_spark"] }, { anyWorldTags: ["shrine", "sororitas"] }, { minAlign: { dogmatic: 25 } }],
+      or: [
+        { anyCareers: ["sororitas_novitiate"] },
+        { maxAge: 30, anyTags: ["schola", "pious", "saint_spark"] },
+        { maxAge: 30, anyWorldTags: ["shrine", "sororitas"] },
+        { maxAge: 30, minAlign: { dogmatic: 25 } }
+      ],
       excludeTags: ["abhuman", "psyker", "heretic", "navigator", "mutant_sanctioned", "assassin", "living_saint"]
     },
     selectable: true,
@@ -228,7 +233,7 @@ export const CAREERS_FAITH = [
       stats: { WP: 70, Fel: 70, Inf: 70 },
       minFaith: 82,
       maxCorruption: 8,
-      or: [{ anyCareers: ["ministorum_confessor", "canoness"] }, { allTags: ["ecclesiarchy", "noble"], stats: { Inf: 70 } }],
+      or: [{ anyCareers: ["ministorum_confessor"] }, { allTags: ["ecclesiarchy", "noble"], stats: { Inf: 70 } }],
       excludeTags: ["abhuman", "psyker", "navigator", "mutant_sanctioned", "astartes", "custodes", "heretic"]
     },
     selectable: true,

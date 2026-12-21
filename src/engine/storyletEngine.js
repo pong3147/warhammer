@@ -315,36 +315,71 @@ export const EPOCH_STORYLETS = [
       !ctx.worldTags.includes("feral") &&
       !ctx.worldTags.includes("astartes_recruit") &&
       !ctx.isKrieg,
-    build: (ctx) => ({
-      title: `칙령 충돌 — 테라 궁정 파벌의 이중 명령`,
-      reqLabel: "은하 위기 · 테라 궁정 위기",
-      text: `테라 상층부의 대립 여파로 ${ctx.worldName}에 서로 모순되는 제국 십일조 징발령과 병력 이동 칙령이 동시에 도착했다. 어느 쪽도 쉽게 거역할 수 없다.`,
-      choices: [
-        {
-          label: "[권위 · 교섭] 상층부 인사들의 역학 관계를 파고들어 유리한 타협안을 관철한다",
-          check: { stat: ctx.roleBand === "menial" ? "Fel" : "Inf", diff: -6 },
-          success: {
-            text: "양측 특사의 체면을 세워 주면서도 현지의 군수와 인력을 온전히 지켜 냈다.",
-            stats: { Inf: 2, Fel: 1 },
-            recordWorldDeed: `${ctx.worldName} 궁정 칙령 혼선 중재`
+    build: (ctx) => {
+      const isMenial = ctx.roleBand === "menial";
+      if (isMenial) {
+        return {
+          title: `징발령 혼선 — 서로 엇갈린 상층부 칙령`,
+          reqLabel: "은하 위기 · 테라 궁정 위기",
+          text: `테라 상층부가 갈라진 여파로 ${ctx.worldName} 작업장과 배급소에 서로 다른 십일조 징발령과 차출 명단이 동시에 나붙었다. 두 파벌 징발관이 모두 현장을 다그치고 있어 괜히 앞장섰다가 화를 입기 딱 좋은 판국이다.`,
+          choices: [
+            {
+              label: "[교섭 · 눈치] 작업반장에게 먼저 줄을 대고 엇갈린 명단에서 이름을 빼낸다",
+              check: { stat: "Fel", diff: -6 },
+              success: {
+                text: "혼란스러운 징발 대열 틈새에서 교묘히 빠지며 며칠 치 배급과 안전을 지켜 냈다.",
+                stats: { Fel: 2, Ag: 1 },
+                recordWorldDeed: `${ctx.worldName} 징발령 혼선 생존`
+              },
+              fail: {
+                text: "눈총만 산 채 양쪽 노역장에 번갈아 불려 다니며 크게 다치고 체력을 깎였다.",
+                stats: { Fel: -1 },
+                wounds: -6
+              }
+            },
+            {
+              label: "고개를 숙이고 교대 근무에만 집중해 징발관들의 시선을 피해 간다",
+              effect: {
+                text: "두 파벌이 서로 공문을 다투는 동안 묵묵히 제자리를 지키며 숙청을 피해 갔다.",
+                stats: { WP: 1 },
+                grantPreparedCheck: { label: "현장 처세술", bonus: 5 }
+              }
+            }
+          ],
+          source: "Watchers of the Throne: The Regent's Shadow"
+        };
+      }
+      return {
+        title: `칙령 충돌 — 테라 궁정 파벌의 이중 명령`,
+        reqLabel: "은하 위기 · 테라 궁정 위기",
+        text: `테라 상층부의 대립 여파로 ${ctx.worldName}에 서로 모순되는 제국 십일조 징발령과 병력 이동 칙령이 동시에 도착했다. 어느 쪽도 쉽게 거역할 수 없다.`,
+        choices: [
+          {
+            label: "[권위 · 교섭] 상층부 인사들의 역학 관계를 파고들어 유리한 타협안을 관철한다",
+            check: { stat: "Inf", diff: -6 },
+            success: {
+              text: "양측 특사의 체면을 세워 주면서도 현지의 군수와 인력을 온전히 지켜 냈다.",
+              stats: { Inf: 2, Fel: 1 },
+              recordWorldDeed: `${ctx.worldName} 궁정 칙령 혼선 중재`
+            },
+            fail: {
+              text: "행정 처분과 벌금 부과를 뒤집어쓰며 입지가 크게 좁아졌다.",
+              stats: { Inf: -2 },
+              wounds: -4
+            }
           },
-          fail: {
-            text: "행정 처분과 벌금 부과를 뒤집어쓰며 입지가 크게 좁아졌다.",
-            stats: { Inf: -2 },
-            wounds: -4
+          {
+            label: "관료적 절차와 감사 서류를 길게 늘려 위기가 지나갈 때까지 결정을 유보한다",
+            effect: {
+              text: "양피지 수십 장짜리 보완 요청서로 시간을 벌어 직접적인 숙청을 피해 갔다.",
+              stats: { Int: 1 },
+              grantPreparedCheck: { label: "관료 절차 방패", bonus: 5 }
+            }
           }
-        },
-        {
-          label: "관료적 절차와 감사 서류를 길게 늘려 위기가 지나갈 때까지 결정을 유보한다",
-          effect: {
-            text: "양피지 수십 장짜리 보완 요청서로 시간을 벌어 직접적인 숙청을 피해 갔다.",
-            stats: { Int: 1 },
-            grantPreparedCheck: { label: "관료 절차 방패", bonus: 5 }
-          }
-        }
-      ],
-      source: "Watchers of the Throne: The Regent's Shadow"
-    })
+        ],
+        source: "Watchers of the Throne: The Regent's Shadow"
+      };
+    }
   }
 ];
 
@@ -1180,8 +1215,20 @@ export function createStoryletEngineModule(deps) {
 
     // 3. 전 연령·전 직군·전 행성 일반 Storylet 18종 (정적 풀 고갈 또는 조용한 기간 피티 구간 보조)
     if (opts.allowGeneral === false) return null;
-    const eligibleGeneral = GENERAL_STORYLETS.filter((s) => !recentSet.has(s.id) && s.isEligible(ctx));
-    const pool = eligibleGeneral.length > 0 ? eligibleGeneral : GENERAL_STORYLETS.filter((s) => s.isEligible(ctx));
+    const allEligible = GENERAL_STORYLETS.filter((s) => s.isEligible(ctx));
+    if (allEligible.length === 0) return null;
+    const fresh = allEligible.filter((s) => !recentSet.has(s.id));
+    let pool = [];
+    if (fresh.length > 0) {
+      pool = fresh;
+    } else if (allEligible.length >= 2 && (opts.quietAdultQ || 0) >= 8) {
+      const shortBan = new Set(recent.slice(0, Math.min(3, allEligible.length - 1)));
+      pool = allEligible.filter((s) => !shortBan.has(s.id));
+    } else if (allEligible.length === 1 && (opts.quietAdultQ || 0) >= 12) {
+      pool = allEligible;
+    } else {
+      return null;
+    }
     if (pool.length === 0) return null;
     const weighted = pool.map((item) => ({ item, w: 1 }));
     const picked = typeof pickWeighted === "function"

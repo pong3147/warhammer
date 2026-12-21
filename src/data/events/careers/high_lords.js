@@ -378,6 +378,7 @@ export default [
     category: "하이 로드 고유",
     once: true,
     req: {
+      anyWorlds: ["terra"],
       anyCareers: ["custodes_captain_general"],
       allTags: ["captain_general"],
       maxCorruption: 0
@@ -500,6 +501,7 @@ export default [
     category: "하이 로드 고유",
     once: true,
     req: {
+      anyWorlds: ["mars"],
       anyCareers: ["fabricator_general"],
       allTags: ["fabricator_general"]
     },

@@ -91,6 +91,16 @@ export function createTimeStepperModule(deps) {
     if (typeof canAccessWorld === "function" && !canAccessWorld(state, targetWorld).allowed) {
       return false;
     }
+    if (Number.isFinite(state.lastTimelineDeployYear) && (state.year - state.lastTimelineDeployYear) < 10) {
+      return false;
+    }
+    if (Array.isArray(tl.characters) && tl.characters.length > 0) {
+      const directMet = new Set(Array.isArray(state.directMetCharacters) ? state.directMetCharacters : []);
+      const unmetCount = tl.characters.filter((cid) => !directMet.has(cid)).length;
+      if (unmetCount > 0 && directMet.size + unmetCount > getNamedEncounterBudget(state, getCareer(state.careerId))) {
+        return false;
+      }
+    }
     return checkReq(state, tl.deployOffer.eligibleReq, reqCtx);
   }
 
@@ -136,20 +146,56 @@ export function createTimeStepperModule(deps) {
     return false;
   }
 
+  function parseLogStartYear(yrStr) {
+    const m = typeof yrStr === "string" ? yrStr.match(/(\d{3})\.(M\d+)/) : null;
+    if (!m) return null;
+    return (parseInt(m[2].slice(1), 10) - 41) * 1000 + parseInt(m[1], 10);
+  }
+
   function flushQuietMontage(state, yearsElapsed = 1, yearLabel = null, ageOverride = null) {
     let effYears = yearsElapsed;
     let effLabel = yearLabel;
+    let effAge = Number.isFinite(ageOverride) ? ageOverride : undefined;
+    let newerLogs = null;
+
     if (!effLabel && Number.isFinite(state.quietStartYear) && state.quietStartYear <= state.year) {
-      effYears = Math.max(effYears, state.year - state.quietStartYear + 1);
-      effLabel = effYears > 1 ? formatYearSpanLabel(state.quietStartYear, state.year) : undefined;
+      const qStart = state.quietStartYear;
+      let leadCount = 0;
+      let minLeadYear = Infinity;
+      while (leadCount < state.logs.length) {
+        const ly = parseLogStartYear(state.logs[leadCount] && state.logs[leadCount].year);
+        if (ly === null || ly < qStart) break;
+        if (ly < minLeadYear) minLeadYear = ly;
+        leadCount += 1;
+      }
+      if (leadCount > 0 && Number.isFinite(minLeadYear)) {
+        if (qStart < minLeadYear) {
+          const endY = minLeadYear - 1;
+          effYears = Math.max(1, endY - qStart + 1);
+          effLabel = effYears > 1 ? formatYearSpanLabel(qStart, endY) : formatImperialYear(endY);
+          effAge = state.age - Math.max(0, state.year - endY);
+          newerLogs = state.logs.splice(0, leadCount);
+        } else {
+          state.quietCompressedCount = 0;
+          state.quietStartYear = null;
+          state.consecutiveDailyQuarters = 0;
+          return;
+        }
+      } else {
+        effYears = Math.max(effYears, state.year - qStart + 1);
+        effLabel = effYears > 1 ? formatYearSpanLabel(qStart, state.year) : undefined;
+      }
     }
     const montageText = buildQuietMontageText(state, effYears);
     addLog(state, montageText, "normal", null, {
       badge: "세월의 기록",
       yearLabel: effLabel || undefined,
-      ageOverride: Number.isFinite(ageOverride) ? ageOverride : undefined,
+      ageOverride: effAge,
       isEpochMontage: effYears >= 2
     });
+    if (newerLogs && newerLogs.length > 0) {
+      state.logs.unshift(...newerLogs);
+    }
     state.quietCompressedCount = 0;
     state.quietStartYear = null;
     state.consecutiveDailyQuarters = 0;
@@ -820,7 +866,8 @@ export function createTimeStepperModule(deps) {
           if ((countsMap[ev.id] || 0) >= limit) continue;
           // Phase 1B: 신규 네임드 랜덤 사건에만 예산(필멸 3명/초인·Tier5+ 4명)과 10년 쿨다운 적용 (기조우 후속 사건 예외)
           if (Array.isArray(ev.characters) && ev.characters.length > 0 && !isFollowUpToAlreadyMet(ev, directMetSet)) {
-            if (namedBudgetExhausted || namedCooldownActive) continue;
+            const unmetCount = ev.characters.filter((cid) => !directMetSet.has(cid)).length;
+            if (unmetCount > 0 && (directMetList.length + unmetCount > namedBudget || namedCooldownActive)) continue;
           }
           if (!checkReq(state, ev.req, reqCtx)) continue;
           if (!recentSet.has(ev.id)) freshEvents.push(ev);
@@ -922,7 +969,7 @@ export function createTimeStepperModule(deps) {
       (((state.activeEpoch.beatsSeen || 0) === 0 && adultQuietQ >= 2) || adultQuietQ >= 8)
     );
     const shouldTryCent = Boolean(centEligibleNow && Math.random() < centChance);
-    const shouldTryGeneral = Boolean(state.age >= 14 && (staticEventsExhausted || adultQuietQ >= 9));
+    const shouldTryGeneral = Boolean(state.age >= 14 && ((staticEventsExhausted && adultQuietQ >= 5) || adultQuietQ >= 9));
 
     if (shouldTryEpoch || shouldTryCent || shouldTryGeneral) {
       const dynStoryEv =
@@ -995,8 +1042,18 @@ export function createTimeStepperModule(deps) {
       }
       state.quietCompressedCount = 0;
       state.quietStartYear = null;
+      const insertMontageBeforeNewLogs = (prevHead, years, spanLabel, ageOverride) => {
+        let added = 0;
+        while (added < state.logs.length && state.logs[added] !== prevHead) added++;
+        const newerLogs = state.logs.splice(0, added);
+        flushQuietMontage(state, years, spanLabel, ageOverride);
+        state.logs.unshift(...newerLogs);
+      };
+
       const targetSpan = randInt(3, 5);
       const epochStartYear = state.year + 1;
+      let segStartYear = epochStartYear;
+      let segYears = 0;
       let yearsElapsed = 0;
       let hazardUsed = false;
 
@@ -1006,20 +1063,38 @@ export function createTimeStepperModule(deps) {
         state.year += 1;
         yearsElapsed += 1;
 
+        const prevHeadSettle = state.logs[0];
         const settle = runAnnualSettlement(state, { allowHazard: !hazardUsed });
         if (settle.hazardLogged) hazardUsed = true;
+        if (state.logs[0] !== prevHeadSettle) {
+          if (segYears >= 1) {
+            insertMontageBeforeNewLogs(
+              prevHeadSettle,
+              segYears,
+              formatYearSpanLabel(segStartYear, state.year - 1),
+              state.age - 1
+            );
+          }
+          segStartYear = state.year + 1;
+          segYears = 0;
+        } else {
+          segYears += 1;
+        }
 
+        const prevHeadBeat = state.logs[0];
         const beat = evaluateBeatTriggers(
           state,
           true,
           () => {
-            if (yearsElapsed >= 2) {
+            if (segYears >= 2) {
               flushQuietMontage(
                 state,
-                yearsElapsed - 1,
-                formatYearSpanLabel(epochStartYear, state.year - 1),
+                segYears - 1,
+                formatYearSpanLabel(segStartYear, state.year - 1),
                 state.age - 1
               );
+              segStartYear = state.year + 1;
+              segYears = 0;
             }
           },
           true
@@ -1027,31 +1102,45 @@ export function createTimeStepperModule(deps) {
         if (beat.result) {
           return Object.assign({ isNewYear: true, yearsElapsed }, beat.result);
         }
-        // 미출력 100세+ 수작업 마일스톤 연대기가 열리면 에포크 몽타주보다 우선 출력 (yearsElapsed === 2 단일 연도 라벨 중복 보정)
+        // 미출력 100세+ 수작업 마일스톤 연대기가 열리면 에포크 몽타주보다 우선 출력 (단일 연도 라벨 중복 보정)
         if (!beat.infantWitnessLogged && hasUnseenFreshChronicle(state, beat.reqCtx, 100)) {
-          if (yearsElapsed >= 2) {
+          if (segYears >= 2) {
             flushQuietMontage(
               state,
-              yearsElapsed - 1,
-              formatYearSpanLabel(epochStartYear, state.year - 1),
+              segYears - 1,
+              formatYearSpanLabel(segStartYear, state.year - 1),
               state.age - 1
             );
+            segStartYear = state.year + 1;
+            segYears = 0;
           }
           applyChronicle(state, beat.reqCtx, { minReqAge: 100 });
           state.quietAdultQuarters = (state.quietAdultQuarters || 0) + 1;
           return { status: "ok", isNewYear: true, yearsElapsed, quietCompressed: false };
+        }
+        if (state.logs[0] !== prevHeadBeat) {
+          if (segYears >= 2) {
+            insertMontageBeforeNewLogs(
+              prevHeadBeat,
+              segYears - 1,
+              formatYearSpanLabel(segStartYear, state.year - 1),
+              state.age - 1
+            );
+          }
+          segStartYear = state.year + 1;
+          segYears = 0;
         }
         if (shouldZoomInQuarter(state, options)) {
           break;
         }
       }
 
-      if (!(hazardUsed && yearsElapsed === 1)) {
+      if (segYears >= 1) {
         const spanLabel =
-          yearsElapsed > 1
-            ? formatYearSpanLabel(epochStartYear, state.year)
+          segYears > 1
+            ? formatYearSpanLabel(segStartYear, state.year)
             : formatImperialDate(state.year, state.quarter || 1);
-        flushQuietMontage(state, yearsElapsed, spanLabel);
+        flushQuietMontage(state, segYears, spanLabel);
       }
       state.quietAdultQuarters = (state.quietAdultQuarters || 0) + 1;
       return { status: "ok", isNewYear: true, yearsElapsed, quietCompressed: false };
@@ -1097,8 +1186,26 @@ export function createTimeStepperModule(deps) {
 
     let hazardThisTick = false;
     if (isNewYear) {
+      const prevHeadSettle = state.logs[0];
       const settle = runAnnualSettlement(state, { allowHazard: true });
       hazardThisTick = Boolean(settle && settle.hazardLogged);
+      if (
+        state.logs[0] !== prevHeadSettle &&
+        (state.quietCompressedCount || 0) >= 1 &&
+        Number.isFinite(state.quietStartYear) &&
+        state.quietStartYear < state.year
+      ) {
+        let added = 0;
+        while (added < state.logs.length && state.logs[added] !== prevHeadSettle) added++;
+        const settleLogs = state.logs.splice(0, added);
+        flushQuietMontage(
+          state,
+          Math.max(1, state.year - state.quietStartYear),
+          formatYearSpanLabel(state.quietStartYear, state.year - 1),
+          state.age - 1
+        );
+        state.logs.unshift(...settleLogs);
+      }
     }
 
     const beat = evaluateBeatTriggers(state, isNewYear, null, isYearlyStep);
@@ -1131,30 +1238,37 @@ export function createTimeStepperModule(deps) {
               quietCompressed = true;
             }
           }
-        } else if (
-          !hasFresh &&
-          !isYearlyStep &&
-          (state.consecutiveDailyQuarters || 0) === 0 &&
-          typeof emitSynthesizedChronicle === "function" &&
-          Math.random() < 0.6
-        ) {
-          emitSynthesizedChronicle(state);
-          state.consecutiveDailyQuarters = (state.consecutiveDailyQuarters || 0) + 1;
-          state.quietCompressedCount = 0;
-          state.quietStartYear = null;
         } else {
-          if (!Number.isFinite(state.quietStartYear)) state.quietStartYear = state.year;
-          state.quietCompressedCount = (state.quietCompressedCount || 0) + 1;
-          if (isYearlyStep) {
-            if (state.quietCompressedCount >= 2 || state.year > state.quietStartYear) {
-              flushQuietMontage(state, Math.max(1, state.year - state.quietStartYear + 1));
+          let emittedSynth = false;
+          if (
+            !hasFresh &&
+            !isYearlyStep &&
+            (state.consecutiveDailyQuarters || 0) === 0 &&
+            typeof emitSynthesizedChronicle === "function" &&
+            Math.random() < 0.6
+          ) {
+            const synthRes = emitSynthesizedChronicle(state);
+            if (synthRes && synthRes.emitted) {
+              state.consecutiveDailyQuarters = (state.consecutiveDailyQuarters || 0) + 1;
+              state.quietCompressedCount = 0;
+              state.quietStartYear = null;
+              emittedSynth = true;
+            }
+          }
+          if (!emittedSynth) {
+            if (!Number.isFinite(state.quietStartYear)) state.quietStartYear = state.year;
+            state.quietCompressedCount = (state.quietCompressedCount || 0) + 1;
+            if (isYearlyStep) {
+              if (state.quietCompressedCount >= 2 || state.year > state.quietStartYear) {
+                flushQuietMontage(state, Math.max(1, state.year - state.quietStartYear + 1));
+              } else {
+                quietCompressed = true;
+              }
+            } else if (state.quarter === 3 && state.quietCompressedCount >= 2) {
+              flushQuietMontage(state, 1);
             } else {
               quietCompressed = true;
             }
-          } else if (state.quarter === 3 && state.quietCompressedCount >= 2) {
-            flushQuietMontage(state, 1);
-          } else {
-            quietCompressed = true;
           }
         }
       }

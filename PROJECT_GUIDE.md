@@ -2,7 +2,7 @@
 
 > 본 문서는 프로젝트의 기획 의도, 디렉토리 구조, 파일별 콘텐츠 수록 현황, 게임 시스템·엔진 스키마 레퍼런스, **완료 로드맵 아카이브 인덱스 및 차기 검토 보류 후보**를 기록하는 현행 기준 문서다.
 > 새 세션의 문서·코드 읽기 순서와 탐색 범위는 [`STRUCTURE.md`](./STRUCTURE.md), AI 에이전트가 준수해야 할 불변 규칙·스크린 리더 접근성·고증/표기 표준·QA/아카이브 규약은 [`AGENTS.md`](./AGENTS.md)를 정본으로 삼는다.
-> 100% 완료된 과거 단계(Stage 1 ~ Stage 29, v2.0 Phase 1A · 1B · 2 · 3)의 상세 계획·보고서 및 감사 체크리스트는 [`docs/archive/`](./docs/archive/)에 무손실 보관한다.
+> 100% 완료된 과거 단계(Stage 1 ~ Stage 29, v2.0 Phase 1A · 1B · 2 · 3 · 4)의 상세 계획·보고서 및 감사 체크리스트는 [`docs/archive/`](./docs/archive/)에 무손실 보관한다.
 
 ---
 
@@ -24,23 +24,23 @@
 ```text
 warhammer/
 ├── astro.config.mjs                  # Astro 7 SSG 설정 (site/base: "/warhammer", compressHTML: true, React 아일랜드, Vite chunkLimit 3200kB)
-├── package.json                      # 의존성(Astro 7, React 19, Vitest 5, RTL, Node >=22.23.4) 및 verify/qa/audit/typecheck/test/build 스크립트
+├── package.json                      # 의존성(Astro 7, React 19, Vitest 5, RTL, Node >=22.23.4) 및 verify/qa/audit/blind-log/typecheck/test/build 스크립트
 ├── tsconfig.json · vitest.config.ts  # TypeScript(vitest/globals + astro/client) · jsdom Vitest 테스트 설정
 ├── README.md                         # 사용자용 실행·GitHub Pages 배포·개요 안내서
 ├── STRUCTURE.md                      # 새 세션 에이전트 온보딩 지도 · 필독/제외 범위 · 레이어별 진입 경로
 ├── AGENTS.md                         # AI 에이전트 작업 방향 · 불변 규칙 · 고증/표기 표준 · QA/아카이브 게이트
 ├── PROJECT_GUIDE.md                  # (본 문서) 현행 아키텍처 · 파일별 수록 현황 · 스키마 · 아카이브 인덱스 · 보류 후보
 ├── docs/
-│   ├── PLAN_V2_OVERHAUL.md           # [활성] v2.0 근본 아키텍처 개편 마스터 계획서 (Phase 1A·1B·2·3 [완료] · Phase 4 [예정])
-│   └── archive/                      # 완료 단계 무손실 아카이브 (ROADMAP_STAGE01_18_6 ~ STAGE29 + ROADMAP_V2_PHASE1A/1B/2/3 + AUDIT_STAGE21_23 + 구 PLAN 3종)
+│   └── archive/                      # 완료 단계 무손실 아카이브 (ROADMAP_STAGE01_18_6 ~ STAGE29 + ROADMAP_V2_PHASE1A/1B/2/3/4 + PLAN_V2_OVERHAUL + AUDIT_STAGE21_23 + 구 PLAN 3종 · 현 활성 PLAN 없음)
 ├── .github/workflows/
-│   ├── qa.yml                        # PR·수동 자동 검증 (qa.mjs + audit-health.mjs --lives=100 + typecheck + npm test + astro build + qa:dist)
-│   └── deploy.yml                    # main 브랜치 자동 검증 + GitHub Pages 정적 배포
+│   ├── qa.yml                        # PR·수동 자동 검증 (qa.mjs [Gate 1~6 + Gate 9A~9I] + audit-health.mjs --lives=100 + typecheck + npm test + astro build + qa:dist)
+│   └── deploy.yml                    # main 브랜치 자동 검증(Gate 9A~9I 포함) + GitHub Pages 정적 배포
 ├── scripts/
 │   ├── _loadNodeData.mjs             # Node.js용 ESM 데이터·엔진 공통 로더 (fileURLToPath 크로스플랫폼 ROOT + 0건 로드 즉시 실패 가드)
-│   ├── qa.mjs                        # 상설 자동 QA 검증 스위트 (7대 게이트 + Gate 1 전 파일·스크립트·테스트 110KB & 연대기/CSS 70KB 통일·`@import` 차단·`BaseLayout.astro` CSS 4모듈 로드/순서 단언 + Gate 2 `src/engine/*.js` 18모듈 자동 산출 격리 + Gate 3/3B 표기·기호·조사·`{bond_*}` 전 경로 스캔 + Gate 4 `SUPPORTED_REQ_KEYS`·`SUPERSEDE_TAG_RULES`(값 배열 포함) 검증·`CHRONICLES` 9+8키 긍정 화이트리스트·데드 필드·동적 생성기 검증 + Gate 6 이중 중복률·`age0InfTriggers > 0`·`schola_cadet` 20세+ 이탈·런타임 `{bond_*}` 누수 0건 + --deep 1,500+300생애 감사)
-│   ├── qa/                           # QA 게이트 분리 모듈 8종 (`distGate.mjs` Gate 8 · `personaGate.mjs` Gate 4P · `careerGate.mjs` Gate 7A/7B/7D/7E `deployOffer.eligibleReq` 포함 · `regressionGate_s17_23.mjs` · `regressionGate_s24_27.mjs` · `regressionGate_v2_p1b.mjs` · `regressionGate_v2_p2.mjs` · `phase3Gate.mjs` Phase 3 스키마/무생략/14행성 서식지/실패 가드/3단계 왕복 `deployOffer`/29페르소나×25직군×5아크×동적 조사 회귀)
-│   ├── audit-health.mjs              # 200생애(standard 100 + grimdark 100) 결정론적 퍼징 · 자율 전직/결단/이동 포함 `sampleNewLogs` · `maxAdultQuietQ <= 18` & `maxCentenarianQuietQ <= 18` · `maxCentenarianQuietYears <= 38` 하드 게이트 · 실 DOM 근사 SR `<li> <= 580` · 60-soul 누적 Hall 용량(`<= 1,024KB`)·`bonds` 포함 백업/복원 무손실 왕복 · 저장 크기·초인 오염 면역·명예 마감·전 파일/스타일/스크립트/테스트 용량 감시
+│   ├── qa.mjs                        # 상설 자동 QA 검증 스위트 (80.2KB/1,758L · 7대 게이트 + Gate 9A~9I 기본 상시 통합 + --deep 1,500+300생애 감사)
+│   ├── qa/                           # QA 게이트 분리 모듈 10종 (`distGate.mjs` Gate 8 · `personaGate.mjs` Gate 4P · `careerGate.mjs` Gate 7A/7B/7D/7E · `coherenceGate.mjs` Gate 9B/9C/9D/9F/9I · `coherenceSimGate.mjs` Gate 9A/9E/9G/9H [`일상 기록`, `l.chronicleId`, SSOT `ACQUIRED_TRAIT_EFFECTS`] · `regressionGate_s17_23.mjs` · `regressionGate_s24_27.mjs` · `regressionGate_v2_p1b.mjs` · `regressionGate_v2_p2.mjs` · `phase3Gate.mjs`)
+│   ├── audit-health.mjs              # 200생애(standard 100 + grimdark 100) 결정론적 퍼징 · `maxAdultQuietQ <= 18` & `maxCentenarianQuietQ <= 18` · `maxCentenarianQuietYears <= 38` 하드 게이트 · 60-soul 누적 Hall 용량(`<= 1,024KB`)·백업/복원 무손실 왕복 · 저장 크기·용량 감시
+│   ├── blind-playlog.mjs             # (Phase 4 신규 · 21.6KB/523L) 6종 아키타입 비치트 공개 API 완주 및 5대 불변량(모순·텔레포트·중복 루프·자해·절단) 자동 감사 (`npm run blind-log`, raw .txt는 --out scratch 전용)
 │   └── coverage-report.mjs           # 직군·행성·챕터·연령대·성향·네임드·시대(`endYear` 반영) 7축 콘텐츠 밀도 매트릭스
 ├── tests/
 │   ├── setup.ts · _helpers.ts        # Testing Library jest-dom 셋업 + 공용 테스트 헬퍼
@@ -51,7 +51,8 @@ warhammer/
 │   ├── phase1a-overhaul.test.tsx     # v2.0 Phase 1A 전용 회귀 스위트 (7개 테스트)
 │   ├── phase1b-physics.test.tsx      # v2.0 Phase 1B 전용 회귀 스위트 (5개 테스트)
 │   ├── phase2-director.test.tsx      # v2.0 Phase 2 전용 회귀 스위트 (5개 테스트)
-│   └── phase3-coherence.test.tsx     # v2.0 Phase 3 전용 회귀(2단계 `deployOffer` 수락/거절/`deployReturn` 저장·재로딩 왕복·`logPremise`/`logSummary` 무생략 UI·실패 가드·P2 #5/#6·`#sr-live` 서사+초점 병합 및 `handleFastForward` 주요 로그) 스위트 (6개 테스트)
+│   ├── phase3-coherence.test.tsx     # v2.0 Phase 3 전용 회귀 스위트 (6개 테스트)
+│   └── phase4-coherence.test.tsx     # v2.0 Phase 4 전용 회귀(`GameApp.tsx` `focusTimerRef` 잠금 · Phase 3 P2 8건 · 블라인드/감사 P0·P1 18건 회귀 잠금) 스위트 (8개 테스트)
 └── src/
     ├── layouts/
     │   └── BaseLayout.astro          # 공통 HTML 셸 · 병렬 웹폰트 · CSS 4모듈 순서 ESM 로드(`@import` 0건 · Gate 1 순서/누락 단언) · 스킵 링크 · 상단 내비게이션(4대 메뉴) · 푸터
@@ -136,20 +137,20 @@ warhammer/
   * `ActiveEventPanel.tsx` & `ObituaryModal.tsx`: `#active-event-heading` 포커스 이동, `computeCheckPreview` SSOT 성공률/교리/기억/준비 태세 예고, 네임드 스포트라이트 `<details>` 초회 전개/재조우 접힘, 부고 모달 `3줄 핵심 전환점 요약`·후천 특성·고유 인명 인연·`#btn-obit-copy`·`inert`/트랩/`#recent-chronicle-heading` 복원.
 * **`src/styles/` 4개 도메인 모듈 (`global.css` 493줄 · `9.1KB`, `game-panels.css` 1,066줄 · `21.0KB`, `game-modals.css` 528줄 · `10.1KB`, `astro-pages.css` 406줄 · `7.2KB`):**
   * 황동·검정·진홍·코지테이터 녹색의 제국 데이터슬레이트 테마, `.sr-only`, 고대비 금색 `:focus-visible` 링, `.choice-odds` 반응형 줄바꿈(`white-space: normal; word-break: keep-all;`), `.memory-details`/`.active-epoch-badge`/`prefers-reduced-motion` 대응. `BaseLayout.astro`에서 순서대로 ESM 로드(`@import` 0건, 전 파일 `<= 21.0KB / 1,066줄`).
-* **`src/engine/**` (18개 ESM 모듈 · 전 파일 `<= 66.3KB / <= 1,435줄`):**
-  * **경량 공통 포매터(`formatters.js` 1,093줄 · `39.1KB`):** `SAVE_VERSION = 8`, `ROLE_BAND_*`·`URBAN_LEVEL_*`·`CLIMATE_LABELS`·`computeRoleBand`, `summarizeChoiceLabel`(96자 완결), `BOND_TAG_KEYS`(15종)·`formatBondTagLabel`(`원거리(행성명)`), `PEACEFUL_DEATH_RE`/`NON_VIOLENT_DEATH_RE`/`isNonViolentDeathCause`, 한국어 조사 헬퍼(`hasBatchim`·`josa`), 4대 직교 계층 축, `lastAlignKey` 동점 타이브레이커 포함 `getAlignmentInfo`, `sceneNeeds`·`minRoleBand`·`minTagAge`·`minLifeRatio` 포함 `describeReq`, `resolveFactionEndingKey` SSOT.
-  * **이중 스탯 상한 · 직군 교리 · 후천 특성 · 면역/감쇠 SSOT(`statCaps.js` 674줄 · `23.2KB`):** 21세력 `CAREER_DOCTRINES` & `getCareerDoctrine`(소로리타스 신앙 60+ 오염 0.75배 완화 포함).
-  * **서사 기억 · 고유 인명 · 계급 사다리 · 환경/사인 변주(`narrativeMemory.js` 1,088줄 · `41.5KB`):** 무순환 DAG 모듈 — `computeChronicleWeight`, `NAMED_COOLDOWN_YEARS = 10`·`getNamedEncounterBudget`, `isBondFollowUpEvent`, `extractEventPremise`, `buildQuietMontageText` 폴백, `state.bonds` 11+4 명명/승계/백필/`resolveBondText`/`resolveEventBonds`, 21세력 `SUPERSEDE_TAG_RULES`, `CHAOS_REVOKED_IMPERIAL_TAGS`, `recordWorldVisit`, `isChronicleAlignBlocked`, `isChronicleLowRelevance`, 강화 성향 길항, `pickEnvHazardText`, `buildQuarterlyWoundsDeathCause`, `sortTagsByImportance`.
-  * **절차적 합성 엔진 (`proseSynthesizer.js` 623줄 · `31.2KB`) & 상태 기반 서사 디렉터 (`narrativeDirector.js` 1,435줄 · `66.3KB`) & 동적 Storylet (`storyletEngine.js` 1,194줄 · `52.3KB` · `centenarianOps.js` 1,054줄 · `46.7KB` 포함) & 25종 직군 임무 (`factionDuties.js` 656줄 · `34.7KB`):**
-    * `proseSynthesizer.js`: 2문장 완전 분리 33+1 골격 + `isFallback` 우선순위 + `buildResonanceSentence` + `formatYearSpanLabel`/`quietStartYear` 기반 시네마틱 몽타주.
-    * `narrativeDirector.js`: `state.activeArcs[]`(5대 3막 아크), `scheduledEvents[]`, `actors{}`(이주 원거리 전환 + 결말 드라마), `memoryHooks[]`(8카테고리 + `hasLeadVariant` 가드), `worldLedger{}`(12×3), `030.M42+` 6대 은하 위기 순환(`activeEpoch`).
-    * `storyletEngine.js`: 은하 위기 Storylet 6종 + 전 연령·직군·행성 동적 Storylet 18종 + `centenarianOps.js` 21종 위임 통합(`pickDynamicStorylet`).
+* **`src/engine/**` (18개 ESM 모듈 · 전 파일 `<= 69.3KB / <= 1,510줄`):**
+  * **경량 공통 포매터(`formatters.js` 1,093줄 · `38.2KB`):** `SAVE_VERSION = 8`, `ROLE_BAND_*`·`URBAN_LEVEL_*`·`CLIMATE_LABELS`·`computeRoleBand`, `summarizeChoiceLabel`(96자 완결), `BOND_TAG_KEYS`(15종)·`formatBondTagLabel`(`원거리(행성명)`), `PEACEFUL_DEATH_RE`/`NON_VIOLENT_DEATH_RE`/`isNonViolentDeathCause`, 한국어 조사 헬퍼(`hasBatchim`·`josa`), 4대 직교 계층 축, `lastAlignKey` 동점 타이브레이커 포함 `getAlignmentInfo`, `sceneNeeds`·`minRoleBand`·`minTagAge`·`minLifeRatio` 포함 `describeReq`, `resolveFactionEndingKey` SSOT.
+  * **이중 스탯 상한 · 직군 교리 · 후천 특성 · 면역/감쇠 SSOT(`statCaps.js` 674줄 · `22.7KB`):** 21세력 `CAREER_DOCTRINES` & `getCareerDoctrine`, `ACQUIRED_TRAIT_EFFECTS` SSOT(Gate 9H·`blind-playlog.mjs` 직접 파생).
+  * **서사 기억 · 고유 인명 · 계급 사다리 · 환경/사인 변주(`narrativeMemory.js` 1,103줄 · `41.4KB`):** 무순환 DAG 모듈 — `computeChronicleWeight`, `NAMED_COOLDOWN_YEARS = 10`·`getNamedEncounterBudget`, `isBondFollowUpEvent`, `extractEventPremise`, `summarizeChoiceLabel`(목적지 지명 브래킷 보존), `buildQuietMontageText` 폴백, `state.bonds` 11+4 명명/승계/백필/`resolveBondText`/`resolveEventBonds`/`cleanupRemovedBonds`, 21세력 `SUPERSEDE_TAG_RULES`, `CHAOS_REVOKED_IMPERIAL_TAGS`, `recordWorldVisit`, `isChronicleAlignBlocked`, `isChronicleLowRelevance`, 강화 성향 길항, `pickEnvHazardText`, `buildQuarterlyWoundsDeathCause`, `sortTagsByImportance`.
+  * **절차적 합성 엔진 (`proseSynthesizer.js` 892줄 · `47.3KB`) & 상태 기반 서사 디렉터 (`narrativeDirector.js` 1,510줄 · `69.3KB`) & 동적 Storylet (`storyletEngine.js` 1,255줄 · `54.2KB` · `centenarianOps.js` 1,054줄 · `45.6KB` 포함) & 25종 직군 임무 (`factionDuties.js` 656줄 · `33.9KB`):**
+    * `proseSynthesizer.js`: 2문장 완전 분리 33+1 골격(이중 `에서` 제거) + `isFallback` 우선순위 + `buildResonanceSentence`(계층별 3변주 · `slice(0,2/3)` 쿨다운 회전 · 만료 인연 필터 · 동적 `josa()`) + `formatYearSpanLabel`/`quietStartYear` 기반 시네마틱 몽타주.
+    * `narrativeDirector.js`: `state.activeArcs[]`(5대 3막 아크), `scheduledEvents[]`, `actors{}`(이주 원거리 전환 · 배우자 65년/후계자 85년 노환 작별 및 `removeTags` · 대면/원거리 재회 분기), `memoryHooks[]`(8카테고리 + `hasLeadVariant` 가드), `worldLedger{}`(12×3), `030.M42+` 6대 은하 위기 순환(`activeEpoch`).
+    * `storyletEngine.js`: 은하 위기 Storylet 6종(`menial` 분기 포함) + 전 연령·직군·행성 동적 Storylet 18종 + `centenarianOps.js` 21종 위임 통합(`pickDynamicStorylet`).
     * `factionDuties.js`: 21세력(+세부 4계열 = 25종) 능동 `faction_duty` 3지선다 드라마(4년 쿨다운 · 만렙 `preparedCheck +8%` · 5대 아크/기억 각인 · `"career_action"` 영구 폐지).
-  * **조건·생애·결과·시간·도메인 9모듈 (`reqEvaluator.js` 574줄 · `20.9KB`, `stateLifecycle.js` 643줄 · `29.6KB`, `outcomeChronicle.js` 932줄 · `39.0KB`, `timeStepper.js` 1,144줄 · `51.1KB`, `createEngine.js` 1,162줄 · `39.0KB`, `careerRules.js` 1,114줄 · `50.5KB`, `careerActions.js` 358줄 · `17.7KB`, `crisisEndings.js` 540줄 · `34.5KB`, `obituary.js` 941줄 · `55.7KB`, `travel.js` 1,183줄 · `55.0KB`):** `SAVE_VERSION = 8` 마이그레이션, `quietStartYear` 단일 원장, `resolveEventBonds` -> `attachMemoryLead` 순서 보장, 시련 판정 시 `preparedCheck`/`memoryHook` 즉시 소모, 아크·원장 반영 에필로그 완비.
-  * **분기 진행 파이프라인 (`timeStepper.js` `advanceQuarter`):** 5구간 동적 보폭(`0세` 첫 틱 / `1~5세` 연 1틱 / `6~13세` 반기 / `14~79세` 분기 / `80~149세` 연 1틱 / `150세+` 3~5년 에포크 + 중대 해[예약 비트·은하 위기 포함] 드라마 줌인) -> 새해 정산(14세 자동 편입, 19세 졸업, 80세 `quietStartYear` 리셋, 교리 초점 시너지, 4년 환경 위험 쿨다운, `030.M42+` `tickProceduralEpoch`) -> 위기/임종 체크 -> 1순위 `TIMELINE` 29종(`hasLeadVariant` 전파) -> 1.1순위 서사 디렉터 예약 비트(`popDueScheduledEvent`) -> 1.2순위 18세 성년 결단 -> 1.5순위 동적 승급·발탁 -> 2순위 `EVENTS` 870종(`resolveEventBonds` 후 `attachMemoryLead`) -> 2.1순위 인연 결말 비트(`checkOverdueActorEvent`) -> 2.2순위 동적 Storylet(`pickDynamicStorylet`: 은하 위기 6종 / 초장수 21종 / 일반 18종) -> 2.5순위 성간 이동/파견 -> 3순위 `applyChronicle` 1,106종 -> 평온 분기 압축 시 `synthesizeContextualChronicle` 또는 연말/에포크 `buildQuietMontageText`(`quietStartYear` 단일 원장, `150세` 직전 1년분 플러시, `MAX_LOGS = 2,400`).
-* **`scripts/qa.mjs` (1,753줄 · `79.8KB`) · `scripts/qa/{distGate,personaGate,careerGate,regressionGate_s17_23,regressionGate_s24_27,regressionGate_v2_p1b,regressionGate_v2_p2,phase3Gate}.mjs` · `scripts/audit-health.mjs` (656줄) · `scripts/coverage-report.mjs` (149줄) · `tests/` (10파일 · 8스위트 · 67테스트) & `.github/workflows/{qa,deploy}.yml`:**
-  * `node scripts/qa.mjs`: 7대 게이트 + Gate 1(전 파일·스크립트·테스트 110KB/연대기·CSS 70KB + `@import` 차단 + CSS 4모듈 순서 단언) + Gate 2(`src/engine/*.js` 18모듈 자동 격리) + Gate 3/3B(표기·기호·조사·`{bond_*}` `leadVariants.lead`/전 경로 스캔) + Gate 4(`SUPPORTED_REQ_KEYS`·`SUPERSEDE_TAG_RULES` 값 배열 포함·`CHRONICLES` 화이트리스트·Stage 17~29·Phase 1B·Phase 2 `Branch 8A~8G` 회귀) + Gate 4G + Gate 4P + Gate 6 + Gate 7A/7B/7D/7E + Gate 8(`dist/` 18모듈 자동 격리 & 심볼 서명 검증).
-  * `npm test`: `a11y-core`(13) + `game-mechanics`(15) + `bonds-and-crises`(6) + `chronicle-hall`(10) + `phase1a-overhaul`(7) + `phase1b-physics`(5) + `phase2-director`(5) + `phase3-coherence`(6) = **총 67개 테스트** (stderr 경고 0건).
+  * **조건·생애·결과·시간·도메인 9모듈 (`reqEvaluator.js` 574줄 · `20.4KB`, `stateLifecycle.js` 686줄 · `30.5KB`, `outcomeChronicle.js` 1,141줄 · `48.8KB`[`generateDailyFlavor` 14세 미만 5변주/성인 3변주 회전 + `josa()`], `timeStepper.js` 1,323줄 · `56.9KB`[`insertMontageBeforeNewLogs` · `parseLogStartYear` 최신순 정렬 보장], `createEngine.js` 1,165줄 · `38.2KB`, `careerRules.js` 1,114줄 · `49.3KB`, `careerActions.js` 358줄 · `17.3KB`, `crisisEndings.js` 540줄 · `33.7KB`, `obituary.js` 941줄 · `54.4KB`, `travel.js` 1,191줄 · `54.1KB`[21개 목적지 라벨 브래킷 해제 · 펜리스 449 정렬]).**
+  * **분기 진행 파이프라인 (`timeStepper.js` `advanceQuarter`):** 5구간 동적 보폭(`0세` 첫 틱 / `1~5세` 연 1틱 / `6~13세` 반기 / `14~79세` 분기 / `80~149세` 연 1틱 / `150세+` 3~5년 에포크 + 중대 해 드라마 줌인 + 최신순 `unshift` 몽타주 역전 방지) -> 새해 정산 -> 위기/임종 체크 -> 1순위 `TIMELINE` 29종 -> 1.1순위 예약 비트 -> 1.2순위 18세 성년 결단 -> 1.5순위 동적 승급·발탁 -> 2순위 `EVENTS` 870종 -> 2.1순위 인연 결말 비트 -> 2.2순위 동적 Storylet -> 2.5순위 성간 이동/파견 -> 3순위 `applyChronicle` 1,106종 -> 평온 분기 압축 시 `synthesizeContextualChronicle` 또는 `buildQuietMontageText`(`MAX_LOGS = 2,400`).
+* **`scripts/qa.mjs` (1,758줄 · `80.2KB`) · `scripts/qa/` 10모듈 (`distGate`, `personaGate`, `careerGate`, `coherenceGate` 617L/`29.7KB`, `coherenceSimGate` 400L/`16.2KB`, `regressionGate_s17_23`, `regressionGate_s24_27`, `regressionGate_v2_p1b`, `regressionGate_v2_p2`, `phase3Gate` 404L/`27.0KB`) · `scripts/audit-health.mjs` (656줄) · `scripts/blind-playlog.mjs` (523줄 · `21.6KB`) · `scripts/coverage-report.mjs` (149줄) · `tests/` (11파일 · 9스위트 · 75테스트) & `.github/workflows/{qa,deploy}.yml`:**
+  * `node scripts/qa.mjs`: 7대 게이트 + **Gate 9A~9I** 기본 상시 통합 (Gate 1 전 파일 용량·CSS 4모듈 순서 단언 + Gate 2 `src/engine/*.js` 18모듈 격리 + Gate 3/3B 표기·기호·조사·`{bond_*}` 스캔 + Gate 4~4P + Gate 6 + Gate 7A/7B/7D/7E + Gate 8 `dist/` 격리 + Gate 9A `일상 기록` 포함·9E `l.chronicleId` & `checked > 0`·9H/블라인드 `ACQUIRED_TRAIT_EFFECTS` SSOT 파생).
+  * `npm test`: `a11y-core`(13) + `game-mechanics`(15) + `bonds-and-crises`(6) + `chronicle-hall`(10) + `phase1a-overhaul`(7) + `phase1b-physics`(5) + `phase2-director`(5) + `phase3-coherence`(6) + `phase4-coherence`(8) = **총 75개 테스트** (stderr 경고 0건).
 
 ### 3.2 데이터 파일별 수록 내용
 | 파일 | 건수 | 수록 내용 요약 |
@@ -195,9 +196,9 @@ warhammer/
 
 ---
 
-## 5. 완료 로드맵 아카이브 인덱스 (Stage 1 ~ Stage 29 · v2.0 Phase 1A · 1B · 2 · 3)
+## 5. 완료 로드맵 아카이브 인덱스 (Stage 1 ~ Stage 29 · v2.0 전 5세션)
 
-> 100% 완료·검증·`main` 병합까지 마감된 Stage 1 ~ Stage 29 및 v2.0 Phase 1A · 1B · 2 · 3의 모든 상세 설계 명세, 단계별 완료 보고서 및 감사 체크리스트는 아래 아카이브 문서에 무손실 보관되어 있다.
+> 100% 완료·검증·`main` 병합까지 마감된 Stage 1 ~ Stage 29 및 v2.0 Phase 1A · 1B · 2 · 3 · 4의 모든 상세 설계 명세, 단계별 완료 보고서 및 감사 체크리스트는 아래 아카이브 문서에 무손실 보관되어 있다.
 
 ### 5.1 아카이브 문서 목록
 * **[`docs/archive/ROADMAP_STAGE01_18_6.md`](./docs/archive/ROADMAP_STAGE01_18_6.md):** Stage 1 ~ Stage 18.6 상세 로드맵 및 완료 보고서 (1~5차 서사·시스템 대확장, 91직군 풀 계급도, 3대 도덕 성향, Astro 7 + React 19 SSG 전환, 개념 사전 48종 · 정적 코덱스 · Gate 8 번들 격리).
@@ -214,8 +215,9 @@ warhammer/
 * **[`docs/archive/ROADMAP_V2_PHASE1B.md`](./docs/archive/ROADMAP_V2_PHASE1B.md):** v2.0 근본 아키텍처 개편 **Session 2 (`Phase 1B`)** 완료 보고서 — `SAVE_VERSION 6 -> 7`, `createEngine.js` -> `timeStepper.js` 선제 분할(14모듈 동적 격리), `world.capabilities`·`roleBand`·`worldVisits`, `trialTransit`·`schola_cadet`(92번째 직군)·오르도 체이닝, `metCharacters`=`directMetCharacters` 단일화 & 네임드 예산, 4년 `career_action` 폐지 -> 21세력 `CAREER_DOCTRINES` + 특화 초점 시너지, 6축 마일스톤 후천 특성 각성, Hall 24건 컴팩트, 연대기 `maxRepeats: 1`(`chronDup=0.0%`), 독립 3인 감사 Round 1~2 만장일치 `PASS` 기록.
 * **[`docs/archive/ROADMAP_V2_PHASE2.md`](./docs/archive/ROADMAP_V2_PHASE2.md):** v2.0 근본 아키텍처 개편 **Session 3 (`Phase 2`)** 완료 보고서 — `SAVE_VERSION 7 -> 8`, Phase 1B 이관 3건, 신규 4모듈(`proseSynthesizer.js` · `narrativeDirector.js` · `storyletEngine.js` · `factionDuties.js`), `regressionGate_v2_p2.mjs`, `tests/phase2-director.test.tsx`, 독립 3인 감사 Round 2 만장일치 `PASS` 기록.
 * **[`docs/archive/ROADMAP_V2_PHASE3.md`](./docs/archive/ROADMAP_V2_PHASE3.md):** v2.0 근본 아키텍처 개편 **Session 4 (`Phase 3`)** 완료 보고서 — D1~D6 코퍼스 정밀 정화(4트랙 병렬 `iv_data_writer`), `TIMELINE` 20건 3단계 `deployOffer` + 전 타 행성 왕복 `deployReturn` + `canAccessWorld`/`isPlanetBoundPdf`/`isAuthorizedChain`, `named*.js` 공간 계약, 무피해 실패 0건 + 런타임 가드, `roleBand`/무생략 오버라이드(`899` 프레미스 · `2,820` 선택지), 후천 특성(`everPosPct=63.3%`), `CHRONICLES` +21건(`1,106`종), `GameApp.tsx` `#sr-live` 서사+초점 순차 병합 및 `handleFastForward` 주요 로그 요약, `storyletEngine.js` 동적 조사·서식지 분기, `scripts/qa/phase3Gate.mjs` & `tests/phase3-coherence.test.tsx`(67/67 Vitest), 독립 3인 감사 Round 1~3 만장일치 `PASS` 기록.
+* **[`docs/archive/ROADMAP_V2_PHASE4.md`](./docs/archive/ROADMAP_V2_PHASE4.md) · [`docs/archive/PLAN_V2_OVERHAUL.md`](./docs/archive/PLAN_V2_OVERHAUL.md):** v2.0 근본 아키텍처 개편 **Session 5 (`Phase 4`)** 완료 보고서 및 전 5세션 마스터 계획서 원본 — `Gate 9A~9I` 정식 모듈화(`coherenceGate.mjs`·`coherenceSimGate.mjs`) 및 CI 상시 승격, Phase 3 이관 `P2` 8건 정비, `GameApp.tsx` 무수정 회귀 잠금, `scripts/blind-playlog.mjs` 6종 아키타입 비치트 블라인드 플레이로그 검증(`goal=YES`, `0/0/0/0/0`, `네리사 울프슨` Before/After), 감사 `P0`/`P1` 전수 해소 및 독립 3인 순차 감사 만장일치 `PASS` 기록.
 
-### 5.2 단계별 누적 달성 요약표 (Stage 1 ~ Stage 29 · v2.0 Phase 1A · 1B · 2 · 3)
+### 5.2 단계별 누적 달성 요약표 (Stage 1 ~ Stage 29 · v2.0 전 5세션)
 
 | 단계 | 상태 | 핵심 달성 내역 | 상세 아카이브 |
 | --- | :---: | --- | --- |
@@ -240,20 +242,21 @@ warhammer/
 | **v2.0 Phase 1A** (Session 1 · `L4`) | `[완료]` | `endings.js` 2분할(13모듈), 선택 후 자동 재개(4배속+ 2.5초 유예), 포커스 선이동+80ms 지연 `#sr-live`, `lifeRatio` 장·히스테리시스, 5구간 동적 압축, `LogEntry` v2, Vitest **51/51 PASS** + 독립 3인 감사 `PASS` | [v2.0 Phase 1A](./docs/archive/ROADMAP_V2_PHASE1A.md) |
 | **v2.0 Phase 1B** (Session 2 · `L4`) | `[완료]` | `createEngine.js` -> `timeStepper.js` 분할(14모듈), `SAVE_VERSION 6 -> 7`, `world.capabilities`·`roleBand`·`worldVisits`, `trialTransit`·`schola_cadet`(92선택 직군), `metCharacters`=`directMetCharacters`, `SUPERSEDE_TAG_RULES` Post-Join, 성향 하드 락, 21세력 교리, 6축 마일스톤 각성, Vitest **56/56 PASS** + 독립 3인 감사 `PASS` | [v2.0 Phase 1B](./docs/archive/ROADMAP_V2_PHASE1B.md) |
 | **v2.0 Phase 2** (Session 3 · `L4`) | `[완료]` | `SAVE_VERSION 7 -> 8`, 신규 4모듈(`proseSynthesizer.js`·`narrativeDirector.js`·`storyletEngine.js`·`factionDuties.js`), `regressionGate_v2_p2.mjs`, Vitest **61/61 PASS** + **18모듈** 격리 + 독립 3인 감사 `PASS` | [v2.0 Phase 2](./docs/archive/ROADMAP_V2_PHASE2.md) |
-| **v2.0 Phase 3** (Session 4 · `L3`) | `[완료]` | D1~D6 코퍼스 정밀 정화(`TIMELINE` 20건 3단계 `deployOffer`/전 타 행성 왕복 `deployReturn`/`canAccessWorld`/`isAuthorizedChain`, `named*.js` 공간 계약, 무피해 실패 0건 + 런타임 가드, `899` 프레미스·`2,820` 선택지 무생략, 후천 특성 `everPosPct=63.3%`, `CHRONICLES` +21건 → **1,106종**), `GameApp.tsx` `#sr-live` 병합 발화·`handleFastForward` 주요 로그, `storyletEngine.js` 동적 조사·서식지 분기, `travel.js` 5태그 `isHeretic`·크리그/카타찬 이단 차단, `ev_chaos_raid` 정화, `phase3Gate.mjs` & `phase3-coherence.test.tsx`(Vitest **67/67 PASS**) + 독립 3인 감사 Round 3 만장일치 **`PASS`** | [v2.0 Phase 3](./docs/archive/ROADMAP_V2_PHASE3.md) |
+| **v2.0 Phase 3** (Session 4 · `L3`) | `[완료]` | D1~D6 코퍼스 정밀 정화(`TIMELINE` 20건 3단계 `deployOffer`/전 타 행성 왕복 `deployReturn`/`canAccessWorld`/`isAuthorizedChain`, `named*.js` 공간 계약, 무피해 실패 0건 + 런타임 가드, `899` 프레미스·`2,820` 선택지 무생략, 후천 특성 `everPosPct=63.3%`, `CHRONICLES` +21건 -> **1,106종**), `GameApp.tsx` `#sr-live` 병합 발화·`handleFastForward` 주요 로그, `storyletEngine.js` 동적 조사·서식지 분기, `travel.js` 5태그 `isHeretic`·크리그/카타찬 이단 차단, `ev_chaos_raid` 정화, `phase3Gate.mjs` & `phase3-coherence.test.tsx`(Vitest **67/67 PASS**) + 독립 3인 감사 Round 3 만장일치 **`PASS`** | [v2.0 Phase 3](./docs/archive/ROADMAP_V2_PHASE3.md) |
+| **v2.0 Phase 4** (Session 5 · `L4`) | `[완료]` | D1~D5 마감(`Gate 9A~9I` `coherenceGate.mjs`·`coherenceSimGate.mjs` 신설 및 CI 상시 승격, Phase 3 이관 `P2` 8건 정비, `GameApp.tsx` 무수정 회귀 잠금, `blind-playlog.mjs` 6종 아키타입 비치트 검증 `goal=YES`·`0/0/0/0/0`, 감사 `P0`/`P1` 전수 해소 — `m41_early` 제3형제단, `bond_family`/`bond_heir` 영면, `timeStepper` 최신순 몽타주 정렬, `travel`/`narrativeMemory` 목적지 브래킷 보존, `generateDailyFlavor` 아동기 회전, `josa()` 2건, 9E `l.chronicleId`·9H SSOT 파생), `phase4-coherence.test.tsx`(Vitest **75/75 PASS**) + 독립 3인 감사 만장일치 **`PASS`** + `PLAN_V2_OVERHAUL.md` 아카이브 이관 | [v2.0 Phase 4](./docs/archive/ROADMAP_V2_PHASE4.md) · [Plan](./docs/archive/PLAN_V2_OVERHAUL.md) |
 
-### 5.3 최신 완료 기준선 스냅샷 (v2.0 Phase 3 마감 기준)
-* **누적 코퍼스:** `WORLDS=23`, `ORIGINS=11`, `TRAITS=12`, `CAREERS=92 (+child)`, `CHAPTERS=9`, `CHARACTERS=28 (100% 커버)`, `TIMELINE=29` (`deployOffer=20`), `EVENTS=870 (역사 포함 899, 선택지 2,820, 실패 결과 1,802)`, `CHRONICLES=1,106`, `GLOSSARY=48`, `TAG_LABELS=230`, `WORLD_TAG_LABELS=49`, `SAVE_VERSION = 8`, 엔진 **18모듈**(`maxEngine=65.5KB`, `narrativeDirector.js=1,447줄 / 65.5KB`), 코어 **15파일**(`maxCore=67.2KB` — `civil_militarum.js` `52.9KB / 1,079L`), 사건 **71파일**(`maxEv=80.3KB`, `alignment_axes.js` `1,483L`), 연대기 **32파일**(`maxCh=53.6KB`, `careers.js` `917L`), 스타일 **4파일**(`maxCss=20.5KB`, `@import` 0건), 스크립트 **12파일**(`qa.mjs=1,753줄 / 79.8KB`, `phase3Gate.mjs` 신설), 테스트 **10파일 / 8스위트**(`Vitest 67/67 PASS`, stderr 경고 0건), **`src/` 전체 `any` 0건**.
-* **최종 통합 검증 (`npm run qa`, `npm run qa:deep`, `audit-health.mjs` 3시드, `typecheck`, `npm test`, `build + qa:dist`):** 전 항목 **0오류 · 0경고** (`Gate 1~6` + `Gate 4 - Phase 3` `899 premises, 2820 choices, 1802 fail outcomes, 3-stage deployOffer, 565 dynamic persona checks, urbanLeaks=0`, `Gate 7A/7B` `2514 req specs, directCareerMatch(events=91/92, chronicles=92/92)`, `Gate 7D` `120 edges / 0 cap deadlocks`, `Gate 7E` `899 items / 125 variants`, `1500 lives maxRepeat=2, bondLeaks=0, reachedCareers=66/92, naturalEvents=704/870, chronDup=0.0%`, `Grimdark Probe 300 lives standardLeaks=0`, `audit-health.mjs` `seed=42/2026/40000` 전원 `HEALTH CHECK PASSED` · `mortalOver300=0` · `retireExecOK=3/3 · 3/3 · 2/2` · `nearLimit=0`, 300생애 특성 샘플 `everPosPct=63.3%` [`std=68.7%, grim=58.0%`] · `everNegPct=64.7%`, Astro 9페이지 빌드 · Gate 8 `codexOverviewJS=0KB, narrativeLeaks=0, engineLeaks=0, SSR cards 48/23/92/9/29/28`).
-* **독립 3인 읽기 전용 최종 감사 (`Model: "inherit"`, 순차 실행):** Round 3 만장일치 **`PASS`** (`P0=0, P1=0`) — `iv_lore_auditor` `PASS`, `iv_prose_a11y_critic` `PASS`, `iv_redteam_reviewer` `PASS`.
+### 5.3 최신 완료 기준선 스냅샷 (v2.0 Phase 4 마감 기준)
+* **누적 코퍼스:** `WORLDS=23`, `ORIGINS=11`, `TRAITS=12`, `CAREERS=92 (+child)`, `CHAPTERS=9`, `CHARACTERS=28 (100% 커버)`, `TIMELINE=29` (`deployOffer=20`), `EVENTS=870 (역사 포함 899, 선택지 2,820, 실패 결과 1,802)`, `CHRONICLES=1,106`, `GLOSSARY=48`, `TAG_LABELS=230`, `WORLD_TAG_LABELS=49`, `SAVE_VERSION = 8`, 엔진 **18모듈**(`maxEngine=69.3KB`, `narrativeDirector.js=1,510줄 / 69.3KB`), 코어 **15파일**, 사건 **71파일**, 연대기 **32파일**, 스타일 **4파일**(`maxCss=20.5KB`, `@import` 0건), 스크립트 **15파일**(`qa.mjs=1,758줄 / 80.2KB`, `qa/` 10모듈 — `coherenceGate.mjs=617줄 / 29.7KB`, `coherenceSimGate.mjs=400줄 / 16.2KB`, `phase3Gate.mjs=404줄 / 27.0KB`, `blind-playlog.mjs=523줄 / 21.6KB`), 테스트 **11파일 / 9스위트**(`Vitest 75/75 PASS`, `phase4-coherence.test.tsx=593줄 / 27.2KB` 8테스트, `GameApp.tsx` 무수정 보존), **`src/` 전체 `any` 0건**.
+* **최종 통합 검증 (`npm run qa`, `npm run qa:deep`, `npm run blind-log`, `audit-health.mjs` 3시드, `typecheck`, `npm test`, `build + qa:dist`):** 전 항목 **0오류** (`Gate 1~6` + `Gate 9A~9I`: `9A p95=0.0%<=15%, 3peat=0`, `9B 154, leaks=0`, `9C landmarkLeaks=0, 5 round-trips OK`, `9D 6 elites x 2, leaks=0`, `9E alignViol=0, checked=1707/2577`, `9F fails=1802`, `9G ghost=0, mortalNamed p95=3/max=3`, `9H posTrait=65.8%/68.5%, negTrait=60.0%/62.0%, cap50=15.7%/16.9%, dutyZeroRoi=0, ellipsis=0`, `9I premises=899, choices=2820`, `Gate 7A/7B 2514 specs, directCareerMatch(91/92, 92/92)`, `Gate 7D 119 edges / 0 deadlocks`, `1500 lives maxRepeat=2, bondLeaks=0, reachedCareers=69/92, naturalEvents=710/870, chronDup=0.0%`, `Grimdark 300 lives standardLeaks=0`, `audit-health.mjs` `seed=42/2026/40000` 전원 통과 · `28/28` 네임드/`met_*` 100% · `mortalOver300=0` · `retireExec=2/2 · 2/2 · 2/2` · `nearLimit=0`, `blind-log` 6/6 `goal=YES` · `0/0/0/0/0`, Astro 9페이지 빌드 · Gate 8 `codexOverviewJS=0KB, narrativeLeaks=0, engineLeaks=0`).
+* **독립 3인 읽기 전용 최종 감사 (`Model: "inherit"`, 순차 실행):** 만장일치 **`PASS`** (`P0=0, P1=0`) — `iv_lore_auditor` R2+Delta `PASS`, `iv_prose_a11y_critic` R3 `PASS`, `iv_redteam_reviewer` R2 `PASS`.
 
 ---
 
-## 6. 활성 로드맵 (`v2.0` 근본 아키텍처 개편 · [`docs/PLAN_V2_OVERHAUL.md`](./docs/PLAN_V2_OVERHAUL.md)) 및 최근 완료 요약
+## 6. 완료 로드맵 요약 (`v2.0` 전 5세션 마감) 및 차기 `v2.1+` 백로그
 
-> **운영 규약 (`AGENTS.md` 1장):** Stage 1~29 및 **v2.0 Session 1 (`Phase 1A`) · Session 2 (`Phase 1B`) · Session 3 (`Phase 2`) · Session 4 (`Phase 3`)**은 모두 **100% 완료**되어 `docs/archive/`로 무손실 이관되었다. 현재 활성 마스터 계획서는 **[`docs/PLAN_V2_OVERHAUL.md`](./docs/PLAN_V2_OVERHAUL.md)** (`5세션 중 4/5 완료 · 누적 80%`)이며, 마지막 예정 단계는 **Session 5 (`Phase 4`: `Gate 9` 전면 가동 · 실전 블라인드 로그 6종 검수 · 마감)**다.
+> **운영 규약 (`AGENTS.md` 1장):** Stage 1~29 및 **v2.0 근본 아키텍처 개편 전 5세션 (`Phase 1A` · `1B` · `2` · `3` · `4`)**은 모두 **100% 완료(누적 100%)**되어 `docs/archive/`로 무손실 이관되었으며, **현재 활성 `docs/PLAN_*.md`는 없다.**
 
-### 6.1 최근 완료 요약표 (Stage 28 ~ v2.0 Phase 3)
+### 6.1 최근 완료 요약표 (Stage 28 ~ v2.0 Phase 4)
 
 | 단계 | 트랙명 | 상태 | 핵심 달성 내역 | 상세 문서 |
 | --- | --- | :---: | --- | --- |
@@ -262,14 +265,28 @@ warhammer/
 | **v2.0 Phase 1A** | **Session 1: UX · 시간 압축 · `lifeRatio` · `LogEntry` v2 · 선제 분할** (`L4`) | `[완료]` | `endings.js` 2분할(13모듈), 선택 후 자동 재개(4배속+ 2.5초 유예), 포커스 선이동+80ms 지연 `#sr-live`, `lifeRatio` 장, 5구간 동적 압축, `LogEntry` v2, Vitest **51/51 PASS** + 독립 3인 감사 `PASS` | [v2.0 Phase 1A](./docs/archive/ROADMAP_V2_PHASE1A.md) |
 | **v2.0 Phase 1B** | **Session 2: 엔진 물리 법칙 교체 (`SAVE_VERSION 6 -> 7`)** (`L4`) | `[완료]` | `timeStepper.js` 분할(14모듈), `world.capabilities`·`roleBand`·`worldVisits`, `trialTransit`·`schola_cadet`(92선택 직군), `metCharacters`=`directMetCharacters`, Post-Join `SUPERSEDE`, 성향 하드 락, 21세력 교리, 6축 마일스톤 각성, Vitest **56/56 PASS** + 독립 3인 감사 `PASS` | [v2.0 Phase 1B](./docs/archive/ROADMAP_V2_PHASE1B.md) |
 | **v2.0 Phase 2** | **Session 3: 절차적 서사 합성 · 서사 디렉터 · 25종 직군 임무 (`SAVE_VERSION 7 -> 8`)** (`L4`) | `[완료]` | 신규 4모듈(`proseSynthesizer.js`·`narrativeDirector.js`·`storyletEngine.js`·`factionDuties.js`), `regressionGate_v2_p2.mjs`, Vitest **61/61 PASS** + **18모듈** 격리 + 독립 3인 감사 `PASS` | [v2.0 Phase 2](./docs/archive/ROADMAP_V2_PHASE2.md) |
-| **v2.0 Phase 3** | **Session 4: 기존 2,000여 개 데이터 코퍼스 정밀 정화 (계층 2~3)** (`L3`) | `[완료]` | D1~D6 정화(`TIMELINE` 20건 3단계 `deployOffer` + 전 타 행성 왕복 `deployReturn` + `canAccessWorld`/`isAuthorizedChain`, `named*.js` 공간 계약, 무피해 실패 0건 + 런타임 가드, `899` 프레미스·`2,820` 선택지 무생략, `everPosPct=63.3%`, `CHRONICLES` +21건 → **1,106종**), `#sr-live` 병합 발화·`handleFastForward` 주요 로그, 동적 조사/서식지/5태그 `isHeretic`, `phase3Gate.mjs` & `phase3-coherence.test.tsx`(Vitest **67/67 PASS**) + 독립 3인 감사 Round 3 만장일치 **`PASS`** | [v2.0 Phase 3](./docs/archive/ROADMAP_V2_PHASE3.md) |
+| **v2.0 Phase 3** | **Session 4: 기존 2,000여 개 데이터 코퍼스 정밀 정화 (계층 2~3)** (`L3`) | `[완료]` | D1~D6 정화(`TIMELINE` 20건 3단계 `deployOffer` + 전 타 행성 왕복 `deployReturn` + `canAccessWorld`/`isAuthorizedChain`, `named*.js` 공간 계약, 무피해 실패 0건 + 런타임 가드, `899` 프레미스·`2,820` 선택지 무생략, `everPosPct=63.3%`, `CHRONICLES` +21건 -> **1,106종**), `#sr-live` 병합 발화·`handleFastForward` 주요 로그, 동적 조사/서식지/5태그 `isHeretic`, `phase3Gate.mjs` & `phase3-coherence.test.tsx`(Vitest **67/67 PASS**) + 독립 3인 감사 Round 3 만장일치 **`PASS`** | [v2.0 Phase 3](./docs/archive/ROADMAP_V2_PHASE3.md) |
+| **v2.0 Phase 4** | **Session 5: `Gate 9A~9I` 전면 가동 · 실전 블라인드 로그 6종 · v2.0 마감** (`L4`) | `[완료]` | D1~D5 마감(`coherenceGate.mjs`·`coherenceSimGate.mjs` 및 CI 상시 승격, Phase 3 이관 `P2` 8건 정비, `GameApp.tsx` 무수정 회귀 잠금, `blind-playlog.mjs` 6/6 `goal=YES`·`0/0/0/0/0`, 감사 `P0`/`P1` 전수 해소), Vitest **75/75 PASS** + 독립 3인 감사 만장일치 **`PASS`** | [v2.0 Phase 4](./docs/archive/ROADMAP_V2_PHASE4.md) · [Plan](./docs/archive/PLAN_V2_OVERHAUL.md) |
 
-### 6.2 차기 단계(`v2.0 Phase 4`) 사전 주의 리스크 및 보류 검토 후보 (`docs/archive/` 유실 차단 승격)
+### 6.2 이월된 `P2` 백로그 (`v2.1+` 검토 후보 — `docs/archive/ROADMAP_V2_PHASE4.md` 7장 동시 승격)
 
-1. **[Phase 4 구조 정비] `scripts/qa/coherenceGate.mjs` 통합:** `scripts/qa/phase3Gate.mjs`의 9B/9F/9I 단언을 단일 `Gate 9A~9I` 모듈(`coherenceGate.mjs`)로 통합하고 CI 상시 승격(`scripts/qa.mjs` `79.8KB / 1,753줄`, 경고 `95KB / 1,950줄` 여유 유지).
-2. **[Phase 3 Round 3 비차단 `P2` 선택 정비]:**
-   * `src/data/core/timeline/m41_early.js`: `tl_gothic_war` `met_abaddon` 대면 산문 보강, `tl_sabbat_crusade` `astartes` 태그 검토.
-   * `src/data/core/timeline/m42_indomitus.js`: `tl_vigilus_war` `navy`/`sororitas`, `tl_psychic_awakening` `ogryn`/`mechanicus` 검토.
-   * `src/engine/travel.js`: L73 펜리스 전시 구원(`448`) vs `named_crossover.js:12`(`449`) 1년 정렬, L117 화성 고위직(국교/소로리타스) 외교 출입 기준 검토, `cadia` `>= 999` 붕괴 전 시점 문서화.
-   * `src/engine/storyletEngine.js`: `stl_epoch_high_lords_schism` `menial` 산문 분기; `src/engine/narrativeMemory.js:355` 주석 숫자(`2,816` → `2,820`).
-3. **[UX 보류 정비(선택)]:** `GameApp.tsx`의 미추적 `window.setTimeout(..., 0)` 포커스 타이머 5곳을 단일 ref로 통합하고 `handleFastForward` SR·포커스 순서를 `handleChooseEvent` 규약과 일원화.
+1. **고증·표기 통일 (`iv_lore_auditor` R1 P2 #9~#14 + R2/Delta 메모):**
+   * `호마건트`/`호르마건트`, `플라즈마`/`플라스마`, `조어스로프`/`조안스로프` 혼용 통일(`m41_late.js`, `storyletEngine.js`).
+   * `ch_s18_era_macharius_echo`(`eras.js:212`) `source` 마카리안 이단 기간 주석 보강(`초기 400~407.M41; 전체 ~70년`), `ch_s18_era_plague_wars_2`(`eras.js:272`) `minYear: 1014` -> `1015`.
+   * `ev_s18_xover_guilliman_vahl`(`퍼게이터 미라빌리스`), `ev_s18_xover_draigo_mortarion`(`제로니탄`), `ch_terra_ex_8`(`황궁 내 영웅의 탑`) 명칭 정밀화.
+   * `ch_world_necromunda_astartes`(`worlds.js:63`) 비임페리얼 피스트 챕터 3인칭 시점 서술, `stl_distant_echo_rumor` `voidborn` 지문, `05` 타니스 울트라마 보조군 문맥, `06` `001.M42+` `"고참 퍼스트본"` 어조.
+   * `narrativeMemory.js :: cleanupRemovedBonds` 삭제 시 부고 전용 배우자/후계자 보관 필드 검토, `narrativeDirector.js:1293` 대면 선택지 결과문 `"든든한 뒷받침 ... 든든한 기반"` 어휘 중복 다듬기.
+2. **문체·리듬·조건 틈새 (`iv_prose_a11y_critic` R1 P2 #9~#19 + R2 메모):**
+   * `01` `narrativeDirector.js:554` `"지휘 선교"` -> `"지휘 함교"`, `"제국 성간 함대 · 보이드본에서..."` 자연화.
+   * `06` 테라 하이 로드 행차(`chapter_master` 비서관 `"눈도장"`), 보스트로야(`초대 총독` -> `당대/옛 총독`).
+   * 중첩 작은따옴표(`'발할라 제597연대와 커미사르 케인의 '우연한 영웅담''`), 선택 로그 내 UI 미리보기 수치 괄호(`(성공 시 생명력 +8)`) 제거 검토.
+   * `02` 크리그 병사 어조(`구덩이에 코 박는`, `엄지를 치켜세웠다`) 소폭 완화, `01` `[은하 속보]` 직후 레비아탄 중복 서술, `ev_s165_align_dilemma_06`(`alignment_dilemmas.js`) `sceneNeeds: { minUrban: "hive" }`, `high_lords.js:317` `수동적 칙령(디크리 패시브)`.
+   * `timeStepper.js:1066-1077`: `tickProceduralEpoch` 직전 `prevActiveEpoch` 스냅샷 전달로 `270.M42` 몽타주가 `271.M42` 신규 위기를 1년 먼저 언급하는 엣지 해소.
+   * `05` `297.M41` 서비터 신발 청소 농담 연대기 연속 노출, `03` 테라 초중전차 묘사, `schola_cadet` `directEv=0`(`directCh=3`).
+3. **QA·엔진 하드닝 (`iv_redteam_reviewer` R1/R2 P2 메모):**
+   * `scripts/qa/coherenceGate.mjs:25-32` `ACQUIRED_NEG_SET` 역시 `statCaps.js :: ACQUIRED_TRAIT_EFFECTS` SSOT 파생으로 통합.
+   * `timeStepper.js` `splice -> addLog -> unshift`가 상한 2,400 도달 시 `2401+` 초과할 수 있는 엣지 및 같은 해 `dispatchText` 직후 명시적 `effLabel` 몽타주 역순 엣지 보강.
+   * `scripts/blind-playlog.mjs` L405 `일상 기록` 카운트 반영·`goalMet` 별도 경고·L344 `||` 조건 보강, `proseSynthesizer.js` `countChronicleTexts`에 `"세월의 기록"` 포함, `outcomeChronicle.js:1062` 뒤 `syncActorsWithBonds` 호출.
+   * Gate 9I/9C가 `ev.text` 외 `textVariants`/`leadVariants`까지 스캔하도록 확장.
+   * `tests/phase1a-overhaul.test.tsx` 테스트 5 비결정적 유년기 사망 RNG 시드 고정.
+

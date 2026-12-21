@@ -13,8 +13,9 @@ Warhammer 40,000 인류제국 세계관을 배경으로 한 **Astro + React 아�
   * 개발 서버: `npm run dev`
   * 정적 빌드 및 미리보기: `npm run build && npm run preview`
   * 타입 검사: `npm run typecheck` (`astro sync && tsc --noEmit`)
-  * 전체 검증 게이트: `npm run verify` (`qa` + `audit` + `typecheck` + `test` + `build` + `qa:dist`)
-  * 심층 7대 게이트 검증: `npm run qa:deep` (`node scripts/qa.mjs --deep`)
+  * 전체 검증 게이트: `npm run verify` (`qa` [Gate 1~6 · Gate 9A~9I] + `audit` + `typecheck` + `test` + `build` + `qa:dist`)
+  * 심층 7대 + Gate 9 검증: `npm run qa:deep` (`node scripts/qa.mjs --deep`)
+  * 6종 아키타입 비치트 블라인드 플레이로그 감사: `npm run blind-log` (`node scripts/blind-playlog.mjs`)
   * 콘텐츠 밀도 매트릭스: `node scripts/coverage-report.mjs`
 
 ## 페이지 구성 (Astro SSG + React Islands)

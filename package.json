@@ -17,6 +17,7 @@
     "qa:dist": "node scripts/qa.mjs --only-dist",
     "audit": "node scripts/audit-health.mjs",
     "coverage": "node scripts/coverage-report.mjs",
+    "blind-log": "node scripts/blind-playlog.mjs",
     "typecheck": "astro sync && tsc --noEmit",
     "verify": "npm run qa && npm run audit && npm run typecheck && npm test && npm run build && npm run qa:dist"
   },

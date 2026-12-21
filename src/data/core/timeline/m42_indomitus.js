@@ -86,7 +86,7 @@ export const TIMELINE_M42_INDOMITUS = [
           text: "성전군 원정 편대에 이름을 올리며 제국 반격의 물결에 합류했다! 승진과 공훈의 길이 열렸다.",
           stats: { Inf: 8, WP: 5, BS: 3, Int: 3 },
           faith: 8,
-          addTags: ["indomitus_crusader", "met_guilliman"]
+          addTags: ["indomitus_crusader"]
         },
         fail: {
           text: "엄청난 성전 징발령 속에 고된 행군과 노역을 치르느라 몸이 축났다.",
@@ -210,7 +210,7 @@ export const TIMELINE_M42_INDOMITUS = [
       eligibleReq: {
         minAge: 16,
         excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
-        anyTags: ["militarum", "astartes", "inquisitor", "indomitus_crusader"]
+        anyTags: ["militarum", "astartes", "inquisitor", "indomitus_crusader", "navy", "sororitas"]
       },
       targetWorldId: "voidborn",
       targetSegmentum: "obscurus",
@@ -287,7 +287,7 @@ export const TIMELINE_M42_INDOMITUS = [
       },
       {
         label: "[의지 판정 · 잠재력 개방] 밀려드는 초자연적 감각을 받아들여 잠재 사이킥을 일깨운다",
-        req: { excludeChapters: ["black_templars"], excludeTags: ["psyker", "blank", "custodes", "astartes", "grey_knight", "sororitas", "daemon_prince", "dreadnought"] },
+        req: { excludeChapters: ["black_templars"], excludeTags: ["psyker", "blank", "custodes", "astartes", "grey_knight", "sororitas", "daemon_prince", "dreadnought", "ogryn", "mechanicus"] },
         check: { stat: "WP", diff: -10 },
         success: {
           text: "눈동자에 푸른 워프 불꽃이 어른거린다! 그대는 후천적으로 사이커 자질에 눈떴다. 막대한 힘과 함께 검은 함선의 위협이 뒤따를 것이다.",

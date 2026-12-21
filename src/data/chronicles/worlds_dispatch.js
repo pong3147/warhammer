@@ -7,6 +7,7 @@ export default [
     priority: 3,
     req: {
       minAge: 14,
+      maxYearsOnWorld: 2,
       anyWorlds: ["terra"],
       excludeHomeWorlds: ["terra"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought", "high_lord_terra", "custodes"]
@@ -49,6 +50,7 @@ export default [
     priority: 3,
     req: {
       minAge: 14,
+      maxYearsOnWorld: 2,
       anyWorlds: ["mars"],
       excludeHomeWorlds: ["mars"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought", "high_lord_terra", "custodes", "mechanicus", "fabricator_general", "astartes", "grey_knight"]
@@ -90,6 +92,8 @@ export default [
     priority: 3,
     req: {
       minAge: 14,
+      firstVisitOnly: true,
+      maxYearsOnWorld: 2,
       maxYear: 999,
       anyWorlds: ["cadia"],
       excludeHomeWorlds: ["cadia"],
@@ -133,6 +137,7 @@ export default [
     priority: 3,
     req: {
       minAge: 14,
+      maxYearsOnWorld: 2,
       anyWorlds: ["krieg"],
       excludeHomeWorlds: ["krieg"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought", "high_lord_terra", "astartes", "custodes", "grey_knight"]
@@ -174,6 +179,7 @@ export default [
     priority: 3,
     req: {
       minAge: 14,
+      maxYearsOnWorld: 2,
       anyWorlds: ["armageddon"],
       excludeHomeWorlds: ["armageddon"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought", "high_lord_terra", "astartes", "custodes", "grey_knight"]
@@ -214,6 +220,7 @@ export default [
     priority: 3,
     req: {
       minAge: 14,
+      maxYearsOnWorld: 2,
       anyWorlds: ["necromunda"],
       excludeHomeWorlds: ["necromunda"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought", "high_lord_terra", "astartes", "custodes", "grey_knight"]
@@ -253,6 +260,7 @@ export default [
     priority: 3,
     req: {
       minAge: 14,
+      maxYearsOnWorld: 2,
       anyWorlds: ["macragge"],
       excludeHomeWorlds: ["macragge"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought", "high_lord_terra"]
@@ -294,6 +302,7 @@ export default [
     priority: 3,
     req: {
       minAge: 14,
+      maxYearsOnWorld: 2,
       anyWorlds: ["baal"],
       excludeHomeWorlds: ["baal"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought", "high_lord_terra", "astartes", "custodes", "grey_knight"]
@@ -335,6 +344,7 @@ export default [
     priority: 3,
     req: {
       minAge: 14,
+      maxYearsOnWorld: 2,
       anyWorlds: ["fenris"],
       excludeHomeWorlds: ["fenris"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought", "high_lord_terra", "astartes", "custodes", "grey_knight"]
@@ -374,6 +384,7 @@ export default [
     priority: 3,
     req: {
       minAge: 14,
+      maxYearsOnWorld: 2,
       anyWorlds: ["catachan"],
       excludeHomeWorlds: ["catachan"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought", "high_lord_terra", "astartes", "custodes", "grey_knight"]
@@ -415,6 +426,7 @@ export default [
     priority: 3,
     req: {
       minAge: 14,
+      maxYearsOnWorld: 2,
       anyWorlds: ["vostroya"],
       excludeHomeWorlds: ["vostroya"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought", "high_lord_terra"]
@@ -454,6 +466,7 @@ export default [
     priority: 3,
     req: {
       minAge: 14,
+      maxYearsOnWorld: 2,
       anyWorlds: ["valhalla"],
       excludeHomeWorlds: ["valhalla"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought", "high_lord_terra", "astartes", "custodes", "grey_knight"]
@@ -493,6 +506,7 @@ export default [
     priority: 3,
     req: {
       minAge: 14,
+      maxYearsOnWorld: 2,
       maxYear: 764,
       anyWorlds: ["tanith"],
       excludeHomeWorlds: ["tanith"],
@@ -535,6 +549,7 @@ export default [
     priority: 3,
     req: {
       minAge: 14,
+      maxYearsOnWorld: 2,
       anyWorlds: ["nocturne"],
       excludeHomeWorlds: ["nocturne"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought", "high_lord_terra", "astartes", "custodes", "grey_knight"]
@@ -574,6 +589,7 @@ export default [
     priority: 3,
     req: {
       minAge: 14,
+      maxYearsOnWorld: 2,
       anyWorlds: ["ophelia7"],
       excludeHabitats: ["void"],
       excludeHomeWorlds: ["ophelia7"],

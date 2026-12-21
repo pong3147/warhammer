@@ -349,10 +349,25 @@ export function summarizeChoiceLabel(label, overrideSummary = null) {
   }
   if (typeof label !== "string") return "";
   let clean = label.trim();
-  // 선두 [의지 판정], [근접전 · 난제] 등 판정 브래킷 제거 (전체가 괄호로만 이루어진 경우는 보존)
-  const stripped = clean.replace(/^(?:\[[^\]]+\]\s*)+/, "").trim();
-  if (stripped.length >= 4) clean = stripped;
-  // 85자를 넘을 때만 말미 수치·부연 괄호 정리 (전 코퍼스 2,816선택지 100% 어절 절단 0건)
+  // 선두 [의지 판정], [근접전 · 난제] 등 판정 브래킷은 제거하되, [테라] 방면처럼 목적지 지명 브래킷은 괄호만 풀어 보존
+  const TAG_BRACKET_RE = /판정|전용|난제|극난이도|난이도|자비|교조|암흑|금단|권위|강인|백병|사격|민첩|지성|의지|교섭|오르도|챕터|시련|특수|귀족|군사|신앙|이단|카오스|기계교|사이커|행성|출신|특성|재능|후천|경고|위험|주의|도전|결단|복귀|파견|수락|거절|지원|순례|정화|의체|리주버냇|칙령|서약|칙서|훈령|규율|감시|교리|선포|중재|엄명|청원|채무|지식|템플|자매|부름|보유/;
+  const DEST_FOLLOW_RE = /^\s*(?:방면|성계|교구|성지|궁정|행\b)/;
+  let cursor = clean;
+  while (cursor.startsWith("[")) {
+    const m = cursor.match(/^\[([^\]]+)\]([\s\S]*)$/);
+    if (!m) break;
+    const inner = m[1].trim();
+    const rest = m[2];
+    if (!TAG_BRACKET_RE.test(inner) && DEST_FOLLOW_RE.test(rest)) {
+      cursor = `${inner}${rest}`.trim();
+      break;
+    }
+    const next = rest.trim();
+    if (next.length < 4) break;
+    cursor = next;
+  }
+  clean = cursor;
+  // 85자를 넘을 때만 말미 수치·부연 괄호 정리 (전 코퍼스 2,820선택지 100% 어절 절단 0건)
   if (clean.length > 85) {
     const noTailParen = clean.replace(/\s*\([^)]{6,}\)\s*$/, "").trim();
     if (noTailParen.length >= 6) clean = noTailParen;

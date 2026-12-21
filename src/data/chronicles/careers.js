@@ -372,7 +372,7 @@ export default [
     id: "ch_rank_acolyte_1",
     badge: "어콜라이트의 긴장",
     priority: 3,
-    req: { anyCareers: ["inquisition_acolyte", "inquisition_interrogator"] },
+    req: { anyCareers: ["inquisition_acolyte"] },
     text: "스승 이단심문관에게 암호 보고를 올린 뒤 은신처 침대 밑에 위조 신분증 3개와 비상용 멜타 폭탄을 점검했다. 어콜라이트에게 안락한 노후 따윈 존재하지 않는다.",
     effect: { stats: { Int: 1, Ag: 1 } }
   },
@@ -628,7 +628,7 @@ export default [
     id: "ch_rank_deep_acolyte_1",
     badge: "어콜라이트",
     priority: 3,
-    req: { anyCareers: ["inquisition_acolyte", "inquisition_interrogator"], sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }, excludeHabitats: ["void"], excludeWorldTags: ["feral", "krieg"], excludeRealms: ["heretic"] },
+    req: { anyCareers: ["inquisition_acolyte"], sceneNeeds: { minUrban: "settlement", hasCivicMarkets: true }, excludeHabitats: ["void"], excludeWorldTags: ["feral", "krieg"], excludeRealms: ["heretic"] },
     text: "가짜 상인 통행증 세 장을 갈아 끼우며 하층 선술집에서 이단 결사 암구호를 채집했다. 정체가 들키는 순간 아무도 나를 구하러 오지 않는다.",
     effect: { stats: { Int: 1, Ag: 1 } }
   },

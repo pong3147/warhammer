@@ -497,7 +497,8 @@ export const CAREERS_CHAOS = [
       stats: { WP: 54, WS: 48, Fel: 48 },
       or: [
         { anyCareers: ["chaos_cultist"] },
-        { minCorruption: 68 }
+        { anyTags: ["heretic", "chaos_aligned"] },
+        { minCorruption: 68, maxFaith: 65 }
       ],
       excludeTags: ["blank", "astartes", "custodes", "grey_knight", "daemon_prince", "living_saint"]
     },

@@ -194,7 +194,7 @@ export default [
     badge: "타나 차의 여운",
     priority: 3,
     req: { allTags: ["met_cain"], excludeRealms: ["heretic"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeHomeWorlds: ["krieg"], excludeTags: ["ogryn"] },
-    text: "후일 전해 들은 소문에 따르면 카이아파스 케인의 회고록 초고 각주에 그대와 스쳤던 전선 이야기가 유쾌하게 실렸다고 한다. 씁쓸한 미소와 함께 따뜻한 차를 마셨다.",
+    text: "제국 선전 기록과 참모부 보고서 여백에 그대와 스쳤던 전선 이야기가 유쾌한 일화로 남았다는 소문이 전해졌다. 씁쓸한 미소와 함께 따뜻한 차를 마셨다.",
     effect: { stats: { Fel: 1, Ag: 1 } }
   },
   {

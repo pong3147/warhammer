@@ -634,13 +634,13 @@ export const TIMELINE_M41_LATE = [
         req: { minAge: 12, excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"] },
         check: { stat: "WS", diff: -10 },
         success: {
-          text: "절망적인 포위망 속에서 대균열이 하늘을 찢고 시간의 흐름마저 뒤틀린 끝자락, 마침내 길리먼의 구원 함대가 바알 궤도에 당도했다! 사선을 넘어 '백전의 생존자'로 살아남은 그대에게 단테가 축복을 내렸다.",
+          text: "절망적인 포위망 속에서 대균열이 하늘을 찢고 수년의 시간 왜곡이 겹쳐진 끝자락, 훗날 인도미투스 성전으로 이어질 길리먼의 구원 함대가 마침내 바알 궤도에 당도했다! 사선을 넘어 '백전의 생존자'로 살아남은 그대에게 단테가 축복을 내렸다.",
           stats: { WS: 8, T: 6, WP: 8, Inf: 10 },
           wounds: -22,
           addTags: ["baal_survivor", "met_dante", "met_guilliman", "battle_hardened"]
         },
         fail: {
-          text: "타이라니드 호마건트 떼에 짓밟혀 중상을 입었으나, 대균열의 폭풍이 걷히며 당도한 길리먼의 구원 함대에 폐허에서 기적적으로 구조되었다.",
+          text: "타이라니드 호마건트 떼에 짓밟혀 중상을 입었으나, 대균열의 시간 왜곡 너머 수년 뒤 당도한 길리먼의 인도미투스 구원 함대에 폐허에서 기적적으로 구조되었다.",
           wounds: -42,
           stats: { T: 4 },
           addTags: ["baal_survivor"]

@@ -84,7 +84,7 @@ export default [
     id: "ch_era_deep_nihilus_1",
     badge: "암흑 제국",
     priority: 3,
-    req: { minAge: 10, minYear: 1000, allTags: ["imperial_nihilus"], excludeHabitats: ["void"], excludeBodyClasses: ["dreadnought", "daemonic"], excludeTags: ["daemon_prince"] },
+    req: { minAge: 10, minYear: 1000, allTags: ["imperial_nihilus"], excludeHabitats: ["void"], excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"], excludeTags: ["astartes", "custodes", "grey_knight", "daemon_prince"] },
     text: "테라의 빛이 닿지 않는 암흑 제국 하늘 아래, 낡은 라스건 부품 하나까지 재활용하며 내일의 생존을 기약했다.",
     effect: { stats: { T: 1, WP: 1 } }
   },

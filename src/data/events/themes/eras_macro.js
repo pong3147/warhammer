@@ -94,12 +94,13 @@ export default [
       minAge: 16,
       minYear: 444,
       maxYear: 451,
+      anyWorlds: ["armageddon"],
       excludeTags: [
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince",
         "custodes", "high_lord_terra", "shame_protector", "shame_purger"
       ]
     },
-    reqLabel: "444~451.M41 · 제1차 아마겟돈 직후",
+    reqLabel: "444~451.M41 · 아마겟돈 · 제1차 아마겟돈 직후",
     weight: 30,
     text: "앙그론과 코른 악마 군단이 물러난 아마겟돈 잿빛 평원에 거대한 철조망 격리 수용소가 들어섰다. 오르도 말레우스 이단심문관들은 악마의 존재를 목격한 장병과 시민 전원을 불임 처리하고 강제 노동형에 처하라고 명령했으나, 궤도 상공에서는 로간 그림나르의 스페이스 울프 호위함들이 수용소 수송선을 가로막으며 팽팽히 대치하고 있다.",
     choices: [
@@ -636,10 +637,15 @@ export default [
     once: true,
     req: {
       minAge: 20,
+      minYear: 452,
       anyTags: ["shame_protector", "shame_purger"],
-      excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"]
+      excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"],
+      or: [
+        { minTagAge: { shame_protector: 5 } },
+        { minTagAge: { shame_purger: 5 } }
+      ]
     },
-    reqLabel: "20세+ · 수치의 달들 이력",
+    reqLabel: "20세+ · 452.M41+ · 수치의 달들 5년+ 경과",
     weight: 40,
     text: "아마겟돈의 비극이 역사 속 기밀 서고에 묻힌 지 오랜 세월이 지났건만, 그날의 선택이 다시 문을 두드렸다. 늑대 룬이 새겨진 메달을 내미는 펜리스 파견 사절과, 밀봉된 아마겟돈 수용소 감사 서류를 들고 찾아온 오르도 말레우스 심문소 감찰관이 서로 다른 대가를 요구하며 그대 앞에 섰다.",
     choices: [

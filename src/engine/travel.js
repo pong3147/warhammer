@@ -70,7 +70,7 @@ export function createTravelModule(deps) {
         (world.id === "nocturne" && state.chapterId === "salamanders");
       const wartimeRelief =
         (world.id === "baal" && state.year >= 995 && state.year <= 1000) ||
-        (world.id === "fenris" && ((state.year >= 444 && state.year <= 448) || (state.year >= 999 && state.year <= 1002)));
+        (world.id === "fenris" && ((state.year >= 444 && state.year <= 449) || (state.year >= 999 && state.year <= 1002)));
       const militaryReliefTree = [
         "militarum", "navy", "astartes", "grey_knights", "sororitas",
         "custodes", "imperial_knight", "inquisition", "mechanicus", "commissariat"
@@ -104,7 +104,7 @@ export function createTravelModule(deps) {
       };
     }
 
-    // 3. 화성 포지 월드 (화성 조약 준수: 국교 순례 불가 — 기계교 · 해군 궤도 조선소 · 기사 가문 · 심문소 · 고위직 · 귀족 권위 45+)
+    // 3. 화성 포지 월드 (화성 조약 준수: 일반 국교/소로리타스 순례 Tier 1~3 금지 · 고위직 외교 사절 Tier 4+ 예외 허용)
     if (world.id === "mars") {
       const marsAffiliated =
         tree === "mechanicus" ||
@@ -119,7 +119,7 @@ export function createTravelModule(deps) {
       }
       return {
         allowed: false,
-        reason: "화성은 기계교·제국 해군·기사 가문·심문소·고위직(Tier 4+)·귀족(권위 45+)만 출입할 수 있다."
+        reason: "화성은 화성 조약에 따라 일반 국교 순례가 금지되며, 기계교·제국 해군·기사 가문·심문소·고위직 외교 사절(Tier 4+)·귀족(권위 45+)만 출입할 수 있다."
       };
     }
 
@@ -444,6 +444,7 @@ export function createTravelModule(deps) {
     if (state.year >= 938 && state.year <= 941) hotIds.push("armageddon");
     if (state.year >= 995 && state.year <= 997) hotIds.push("baal", "macragge");
     if (state.year >= 995 && state.year <= 998) hotIds.push("armageddon");
+    // 999.M41 카디아 붕괴 전 전시 핫월드 창구로 의도적으로 상한을 999로 제한한다.
     if (state.year >= 996 && state.year <= 999) hotIds.push("cadia", "baal");
     if (state.year >= 999 && state.year <= 1001) hotIds.push("terra", "macragge");
     if (state.year >= 1011 && state.year <= 1015) hotIds.push("macragge");
@@ -651,7 +652,7 @@ export function createTravelModule(deps) {
           text: `워프의 틈새가 열리며 제국 성계의 방어선이 흔들리고 있다. 배신자 약탈 함대의 기함에서 [${w1.name}] 또는 [${w2.name}] 성계를 향한 약탈·침공 출정 명령을 내릴 수 있다.`,
           choices: [
             {
-              label: `[${w1.name}] 성계로 워밴드 함대를 몰아 약탈 원정에 나선다 (${getWorldShortTag(w1)})`,
+              label: `${w1.name} 성계로 워밴드 함대를 몰아 약탈 원정에 나선다 (${getWorldShortTag(w1)})`,
               effect: {
                 text: `워프 폭풍을 뚫고 [${w1.name}](${getWorldShortTag(w1)}) 궤도에 기습 출현했다.`,
                 moveWorld: w1.id,
@@ -659,7 +660,7 @@ export function createTravelModule(deps) {
               }
             },
             {
-              label: `[${w2.name}] 성계로 약탈 함대를 돌려 제국 보급선을 유린한다 (${getWorldShortTag(w2)})`,
+              label: `${w2.name} 성계로 약탈 함대를 돌려 제국 보급선을 유린한다 (${getWorldShortTag(w2)})`,
               effect: {
                 text: `검은 깃발을 내건 약탈선이 [${w2.name}](${getWorldShortTag(w2)}) 성계 외곽에 침투했다.`,
                 moveWorld: w2.id,
@@ -686,7 +687,7 @@ export function createTravelModule(deps) {
         text: `치안대와 이단심문소의 수사망이 좁혀 오자 밀교단 접선책이 은밀한 화물선 밀항 경로를 마련했다. [${w1.name}] 또는 [${w2.name}] 방면으로 거처를 옮길 기회다.`,
         choices: [
           {
-            label: `[${w1.name}] 방면 암시장 밀항선에 몸을 싣는다 (${getWorldShortTag(w1)})`,
+            label: `${w1.name} 방면 암시장 밀항선에 몸을 싣는다 (${getWorldShortTag(w1)})`,
             effect: {
               text: `화물칸 깊은 곳에 숨어 워프 항해를 견딘 끝에 [${w1.name}](${getWorldShortTag(w1)}) 하층 구역에 잠입했다.`,
               moveWorld: w1.id,
@@ -694,7 +695,7 @@ export function createTravelModule(deps) {
             }
           },
           {
-            label: `[${w2.name}] 방면 암시장 밀항선에 몸을 싣는다 (${getWorldShortTag(w2)})`,
+            label: `${w2.name} 방면 암시장 밀항선에 몸을 싣는다 (${getWorldShortTag(w2)})`,
             effect: {
               text: `검문망을 따돌리고 [${w2.name}](${getWorldShortTag(w2)}) 외곽 우주항에 몰래 발을 디뎠다.`,
               moveWorld: w2.id,
@@ -833,7 +834,7 @@ export function createTravelModule(deps) {
         text: `고위 지휘권자인 그대에게 두 행성으로부터 긴급 지원·시찰 요청이 올라왔다. 물론 최종 항로 결정권은 전적으로 그대에게 있다.`,
         choices: [
           {
-            label: `[${w1.name}] 방면으로 함대를 출항시킨다 (${getWorldShortTag(w1)})`,
+            label: `${w1.name} 방면으로 함대를 출항시킨다 (${getWorldShortTag(w1)})`,
             effect: {
               text: `지휘권을 행사해 기함을 몰고 [${w1.name}](${getWorldShortTag(w1)}) 궤도에 당도했다!`,
               moveWorld: w1.id,
@@ -841,7 +842,7 @@ export function createTravelModule(deps) {
             }
           },
           {
-            label: `[${w2.name}] 방면으로 함대를 출항시킨다 (${getWorldShortTag(w2)})`,
+            label: `${w2.name} 방면으로 함대를 출항시킨다 (${getWorldShortTag(w2)})`,
             effect: {
               text: `지휘권을 행사해 기함을 몰고 [${w2.name}](${getWorldShortTag(w2)}) 궤도에 당도했다!`,
               moveWorld: w2.id,
@@ -872,7 +873,7 @@ export function createTravelModule(deps) {
           text: "추기경 회의에서 이단 척결과 신앙 재건을 위해 두 성계 중 한 곳으로 순회 파견을 맡길 수석 봉사자를 지명했다.",
           choices: [
             {
-              label: `[${w1.name}] 교구 순례 및 신앙 시찰을 택한다 (${getWorldShortTag(w1)})`,
+              label: `${w1.name} 교구 순례 및 신앙 시찰을 택한다 (${getWorldShortTag(w1)})`,
               effect: {
                 text: `성가대의 축복 속에 워프 항해를 마치고 [${w1.name}](${getWorldShortTag(w1)}) 대성당에 부임했다!`,
                 moveWorld: w1.id,
@@ -881,7 +882,7 @@ export function createTravelModule(deps) {
               }
             },
             {
-              label: `[${w2.name}] 교구 순례 및 신앙 시찰을 택한다 (${getWorldShortTag(w2)})`,
+              label: `${w2.name} 교구 순례 및 신앙 시찰을 택한다 (${getWorldShortTag(w2)})`,
               effect: {
                 text: `성가대의 축복 속에 워프 항해를 마치고 [${w2.name}](${getWorldShortTag(w2)}) 대성당에 부임했다!`,
                 moveWorld: w2.id,
@@ -912,7 +913,7 @@ export function createTravelModule(deps) {
           text: "성역 행정 본부에서 누적된 십일조 미납분을 조사하고 양피지 기록을 대조하기 위해 두 성계 중 한 곳의 감사단장을 맡아 달라는 통첩이 왔다.",
           choices: [
             {
-              label: `[${w1.name}] 성계 십일조 감사단으로 출항한다 (${getWorldShortTag(w1)})`,
+              label: `${w1.name} 성계 십일조 감사단으로 출항한다 (${getWorldShortTag(w1)})`,
               effect: {
                 text: `봉인된 행정 인장을 휴대하고 [${w1.name}](${getWorldShortTag(w1)}) 성계 행정청 감사에 착수했다!`,
                 moveWorld: w1.id,
@@ -920,7 +921,7 @@ export function createTravelModule(deps) {
               }
             },
             {
-              label: `[${w2.name}] 성계 십일조 감사단으로 출항한다 (${getWorldShortTag(w2)})`,
+              label: `${w2.name} 성계 십일조 감사단으로 출항한다 (${getWorldShortTag(w2)})`,
               effect: {
                 text: `봉인된 행정 인장을 휴대하고 [${w2.name}](${getWorldShortTag(w2)}) 성계 행정청 감사에 착수했다!`,
                 moveWorld: w2.id,
@@ -948,7 +949,7 @@ export function createTravelModule(deps) {
         text: "그대의 계급과 전공을 참작해 상부에서 두 곳의 파견지 중 자원 배속을 선택할 재량을 주었다. 어느 성계로 향할 것인가?",
         choices: [
           {
-            label: `[${w1.name}] 전선 파견을 선택한다 (${getWorldShortTag(w1)})`,
+            label: `${w1.name} 전선 파견을 선택한다 (${getWorldShortTag(w1)})`,
             effect: {
               text: `작전 배치 명령을 수령하고 [${w1.name}](${getWorldShortTag(w1)})에 착임했다!`,
               moveWorld: w1.id,
@@ -956,7 +957,7 @@ export function createTravelModule(deps) {
             }
           },
           {
-            label: `[${w2.name}] 전선 파견을 선택한다 (${getWorldShortTag(w2)})`,
+            label: `${w2.name} 전선 파견을 선택한다 (${getWorldShortTag(w2)})`,
             effect: {
               text: `작전 배치 명령을 수령하고 [${w2.name}](${getWorldShortTag(w2)})에 착임했다!`,
               moveWorld: w2.id,
@@ -986,7 +987,7 @@ export function createTravelModule(deps) {
         text: `행정청 상급 서기국에서 타 성계 행정청의 세수 장부를 대조할 실사 서기관 차출 통첩이 내려왔다. [${w1.name}] 또는 [${w2.name}] 감사선에 승선할 수 있다.`,
         choices: [
           {
-            label: `[${w1.name}] 행정 감사선에 승선한다 (${getWorldShortTag(w1)})`,
+            label: `${w1.name} 행정 감사선에 승선한다 (${getWorldShortTag(w1)})`,
             effect: {
               text: `행정청 호송선을 타고 [${w1.name}](${getWorldShortTag(w1)})에 도착해 십일조 실사 업무에 착수했다.`,
               moveWorld: w1.id,
@@ -994,7 +995,7 @@ export function createTravelModule(deps) {
             }
           },
           {
-            label: `[${w2.name}] 행정 감사선에 승선한다 (${getWorldShortTag(w2)})`,
+            label: `${w2.name} 행정 감사선에 승선한다 (${getWorldShortTag(w2)})`,
             effect: {
               text: `행정청 호송선을 타고 [${w2.name}](${getWorldShortTag(w2)})에 도착해 십일조 실사 업무에 착수했다.`,
               moveWorld: w2.id,
@@ -1023,7 +1024,7 @@ export function createTravelModule(deps) {
         text: `대성당 주교좌에서 타 행성 신도들의 신앙을 독려할 순례 선교단을 꾸렸다. [${w1.name}] 또는 [${w2.name}] 방면 순례선에 합류할 소명이 내려왔다.`,
         choices: [
           {
-            label: `[${w1.name}] 성지 순례 선교단에 합류한다 (${getWorldShortTag(w1)})`,
+            label: `${w1.name} 성지 순례 선교단에 합류한다 (${getWorldShortTag(w1)})`,
             effect: {
               text: `성가대의 찬송 속에 워프 항해를 마치고 [${w1.name}](${getWorldShortTag(w1)}) 교구에 도착했다.`,
               moveWorld: w1.id,
@@ -1032,7 +1033,7 @@ export function createTravelModule(deps) {
             }
           },
           {
-            label: `[${w2.name}] 성지 순례 선교단에 합류한다 (${getWorldShortTag(w2)})`,
+            label: `${w2.name} 성지 순례 선교단에 합류한다 (${getWorldShortTag(w2)})`,
             effect: {
               text: `성가대의 찬송 속에 워프 항해를 마치고 [${w2.name}](${getWorldShortTag(w2)}) 교구에 도착했다.`,
               moveWorld: w2.id,
@@ -1063,7 +1064,7 @@ export function createTravelModule(deps) {
         text: `가문의 명예를 드높이고 교역 협정을 갱신할 성역 귀족 회의 소집장이 날아들었다. 사설 쾌속선을 타고 [${w1.name}] 또는 [${w2.name}]의 상층 궁정으로 향할 기회다.`,
         choices: [
           {
-            label: `[${w1.name}] 궁정 사절단으로 출항한다 (${getWorldShortTag(w1)})`,
+            label: `${w1.name} 궁정 사절단으로 출항한다 (${getWorldShortTag(w1)})`,
             effect: {
               text: `가문 문장을 단 쾌속선을 타고 [${w1.name}](${getWorldShortTag(w1)}) 상층 첨탑 궁정에 입성했다.`,
               moveWorld: w1.id,
@@ -1071,7 +1072,7 @@ export function createTravelModule(deps) {
             }
           },
           {
-            label: `[${w2.name}] 궁정 사절단으로 출항한다 (${getWorldShortTag(w2)})`,
+            label: `${w2.name} 궁정 사절단으로 출항한다 (${getWorldShortTag(w2)})`,
             effect: {
               text: `가문 문장을 단 쾌속선을 타고 [${w2.name}](${getWorldShortTag(w2)}) 상층 첨탑 궁정에 입성했다.`,
               moveWorld: w2.id,
@@ -1091,6 +1092,7 @@ export function createTravelModule(deps) {
     }
 
     // 6) 전시 비상 동원 · 구호 선단 (대규모 역사 전선 임박 시)
+    // 999.M41 카디아 붕괴 전 전시 비상 동원 창구로 의도적으로 상한을 999로 제한한다.
     const isWarHotspot =
       (w1.id === "armageddon" && ((state.year >= 938 && state.year <= 941) || (state.year >= 995 && state.year <= 998))) ||
       (w1.id === "cadia" && state.year >= 995 && state.year <= 999) ||
@@ -1105,7 +1107,7 @@ export function createTravelModule(deps) {
         text: `[${w1.name}] 성계의 전황이 급박해지면서 성역 전체에 전시 보급·기술·구호 인력 비상 징발령이 선포되었다. 수송 선단에 합류해 전선 후방 지원에 참여할 것인가?`,
         choices: [
           {
-            label: `[${w1.name}] 전시 보급·구호 선단에 자원 합류한다 (${getWorldShortTag(w1)})`,
+            label: `${w1.name} 전시 보급·구호 선단에 자원 합류한다 (${getWorldShortTag(w1)})`,
             effect: {
               text: `전시 수송 선단을 타고 [${w1.name}](${getWorldShortTag(w1)}) 성계 후방 보급 기지에 도착했다.`,
               moveWorld: w1.id,
@@ -1148,7 +1150,7 @@ export function createTravelModule(deps) {
       text: "수십 년 만에 대형 성간 상선단이 행성 궤도에 기항했다. 인접 성역의 유명 행성으로 향하는 선실과 수행원 자리가 열렸다.",
       choices: [
         {
-          label: `[${w1.name}] 방면 상선단에 탑승한다 (${getWorldShortTag(w1)})`,
+          label: `${w1.name} 방면 상선단에 탑승한다 (${getWorldShortTag(w1)})`,
           effect: {
             text: `워프 항해를 거쳐 [${w1.name}](${getWorldShortTag(w1)})에 도착했다!`,
             moveWorld: w1.id,
@@ -1156,7 +1158,7 @@ export function createTravelModule(deps) {
           }
         },
         {
-          label: `[${w2.name}] 방면 상선단에 탑승한다 (${getWorldShortTag(w2)})`,
+          label: `${w2.name} 방면 상선단에 탑승한다 (${getWorldShortTag(w2)})`,
           effect: {
             text: `워프 항해를 거쳐 [${w2.name}](${getWorldShortTag(w2)})에 도착했다!`,
             moveWorld: w2.id,

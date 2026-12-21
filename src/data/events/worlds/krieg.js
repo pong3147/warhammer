@@ -225,14 +225,17 @@ export default [
     once: true,
     req: {
       minAge: 14,
+      maxRoleBand: "specialist_officer",
       anyWorlds: ["krieg"],
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
+        "lord_inquisitor", "inquisitor", "cardinal", "canoness",
+        "commissar_general", "navy_admiral", "arbites_marshal",
         "high_lord_terra", "warmaster", "sector_lord", "planetary_governor", "fabricator_general",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
       ]
     },
-    reqLabel: "행성: 크리그",
+    reqLabel: "행성: 크리그 · 일선·장교급",
     weight: 29,
     text: "크리그 공성 포병대 훈련장에서 수십 문의 어스셰이커 대포가 대지를 찢는 굉음과 함께 쉴 새 없이 실탄 포격을 퍼붓고 있다. 진흙 구덩이에 바퀴가 빠진 포탄 견인차가 멈춰 서자, 포대장 교관은 단 1초의 포격 지연도 용납하지 않겠다며 탄약 수송과 포신 장전을 독촉한다.",
     choices: [

@@ -1139,7 +1139,8 @@ export default [
         "astartes", "dreadnought", "custodes", "grey_knight", "living_saint", "saint_vessel", "daemon_prince",
         "heretic", "chaos_aligned", "high_lord_terra", "warmaster",
         "sector_lord", "planetary_governor", "inquisitor", "lord_inquisitor"
-      ]
+      ],
+      maxRoleBand: "specialist_officer"
     },
     reqLabel: "성인 14세+ · 하이브 도시",
     weight: 26,

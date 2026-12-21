@@ -16,13 +16,13 @@ export default [
       excludeBodyClasses: ["transhuman", "dreadnought", "daemonic"],
       excludeTrees: ["navis_navigator"],
       excludeTags: [
-        "astartes", "grey_knight", "custodes", "dreadnought", "living_saint", "saint_vessel",
+        "rejuvenat", "astartes", "grey_knight", "custodes", "dreadnought", "living_saint", "saint_vessel",
         "navigator", "navis_officer", "nav_novator", "paternoval_envoy",
         "mechanicus", "magos", "fabricator_locum", "fabricator_general",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
       ]
     },
-    reqLabel: "나이 54세+ · 권위 74+ · 상업 도시 · 필멸자 최상류층 · 크리그·녹턴·야만 행성·항법사 제외",
+    reqLabel: "나이 54세+ · 권위 74+ · 상업 도시 · 미시술 필멸자 최상류층 · 크리그·녹턴·야만 행성·항법사 제외",
     weight: 16,
     text: "황혼기에 접어든 그대에게 저명한 마고스 바이올로기스가 은밀히 리주버냇 세포 회춘 시술을 제안했다. 제국의 평민은 꿈도 꾸지 못할 200년 수명의 특권이다.",
     choices: [

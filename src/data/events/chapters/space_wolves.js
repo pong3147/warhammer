@@ -49,6 +49,7 @@ export default [
     category: "챕터 고유",
     once: true,
     req: {
+      anyWorlds: ["fenris"],
       allTags: ["astartes"],
       anyChapters: ["space_wolves"],
       excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought"]
@@ -270,6 +271,7 @@ export default [
     category: "챕터 고유",
     once: true,
     req: {
+      anyWorlds: ["fenris"],
       allTags: ["astartes"],
       anyChapters: ["space_wolves"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought"]

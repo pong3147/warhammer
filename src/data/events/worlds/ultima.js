@@ -207,13 +207,17 @@ export default [
     category: "행성 고유",
     req: {
       minAge: 14,
+      maxRoleBand: "rank_and_file",
       anyWorlds: ["baal"],
       excludeTags: [
-        "astartes", "custodes", "grey_knight", "dreadnought", "high_lord_terra",
+        "astartes", "custodes", "grey_knight", "dreadnought",
+        "warmaster", "sector_lord", "planetary_governor", "fabricator_general",
+        "lord_inquisitor", "inquisitor", "cardinal", "canoness",
+        "commissar_general", "navy_admiral", "arbites_marshal", "high_lord_terra",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
       ]
     },
-    reqLabel: "행성: 바알 · 필멸자",
+    reqLabel: "행성: 바알 · 일선 필멸자",
     weight: 26,
     text: "바알 세쿤두스 위성의 붉은 방사능 사막 한가운데 우뚝 선 생귀니우스 석상 아래 오아시스에서 방사능에 미쳐 버린 돌연변이 약탈단이 식수를 독차지하고 있다!",
     choices: [
@@ -511,15 +515,18 @@ export default [
     once: true,
     req: {
       minAge: 16,
+      maxRoleBand: "specialist_officer",
       anyWorlds: ["macragge"],
       excludeHomeWorlds: ["macragge"],
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
+        "lord_inquisitor", "inquisitor", "cardinal", "canoness",
+        "commissar_general", "navy_admiral", "arbites_marshal",
         "high_lord_terra", "warmaster", "sector_lord", "planetary_governor", "fabricator_general",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
       ]
     },
-    reqLabel: "마크라그 파견 · 마크라그 외 출신 · 비초인",
+    reqLabel: "마크라그 파견 · 마크라그 외 출신 · 일선·장교급",
     weight: 32,
     text: "마크라그 북부 고원 훈련장에서 외지 파견 인원과 울트라마 보조군 정예 중대가 합동 모의 기동훈련에 들어갔다. 《코덱스 아스타르테스》의 분초 단위 교전 시간표에 맞춰 움직이는 마크라그 장병들 사이에서, 험지 즉흥 기동에 익숙한 외지 분대가 연막 지대 돌파 시점을 두고 보조군 지휘관과 신경전을 벌인다.",
     choices: [
@@ -761,16 +768,19 @@ export default [
     once: true,
     req: {
       minAge: 15,
+      maxRoleBand: "specialist_officer",
       maxYear: 999,
       greatRift: false,
       anyWorlds: ["baal"],
       excludeTags: [
         "astartes", "custodes", "grey_knight", "dreadnought",
+        "lord_inquisitor", "inquisitor", "cardinal", "canoness",
+        "commissar_general", "navy_admiral", "arbites_marshal",
         "high_lord_terra", "warmaster", "sector_lord", "planetary_governor", "fabricator_general",
         "heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince"
       ]
     },
-    reqLabel: "행성: 바알 · 바알의 파괴 이전 · 비초인 필멸자",
+    reqLabel: "행성: 바알 · 바알의 파괴 이전 · 일선·전문직",
     weight: 30,
     text: "바알의 쌍둥이 위성 중 하나인 바알 프라임의 협곡 채굴 정착촌에서 강렬한 태양풍 직후 핵심 방사능 정수기와 납 차폐막 구동축이 동시에 멈춰 섰다. 오염된 지하수를 마시면 며칠 안에 피폭으로 쓰러지고, 수리실에서는 지금도 치명적인 방사선 수치를 알리는 경보음이 울리고 있다.",
     choices: [

@@ -45,7 +45,7 @@ export const TIMELINE_M41_EARLY = [
         req: { minAge: 15 },
         check: { stat: "BS", diff: -8 },
         success: {
-          text: "블랙스톤 요새의 파괴 광선과 카오스 순양함들의 포화를 뚫고 치명적 일제 사격을 꽂아 넣었다! 레이븐스버그 제독이 직접 훈장을 수여하며 고딕 전쟁의 불굴 용사로 기록했다.",
+          text: "블랙스톤 요새의 파괴 광선과 카오스 순양함들의 포화를 뚫고 약탈자 아바돈의 기함 '복수심의 영혼'을 향해 치명적 일제 사격을 꽂아 넣었다! 통신망 너머로 아바돈의 분노 어린 포효와 마주한 채 전열을 지켜 냈고, 레이븐스버그 제독이 직접 훈장을 수여하며 고딕 전쟁의 불굴 용사로 기록했다.",
           stats: { BS: 6, WP: 6, Inf: 8 },
           faith: 8,
           align: { dogmatic: 6 },
@@ -346,7 +346,7 @@ export const TIMELINE_M41_EARLY = [
     en: "First War for Armageddon & The Months of Shame",
     scope: "아마겟돈 · 펜리스 · 세그멘툼 솔라 · 그레이 나이트 · 스페이스 울프",
     dispatchScope: "galaxy",
-    dispatchText: "아마겟돈 행성에 데몬 프라이마크 앙그론과 월드 이터 대군이 강림했으나 그레이 나이트 제1형제단과 스페이스 울프의 사투 끝에 추방되었다! 그러나 직후 생존 시민과 병사들의 강제 불임 및 숙청을 둘러싸고 이단심문소와 로간 그림나르의 스페이스 울프가 무력 충돌 직전까지 치달았다는 극비 풍문이 돈다.",
+    dispatchText: "아마겟돈 행성에 데몬 프라이마크 앙그론과 월드 이터 대군이 강림했으나 그레이 나이트 제3형제단과 스페이스 울프의 사투 끝에 추방되었다! 그러나 직후 생존 시민과 병사들의 강제 불임 및 숙청을 둘러싸고 이단심문소와 로간 그림나르의 스페이스 울프가 무력 충돌 직전까지 치달았다는 극비 풍문이 돈다.",
     filter: {
       minAge: 14,
       excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
@@ -566,7 +566,7 @@ export const TIMELINE_M41_EARLY = [
       eligibleReq: {
         minAge: 14,
         excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince"],
-        anyTags: ["militarum", "navy", "commissar"]
+        anyTags: ["militarum", "navy", "commissar", "astartes"]
       },
       targetWorldId: "voidborn",
       targetSegmentum: "pacificus",

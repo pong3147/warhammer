@@ -211,6 +211,7 @@ export default [
     req: {
       maxYear: 998,
       greatRift: false,
+      anyWorlds: ["baal"],
       allTags: ["astartes"],
       anyChapters: ["blood_angels"],
       excludeTags: ["heretic", "chaos_aligned", "chaos_champion", "renegade_marine", "chaos_lord", "daemon_prince", "dreadnought"]
