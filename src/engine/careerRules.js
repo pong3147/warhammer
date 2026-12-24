@@ -431,6 +431,7 @@ export function createCareerRulesModule(deps) {
 
   function isManualCareerAllowed(state, targetCareer, curCareer = null) {
     if (!state || !targetCareer) return false;
+    if (state.activeCampaign) return false;
     const cur = curCareer || getCareer(state.careerId);
     return isManualCareerAllowedPure(state.tags || [], cur, targetCareer, state.traitId || null);
   }

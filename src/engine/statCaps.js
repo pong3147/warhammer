@@ -155,6 +155,66 @@ export function getAcquiredTraits(state) {
   return res;
 }
 
+// v3.0 Phase 2: 불가역 영구 상흔 5종 — 치유 가능 후천 특성 12종과 분리 관리 (Gate 9H 비오염 · removeTags/의체/고행/리주버냇 제거 불가)
+export const PERMANENT_SCAR_EFFECTS = {
+  scar_phantom_pain: {
+    key: "scar_phantom_pain",
+    name: "환상통",
+    kind: "scar",
+    summary: "민첩 상한 -3 · 백병 상한 -2 · 백병 판정 -2 (치유 불가)",
+    capMods: { Ag: -3, WS: -2 },
+    checkMods: { WS: -2 }
+  },
+  scar_trench_lung: {
+    key: "scar_trench_lung",
+    name: "참호 폐 손상",
+    kind: "scar",
+    summary: "강인 상한 -4 · 연간 자연 회복 -1 (치유 불가)",
+    capMods: { T: -4 },
+    healMod: -1
+  },
+  scar_burn_brand: {
+    key: "scar_burn_brand",
+    name: "화상 낙인",
+    kind: "scar",
+    summary: "교섭 상한 -4 · 권위 상한 +2 · 교섭 -2 / 권위 +2 (치유 불가)",
+    capMods: { Fel: -4, Inf: 2 },
+    checkMods: { Fel: -2, Inf: 2 }
+  },
+  scar_warp_tinnitus: {
+    key: "scar_warp_tinnitus",
+    name: "워프 이명",
+    kind: "scar",
+    summary: "의지 상한 -3 · 지성 상한 -2 · 의지 판정 -3 (치유 불가)",
+    capMods: { WP: -3, Int: -2 },
+    checkMods: { WP: -3 }
+  },
+  scar_blood_feud: {
+    key: "scar_blood_feud",
+    name: "피의 원한",
+    kind: "scar",
+    summary: "교섭 상한 -3 · 권위 -2 / 의지 +2 · 연간 정적 +1 (치유 불가)",
+    capMods: { Fel: -3 },
+    checkMods: { Inf: -2, WP: 2 }
+  }
+};
+
+export const PERMANENT_SCAR_KEYS = Object.keys(PERMANENT_SCAR_EFFECTS);
+
+export function isPermanentScarTag(tag) {
+  return typeof tag === "string" && Object.prototype.hasOwnProperty.call(PERMANENT_SCAR_EFFECTS, tag);
+}
+
+export function getPermanentScars(state) {
+  const tags = (state && Array.isArray(state.tags)) ? state.tags : [];
+  const res = [];
+  for (let i = 0; i < tags.length; i++) {
+    const eff = PERMANENT_SCAR_EFFECTS[tags[i]];
+    if (eff) res.push(eff);
+  }
+  return res;
+}
+
 export function getSpecialtyStatSet(career) {
   const set = new Set();
   if (!career) return set;
@@ -326,10 +386,10 @@ export function getStatCap(state, statKey, deps) {
       anomalyTagMod += (aEff.capMods && aEff.capMods[statKey]) || 0;
     }
   }
-  // 12종 후천 특성 capMods
+  // 12종 후천 특성 + 불가역 영구 상흔 5종 capMods
   let acquiredMod = 0;
   for (let i = 0; i < tags.length; i++) {
-    const eff = ACQUIRED_TRAIT_EFFECTS[tags[i]];
+    const eff = ACQUIRED_TRAIT_EFFECTS[tags[i]] || PERMANENT_SCAR_EFFECTS[tags[i]];
     if (eff && eff.capMods && eff.capMods[statKey]) {
       acquiredMod += eff.capMods[statKey];
     }
@@ -683,6 +743,16 @@ export function isTraitImmune(state, traitTag, getCareer = null) {
   }
   if (traitTag === "silver_tongue") {
     return (
+      tags.includes("blank") ||
+      tags.includes("omega_pariah") ||
+      state.traitId === "blank" ||
+      state.traitId === "omega_pariah"
+    );
+  }
+  if (traitTag === "scar_warp_tinnitus") {
+    return (
+      isIncorruptibleTags(tags) ||
+      tags.includes("sister_of_silence") ||
       tags.includes("blank") ||
       tags.includes("omega_pariah") ||
       state.traitId === "blank" ||

@@ -1,6 +1,7 @@
 // 캐릭터 생성 · 기대수명 · 시대 프리셋 · 저장 마이그레이션 모듈 (무순환 DAG · createEngine 분리)
 import {
   FOCUSES,
+  LEAP_LADDER_META,
   SAVE_VERSION,
   STAT_META,
   clamp,
@@ -16,6 +17,8 @@ import {
   sanitizeCohortPeers,
   sanitizePrevLifeLegacy
 } from "./cohortLegacy.js";
+import { createDefaultReckoning, sanitizeReckoningState } from "./reckoningLadder.js";
+import { sanitizeCampaignState, sanitizeCompletedCampaigns } from "./campaignTheater.js";
 
 const FORBIDDEN_PROTO_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
@@ -344,6 +347,10 @@ export function createStateLifecycleModule(deps) {
       cohortPeerMilestonesLogged: [],
       prevLifeLegacy: sanitizePrevLifeLegacy(config.prevLifeLegacy),
       prevLifeCrossingDone: false,
+      reckoning: createDefaultReckoning(),
+      activeCampaign: null,
+      completedCampaigns: [],
+      lastCampaignEndYear: -999,
       logs: []
     };
 
@@ -684,6 +691,28 @@ export function createStateLifecycleModule(deps) {
       : [];
     st.prevLifeLegacy = sanitizePrevLifeLegacy(st.prevLifeLegacy);
     st.prevLifeCrossingDone = Boolean(st.prevLifeCrossingDone);
+
+    // SAVE_VERSION 10 -> 11: v3.0 Phase 2 복리 청산 압박 · 도약 사다리 · 장기 전역 파병 원장 무손실 백필
+    st.reckoning = sanitizeReckoningState(st.reckoning);
+    for (const lid of Object.keys(LEAP_LADDER_META)) {
+      const inMap = Boolean(st.reckoning.ladders && Object.prototype.hasOwnProperty.call(st.reckoning.ladders, lid));
+      const inTags = st.tags.includes(lid);
+      if (inMap && !inTags) {
+        st.tags.push(lid);
+      } else if (inTags && !inMap) {
+        st.reckoning.ladders[lid] = { startedYear: st.year || 980, stage: 1 };
+      }
+    }
+    st.activeCampaign = sanitizeCampaignState(st.activeCampaign);
+    st.completedCampaigns = sanitizeCompletedCampaigns(st.completedCampaigns);
+    const campEndNum = finiteNum(st.lastCampaignEndYear);
+    st.lastCampaignEndYear = Number.isFinite(campEndNum) ? Math.floor(campEndNum) : -999;
+    const campActIdx = st.tags.indexOf("campaign_active");
+    if (st.activeCampaign) {
+      if (campActIdx === -1) st.tags.push("campaign_active");
+    } else if (campActIdx !== -1) {
+      st.tags.splice(campActIdx, 1);
+    }
 
     st.logs = st.logs.filter(
       (entry) => entry && typeof entry === "object" && !Array.isArray(entry) && typeof entry.text === "string"

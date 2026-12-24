@@ -95,7 +95,9 @@ export function runDistBundleGate({ rootDir, readRel, fail, coreData, glossaryTe
     "createStoryletEngineModule",
     "createFactionDutiesModule",
     "createEventAdapterModule",
-    "createCohortPeers"
+    "createCohortPeers",
+    "createReckoningLadderModule",
+    "createCampaignTheaterModule"
   ];
   const engineChunks = new Set(
     astroJsFiles.filter((f) => {

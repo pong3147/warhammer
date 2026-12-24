@@ -14,8 +14,8 @@ describe("v2.1 Polish Regression Suite (SAVE_VERSION 9, deceasedBonds, schola_ca
 
   const engine = createImperiumEngine(FULL_DATA);
 
-  it("1. Enforces SAVE_VERSION 10, v8->v10 deceasedBonds migration, prototype stripping, and memoryHooks backfill", () => {
-    expect(engine.SAVE_VERSION).toBe(10);
+  it("1. Enforces SAVE_VERSION >= 10, v8->latest deceasedBonds migration, prototype stripping, and memoryHooks backfill", () => {
+    expect(engine.SAVE_VERSION).toBeGreaterThanOrEqual(10);
     const v8 = engine.createCharacter({
       mode: "custom",
       worldId: "macragge",
@@ -39,7 +39,7 @@ describe("v2.1 Polish Regression Suite (SAVE_VERSION 9, deceasedBonds, schola_ca
       )
     );
     const mig = engine.migrateState(raw)!;
-    expect(mig.saveVersion).toBe(10);
+    expect(mig.saveVersion).toBe(engine.SAVE_VERSION);
     expect(mig.deceasedBonds).toEqual({ bond_family: "세라피나", bond_heir: "알렉시스" });
     expect(Object.prototype.hasOwnProperty.call(mig.deceasedBonds || {}, "__proto__")).toBe(false);
     expect(Object.prototype.hasOwnProperty.call(mig.deceasedBonds || {}, "bond_rival")).toBe(false);

@@ -6,7 +6,7 @@ import {
   computeRoleBand,
   getAlignmentInfo
 } from "./formatters.js";
-import { ACQUIRED_TRAIT_EFFECTS, ANOMALY_TAG_EFFECTS } from "./statCaps.js";
+import { ACQUIRED_TRAIT_EFFECTS, ANOMALY_TAG_EFFECTS, PERMANENT_SCAR_EFFECTS } from "./statCaps.js";
 import { UNBOUND_CAREERS } from "./careerRules.js";
 import { MAJOR_TAG_EXACT, MAJOR_TAG_PREFIXES, resolveBondText } from "./narrativeMemory.js";
 
@@ -65,12 +65,16 @@ const PROTECTED_EXACT_TAGS = new Set([
   "librarius_trained",
   "daemon_bane",
   "rogue_warrant_charter",
+  "reckoning_survivor",
+  "reckoning_ruined",
+  "comrade_blood_oath",
   ...Object.keys(ANOMALY_TAG_EFFECTS),
-  ...Object.keys(ACQUIRED_TRAIT_EFFECTS)
+  ...Object.keys(ACQUIRED_TRAIT_EFFECTS),
+  ...Object.keys(PERMANENT_SCAR_EFFECTS)
 ]);
 
 const PROTECTED_TAG_PREFIXES = Array.from(
-  new Set([...MAJOR_TAG_PREFIXES, "chapter_", "met_"])
+  new Set([...MAJOR_TAG_PREFIXES, "chapter_", "met_", "scar_", "ladder_", "campaign_"])
 );
 
 function isProtectedStoryTag(tag) {
@@ -254,6 +258,15 @@ export function normalizeEventOutcome(outcome, rollInfo = null, mode = "major") 
     delete cloned.scheduleEvent;
     delete cloned.chainTimelineId;
     delete cloned.deployReturn;
+    delete cloned.reckoning;
+    delete cloned.addLadder;
+    delete cloned.resolveLadder;
+    delete cloned.startCampaign;
+    delete cloned.advanceCampaign;
+    delete cloned.endCampaign;
+    delete cloned.comradeTrustDelta;
+    delete cloned.comradeDied;
+    delete cloned.declineCareerOffer;
     delete cloned.addTags;
     delete cloned.removeTags;
 
@@ -288,14 +301,22 @@ export function normalizeEventOutcome(outcome, rollInfo = null, mode = "major") 
           t === "heretic" ||
           t === "disowned_noble" ||
           t === "wanted_by_inquisition" ||
-          (typeof t === "string" && t.startsWith("mark_"))
+          t === "reckoning_ruined" ||
+          (typeof t === "string" && (t.startsWith("mark_") || t.startsWith("scar_")))
       );
+    const hasReckoningCost = Boolean(
+      cloned.addLadder ||
+      (cloned.reckoning &&
+        typeof cloned.reckoning === "object" &&
+        Object.values(cloned.reckoning).some((v) => Number.isFinite(v) && v > 0))
+    );
     const hasSubstantialCost =
       (Number.isFinite(cloned.wounds) && cloned.wounds <= -5) ||
       (Number.isFinite(cloned.corruption) && cloned.corruption >= 3) ||
       (Number.isFinite(cloned.faith) && cloned.faith <= -5) ||
       hasNegStat ||
-      hasNegTag;
+      hasNegTag ||
+      hasReckoningCost;
 
     if (!hasSubstantialCost) {
       const capped = capPositiveStatsMap(cloned.stats, 2, 1);
@@ -433,7 +454,15 @@ export function createEventAdapterModule(deps = {}) {
         out.advanceArc ||
         out.scheduleEvent ||
         out.chainTimelineId ||
-        out.trialFailFor
+        out.trialFailFor ||
+        out.reckoning ||
+        out.addLadder ||
+        out.resolveLadder ||
+        out.startCampaign ||
+        out.advanceCampaign ||
+        out.endCampaign ||
+        out.comradeDied ||
+        out.declineCareerOffer
       ) {
         setBoundedCache(tierCache, ev.id, "major");
         return "major";

@@ -30,7 +30,11 @@ export function isHighlightLogEntry(l: LogEntry): boolean {
         (l.badge.includes("역사") ||
           l.badge.includes("챕터") ||
           l.badge.includes("직군") ||
-          l.badge.includes("진로")))
+          l.badge.includes("진로") ||
+          l.badge === "전역 정박" ||
+          l.badge.includes("복리") ||
+          l.badge.includes("도약") ||
+          l.badge.includes("상흔")))
   );
 }
 
@@ -186,11 +190,29 @@ export function buildPlainTextChronicle(
     );
   }
   const deceasedBonds = charState.deceasedBonds || {};
+  const activeTagSet = new Set(charState.tags || []);
+  const fallenComradeName =
+    activeTagSet.has("bond_fallen_comrade") && typeof charState.bonds?.bond_fallen_comrade === "string"
+      ? charState.bonds.bond_fallen_comrade.trim()
+      : "";
   const deceasedPairs = Object.entries(deceasedBonds)
-    .filter(([, name]) => typeof name === "string" && name.trim().length > 0)
-    .map(([slot, name]) => `${(engine.TAG_LABELS && engine.TAG_LABELS[slot]) || slot}(${name})`);
+    .filter(([slot, name]) => {
+      if (activeTagSet.has(slot) || typeof name !== "string") return false;
+      const trimmed = name.trim();
+      if (!trimmed) return false;
+      if (fallenComradeName && trimmed === fallenComradeName) return false;
+      return true;
+    })
+    .map(([slot, name]) => `${(engine.TAG_LABELS && engine.TAG_LABELS[slot]) || slot}(${(name as string).trim()})`);
   if (deceasedPairs.length > 0) {
     lines.push(`영면한 인연: ${deceasedPairs.join(", ")}`);
+  }
+  const scars = typeof engine.getPermanentScars === "function" ? engine.getPermanentScars(charState) : [];
+  if (scars.length > 0) {
+    lines.push(`영구 상흔: ${scars.map((s) => s.name).join(", ")}`);
+  }
+  if (Array.isArray(charState.completedCampaigns) && charState.completedCampaigns.length > 0) {
+    lines.push(`참전 전역: ${charState.completedCampaigns.map((c) => `${c.title}(${c.outcome})`).join(", ")}`);
   }
   if (grade) {
     lines.push("");

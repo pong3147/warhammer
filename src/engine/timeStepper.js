@@ -77,8 +77,22 @@ export function createTimeStepperModule(deps) {
     pickDynamicStorylet,
     canAccessWorld,
     eventAdapter,
-    tryAutoVerticalPromotion
+    tryAutoVerticalPromotion,
+    tickAnnualReckoning,
+    checkReckoningThresholdEvent,
+    tickCampaignQuarter,
+    createCampaignEntryOfferEvent,
+    buildCampaignAutoChronicle
   } = deps;
+
+  const TIMELINE_DEPLOY_TO_THEATER = {
+    tl_vraks_siege: "vraks",
+    tl_sabbat_crusade: "sabbat",
+    tl_armageddon_2: "armageddon",
+    tl_armageddon_3: "armageddon",
+    tl_vigilus_war: "indomitus",
+    tl_plague_wars: "indomitus"
+  };
 
   function countTimelineNewNamed(tl, directMetSet, state = null, reqCtx = null) {
     if (!tl || typeof tl !== "object") return 0;
@@ -113,6 +127,7 @@ export function createTimeStepperModule(deps) {
   }
 
   function canReceiveTimelineDeployOffer(state, tl, reqCtx) {
+    if (state.activeCampaign) return false;
     if (!tl || !tl.deployOffer || !tl.deployOffer.eligibleReq) return false;
     if ((state.age || 0) < 14) return false;
     if (state.careerId === "child" || state.careerId === "schola_cadet") return false;
@@ -172,6 +187,7 @@ export function createTimeStepperModule(deps) {
 
   function shouldZoomInQuarter(state, options) {
     if (options && options.forceQuarterly) return true;
+    if (state.activeCampaign) return true;
     if (state.age >= 14 && state.age < 80) return true;
     if (state.age < 14) return false;
     if (state.wounds <= 30 || state.corruption >= 85) return true;
@@ -507,6 +523,8 @@ export function createTimeStepperModule(deps) {
     if (state.tags.includes("geneseed_compatible") && state.age <= lifeExp * 0.85) baseNaturalHeal += 1;
     if (homeWorld.id === "necromunda" && state.age <= lifeExp * 0.8) baseNaturalHeal += 1;
     if (state.tags.includes("chronic_toxins")) baseNaturalHeal = Math.max(0, baseNaturalHeal - 1);
+    if (state.tags.includes("scar_trench_lung")) baseNaturalHeal = Math.max(0, baseNaturalHeal - 1);
+    if (typeof tickAnnualReckoning === "function") tickAnnualReckoning(state);
     let focusHeal = focus.woundsDelta || 0;
     if (focusHeal > 0) {
       if (state.age > lifeExp * 0.95) focusHeal = 0;
@@ -864,6 +882,10 @@ export function createTimeStepperModule(deps) {
             moveWorld: dOffer.targetWorldId,
             chainTimelineId: tl.id
           };
+          const mappedTheaterId = TIMELINE_DEPLOY_TO_THEATER[tl.id];
+          if (mappedTheaterId && !state.activeCampaign) {
+            acceptEffect.startCampaign = mappedTheaterId;
+          }
           if (dOffer.targetSegmentum) acceptEffect.moveSegmentum = dOffer.targetSegmentum;
           // v3.0 Phase 1: 1분기 원행성 즉시 복귀(deployReturn) 폐지 — 실제 전구에 파병 체류
           const offerEv = {
@@ -940,6 +962,14 @@ export function createTimeStepperModule(deps) {
         ? true
         : eventAdapter.canFireMajorEvent(state);
 
+    // 1.35순위: 장기 전역 정박 4막 진행 (비공개 파병 루프 — 분기 진행 시 1~4막 자동 전개)
+    if (state.activeCampaign && typeof tickCampaignQuarter === "function") {
+      const campEv = tickCampaignQuarter(state);
+      if (campEv) {
+        return { result: dispatchPending(campEv) };
+      }
+    }
+
     // 1.4순위: 직전 생애 영혼의 1회 실제 교차 사건 (22~45세)
     if (
       majorCooldownReady &&
@@ -955,6 +985,14 @@ export function createTimeStepperModule(deps) {
       if (crossEv) {
         state.prevLifeCrossingDone = true;
         return { result: dispatchPending(crossEv) };
+      }
+    }
+
+    // 1.45순위: 복리 압박(40/70/95) 임계 청산 사건
+    if (majorCooldownReady && state.age >= 18 && typeof checkReckoningThresholdEvent === "function") {
+      const rkEv = checkReckoningThresholdEvent(state);
+      if (rkEv) {
+        return { result: dispatchPending(rkEv) };
       }
     }
 
@@ -1146,6 +1184,20 @@ export function createTimeStepperModule(deps) {
       }
     }
 
+    // 2.1순위: 장기 전역 파병 제안 (비파병 성인 대상 · 생애 최대 2회 / 12년 쿨다운)
+    if (
+      majorCooldownReady &&
+      !state.activeCampaign &&
+      state.age >= 18 &&
+      typeof createCampaignEntryOfferEvent === "function" &&
+      Math.random() < 0.06
+    ) {
+      const campOfferEv = createCampaignEntryOfferEvent(state);
+      if (campOfferEv) {
+        return { result: dispatchPending(campOfferEv) };
+      }
+    }
+
     // 2.2순위: 파라미터화 동적 Storylet (030.M42+ 은하 위기 · 100세+ 초장수/데몬 프린스/원로 · 풀 고갈/피티 구간 보조)
     const isDaemonPrinceNow = state.careerId === "daemon_prince" || state.tags.includes("daemon_prince");
     const isTranshumanNow =
@@ -1213,7 +1265,7 @@ export function createTimeStepperModule(deps) {
       curCareerForCrisis.id === "pdf_trooper" &&
       (!curWorldCaps.hasSpaceportTraffic ||
         ["baal", "fenris", "macragge", "nocturne", "generic_feral", "catachan"].includes(state.worldId));
-    const blockDynamicTransit = curCareerForCrisis.id === "schola_cadet" || isPlanetBoundPdf;
+    const blockDynamicTransit = Boolean(state.activeCampaign) || curCareerForCrisis.id === "schola_cadet" || isPlanetBoundPdf;
     const isForcedDuty =
       !blockDynamicTransit &&
       (curCareerForCrisis.transitTier === "forced" || curCareerForCrisis.transitTier === "astartes_scout");
@@ -1461,6 +1513,14 @@ export function createTimeStepperModule(deps) {
       if (state.age < 14) {
         applyChronicle(state, beat.reqCtx);
         state.quietStartYear = null;
+      } else if (state.activeCampaign && typeof buildCampaignAutoChronicle === "function") {
+        const campLine = buildCampaignAutoChronicle(state);
+        if (campLine) {
+          addLog(state, campLine, "chronicle", null, { badge: "전역 일지" });
+          state.consecutiveDailyQuarters = (state.consecutiveDailyQuarters || 0) + 1;
+          state.quietCompressedCount = 0;
+          state.quietStartYear = null;
+        }
       } else {
         const hasFresh = hasUnseenFreshChronicle(state, beat.reqCtx);
         if ((state.consecutiveDailyQuarters || 0) < 2 && hasFresh) {

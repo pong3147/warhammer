@@ -2,7 +2,61 @@
 // Astro 정적 페이지(/codex/*, /hall/)와 핵심 시뮬레이션 엔진(createEngine.js)이 단일 정본을 공유해
 // 코덱스·전당 페이지에 4,100줄 규모의 전체 시뮬레이션 엔진이 번들링되지 않도록 분리한다.
 
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
+
+export const RECKONING_KEYS = ["scrutiny", "debt", "rivals", "temptation"];
+
+export const RECKONING_AXES = {
+  scrutiny: { key: "scrutiny", name: "감시", desc: "이단심문소·아르비테스·상급 기관의 사찰과 의혹" },
+  debt: { key: "debt", name: "채무", desc: "길드·귀족·암흑가 후원자에게 누적된 빚과 약정" },
+  rivals: { key: "rivals", name: "정적", desc: "권력 다툼과 출세 과정에서 생긴 원한과 표적화" },
+  temptation: { key: "temptation", name: "유혹", desc: "금기 거래와 어둠의 지식에서 번지는 타락의 압력" }
+};
+
+export const LEAP_LADDER_META = {
+  ladder_guild: {
+    id: "ladder_guild",
+    actionId: "leap_guild",
+    name: "길드 후원 약정",
+    shortName: "길드 약정",
+    axis: "debt",
+    desc: "상업 길드·행정 서기관의 후원으로 발탁과 권위를 앞당기는 대신 채무 압박을 안는다."
+  },
+  ladder_cold_trade: {
+    id: "ladder_cold_trade",
+    actionId: "leap_cold_trade",
+    name: "냉무역 밀약",
+    shortName: "냉무역",
+    axis: "scrutiny",
+    desc: "금지된 외계 유물·밀수선 거래로 급성장하는 대신 심문소 감시가 치솟는다."
+  },
+  ladder_rogue_patron: {
+    id: "ladder_rogue_patron",
+    actionId: "leap_rogue_patron",
+    name: "변방 군주 밀약",
+    shortName: "변방 밀약",
+    axis: "rivals",
+    desc: "로그 트레이더·대귀족 파벌의 칼날이 되어 기회를 얻는 대신 정적의 원한을 쌓는다."
+  },
+  ladder_rosette: {
+    id: "ladder_rosette",
+    actionId: "leap_rosette",
+    name: "로제트 비공식 차출",
+    shortName: "로제트 차출",
+    axis: "temptation",
+    desc: "기밀 수사와 금지된 자료에 접근하는 대신 유혹과 심문소 감시가 누적된다."
+  }
+};
+
+export const CAMPAIGN_THEATER_LABELS = {
+  vraks: "브락스 공성전",
+  sabbat: "사바트 월드 성전",
+  armageddon: "아마겟돈 전선",
+  cadia: "카디아 항전",
+  indomitus: "인도미투스 성전",
+  frontier_trench: "변경 참호 소모전",
+  hive_siege: "하이브 포위전"
+};
 
 export const STANCES = {
   cautious: {

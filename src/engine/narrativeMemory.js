@@ -1032,7 +1032,13 @@ export function syncBondsBeforeOutcomeText(state, addTags, removeTags, namesPool
   }
 }
 
-const DECEASED_BOND_SLOTS = ["bond_family", "bond_heir"];
+const DECEASED_BOND_SLOTS = [
+  "bond_family",
+  "bond_heir",
+  "bond_comrade",
+  "bond_guard_comrade",
+  "bond_battle_brother"
+];
 
 // outcome.text / instantDeath 치환 직후에 호출: state.tags에서 제거된 단절 인연 슬롯 정리
 // 단, 노환 작별(actor.status === "deceased")로 영면한 배우자·후계자는 부고 전용 state.deceasedBonds에 경량 보관

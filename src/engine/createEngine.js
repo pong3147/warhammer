@@ -5,17 +5,21 @@ import {
   BODY_CLASS_LABELS,
   BOND_ALLOWED_JOSA_PAIRS,
   BOND_TAG_KEYS,
+  CAMPAIGN_THEATER_LABELS,
   CLIMATE_LABELS,
   FACTION_ENDING_KEYS,
   FOCUSES,
   HABITAT_KEYS,
   HABITAT_LABELS,
+  LEAP_LADDER_META,
   LIFE_REALM_KEYS,
   LIFE_REALM_LABELS,
   ORIGIN_CLASS_KEYS,
   ORIGIN_CLASS_LABELS,
   PEACEFUL_DEATH_RE,
   QUARTER_LABELS,
+  RECKONING_AXES,
+  RECKONING_KEYS,
   ROLE_BAND_LABELS,
   ROLE_BAND_ORDER,
   SAVE_VERSION,
@@ -64,9 +68,13 @@ import {
   ACQUIRED_TRAIT_EFFECTS,
   ANOMALY_TAG_EFFECTS,
   CAREER_DOCTRINES,
+  PERMANENT_SCAR_EFFECTS,
+  PERMANENT_SCAR_KEYS,
   getAcquiredTraits,
   getAwakenedAnomalies,
   getCareerDoctrine,
+  getPermanentScars,
+  isPermanentScarTag,
   getStatCap,
   getAllStatCaps,
   scaleWoundDamage,
@@ -75,6 +83,7 @@ import {
 import {
   applyAlignDeltaWithOpposition,
   extractEventPremise,
+  recordTagAcquisition,
   resolveBondText,
   resolveEventBonds,
   sortTagsByImportance,
@@ -82,6 +91,8 @@ import {
 } from "./narrativeMemory.js";
 import { createOutcomeChronicleModule } from "./outcomeChronicle.js";
 import { createTimeStepperModule } from "./timeStepper.js";
+import { createReckoningLadderModule } from "./reckoningLadder.js";
+import { createCampaignTheaterModule } from "./campaignTheater.js";
 import {
   PROSE_SKELETONS,
   formatYearSpanLabel,
@@ -257,6 +268,22 @@ export function createImperiumEngine(DATA) {
     );
     const isEliteBody = bodyClass === "transhuman" || bodyClass === "dreadnought" || bodyClass === "daemonic";
     const isMechInt = statKey === "Int" && ((career && career.tree === "mechanicus") || tags.includes("mechanicus"));
+    const isOrdinaryMortal =
+      !isEliteBody &&
+      (!career || career.tree !== "officio_assassinorum") &&
+      !tags.includes("living_saint") &&
+      !tags.includes("saint_vessel") &&
+      !tags.includes("daemon_prince");
+    const hasAnomaly =
+      tags.some((t) => Boolean(ANOMALY_TAG_EFFECTS[t])) ||
+      Boolean(ANOMALY_TAG_EFFECTS[state.traitId]);
+    const bionicBonus = Math.min(4, Math.max(tags.includes("bionic") ? 2 : 0, (state.augmeticsCount || 0) * 2));
+    const mortalSoftcap =
+      (isSpecialty ? 70 : 60) +
+      (career && career.tier >= 5 ? 6 : 0) +
+      (hasAnomaly ? 8 : 0) +
+      bionicBonus;
+    const overSoftcap = isOrdinaryMortal && cur >= mortalSoftcap;
     const ratio = cur / Math.max(1, cap);
 
     if (sourceType === "passive") {
@@ -266,6 +293,10 @@ export function createImperiumEngine(DATA) {
       else if (ratio < 0.72) mult = isSpecialty ? 0.65 : 0.35;
       else if (ratio < 0.86) mult = isSpecialty ? 0.38 : 0.12;
       else mult = ((career && career.tier >= 5 && isSpecialty) || (isEliteBody && isSpecialty) || isMechInt) ? 0.22 : 0;
+
+      if (overSoftcap && mult > 0) {
+        mult *= 0.35;
+      }
 
       if (mult > 0) {
         if ((tags.includes("prodigy") || tags.includes("savant_genius")) && (statKey === "Int" || statKey === "BS")) {
@@ -306,6 +337,10 @@ export function createImperiumEngine(DATA) {
     else if (ratio < 0.72) mult = 0.65;
     else if (ratio < 0.85) mult = 0.35;
     else mult = 0.15;
+
+    if (overSoftcap) {
+      mult *= 0.45;
+    }
 
     const eff = rawGain * mult;
     if (eff <= 0) return 0;
@@ -400,6 +435,10 @@ export function createImperiumEngine(DATA) {
       const at = ACQUIRED_TRAIT_EFFECTS[tags[i]];
       if (at && at.checkMods && at.checkMods[statKey]) {
         modifiers.push({ label: at.name, value: at.checkMods[statKey] });
+      }
+      const sc = PERMANENT_SCAR_EFFECTS[tags[i]];
+      if (sc && sc.checkMods && sc.checkMods[statKey]) {
+        modifiers.push({ label: `상흔(${sc.name})`, value: sc.checkMods[statKey] });
       }
     }
 
@@ -638,10 +677,27 @@ export function createImperiumEngine(DATA) {
     if (eff.grantPreparedCheck && Number.isFinite(eff.grantPreparedCheck.bonus)) {
       parts.push(`준비 태세 +${eff.grantPreparedCheck.bonus}%`);
     }
+    if (eff.reckoning && typeof eff.reckoning === "object") {
+      for (const [k, d] of Object.entries(eff.reckoning)) {
+        if (!Number.isFinite(d) || d === 0) continue;
+        const am = RECKONING_AXES[k];
+        const rName = am ? am.name : k;
+        parts.push(`${rName} 압박 ${d > 0 ? "+" + d : d}`);
+      }
+    }
+    if (Number.isFinite(eff.comradeTrustDelta) && eff.comradeTrustDelta !== 0) {
+      parts.push(`전우 신뢰 ${eff.comradeTrustDelta > 0 ? "+" + eff.comradeTrustDelta : eff.comradeTrustDelta}`);
+    }
+    if (eff.comradeDied) {
+      parts.push("전우 전사");
+    }
     if (Array.isArray(eff.addTags)) {
       for (let i = 0; i < eff.addTags.length; i++) {
-        const at = ACQUIRED_TRAIT_EFFECTS[eff.addTags[i]];
+        const tagKey = eff.addTags[i];
+        const at = ACQUIRED_TRAIT_EFFECTS[tagKey];
         if (at) parts.push(`특성 획득: ${at.name}(${at.summary})`);
+        const sc = PERMANENT_SCAR_EFFECTS[tagKey];
+        if (sc) parts.push(`영구 상흔: ${sc.name}(${sc.summary})`);
       }
     }
     if (Array.isArray(eff.removeTags)) {
@@ -790,6 +846,18 @@ export function createImperiumEngine(DATA) {
     randInt
   });
 
+  const reckoningMod = createReckoningLadderModule({
+    getCareer,
+    isIncorruptibleState,
+    recordTagAcquisition
+  });
+
+  const campaignMod = createCampaignTheaterModule({
+    DATA,
+    getCareer,
+    randInt
+  });
+
   const outcomeChronicleMod = createOutcomeChronicleModule({
     DATA,
     randInt,
@@ -822,7 +890,14 @@ export function createImperiumEngine(DATA) {
     advanceArc: director.advanceArc,
     scheduleEvent: director.scheduleEvent,
     consumeMemoryHook: director.consumeMemoryHook,
-    attachMemoryLead: director.attachMemoryLead
+    attachMemoryLead: director.attachMemoryLead,
+    applyReckoningDelta: reckoningMod.applyReckoningDelta,
+    addLeapLadder: reckoningMod.addLeapLadder,
+    resolveLeapLadder: reckoningMod.resolveLeapLadder,
+    startCampaign: campaignMod.startCampaign,
+    endCampaign: campaignMod.endCampaign,
+    applyComradeTrustDelta: campaignMod.applyComradeTrustDelta,
+    markComradeDied: campaignMod.markComradeDied
   });
   const {
     applyOutcome,
@@ -870,7 +945,12 @@ export function createImperiumEngine(DATA) {
     pickDynamicStorylet: storyletEngine.pickDynamicStorylet,
     canAccessWorld,
     eventAdapter,
-    tryAutoVerticalPromotion
+    tryAutoVerticalPromotion,
+    tickAnnualReckoning: reckoningMod.tickAnnualReckoning,
+    checkReckoningThresholdEvent: reckoningMod.checkReckoningThresholdEvent,
+    tickCampaignQuarter: campaignMod.tickCampaignQuarter,
+    createCampaignEntryOfferEvent: campaignMod.createCampaignEntryOfferEvent,
+    buildCampaignAutoChronicle: campaignMod.buildCampaignAutoChronicle
   });
   const {
     advanceQuarter,
@@ -893,7 +973,9 @@ export function createImperiumEngine(DATA) {
     createDynamicCareerOfferEvent,
     evaluateTravelAttempt,
     canUseFactionDuty: factionDuties.canUseFactionDuty,
-    createFactionDutyEvent: factionDuties.createFactionDutyEvent
+    createFactionDutyEvent: factionDuties.createFactionDutyEvent,
+    canUseLeapLadder: reckoningMod.canUseLeapLadder,
+    createLeapLadderEntryEvent: reckoningMod.createLeapLadderEntryEvent
   });
   const {
     canUseRejuvenat,
@@ -992,6 +1074,12 @@ export function createImperiumEngine(DATA) {
     const dutyOpt = factionDuties.getFactionDutyActionOption(state);
     if (dutyOpt) {
       actions.push(dutyOpt);
+    }
+    if (!state.activeCampaign) {
+      const leapOpts = reckoningMod.getLeapLadderOptions(state);
+      for (let i = 0; i < leapOpts.length; i++) {
+        actions.push(leapOpts[i]);
+      }
     }
     if (canUseBlackShipSurrender(state).ok) {
       const onTerra = state.worldId === "terra";
@@ -1093,8 +1181,14 @@ export function createImperiumEngine(DATA) {
     FACTION_ENDING_KEYS,
     STAT_META,
     ACQUIRED_TRAIT_EFFECTS,
+    PERMANENT_SCAR_EFFECTS,
+    PERMANENT_SCAR_KEYS,
     ANOMALY_TAG_EFFECTS,
     CAREER_DOCTRINES,
+    RECKONING_KEYS,
+    RECKONING_AXES,
+    LEAP_LADDER_META,
+    CAMPAIGN_THEATER_LABELS,
     FOCUSES,
     ERA_PRESETS,
     TAG_LABELS,
@@ -1111,9 +1205,28 @@ export function createImperiumEngine(DATA) {
     getStatCap: (state, statKey) => getStatCap(state, statKey, { getWorld, getCareer, getTrait }),
     getAllStatCaps: (state) => getAllStatCaps(state, { getWorld, getCareer, getTrait }),
     getAcquiredTraits,
+    getPermanentScars,
+    isPermanentScarTag,
     getAwakenedAnomalies,
     getCareerDoctrine: (state) => getCareerDoctrine(state, state ? getCareer(state.careerId) : null, getLivingSaintAspect),
     isTraitImmune: (state, traitTag) => isTraitImmune(state, traitTag, getCareer),
+    getActiveReckoningAxes: reckoningMod.getActiveReckoningAxes,
+    applyReckoningDelta: reckoningMod.applyReckoningDelta,
+    addLeapLadder: reckoningMod.addLeapLadder,
+    resolveLeapLadder: reckoningMod.resolveLeapLadder,
+    tickAnnualReckoning: reckoningMod.tickAnnualReckoning,
+    canUseLeapLadder: reckoningMod.canUseLeapLadder,
+    getLeapLadderOptions: reckoningMod.getLeapLadderOptions,
+    createLeapLadderEntryEvent: reckoningMod.createLeapLadderEntryEvent,
+    checkReckoningThresholdEvent: reckoningMod.checkReckoningThresholdEvent,
+    CAMPAIGN_THEATERS: campaignMod.CAMPAIGN_THEATERS,
+    resolveCampaignRole: campaignMod.resolveCampaignRole,
+    getCampaignSummary: campaignMod.getCampaignSummary,
+    startCampaign: campaignMod.startCampaign,
+    endCampaign: campaignMod.endCampaign,
+    tickCampaignQuarter: campaignMod.tickCampaignQuarter,
+    createCampaignEntryOfferEvent: campaignMod.createCampaignEntryOfferEvent,
+    buildCampaignAutoChronicle: campaignMod.buildCampaignAutoChronicle,
     applyDiminishedStatGain,
     computeCheckPreview,
     getMinCareerYears,

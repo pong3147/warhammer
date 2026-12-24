@@ -31,6 +31,7 @@ import { runStageRegressionGateS24To27 } from "./qa/regressionGate_s24_27.mjs";
 import { runV2Phase1BRegressionGate } from "./qa/regressionGate_v2_p1b.mjs";
 import { runV2Phase2RegressionGate } from "./qa/regressionGate_v2_p2.mjs";
 import { runV2Phase3Gate } from "./qa/phase3Gate.mjs";
+import { runV3Phase2RegressionGate } from "./qa/regressionGate_v3_p2.mjs";
 import { runCoherenceGate } from "./qa/coherenceGate.mjs";
 
 const DEEP_MODE = process.argv.includes("--deep");
@@ -538,6 +539,27 @@ const producedTags = new Set([
   "clade_culexus",
   "noble_commission",
   "disowned_noble",
+  "scar_phantom_pain",
+  "scar_trench_lung",
+  "scar_burn_brand",
+  "scar_warp_tinnitus",
+  "scar_blood_feud",
+  "ladder_guild",
+  "ladder_cold_trade",
+  "ladder_rogue_patron",
+  "ladder_rosette",
+  "reckoning_survivor",
+  "reckoning_ruined",
+  "campaign_active",
+  "campaign_vraks",
+  "campaign_sabbat",
+  "campaign_armageddon",
+  "campaign_cadia",
+  "campaign_indomitus",
+  "campaign_frontier",
+  "campaign_hive_siege",
+  "campaign_veteran",
+  "comrade_blood_oath",
   ...DATA.ORIGINS.flatMap((o) => o.tags || []),
   ...DATA.TRAITS.flatMap((t) => t.tags || []),
   ...DATA.CAREERS.flatMap((c) => (c.onJoin && c.onJoin.addTags) || []),
@@ -1283,6 +1305,7 @@ for (const ev of DATA.EVENTS) {
     fail
   });
   await runV2Phase3Gate({ DATA, Engine, eventSourceByIndex, chronSourceByIndex, fail });
+  await runV3Phase2RegressionGate({ DATA, Engine, fail });
 }
 
 console.log(`[Gate 4] Integrity, ${DATA.CAREERS.filter((c) => c.selectable).length}-career metadata, alignment schema, tag production, describeReq, dynamic offers, migration, honorable ending & Stage 17-27 / Phase 1B-2 guards verified.`);

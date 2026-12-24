@@ -160,6 +160,9 @@ export default function ObituaryModal({
   const originObj = engine.getOrigin(state.originId);
   const acquiredTraits: AcquiredTraitSummary[] =
     typeof engine.getAcquiredTraits === "function" ? engine.getAcquiredTraits(state) : [];
+  const permanentScars: AcquiredTraitSummary[] =
+    typeof engine.getPermanentScars === "function" ? engine.getPermanentScars(state) : [];
+  const completedCampaigns = Array.isArray(state.completedCampaigns) ? state.completedCampaigns : [];
   const activeBondTags = (state.tags || []).filter(
     (t: string) => typeof t === "string" && t.startsWith("bond_")
   );
@@ -169,11 +172,21 @@ export default function ObituaryModal({
       ? engine.formatBondTagLabel(t, state.bonds, engine.TAG_LABELS, "paren")
       : (engine.TAG_LABELS && engine.TAG_LABELS[t]) || t
   );
+  const fallenComradeName =
+    activeBondSet.has("bond_fallen_comrade") && typeof state.bonds?.bond_fallen_comrade === "string"
+      ? state.bonds.bond_fallen_comrade.trim()
+      : "";
   const deceasedBondLabels =
     state.deceasedBonds && typeof state.deceasedBonds === "object"
       ? Object.entries(state.deceasedBonds)
-          .filter(([k, v]) => !activeBondSet.has(k) && typeof v === "string" && v.trim().length > 0)
-          .map(([k, v]) => `${(engine.TAG_LABELS && engine.TAG_LABELS[k]) || k}(${v.trim()})`)
+          .filter(([k, v]) => {
+            if (activeBondSet.has(k) || typeof v !== "string") return false;
+            const trimmed = v.trim();
+            if (!trimmed) return false;
+            if (fallenComradeName && trimmed === fallenComradeName) return false;
+            return true;
+          })
+          .map(([k, v]) => `${(engine.TAG_LABELS && engine.TAG_LABELS[k]) || k}(${(v as string).trim()})`)
       : [];
   const careerDisplayTitle = engine.getCareerDisplayTitle(state);
   const chapParenSuffix = chap && !careerDisplayTitle.includes(chap.name) ? ` (${chap.name})` : "";
@@ -255,6 +268,18 @@ export default function ObituaryModal({
               <div>
                 <strong>후천 특성 ({acquiredTraits.length}):</strong>{" "}
                 {acquiredTraits.map((t) => t.name).join(", ")}
+              </div>
+            )}
+            {permanentScars.length > 0 && (
+              <div>
+                <strong>영구 상흔 ({permanentScars.length}):</strong>{" "}
+                {permanentScars.map((s) => s.name).join(", ")}
+              </div>
+            )}
+            {completedCampaigns.length > 0 && (
+              <div>
+                <strong>참전 전역 ({completedCampaigns.length}):</strong>{" "}
+                {completedCampaigns.map((c) => `${c.title}(${c.outcome})`).join(", ")}
               </div>
             )}
             {bondLabels.length > 0 && (

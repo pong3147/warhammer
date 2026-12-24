@@ -7,6 +7,7 @@ import {
 } from "./formatters.js";
 import { markWorldMoved } from "./narrativeMemory.js";
 import { onWorldMovedActors } from "./narrativeDirector.js";
+import { getPermanentScars } from "./statCaps.js";
 
 export function createCareerActionsModule(deps) {
   const {
@@ -25,7 +26,9 @@ export function createCareerActionsModule(deps) {
     createDynamicCareerOfferEvent,
     evaluateTravelAttempt,
     canUseFactionDuty,
-    createFactionDutyEvent
+    createFactionDutyEvent,
+    canUseLeapLadder,
+    createLeapLadderEntryEvent
   } = deps;
 
   function canUseRejuvenat(state) {
@@ -138,6 +141,28 @@ export function createCareerActionsModule(deps) {
       return { ok: true, openedEvent: dutyEv, msg: `${dutyEv.title} 임무를 발동했다.` };
     }
 
+    if (typeof actionId === "string" && actionId.startsWith("leap_")) {
+      if (state.activeCampaign) {
+        return { ok: false, msg: "전역 파병 복무 중에는 도약 사다리 거래를 열 수 없다." };
+      }
+      const ladderMap = {
+        leap_guild: "ladder_guild",
+        leap_cold_trade: "ladder_cold_trade",
+        leap_rogue_patron: "ladder_rogue_patron",
+        leap_rosette: "ladder_rosette"
+      };
+      const ladderId = ladderMap[actionId];
+      if (!ladderId || typeof canUseLeapLadder !== "function" || typeof createLeapLadderEntryEvent !== "function") {
+        return { ok: false, msg: "현재 도약 사다리 제안을 열 수 없다." };
+      }
+      const chk = canUseLeapLadder(state, ladderId);
+      if (!chk.ok) return { ok: false, msg: chk.reason || "도약 사다리 조건이 충족되지 않았다." };
+      const leapEv = createLeapLadderEntryEvent(state, ladderId);
+      if (!leapEv) return { ok: false, msg: "도약 사다리 사건을 생성할 수 없다." };
+      state.pendingEvent = leapEv;
+      return { ok: true, openedEvent: leapEv, msg: `${leapEv.title} 결단을 열었다.` };
+    }
+
     if (actionId === "black_ship_surrender") {
       const chk = canUseBlackShipSurrender(state);
       if (!chk.ok) return { ok: false, msg: chk.reason };
@@ -172,16 +197,17 @@ export function createCareerActionsModule(deps) {
         state.tags.splice(toxIdx, 1);
         healed.push("특성 치유: 만성 독소");
       }
+      const scarNote = getPermanentScars(state).length > 0 ? " 다만 새겨진 영구 상흔은 되돌릴 수 없었다." : "";
       const deltaParts = [`기대수명 +55년`, `생명력 +30`, `권위 -${chk.infCost}`];
       if (tGain > 0) deltaParts.push(`강인 +${tGain}`);
       if (healed.length) deltaParts.push(...healed);
       const deltaText = deltaParts.join(" · ");
-      addLog(state, `막대한 재력과 인맥을 동원해 리주버냇 수명 연장 시술(${state.rejuvenatCount}/3회)을 받았다.`, "success", null, {
+      addLog(state, `막대한 재력과 인맥을 동원해 리주버냇 수명 연장 시술(${state.rejuvenatCount}/3회)을 받았다.${scarNote}`, "success", null, {
         badge: "수명 연장",
         deltaText,
         isHighlight: true
       });
-      return { ok: true, msg: `리주버냇 수명 연장 시술(${state.rejuvenatCount}/3회)을 완료했다. 변화: ${deltaText}` };
+      return { ok: true, msg: `리주버냇 수명 연장 시술(${state.rejuvenatCount}/3회)을 완료했다.${scarNote} 변화: ${deltaText}` };
     }
 
     if (actionId === "augmetics") {
@@ -207,6 +233,7 @@ export function createCareerActionsModule(deps) {
           healed.push(`특성 치유: ${label}`);
         }
       }
+      const scarNote = getPermanentScars(state).length > 0 ? " 의체로도 기존의 영구 상흔은 지워지지 않았다." : "";
       const deltaParts = ["최대 생명력 +10", "생명력 +15", "기대수명 +18년"];
       if (tGain > 0) deltaParts.push(`강인 +${tGain}`);
       if (wsGain > 0) deltaParts.push(`백병 +${wsGain}`);
@@ -216,12 +243,12 @@ export function createCareerActionsModule(deps) {
       if (healed.length) deltaParts.push(...healed);
       const deltaText = deltaParts.join(" · ");
       const via = chk.isMech ? "기계교 성소의 교리 의례로" : "막대한 비용과 계급 특권을 들여";
-      addLog(state, `${via} 생체 의체 개조(${state.augmeticsCount}/3단계)를 시술받았다.`, "success", null, {
+      addLog(state, `${via} 생체 의체 개조(${state.augmeticsCount}/3단계)를 시술받았다.${scarNote}`, "success", null, {
         badge: "의체 개조",
         deltaText,
         isHighlight: true
       });
-      return { ok: true, msg: `생체 의체 개조(${state.augmeticsCount}/3단계)를 마쳤다. 변화: ${deltaText}` };
+      return { ok: true, msg: `생체 의체 개조(${state.augmeticsCount}/3단계)를 마쳤다.${scarNote} 변화: ${deltaText}` };
     }
 
     if (actionId === "penance") {
@@ -251,9 +278,10 @@ export function createCareerActionsModule(deps) {
           healedNames.push(label);
         }
       }
-      const logMsg = corrDiff < 0
+      const scarNote = getPermanentScars(state).length > 0 ? " 참회 기도에도 영구 상흔은 남았다." : "";
+      const logMsg = (corrDiff < 0
         ? "성당에서 혹독한 고행과 참회 기도를 올려 워프 오염을 정화했다."
-        : `성당에서 혹독한 고행과 참회 기도를 올려 ${healedNames.join("·")}의 상흔을 씻어냈다.`;
+        : `성당에서 혹독한 고행과 참회 기도를 올려 ${healedNames.join("·")}의 상흔을 씻어냈다.`) + scarNote;
       const deltaText = deltaParts.join(" · ");
       addLog(state, logMsg, "event", null, {
         badge: "정화 고행",

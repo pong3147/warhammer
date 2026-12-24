@@ -38,17 +38,25 @@
 * **`qa:deep` 실행 시간 최적화:** `reqEvaluator.js` 11버킷 상호 배타 파티션 + `WeakMap` 단형 프레디킷 컴파일러(`compileReq`, `eval` 무사용) + `timeStepper.js` 조기 롤/티어 게이팅(`wantMajor`/`wantAuto`/`needExhaustCheck`). `1000q`가 `2,539.0ms`에서 **`240.3ms~303.6ms`**로 약 8~10배 단축되어 단일 `npm run qa:deep`이 **`1m54.851s`**에 완주됨.
 * **Phase 1.5 완료 검증 결과:** `npm run verify` **0오류** (`Gate 1~6 + 9A~9I`: `9B leaks=0`, `9E alignViol=0`, `9H ellipsis=0`, `1000q=303.6ms`, `audit-health.mjs seed=867382807`, `maxAdultQ=13<=18`, `maxCentQ=9<=18`, `nearLimit=0`, `typecheck` 0오류, `Vitest` **11파일 91/91 PASS**, `Astro` 9페이지 `2.78s`, `Gate 8 dist` 0오류), `time npm run qa:deep` **`1m54.851s` · 0오류** (`Gate 7A/7B/7D/7E`, 1,500생애 `1000q=240.3ms`, Alignment 3/3, Grimdark 300생애 `standardLeaks=0`), `npm run blind-log` **6/6 5대 불변식 통과** (`0/0/0/0/0`).
 
-### Phase 2 — 연속성 2대 축 `[진행 중]` (Phase 1.5 완료 후 연속 착수 · `SAVE_VERSION 10 -> 11`)
+### Phase 2 — 연속성 2대 축 `[완료]` (`SAVE_VERSION 10 -> 11`)
 * **축 A — 대가의 제국식 복리 · 4대 도약 사다리 · 소프트캡 & 영구 상흔 (`src/engine/reckoningLadder.js`):**
-  * 일반 필멸자 능력치 소프트캡(비전공 `60` · 전공 `70`, Tier 5+·특이점·의체 소폭 헤드룸 보존)으로 Gate 7D 데드락 없이 만렙 포화를 억제한다.
-  * 기존 치유 가능 후천 특성 12종과 분리된 **불가역 영구 상흔 5종**(`scar_phantom_pain`, `scar_trench_lung`, `scar_burn_brand`, `scar_warp_tinnitus`, `scar_blood_feud`)을 신설해 의체/고행/리주버냇 제거 불가 · 상흔 전용 위압/공감 선택지 · 부고 영구 각인을 제공한다.
-  * 내부 4축 복리 압박 `state.reckoning`(`scrutiny` 감시 · `debt` 채무 · `rivals` 정적 · `temptation` 유혹, 0~100, 연간 복리 가산)을 추적하되 UI는 비활성(`< 25`) 축을 숨기고 활성 축만 `DossierPanel` `#trait-perks-list`에 1줄 요약으로 노출한다.
-  * 4대 도약 사다리(`ladder_guild`, `ladder_cold_trade`, `ladder_rogue_patron`, `ladder_rosette`)는 성인기 자연 승부처 및 조건 충족 시 우측 자율 선택 제한적 결단(1회/쿨다운) 양방향 진입을 제공하고, `40(경고) -> 70(위기) -> 95(파국)` 3단계 보복/청산 연작(95+ 파국에도 지위 몰수·영구 상흔, 극한 반전 판정, 금지 카오스 거래의 무조건 생존 탈출로 보장)으로 회수한다.
+  * 일반 필멸자 능력치 소프트캡(비전공 `60` · 전공 `70`, Tier 5+ `+6` · 특이점 `+8` · 의체/기본 `bionic` `+2..4` 헤드룸 보존, `event` 출처 Tier 5+ 전공 최소 `+1` 보존)으로 Gate 7D 데드락(`119` 엣지 · `0` 데드락) 없이 만렙 포화를 억제한다.
+  * 기존 치유 가능 후천 특성 12종과 분리된 **불가역 영구 상흔 5종**(`PERMANENT_SCAR_EFFECTS`: `scar_phantom_pain`, `scar_trench_lung`, `scar_burn_brand`, `scar_warp_tinnitus`, `scar_blood_feud`)을 신설해 `removeTags`/의체/고행/리주버냇 제거 불가 · `blank`/`omega_pariah`/`sister_of_silence`/불가침 직군의 워프 이명·유혹 면역(`scar_burn_brand` 폴백) · `"영구 상흔"` 로그 배지 · 부고 영구 각인을 제공한다.
+  * 내부 4축 복리 압박 `state.reckoning`(`scrutiny` 감시 · `debt` 채무 · `rivals` 정적 · `temptation` 유혹, `0~100`, 연간 복리 가산)을 추적하되 UI는 비활성(`< 25`) 축을 숨기고 활성 축만 `DossierPanel` `#trait-perks-list`에 1줄 요약으로 노출한다(신규 `<h3>`/게이지 0건).
+  * 4대 도약 사다리(`ladder_guild`, `ladder_cold_trade`, `ladder_rogue_patron`, `ladder_rosette`)는 성인기 자연 승부처 및 조건 충족 시 자율 선택 결단(수락 시점 10년 쿨다운) 양방향 진입을 제공하고, `migrateState` `ladder_* <-> reckoning.ladders` 양방향 동기화 및 `40(경고) -> 70(위기) -> 95(파국)` 3단계 청산(95+ 파국에도 `nonLethal: true` 무조건 생존 탈출로 · `diff: -20` 극한 반전 · 비면역자 조건부 금기 거래 보장, `survivedCataclysm`/`ruinedCount` 정확 집계)으로 회수한다.
 * **축 B — 다년 전역 정박 · 무명 전우 의리 · 장기 인연 (`src/engine/campaignTheater.js`):**
-  * `state.activeCampaign` 2~4년(6~12분기) 정박 · 4막(상륙/배치 -> 보급난·소모전 -> 무명 전우 의리/위기 -> 결전·귀환/잔류) 구조. 체류 중 민간 자유 이동 및 사적 전직만 봉쇄(자동 승급·군사 결단 허용)하고 전역 전용 자동 연대기를 동기화한다.
-  * 정사 대표 전역 5선(브락스 공성전·사바트 월드 성전·제2/3차 아마겟돈·카디아 최후 항전·인도미투스 성전) + 전 시대 범용 성계 전역 2종(변경 참호 소모전·하이브 포위전), 비전투 직군 역할(`logistics`/`faith`/`tech`/`conscript`) 맞춤 참여를 지원한다.
-  * 전역 진입 시 기존 `state.bonds`/`actors`와 통합된 무명 전우(고유 인명·계급·출신·신뢰도)를 연결해 의리 승부처 후 생존 시 장기 전우애·후일담(`comrade_blood_oath`), 전사 시 `deceasedBonds`/`bond_fallen_comrade` 추모로 이어진다.
-* **콘텐츠·검증 볼륨:** 도약 사다리·복리/상흔 사건 20~24건, 전역·무명 전우 사건 16~20건, 표준 연대기 20~24건, 그림다크 전용 연대기 12~14건 병렬 집필 + `regressionGate_v3_p2.mjs` + `tests/v3-phase2.test.tsx` + 3인 감사 만장일치 `PASS`.
+  * `state.activeCampaign` 2~4년(`6~12`분기) 정박 · 4막(상륙/짝 배정 -> 보급난/소모전 -> 포화 속 전우 의리/위기 -> 최후 공세/귀환) 구조(생애 최대 2회·동일 전구 중복 금지·변모/이탈 전직 시 자동 종료). 체류 중 민간 자유 이동·사적 전직·타임라인 파견 제안을 봉쇄하고 자동 수직 승급 및 신분별(드레드노트/초인/기계교/필멸자) 전역 자동 연대기를 동기화한다.
+  * 정사 대표 전역 5선(브락스 공성전 `813~830` · 사바트 월드 성전 `755~775` · 제2/3차 아마겟돈 `941~943/998~1000` · 카디아 항전 `984~999` · 인도미투스 성전 `1001~1040`) + 전 시대 범용 성계 전역 2종(변경 참호 소모전 · 하이브 포위전), 5역할(`combat`/`logistics`/`faith`/`tech`/`conscript`) 참여를 지원한다.
+  * 전역 진입 시 `state.bonds`/`actors`와 통합된 무명 전우(배틀 브라더 우선 · 크리그 번호 · 성씨 인명)를 연결해 생존 귀환 시 `comrade_blood_oath`/`bond_oath_fulfilled`, 3막 등 전사 시 즉시 `deceasedBonds[bondSlot]`·`bond_fallen_comrade` 영면 이관(재로드 보존)으로 이어진다.
+* **추가 콘텐츠 및 회귀 잠금 (`L4`):**
+  * 사건 +40건(`reckoning_ladders_v3.js` 22건 `ev_v3_leap_01..22` + `campaigns_comrades_v3.js` 18건 `ev_v3_camp_01..18` -> `EVENTS=913`), 연대기 +35건(`v3_phase2_continuity.js` 22건 `ch_v3_p2_*` + `v3_phase2_grimdark.js` 13건 `ch_v3_gd_*` -> `CHRONICLES=1,142`), `TAG_LABELS` +21종(`251`종).
+  * `scripts/qa/regressionGate_v3_p2.mjs`, `tests/v3-phase2.test.tsx`(7테스트 -> 총 12파일 98/98 PASS).
+* **Phase 2 완료 검증 및 독립 3인 감사 결과:**
+  * `npm run verify`: **0오류 · 용량 경고 0건** (`Gate 1~6 + 9A~9I + v3 Phase 2 Gate` PASS, `SAVE_VERSION=11`, `EVENTS=913`, `CHRONICLES=1,142`, `1000q=255.3ms`, `maxCore=67.4KB, maxEngine=70.2KB, maxEv=81.1KB, maxCh=53.6KB`, `audit-health seed=2542364541` 0오류 `nearLimit=0` `maxAdultQ=11<=18` `maxCentQ=12<=18` `maxSave=977.0KB`, `typecheck` 0오류, `Vitest` **12파일 98/98 PASS**, `Astro` 9페이지 `3.05s`, `Gate 8 dist` 0오류 `glossaryProseInGame=0`).
+  * `time npm run qa:deep`: **`2m1.742s` · 0오류** (`Gate 7A/7B/7D/7E`, `1000q=258.1ms`, `reachedCareers=55/92`, Alignment 3/3, Grimdark 300생애 `standardLeaks=0`).
+  * `npm run coverage && npm run blind-log`: **6/6 5대 불변식 통과** (`0/0/0/0/0`).
+  * 100생애 Phase 2 텔레메트리(Choice 0 자동 수락 봇): `leaps=8, campLives=61, camps=82, oath=23, fallen=46, scars=118, rkWarn=91, rkCris=13, leapEvHits=43, campEvHits=48, p2ChronHits=196, gdChronHits=43`.
+  * **독립 3인 읽기 전용 Round 2 재감사 만장일치 `PASS`:** `iv_redteam_reviewer` **`PASS`**(`P0=0, P1=0, P2=3`), `iv_lore_auditor` **`PASS`**(`P0=0, P1=0, P2=2`), `iv_prose_a11y_critic` **`PASS`**(`P0=0, P1=0, P2=3`). (비차단 P2 8건은 `PROJECT_GUIDE.md` 6.2절에 이관 기록)
 
 ### Phase 3 — 서사 정점 `[예정]` (Phase 2 플레이테스트 후 착수)
 * **경량 운명점(황제의 은총):** 치명적 대실패·순직 위기에서 영구 상흔·의체 대가로 기적 생존.

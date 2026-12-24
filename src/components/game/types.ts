@@ -362,6 +362,74 @@ export interface ActionResult {
   [key: string]: unknown;
 }
 
+export interface ReckoningAxisEntry {
+  key: string;
+  name: string;
+  value: number;
+}
+
+export interface ReckoningLadderEntry {
+  startedYear: number;
+  stage: number;
+}
+
+export interface ReckoningState {
+  scrutiny: number;
+  debt: number;
+  rivals: number;
+  temptation: number;
+  ladders: Record<string, ReckoningLadderEntry>;
+  triggeredThresholds: Record<string, number>;
+  lastThresholdYear: number;
+  lastLeapActionYear: number;
+  resolvedCount: number;
+  survivedCataclysm: number;
+  ruinedCount: number;
+}
+
+export interface ActiveCampaign {
+  theaterId: string;
+  title: string;
+  tag?: string;
+  worldId?: string;
+  role: string;
+  startYear: number;
+  startQuarter: number;
+  durationQ: number;
+  elapsedQ: number;
+  act: number;
+  comradeName: string;
+  comradeRank?: string;
+  comradeOrigin?: string;
+  bondSlot: string;
+  comradeTrust: number;
+  comradeAlive: boolean;
+  beatsFired?: number[];
+}
+
+export interface CompletedCampaign {
+  theaterId: string;
+  title: string;
+  startYear: number;
+  endYear: number;
+  role: string;
+  comradeName: string;
+  comradeAlive: boolean;
+  outcome: string;
+}
+
+export interface CampaignSummary {
+  theaterId: string;
+  title: string;
+  act: number;
+  elapsedQ: number;
+  durationQ: number;
+  roleLabel: string;
+  comradeName: string;
+  comradeTrust: number;
+  comradeAlive: boolean;
+}
+
 export interface CharacterSummaryState {
   id?: string;
   name: string;
@@ -386,6 +454,10 @@ export interface CharacterSummaryState {
   deathCause?: string;
   finalGrade?: LifeGrade | null;
   stats: Record<string, number>;
+  reckoning?: ReckoningState;
+  activeCampaign?: ActiveCampaign | null;
+  completedCampaigns?: CompletedCampaign[];
+  lastCampaignEndYear?: number;
   logs?: LogEntry[];
 }
 
@@ -472,7 +544,7 @@ export interface GameState extends CharacterSummaryState {
   corruption: number;
   tags: string[];
   bonds?: Record<string, string>;
-  deceasedBonds?: Partial<Record<"bond_family" | "bond_heir", string>>;
+  deceasedBonds?: Partial<Record<string, string>>;
   usedYouthFatalStand?: boolean;
   youthFatalStandAge?: number | null;
   worldVisits?: Record<string, WorldVisitRecord>;
@@ -602,6 +674,9 @@ export interface ChronicleEngineView {
   getAlignmentInfo: (state: CharacterSummaryState) => AlignmentInfo;
   evaluateLifeGrade: (state: CharacterSummaryState) => LifeGrade;
   getAcquiredTraits?: (state: CharacterSummaryState) => AcquiredTraitSummary[];
+  getPermanentScars?: (state: CharacterSummaryState) => AcquiredTraitSummary[];
+  getActiveReckoningAxes?: (state: CharacterSummaryState, minVal?: number) => ReckoningAxisEntry[];
+  getCampaignSummary?: (state: CharacterSummaryState) => CampaignSummary | null;
   getCareerDoctrine?: (state: CharacterSummaryState) => CareerDoctrineSummary | null;
   computeRoleBand?: (state: CharacterSummaryState) => string;
   computeLifeExpectancy?: (state: CharacterSummaryState) => number;
@@ -623,6 +698,7 @@ export interface ImperiumEngine extends ChronicleEngineView, StorageEngineView {
   TAG_LABELS: Record<string, string>;
   ALIGNMENT_META?: Record<string, AlignmentMetaItem>;
   ACQUIRED_TRAIT_EFFECTS?: Record<string, AcquiredTraitSummary>;
+  PERMANENT_SCAR_EFFECTS?: Record<string, AcquiredTraitSummary>;
   CAREER_DOCTRINES?: Record<string, CareerDoctrineSummary>;
   getTrait: (id: string) => TraitSummary;
   clamp: (value: number, min: number, max: number) => number;
@@ -632,6 +708,7 @@ export interface ImperiumEngine extends ChronicleEngineView, StorageEngineView {
   getAllStatCaps?: (state: GameState) => Record<string, number>;
   getAwakenedAnomalies?: (state: GameState) => AwakenedAnomalySummary[];
   isTraitImmune?: (state: GameState, traitKey: string) => boolean;
+  isPermanentScarTag?: (tag: string) => boolean;
   canUseBlackShipSurrender?: (state: GameState) => { ok: boolean; reason?: string };
   checkReq: (state: GameState, req?: Record<string, unknown> | null) => boolean;
   describeReq: (req?: Record<string, unknown> | null) => string;

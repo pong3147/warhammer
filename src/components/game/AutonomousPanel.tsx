@@ -186,6 +186,15 @@ export default function AutonomousPanel({
       <div className="auto-section">
         <h3 className="auto-section-title">지금 도전 가능한 진로 · 승급</h3>
         <div id="auto-careers-wrap" className="career-list" ref={careersWrapRef}>
+          {state.activeCampaign && (
+            <div className="ready-offer-box" role="note">
+              <strong>전역 파병 복무 중 ({state.activeCampaign.title})</strong>
+              <p>
+                제{state.activeCampaign.act || 1}막(4막 중) 정박 중에는 사적 전직과 민간 성간 이동이 잠긴다.
+                조직 내 수직 자동 승급과 군사 행동은 정상 진행된다.
+              </p>
+            </div>
+          )}
           {isNobleApprentice && (
             <div className="ready-offer-box" role="note">
               <strong>귀족 가문 수습 기간 ({state.age}세 / 14~18세)</strong>

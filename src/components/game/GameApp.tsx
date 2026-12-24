@@ -75,6 +75,10 @@ function isMajorAutoLog(l: LogEntry): boolean {
           l.badge === "은하 위기 종결" ||
           l.badge === "서사 아크" ||
           l.badge === "인연 소식" ||
+          l.badge === "전역 정박" ||
+          l.badge === "도약 사다리" ||
+          l.badge === "복리 청산" ||
+          l.badge === "영구 상흔" ||
           l.badge.includes("역사") ||
           l.badge.includes("챕터") ||
           l.badge.includes("직군") ||
@@ -86,7 +90,7 @@ function logPriorityRank(l: LogEntry): number {
   if (l.kind === "death") return 4;
   if (l.kind === "career" || l.badge === "유아기 역사 목격" || l.badge === "자동 승급") return 3;
   if (l.isEpochMontage) return 3;
-  if (l.kind === "danger") return 2;
+  if (l.kind === "danger" || l.badge === "복리 청산" || l.badge === "영구 상흔") return 2;
   if (
     l.kind === "event" ||
     l.badge === "제국 동기" ||
@@ -97,7 +101,9 @@ function logPriorityRank(l: LogEntry): number {
     l.badge === "은하 위기 속보" ||
     l.badge === "은하 위기 종결" ||
     l.badge === "서사 아크" ||
-    l.badge === "인연 소식"
+    l.badge === "인연 소식" ||
+    l.badge === "전역 정박" ||
+    l.badge === "도약 사다리"
   ) {
     return 1;
   }

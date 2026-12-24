@@ -261,7 +261,30 @@ export const TAG_LABELS = {
 
   // 26단계 인연 상태 전이 태그 2종
   bond_mentor_legacy: "스승의 유훈",
-  bond_rival_resolved: "숙명의 결말"
+  bond_rival_resolved: "숙명의 결말",
+
+  // v3.0 Phase 2 불가역 영구 상흔 5종 · 4대 도약 사다리 · 복리 결말 · 전역 정박 · 전우 맹약 (21종)
+  scar_phantom_pain: "영구 상흔: 환상통",
+  scar_trench_lung: "영구 상흔: 참호 폐 손상",
+  scar_burn_brand: "영구 상흔: 화상 낙인",
+  scar_warp_tinnitus: "영구 상흔: 워프 이명",
+  scar_blood_feud: "영구 상흔: 피의 원한",
+  ladder_guild: "길드 후원 약정",
+  ladder_cold_trade: "냉무역 밀약",
+  ladder_rogue_patron: "변방 군주 밀약",
+  ladder_rosette: "로제트 비공식 차출",
+  reckoning_survivor: "청산의 생존자",
+  reckoning_ruined: "몰락과 숙청의 낙인",
+  campaign_active: "전역 파병 복무 중",
+  campaign_vraks: "브락스 공성전 정박 이력",
+  campaign_sabbat: "사바트 성전 정박 이력",
+  campaign_armageddon: "아마겟돈 전선 정박 이력",
+  campaign_cadia: "카디아 항전 정박 이력",
+  campaign_indomitus: "인도미투스 성전 정박 이력",
+  campaign_frontier: "변경 참호전 정박 이력",
+  campaign_hive_siege: "하이브 포위전 정박 이력",
+  campaign_veteran: "장기 전역 베테랑",
+  comrade_blood_oath: "전우와의 혈맹"
 };
 
 // 행성 유형 태그 한글 라벨 사전 (describeReq 표시용)

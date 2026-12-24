@@ -9,8 +9,10 @@ import {
 } from "./formatters.js";
 import {
   ACQUIRED_TRAIT_EFFECTS,
+  PERMANENT_SCAR_EFFECTS,
   getAcquiredTraits,
   getSpecialtyStatSet,
+  isPermanentScarTag,
   scalePositiveCorruption,
   scaleWoundDamage
 } from "./statCaps.js";
@@ -77,7 +79,14 @@ export function createOutcomeChronicleModule(deps) {
     advanceArc,
     scheduleEvent,
     consumeMemoryHook,
-    attachMemoryLead
+    attachMemoryLead,
+    applyReckoningDelta,
+    addLeapLadder,
+    resolveLeapLadder,
+    startCampaign,
+    endCampaign,
+    applyComradeTrustDelta,
+    markComradeDied
   } = deps;
 
   function applyOutcome(state, outcome, rollInfo = null, statSource = "event", eventContext = null) {
@@ -129,7 +138,8 @@ export function createOutcomeChronicleModule(deps) {
     let appliedOutcomeWounds = outcome.wounds || 0;
     if (outcome.wounds) {
       appliedOutcomeWounds = outcome.wounds < 0 ? scaleWoundDamage(state, outcome.wounds) : outcome.wounds;
-      state.wounds = clamp(state.wounds + appliedOutcomeWounds, 0, state.maxWounds);
+      const floor = outcome.nonLethal && appliedOutcomeWounds < 0 ? Math.min(state.wounds, 5) : 0;
+      state.wounds = clamp(state.wounds + appliedOutcomeWounds, floor, state.maxWounds);
     }
     if (outcome.faith) {
       const rawFaith = outcome.faith;
@@ -188,13 +198,17 @@ export function createOutcomeChronicleModule(deps) {
         if (!state.tags.includes(t)) {
           state.tags.push(t);
           recordTagAcquisition(state, t);
-          if (ACQUIRED_TRAIT_EFFECTS[t]) addedTagsForDelta.push(t);
+          if (t === "reckoning_ruined" && state.reckoning && typeof state.reckoning === "object") {
+            state.reckoning.ruinedCount = (state.reckoning.ruinedCount || 0) + 1;
+          }
+          if (ACQUIRED_TRAIT_EFFECTS[t] || PERMANENT_SCAR_EFFECTS[t]) addedTagsForDelta.push(t);
           if (
             typeof t === "string" &&
             (t.startsWith("ordo_") ||
               t.startsWith("chapter_") ||
               t.startsWith("clade_") ||
               t.startsWith("mark_") ||
+              t.startsWith("scar_") ||
               t === "schola" ||
               t === "psyker" ||
               t === "sanctioned_psyker" ||
@@ -207,12 +221,46 @@ export function createOutcomeChronicleModule(deps) {
           ) {
             addedMilestoneTag = true;
           }
+        } else if (
+          t === "reckoning_ruined" &&
+          eventContext &&
+          eventContext.isReckoningCataclysm &&
+          state.reckoning &&
+          typeof state.reckoning === "object"
+        ) {
+          state.reckoning.ruinedCount = (state.reckoning.ruinedCount || 0) + 1;
         }
+      }
+      if (
+        eventContext &&
+        eventContext.isReckoningCataclysm &&
+        outcome.addTags.includes("heretic") &&
+        !isIncorruptibleState(state) &&
+        !(
+          state.tags.includes("blank") ||
+          state.tags.includes("omega_pariah") ||
+          state.tags.includes("sister_of_silence")
+        )
+      ) {
+        applyChaosAlignmentShift(state);
+      }
+      if (
+        state.activeCampaign &&
+        typeof endCampaign === "function" &&
+        (outcome.addTags.includes("dreadnought") ||
+          outcome.addTags.includes("daemon_prince") ||
+          outcome.addTags.includes("living_saint") ||
+          outcome.addTags.includes("sister_of_silence"))
+      ) {
+        endCampaign(state, "전직·변모로 이탈");
       }
     }
     const removedTagsForDelta = [];
+    const safeRemovedTags = [];
     if (outcome.removeTags) {
       for (const t of outcome.removeTags) {
+        if (isPermanentScarTag(t)) continue;
+        safeRemovedTags.push(t);
         const idx = state.tags.indexOf(t);
         if (idx !== -1) {
           state.tags.splice(idx, 1);
@@ -220,8 +268,8 @@ export function createOutcomeChronicleModule(deps) {
         }
       }
     }
-    if ((outcome.addTags && outcome.addTags.length) || (outcome.removeTags && outcome.removeTags.length)) {
-      syncBondsBeforeOutcomeText(state, outcome.addTags, outcome.removeTags, DATA && DATA.NAMES, randInt);
+    if ((outcome.addTags && outcome.addTags.length) || safeRemovedTags.length) {
+      syncBondsBeforeOutcomeText(state, outcome.addTags, safeRemovedTags, DATA && DATA.NAMES, randInt);
     }
     if (outcome.trialTransitFor && typeof applyTrialTransit === "function") {
       const trCareer = getCareer(outcome.trialTransitFor);
@@ -254,6 +302,32 @@ export function createOutcomeChronicleModule(deps) {
     if (outcome.declineCareerOffer) {
       state.declinedCareers = state.declinedCareers || {};
       state.declinedCareers[outcome.declineCareerOffer] = state.year;
+    }
+
+    let appliedReckoning = null;
+    if (outcome.reckoning && typeof applyReckoningDelta === "function") {
+      appliedReckoning = applyReckoningDelta(state, outcome.reckoning);
+    }
+    if (outcome.addLadder && typeof addLeapLadder === "function") {
+      addLeapLadder(state, outcome.addLadder);
+      addedMilestoneTag = true;
+    }
+    if (outcome.resolveLadder && typeof resolveLeapLadder === "function") {
+      resolveLeapLadder(state, outcome.resolveLadder);
+    }
+    if (outcome.startCampaign && typeof startCampaign === "function" && !state.activeCampaign) {
+      startCampaign(state, outcome.startCampaign);
+      addedMilestoneTag = true;
+    }
+    if (Number.isFinite(outcome.comradeTrustDelta) && outcome.comradeTrustDelta !== 0 && typeof applyComradeTrustDelta === "function") {
+      applyComradeTrustDelta(state, outcome.comradeTrustDelta);
+    }
+    if (outcome.comradeDied && typeof markComradeDied === "function") {
+      markComradeDied(state);
+    }
+    if (outcome.endCampaign && typeof endCampaign === "function" && state.activeCampaign) {
+      endCampaign(state, typeof outcome.endCampaign === "string" ? outcome.endCampaign : "복귀");
+      addedMilestoneTag = true;
     }
 
     if (outcome.trialFailFor) {
@@ -306,6 +380,18 @@ export function createOutcomeChronicleModule(deps) {
         if (grantNobleCommission && !state.tags.includes("noble_commission")) {
           state.tags.push("noble_commission");
           recordTagAcquisition(state, "noble_commission");
+        }
+        if (
+          state.activeCampaign &&
+          typeof endCampaign === "function" &&
+          (targetCareer.tree === "chaos" ||
+            targetCareer.tree === "custodes" ||
+            targetCareer.id === "daemon_prince" ||
+            targetCareer.id === "living_saint" ||
+            state.tags.includes("dreadnought") ||
+            state.tags.includes("sister_of_silence"))
+        ) {
+          endCampaign(state, "전직·변모로 이탈");
         }
       }
     }
@@ -361,6 +447,18 @@ export function createOutcomeChronicleModule(deps) {
         }
         // Post-Join 계급 사다리 자동 태그 치환
         applySupersedeTags(state, targetCareer);
+        if (
+          state.activeCampaign &&
+          typeof endCampaign === "function" &&
+          (targetCareer.tree === "chaos" ||
+            targetCareer.tree === "custodes" ||
+            targetCareer.id === "daemon_prince" ||
+            targetCareer.id === "living_saint" ||
+            state.tags.includes("dreadnought") ||
+            state.tags.includes("sister_of_silence"))
+        ) {
+          endCampaign(state, "전직·변모로 이탈");
+        }
       }
     }
 
@@ -454,6 +552,7 @@ export function createOutcomeChronicleModule(deps) {
       appliedOutcomeStats ? { stats: appliedOutcomeStats } : null,
       outcome.wounds ? { wounds: appliedOutcomeWounds } : null,
       outcome.corruption ? { corruption: appliedOutcomeCorr } : null,
+      appliedReckoning ? { reckoning: appliedReckoning } : null,
       { addTags: addedTagsForDelta, removeTags: removedTagsForDelta }
     );
     const deltaText = formatDeltaText(acceptedJoinEff || outcomeForDelta);
@@ -469,6 +568,14 @@ export function createOutcomeChronicleModule(deps) {
       ? "역사 사건"
       : eventContext && eventContext.isTimelineDeployOffer
       ? "전구 파견"
+      : outcome.startCampaign || outcome.endCampaign
+      ? "전역 정박"
+      : outcome.addLadder || outcome.resolveLadder
+      ? "도약 사다리"
+      : addedTagsForDelta.some((t) => isPermanentScarTag(t))
+      ? "영구 상흔"
+      : appliedReckoning
+      ? "복리 청산"
       : rollInfo
       ? "판정 결과"
       : "분기 기록";
@@ -483,6 +590,10 @@ export function createOutcomeChronicleModule(deps) {
       outcome.acceptCareerOffer ||
       outcome.forceCareer ||
       outcome.startArc ||
+      outcome.startCampaign ||
+      outcome.endCampaign ||
+      outcome.addLadder ||
+      outcome.resolveLadder ||
       (outcome.advanceArc && outcome.advanceArc.complete) ||
       resolvedInstantDeath
     );
@@ -686,11 +797,15 @@ export function createOutcomeChronicleModule(deps) {
       choiceSummary: summarizeChoiceLabel(choice.label, choice.logSummary),
       isTimeline: Boolean(ev.isTimeline),
       isTimelineDeployOffer: Boolean(ev.isTimelineDeployOffer),
+      isReckoningCataclysm: Boolean(ev.isReckoningCataclysm),
       isMajor: Boolean(
         ev.isTimeline ||
         ev.isTimelineDeployOffer ||
         ev.isHonorableEnding ||
         ev.isCrisisBrink ||
+        ev.isReckoningEvent ||
+        ev.isLeapLadderEvent ||
+        ev.isCampaignEvent ||
         (typeof ev.category === "string" &&
           (ev.category.includes("인연") ||
             ev.category.includes("성년") ||
@@ -716,6 +831,9 @@ export function createOutcomeChronicleModule(deps) {
       ev.isCareerOffer ||
       ev.isHonorableEnding ||
       ev.isCrisisBrink ||
+      ev.isReckoningEvent ||
+      ev.isLeapLadderEvent ||
+      ev.isCampaignEvent ||
       ev.isComingOfAge ||
       ev.id === "ev_inquisitor_ordo" ||
       (typeof ev.id === "string" &&
@@ -731,6 +849,9 @@ export function createOutcomeChronicleModule(deps) {
     }
 
     if (state.alive) {
+      if (ev.isReckoningCataclysm && state.reckoning && typeof state.reckoning === "object") {
+        state.reckoning.survivedCataclysm = (state.reckoning.survivedCataclysm || 0) + 1;
+      }
       if (state.deployReturn && state.deployReturn.forTimelineId === ev.id) {
         // v3.0 Phase 1: 1분기 순간이동 복귀 폐지 (전구 실파병 체류)
         state.deployReturn = null;
@@ -1005,8 +1126,11 @@ export function createOutcomeChronicleModule(deps) {
       applyAlignDelta(state, eff.align);
     }
     const removedChronTags = [];
+    const safeChronRemovedTags = [];
     if (eff.removeTags) {
       for (const t of eff.removeTags) {
+        if (isPermanentScarTag(t)) continue;
+        safeChronRemovedTags.push(t);
         const idx = state.tags.indexOf(t);
         if (idx !== -1) {
           state.tags.splice(idx, 1);
@@ -1016,8 +1140,8 @@ export function createOutcomeChronicleModule(deps) {
     }
 
     const chronText = resolveBondText(picked.text, state);
-    if (eff.removeTags && eff.removeTags.length) {
-      cleanupRemovedBonds(state, eff.removeTags);
+    if (safeChronRemovedTags.length) {
+      cleanupRemovedBonds(state, safeChronRemovedTags);
       syncActorsWithBonds(state, randInt);
     }
 

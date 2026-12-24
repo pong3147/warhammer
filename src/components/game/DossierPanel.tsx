@@ -216,6 +216,29 @@ export default function DossierPanel({ state, engine }: Props) {
             <strong>{at.kind === "negative" ? "부정 특성" : "긍정 특성"}</strong>: {at.name} — {at.summary}
           </li>
         ))}
+        {(engine.getPermanentScars ? engine.getPermanentScars(state) : []).map((sc) => (
+          <li key={sc.key} className="trait-perk-item negative">
+            <strong>영구 상흔</strong>: {sc.name} — {sc.summary}
+          </li>
+        ))}
+        {(() => {
+          const camp = engine.getCampaignSummary ? engine.getCampaignSummary(state) : null;
+          if (!camp) return null;
+          return (
+            <li className="trait-perk-item">
+              <strong>파병 전역</strong>: {camp.title} (제{camp.act}막, 총 4막 중 {camp.elapsedQ}/{camp.durationQ}분기 · {camp.roleLabel} · 전우 {camp.comradeName})
+            </li>
+          );
+        })()}
+        {(() => {
+          const axes = engine.getActiveReckoningAxes ? engine.getActiveReckoningAxes(state, 25) : [];
+          if (axes.length === 0) return null;
+          return (
+            <li className="trait-perk-item negative">
+              <strong>누적 압박</strong>: {axes.map((a) => `${a.name} ${a.value}`).join(" · ")}
+            </li>
+          );
+        })()}
         {state.preparedCheck && Number.isFinite(state.preparedCheck.bonus) && state.preparedCheck.bonus > 0 && (
           <li className="trait-perk-item positive">
             <strong>준비 태세</strong>: {state.preparedCheck.label || "사전 정비"} — 다음 판정 +{state.preparedCheck.bonus}% (
@@ -253,7 +276,7 @@ export default function DossierPanel({ state, engine }: Props) {
               return (
                 <li
                   key={t}
-                  className={`tag-chip${t.startsWith("mark_") || t === "heretic" || t === "wanted_by_inquisition" || t === "crippled_limb" || t === "shell_shocked" || t === "warp_scarred" || t === "chronic_toxins" || t === "notorious_ruthless" || t === "imperial_debt" ? " danger" : ""}`}
+                  className={`tag-chip${t.startsWith("mark_") || t.startsWith("scar_") || t.startsWith("ladder_") || t === "heretic" || t === "reckoning_ruined" || t === "wanted_by_inquisition" || t === "crippled_limb" || t === "shell_shocked" || t === "warp_scarred" || t === "chronic_toxins" || t === "notorious_ruthless" || t === "imperial_debt" ? " danger" : ""}`}
                 >
                   {engine.formatBondTagLabel
                     ? engine.formatBondTagLabel(t, state.bonds, engine.TAG_LABELS, "colon", distantWorldName)

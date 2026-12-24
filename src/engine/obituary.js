@@ -469,7 +469,18 @@ export function createObituaryModule(deps) {
       }
     }
 
-    return lines.slice(0, 5).join(" ");
+    if (Array.isArray(state.completedCampaigns) && state.completedCampaigns.length > 0) {
+      const cTitle = state.completedCampaigns[0].title;
+      const suffix = state.completedCampaigns.length > 1 ? ` 외 ${state.completedCampaigns.length - 1}개 전역` : "";
+      lines.push(`${cTitle}${suffix}의 포화와 전선을 견뎌 낸 복무가 최후의 증언으로 남았다.`);
+    }
+    if (tags.includes("reckoning_survivor")) {
+      lines.push("복리로 불어난 파국의 청산 앞에서 끝내 무너지지 않고 살아 돌아온 생존자로 기록되었다.");
+    } else if (tags.includes("reckoning_ruined")) {
+      lines.push("지위와 기반을 잃는 참혹한 청산을 치렀으나, 끝까지 숨을 붙인 채 제국의 그늘을 통과했다.");
+    }
+
+    return lines.slice(0, 7).join(" ");
   }
 
   function evaluateLifeGrade(state) {

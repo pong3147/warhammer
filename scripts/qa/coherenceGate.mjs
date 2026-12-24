@@ -77,6 +77,7 @@ const FAIL_STRUCTURAL_NO_FREEBIE_SET = new Set([
 function isAllowedSharedFailTag(tag) {
   if (!tag || typeof tag !== "string") return false;
   if (tag.startsWith("met_")) return true;
+  if (tag.startsWith("scar_") || tag === "reckoning_ruined") return true;
   if (tag.endsWith("_survivor") || tag.endsWith("_scar")) return true;
   return FAIL_ALLOWED_SHARED_EXACT.has(tag);
 }
@@ -101,10 +102,17 @@ function hasSubstantialFailCost(outcome) {
   if (outcome.corruption && outcome.corruption > 0) return true;
   if (outcome.faith && outcome.faith < 0) return true;
   if (outcome.stats && Object.values(outcome.stats).some((v) => v < 0)) return true;
+  if (outcome.reckoning && typeof outcome.reckoning === "object" && Object.values(outcome.reckoning).some((v) => v > 0)) return true;
+  if (outcome.comradeDied) return true;
   if (
     Array.isArray(outcome.addTags) &&
     outcome.addTags.some(
-      (t) => ACQUIRED_NEG_SET.has(t) || t === "disowned_noble" || t === "heretic"
+      (t) =>
+        ACQUIRED_NEG_SET.has(t) ||
+        t.startsWith("scar_") ||
+        t === "reckoning_ruined" ||
+        t === "disowned_noble" ||
+        t === "heretic"
     )
   ) {
     return true;

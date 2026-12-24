@@ -433,9 +433,17 @@ export function buildFiveLineScorecard(state, grade, deps) {
   const tlCount = Array.isArray(state.seenTimeline) ? state.seenTimeline.length : 0;
   const metCount = Array.isArray(state.metCharacters) ? state.metCharacters.length : 0;
   const bondCount = state.tags ? state.tags.filter((t) => typeof t === "string" && t.startsWith("bond_")).length : 0;
+  const campCount = Array.isArray(state.completedCampaigns) ? state.completedCampaigns.length : 0;
+  const scarCount = state.tags ? state.tags.filter((t) => typeof t === "string" && t.startsWith("scar_")).length : 0;
+  const legacyParts = [];
+  if (tlCount > 0) legacyParts.push(`역사 대사건 ${tlCount}건`);
+  if (metCount > 0) legacyParts.push(`네임드 ${metCount}인`);
+  if (bondCount > 0) legacyParts.push(`인연 ${bondCount}건`);
+  if (campCount > 0) legacyParts.push(`전역 ${campCount}건`);
+  if (scarCount > 0) legacyParts.push(`영구 상흔 ${scarCount}건`);
   const legacyNote =
-    tlCount > 0 || metCount > 0 || bondCount > 0
-      ? `역사 대사건 ${tlCount}건 · 네임드 ${metCount}인 · 인연 ${bondCount}건`
+    legacyParts.length > 0
+      ? legacyParts.join(" · ")
       : `방문 행성 ${Array.isArray(state.visitedWorlds) ? state.visitedWorlds.length : 1}곳 · 특별한 기록 없음`;
 
   return [

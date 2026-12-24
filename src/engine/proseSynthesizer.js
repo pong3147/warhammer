@@ -678,6 +678,37 @@ function buildResonanceSentence(state, ctx, deps = {}) {
     if (picked) return picked;
   }
 
+  if (state.activeCampaign && state.activeCampaign.title) {
+    const campPicked = pickCooled([
+      `${state.activeCampaign.title} 전역의 포성과 진흙 냄새가 여전히 군화와 서류철에 깊게 배어 있었다.`,
+      `정박 중인 ${state.activeCampaign.title} 제${state.activeCampaign.act || 1}막의 긴장이 숨 쉴 틈 없는 일과를 압박했다.`
+    ]);
+    if (campPicked) return campPicked;
+  }
+
+  if (state.reckoning && typeof state.reckoning === "object") {
+    const highAxis =
+      (state.reckoning.scrutiny || 0) >= 40 ? "이단심문소의 서늘한 감시" :
+      (state.reckoning.debt || 0) >= 40 ? "불어난 길드 채무의 압박" :
+      (state.reckoning.rivals || 0) >= 40 ? "등 뒤를 노리는 정적들의 시선" :
+      (state.reckoning.temptation || 0) >= 40 ? "귓가를 스치는 금기의 유혹" : "";
+    if (highAxis) {
+      const rkPicked = pickCooled([
+        `겉으로는 평온한 날들이었으나 ${highAxis}${josa(highAxis, "이/가")} 조용히 목덜미를 조여 오고 있었다.`,
+        `누구에게도 털어놓지 못한 ${highAxis}의 무게가 하루를 무겁게 짓눌렀다.`
+      ]);
+      if (rkPicked) return rkPicked;
+    }
+  }
+
+  if (Array.isArray(state.tags) && state.tags.some((t) => typeof t === "string" && t.startsWith("scar_"))) {
+    const scarPicked = pickCooled([
+      "의술로도 지워지지 않는 옛 상흔이 날씨가 흐릴 때마다 묵직하게 존재를 알렸다.",
+      "세월이 흘러도 아물지 않는 영구 상흔이 지나온 대가를 조용히 증언했다."
+    ]);
+    if (scarPicked) return scarPicked;
+  }
+
   return "";
 }
 

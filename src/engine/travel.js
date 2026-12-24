@@ -162,6 +162,17 @@ export function createTravelModule(deps) {
     if (state.age < 16) {
       return { canAttempt: false, reason: "16세 이상부터 성간 이동·파견 청원이 가능하다.", authority: "미성년 제한", autoApprove: false, baseChance: 0, scope: "none" };
     }
+    if (state.activeCampaign) {
+      return {
+        canAttempt: false,
+        forcedLock: true,
+        authority: "전역 파병 복무 중 (민간 이동 잠금)",
+        reason: `${state.activeCampaign.title || "전역"}에 정박 복무 중이므로 전선 이탈 및 사적 성간 이동이 잠겨 있다. 전역이 마무리되면 이동이 다시 열린다.`,
+        autoApprove: false,
+        baseChance: 0,
+        scope: "none"
+      };
+    }
 
     // 의무 복무 계급(forced · astartes_scout)은 수동 행성 선택 자체를 잠금하고 상부 파견 사건으로 일관 이동
     if (tt === "astartes_scout") {
