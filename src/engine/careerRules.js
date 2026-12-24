@@ -39,6 +39,8 @@ export function getMinCareerYears(curCareer, targetCareer, isScoutOffer = false)
 
 export const CLOSED_VOW_TREES = new Set([
   "sororitas",
+  "ecclesiarchy",
+  "commissariat",
   "mechanicus",
   "navis_navigator",
   "imperial_knight",
@@ -70,6 +72,19 @@ export function isParachuteNobleOfficer(state, targetCareerId) {
 
 export function isUnboundCareer(careerId) {
   return UNBOUND_CAREERS.has(careerId);
+}
+
+const NON_AUTO_BRANCH_CAREERS = new Set(["tempestus_scion", "commissar"]);
+
+export function isAutoVerticalPromotionTarget(curCareer, targetCareer) {
+  if (!curCareer || !targetCareer || !targetCareer.selectable) return false;
+  if (NON_AUTO_BRANCH_CAREERS.has(targetCareer.id)) return false;
+  if (UNBOUND_CAREERS.has(curCareer.id)) return false;
+  if (targetCareer.tree !== curCareer.tree) return false;
+  if ((targetCareer.tier || 1) <= (curCareer.tier || 1)) return false;
+  if ((targetCareer.tier || 1) >= 6 || Boolean(targetCareer.isApex)) return false;
+  if (Boolean(targetCareer.trialCheck)) return false;
+  return true;
 }
 
 export function isIncorruptibleTags(tags) {
@@ -119,6 +134,7 @@ export function isCareerTransitionBlockedPure(tags, curCareer, targetCareer, ali
     hasTag("grey_knight") ||
     hasTag("daemon_prince") ||
     hasTag("living_saint");
+  if ((hasTag("blank") || hasTag("omega_pariah")) && targetCareer.tree === "ecclesiarchy") return true;
   if (hasTag("assassin") && targetCareer.tree !== "officio_assassinorum" && targetCareer.tree !== "chaos") return true;
   if (hasTag("living_saint") && targetCareer.tree !== "living_saint") return true;
   if (hasTag("navigator") && ["astartes", "grey_knights", "custodes", "sororitas", "psyker"].includes(targetCareer.tree)) return true;
@@ -226,12 +242,25 @@ export function evaluateDynamicOfferEligibilityPure(tags, curCareer, targetCaree
       (targetCareer.tree === "imperial_knight" && !hasTag("knight_blood")) ||
       (targetCareer.tree === "sororitas" && !hasTag("schola") && !hasTag("pious") && !hasTag("saint_spark"))
     );
+  const isLateralExempt =
+    targetCareer.tree === "chaos" ||
+    targetCareer.tree === "inquisition" ||
+    targetCareer.tree === "rogue_trader" ||
+    isDirectCrossLink;
+  if (
+    targetCareer.tree !== curCareer.tree &&
+    (targetCareer.tier < curCareer.tier || (targetCareer.tier === curCareer.tier && (curCareer.tier || 1) >= 3)) &&
+    !isLateralExempt &&
+    !UNBOUND_CAREERS.has(curCareer.id)
+  ) {
+    return { allowed: false, isScoutOffer: false, isDirectCrossLink };
+  }
   const scoutBaseOk =
     !closedDestBlocked &&
     !UNBOUND_CAREERS.has(targetCareer.id) &&
     targetCareer.entryMode === "open" &&
     !curIsTranshuman &&
-    targetCareer.tier >= curCareer.tier &&
+    (targetCareer.tier > curCareer.tier || (targetCareer.tier === curCareer.tier && (curCareer.tier || 1) <= 2) || isLateralExempt || UNBOUND_CAREERS.has(curCareer.id)) &&
     (!UNBOUND_CAREERS.has(curCareer.id) || curCareer.id === "pdf_trooper");
   if (!scoutBaseOk) {
     return { allowed: false, isScoutOffer: false, isDirectCrossLink };
@@ -599,6 +628,7 @@ export function createCareerRulesModule(deps) {
     for (let i = 0; i < DATA.CAREERS.length; i++) {
       const c = DATA.CAREERS[i];
       if (!c.selectable || c.id === state.careerId || c.tier < 2) continue;
+      if (!options.targetCareerId && isAutoVerticalPromotionTarget(cur, c)) continue;
       if (history.includes(c.id)) continue;
       if (!options.ignoreCooldown && declined[c.id] !== undefined && state.year - declined[c.id] < 8) continue;
       if (isCareerTransitionBlocked(state, c, cur, alignInfo)) continue;
@@ -1086,12 +1116,89 @@ export function createCareerRulesModule(deps) {
   }
 
 
+  function tryAutoVerticalPromotion(state, reqCtx = null) {
+    if (!state || !state.alive || state.pendingEvent || (state.age || 0) < 16) return null;
+    const cur = getCareer(state.careerId);
+    if (!cur || UNBOUND_CAREERS.has(cur.id)) return null;
+    const ctx = reqCtx || makeReqContext(state);
+    const history = Array.isArray(state.careerHistory) ? state.careerHistory : [state.careerId];
+    const alignInfo = ctx.alignInfo || getAlignmentInfo(state);
+    const yearsInCareer = Math.max(
+      0,
+      state.year - (Number.isFinite(state.lastCareerChangeYear) ? state.lastCareerChangeYear : state.year)
+    );
+
+    const eligible = [];
+    for (let i = 0; i < DATA.CAREERS.length; i++) {
+      const c = DATA.CAREERS[i];
+      if (!isAutoVerticalPromotionTarget(cur, c)) continue;
+      if (history.includes(c.id)) continue;
+      if (isCareerTransitionBlocked(state, c, cur, alignInfo)) continue;
+      const minY = getMinCareerYears(cur, c, false);
+      if (minY > 0 && yearsInCareer < minY) continue;
+      if (!checkReq(state, c.req, ctx)) continue;
+      eligible.push({
+        career: c,
+        direct: isDirectSuccessorReq(cur.id, c.req) ? 1 : 0
+      });
+    }
+    if (eligible.length === 0) return null;
+    eligible.sort((a, b) => {
+      const tierDiff = (a.career.tier || 1) - (b.career.tier || 1);
+      if (tierDiff !== 0) return tierDiff;
+      return b.direct - a.direct;
+    });
+
+    const picked = eligible[0].career;
+    const prevTitle = getCareerDisplayTitle(state, cur);
+    state.careerId = picked.id;
+    state.lastCareerChangeYear = state.year;
+    if (!state.careerHistory.includes(picked.id)) state.careerHistory.push(picked.id);
+    markCareerChanged(state);
+
+    if (picked.useChapterName && !state.chapterName) {
+      const hw = getWorld(state.homeWorldId);
+      state.chapterName = hw.astartesChapter || "울트라마린 후계 챕터";
+    }
+    if (picked.onJoin) {
+      applyCareerJoinEffects(state, picked.onJoin);
+    }
+    applySupersedeTags(state, picked);
+
+    const newTitle = getCareerDisplayTitle(state, picked);
+    addLog(
+      state,
+      `재직 연한과 공훈을 인정받아 [${prevTitle}]에서 [${newTitle}] 직위로 자동 승급 발령되었다.`,
+      "career",
+      null,
+      { badge: "자동 승급", isHighlight: true }
+    );
+
+    if (picked.id === "astartes_scout" && !state.chapterId && state.alive && !state.pendingEvent) {
+      const chapEv = createChapterSelectionEvent(state);
+      if (chapEv) state.pendingEvent = chapEv;
+    } else if (picked.id === "assassin_initiate" && !hasAssassinClade(state) && state.alive && !state.pendingEvent) {
+      const cladeEv = createAssassinCladeEvent(state);
+      if (cladeEv) state.pendingEvent = cladeEv;
+    } else if (
+      ["inquisitor", "lord_inquisitor", "inquisitor_representative"].includes(picked.id) &&
+      state.alive &&
+      !state.pendingEvent
+    ) {
+      const ordoEv = createOrdoSelectionEvent(state);
+      if (ordoEv) state.pendingEvent = ordoEv;
+    }
+
+    return { promoted: true, career: picked };
+  }
+
   return {
     UNBOUND_CAREERS,
     CLOSED_VOW_TREES,
     NOBLE_HIDDEN_LOW_CAREERS,
     getMinCareerYears,
     isUnboundCareer,
+    isAutoVerticalPromotionTarget,
     isParachuteNobleOfficer,
     isDirectSuccessorReq,
     isClosedVowCrossBlocked,
@@ -1109,6 +1216,7 @@ export function createCareerRulesModule(deps) {
     createComingOfAgeEvent,
     applyCareerJoinEffects,
     createDynamicCareerOfferEvent,
+    tryAutoVerticalPromotion,
     attemptCareerChange
   };
 }

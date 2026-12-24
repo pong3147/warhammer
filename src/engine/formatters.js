@@ -2,7 +2,28 @@
 // Astro 정적 페이지(/codex/*, /hall/)와 핵심 시뮬레이션 엔진(createEngine.js)이 단일 정본을 공유해
 // 코덱스·전당 페이지에 4,100줄 규모의 전체 시뮬레이션 엔진이 번들링되지 않도록 분리한다.
 
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
+
+export const STANCES = {
+  cautious: {
+    id: "cautious",
+    name: "신중",
+    shortLabel: "신중",
+    desc: "위험한 도박을 피하고 안전하게 일상을 처리한다. 자동 연대기 부상 위험 최소화."
+  },
+  balanced: {
+    id: "balanced",
+    name: "균형",
+    shortLabel: "균형",
+    desc: "자신 있는 능력치 영역에서만 도전하고 불리한 판정은 회피한다."
+  },
+  bold: {
+    id: "bold",
+    name: "과감",
+    shortLabel: "과감",
+    desc: "공훈과 명성을 노리고 적극 도전하되 경미한 피로와 상처를 감수한다."
+  }
+};
 
 export const BOND_TAG_KEYS = [
   "bond_childhood_friend",
@@ -1024,14 +1045,149 @@ export function createCoreFormatters(DATA) {
         parts.push(req.excludeWorldTags.map((wt) => `${WORLD_TAG_LABELS[wt] || wt} 제외`).join(", "));
       }
       if (req.excludeTags && req.excludeTags.length) {
-        parts.push(req.excludeTags.map((t) => `${TAG_LABELS[t] || t} 불가`).join(", "));
+        if (req.excludeTags.length > 4) {
+          parts.push("특정 신분·이력 제외");
+        } else {
+          parts.push(req.excludeTags.map((t) => `${TAG_LABELS[t] || t} 불가`).join(", "));
+        }
       }
     }
     return parts.join(" · ");
   }
 
+  function describeUnmetReq(state, req) {
+    if (!req || !state) return "조건 미충족";
+    const tags = Array.isArray(state.tags) ? state.tags : [];
+    const tagSet = new Set(tags);
+    const curWorld = getWorld(state.worldId);
+    const curHomeWorld = getWorld(state.homeWorldId || state.worldId);
+    const curCareer = getCareer(state.careerId);
+    const worldTags = (curWorld && Array.isArray(curWorld.tags)) ? curWorld.tags : [];
+    const alignScores = normalizeAlignment(state);
+    const alignInfo = getAlignmentInfo(state);
+    const roleBand = computeRoleBand(state, curCareer);
+    const roleIdx = ROLE_BAND_ORDER.indexOf(roleBand);
+    const reasons = [];
+    const pushReason = (msg) => {
+      if (msg && !reasons.includes(msg) && reasons.length < 2) reasons.push(msg);
+    };
+
+    if (req.minAge !== undefined && (state.age || 0) < req.minAge) pushReason(`${req.minAge}세 이상 필요`);
+    if (req.maxAge !== undefined && (state.age || 0) > req.maxAge) pushReason(`${req.maxAge}세 이하만 가능`);
+    if (req.gender && state.gender !== req.gender) pushReason(req.gender === "male" ? "남성 전용" : "여성 전용");
+    if (req.stats && typeof req.stats === "object") {
+      for (const [k, v] of Object.entries(req.stats)) {
+        if ((state.stats && state.stats[k] || 0) < v) {
+          const meta = STAT_META[k];
+          pushReason(`${meta ? meta.name : k} ${v} 필요`);
+        }
+      }
+    }
+    if (req.minFaith !== undefined && (state.faith || 0) < req.minFaith) pushReason(`신앙 ${req.minFaith} 필요`);
+    if (req.maxFaith !== undefined && (state.faith || 0) > req.maxFaith) pushReason(`신앙 ${req.maxFaith} 이하 필요`);
+    if (req.minCorruption !== undefined && (state.corruption || 0) < req.minCorruption) pushReason(`오염 ${req.minCorruption} 필요`);
+    if (req.maxCorruption !== undefined && (state.corruption || 0) > req.maxCorruption) pushReason(`오염 ${req.maxCorruption} 이하 필요`);
+    if (req.minWounds !== undefined && (state.wounds || 0) < req.minWounds) pushReason(`생명력 ${req.minWounds} 필요`);
+    if (req.maxWounds !== undefined && (state.wounds || 0) > req.maxWounds) pushReason(`생명력 ${req.maxWounds} 이하 필요`);
+    if (req.anyCareers && req.anyCareers.length && !req.anyCareers.includes(state.careerId)) {
+      pushReason(`${getCareerShortName(req.anyCareers[0])} 등 직군 필요`);
+    }
+    if (req.anyTrees && req.anyTrees.length && !req.anyTrees.includes(curCareer.tree)) {
+      pushReason(`${TREE_NAME_BY_ID.get(req.anyTrees[0]) || req.anyTrees[0]} 소속 필요`);
+    }
+    if (req.anyPastCareers && req.anyPastCareers.length) {
+      const hist = Array.isArray(state.careerHistory) ? state.careerHistory : [];
+      if (!req.anyPastCareers.some((id) => hist.includes(id))) {
+        pushReason(`${getCareerShortName(req.anyPastCareers[0])} 경력 필요`);
+      }
+    }
+    if (req.anyChapters && req.anyChapters.length && (!state.chapterId || !req.anyChapters.includes(state.chapterId))) {
+      const ch = getChapter(req.anyChapters[0]);
+      pushReason(`${ch ? ch.name : req.anyChapters[0]} 소속 필요`);
+    }
+    if (req.anyWorlds && req.anyWorlds.length && !req.anyWorlds.includes(state.worldId)) {
+      pushReason(`${getWorld(req.anyWorlds[0]).name} 체류 필요`);
+    }
+    if (req.anyHomeWorlds && req.anyHomeWorlds.length && !req.anyHomeWorlds.includes(curHomeWorld.id)) {
+      pushReason(`${getWorld(req.anyHomeWorlds[0]).name} 출신 필요`);
+    }
+    if (req.anyWorldTags && req.anyWorldTags.length && !req.anyWorldTags.some((wt) => worldTags.includes(wt))) {
+      pushReason(`${WORLD_TAG_LABELS[req.anyWorldTags[0]] || req.anyWorldTags[0]} 행성 필요`);
+    }
+    if (req.anySegmenta && req.anySegmenta.length && !req.anySegmenta.includes(state.segmentum)) {
+      const sObj = DATA.SEGMENTA && DATA.SEGMENTA[req.anySegmenta[0]];
+      pushReason(`${(sObj && sObj.name) || req.anySegmenta[0]} 성역 필요`);
+    }
+    if (req.allTags && req.allTags.length) {
+      for (const t of req.allTags) {
+        if (!tagSet.has(t)) pushReason(`${TAG_LABELS[t] || t} 필요`);
+      }
+    }
+    if (req.anyTags && req.anyTags.length && !req.anyTags.some((t) => tagSet.has(t))) {
+      pushReason(`${TAG_LABELS[req.anyTags[0]] || req.anyTags[0]} 등 필요`);
+    }
+    if (req.minAlign && typeof req.minAlign === "object") {
+      for (const [k, v] of Object.entries(req.minAlign)) {
+        if ((alignScores[k] || 0) < v) {
+          pushReason(`${(ALIGNMENT_META[k] && ALIGNMENT_META[k].name) || k} 성향 ${v} 필요`);
+        }
+      }
+    }
+    if (req.maxAlign && typeof req.maxAlign === "object") {
+      for (const [k, v] of Object.entries(req.maxAlign)) {
+        if ((alignScores[k] || 0) > v) {
+          pushReason(`${(ALIGNMENT_META[k] && ALIGNMENT_META[k].name) || k} 성향 ${v} 이하 필요`);
+        }
+      }
+    }
+    if (req.anyDominantAlign && req.anyDominantAlign.length && !req.anyDominantAlign.includes(alignInfo.dominant)) {
+      const name = req.anyDominantAlign[0] === "neutral"
+        ? "중립"
+        : ((ALIGNMENT_META[req.anyDominantAlign[0]] && ALIGNMENT_META[req.anyDominantAlign[0]].name) || req.anyDominantAlign[0]);
+      pushReason(`${name} 성향 필요`);
+    }
+    if (req.minRoleBand) {
+      const needIdx = ROLE_BAND_ORDER.indexOf(req.minRoleBand);
+      if (needIdx >= 0 && roleIdx < needIdx) pushReason(`${ROLE_BAND_LABELS[req.minRoleBand] || req.minRoleBand} 이상 필요`);
+    }
+    if (req.maxRoleBand) {
+      const maxIdx = ROLE_BAND_ORDER.indexOf(req.maxRoleBand);
+      if (maxIdx >= 0 && roleIdx > maxIdx) pushReason(`${ROLE_BAND_LABELS[req.maxRoleBand] || req.maxRoleBand} 이하만 가능`);
+    }
+    if (req.greatRift === true && !(state.globalFlags && state.globalFlags.greatRiftOpened)) {
+      pushReason("대균열 이후 가능");
+    }
+    if (req.greatRift === false && state.globalFlags && state.globalFlags.greatRiftOpened) {
+      pushReason("대균열 이전만 가능");
+    }
+    if (req.excludeTags && req.excludeTags.length) {
+      const hitTag = req.excludeTags.find((t) => tagSet.has(t));
+      if (hitTag) {
+        const lbl = TAG_LABELS[hitTag] || hitTag;
+        pushReason(lbl.length <= 16 ? `${lbl} 신분 불가` : "현재 신분 불가");
+      }
+    }
+    if (req.excludeTrees && req.excludeTrees.length && req.excludeTrees.includes(curCareer.tree)) {
+      pushReason("현재 소속 기관 불가");
+    }
+    if (req.excludeRealms && req.excludeRealms.length && req.excludeRealms.includes(computeLifeRealm(state, curCareer))) {
+      pushReason("현재 생활권 불가");
+    }
+    if (req.excludeWorlds && req.excludeWorlds.length && req.excludeWorlds.includes(state.worldId)) {
+      pushReason("현재 행성 불가");
+    }
+    if (req.excludeHomeWorlds && req.excludeHomeWorlds.length && req.excludeHomeWorlds.includes(curHomeWorld.id)) {
+      pushReason("출생 행성 불가");
+    }
+    if (req.excludeChapters && req.excludeChapters.length && state.chapterId && req.excludeChapters.includes(state.chapterId)) {
+      pushReason("현재 챕터 불가");
+    }
+    return reasons.length > 0 ? reasons.join(" · ") : "조건 미충족";
+  }
+
   return {
     SAVE_VERSION,
+    STANCES,
     BOND_TAG_KEYS,
     BOND_ALLOWED_JOSA_PAIRS,
     ALIGNMENT_KEYS,
@@ -1088,6 +1244,7 @@ export function createCoreFormatters(DATA) {
     josa,
     normalizeAlignment,
     getAlignmentInfo,
-    describeReq
+    describeReq,
+    describeUnmetReq
   };
 }

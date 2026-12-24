@@ -249,7 +249,7 @@ describe("Imperialis Vita — A11y Core (Focus · Modal · SR · Pacing · Codex
     fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
     expect(document.activeElement).toBe(container.querySelector("#btn-obit-close"));
     fireEvent.keyDown(document, { key: "Tab", shiftKey: false });
-    expect(document.activeElement).toBe(container.querySelector("#btn-obit-chronicle"));
+    expect(document.activeElement).toBe(container.querySelector("#btn-obit-random"));
   });
 
 

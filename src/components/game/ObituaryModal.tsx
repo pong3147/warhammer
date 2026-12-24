@@ -52,7 +52,10 @@ export default function ObituaryModal({
     ].filter(Boolean) as HTMLElement[];
 
     if (!isVisible) {
-      for (const el of bgTargets) el.removeAttribute("inert");
+      for (const el of bgTargets) {
+        el.removeAttribute("inert");
+        el.removeAttribute("aria-hidden");
+      }
       return;
     }
 
@@ -65,7 +68,10 @@ export default function ObituaryModal({
     lastFocusedRef.current = isValidFocusTarget(document.activeElement)
       ? document.activeElement
       : null;
-    for (const el of bgTargets) el.setAttribute("inert", "");
+    for (const el of bgTargets) {
+      el.setAttribute("inert", "");
+      el.setAttribute("aria-hidden", "true");
+    }
     titleRef.current?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -103,7 +109,10 @@ export default function ObituaryModal({
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
-      for (const el of bgTargets) el.removeAttribute("inert");
+      for (const el of bgTargets) {
+        el.removeAttribute("inert");
+        el.removeAttribute("aria-hidden");
+      }
       const prev = lastFocusedRef.current;
       if (
         prev &&
@@ -153,19 +162,17 @@ export default function ObituaryModal({
         : (engine.TAG_LABELS && engine.TAG_LABELS[t]) || t
     );
   const careerDisplayTitle = engine.getCareerDisplayTitle(state);
-  const chapDotSuffix = chap && !careerDisplayTitle.includes(chap.name) ? ` · ${chap.name}` : "";
   const chapParenSuffix = chap && !careerDisplayTitle.includes(chap.name) ? ` (${chap.name})` : "";
-  const turningPoints: string[] = [
-    `탄생: ${engine.formatImperialYear(state.birthYear)} ${homeWorld.name} (${originObj.name})`,
-    `정점: ${careerDisplayTitle}${chapDotSuffix}`
-  ];
-  if (tlNames.length > 0) {
-    turningPoints.push(`대표 역사: ${tlNames[0]}${tlNames.length > 1 ? ` 외 ${tlNames.length - 1}건` : ""}`);
-  } else if (bondLabels.length > 0) {
-    turningPoints.push(`핵심 인연: ${bondLabels.slice(0, 2).join(", ")}`);
-  } else if (metNames.length > 0) {
-    turningPoints.push(`조우한 전설: ${metNames[0]}`);
-  }
+  const scorecardLines: string[] =
+    Array.isArray(grade.scorecardLines) && grade.scorecardLines.length > 0
+      ? grade.scorecardLines
+      : [
+          `생애 등급: ${grade.title}`,
+          `탄생과 고향: ${engine.formatImperialYear(state.birthYear)} ${homeWorld.name} (${originObj.name})`,
+          `최종 신분: ${careerDisplayTitle}${chapParenSuffix}`,
+          `최후 사인: ${state.deathCause || "기록 없음"}`,
+          `핵심 발자취: 역사 ${tlNames.length}건 · 네임드 ${metNames.length}인 · 인연 ${bondLabels.length}건`
+        ];
 
   return (
     <div
@@ -173,28 +180,46 @@ export default function ObituaryModal({
       className="modal-backdrop open"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="obit-rank obit-title"
+      aria-labelledby="obit-title"
       aria-hidden="false"
     >
       <div className="obituary-modal" ref={modalRef}>
-        <div id="obit-rank" className="obit-rank">
-          {grade.rank} — {grade.title}
+        <div id="obit-rank" className="obit-rank" aria-hidden="true">
+          {grade.rank}
           {state.difficulty === "grimdark" ? " [그림다크 기록]" : ""}
         </div>
         <h2 id="obit-title" ref={titleRef} className="obit-title" tabIndex={-1}>
-          {state.name} ({state.age}세)
+          {state.name} ({state.age}세) — {grade.title}
         </h2>
-        <p id="obit-verdict" className="obit-verdict">
-          {grade.verdict}
-        </p>
 
         <div className="obit-turning-points">
-          <ul aria-label="핵심 전환점 요약">
-            {turningPoints.slice(0, 3).map((pt, idx) => (
-              <li key={idx}>{pt}</li>
+          <ul id="obit-scorecard" className="obit-scorecard" aria-label="생애 5줄 성적표">
+            {scorecardLines.slice(0, 5).map((line, idx) => (
+              <li key={idx}>{line}</li>
             ))}
           </ul>
         </div>
+
+        <section id="obit-dual-archive" className="obit-dual-archive" aria-label="이중 부고 비교">
+          <div className="obit-dual-box">
+            <h3 className="sub-panel-title" style={{ marginTop: 0 }}>
+              진실의 생애 기록
+            </h3>
+            <p id="obit-verdict" className="obit-verdict">
+              {grade.verdict}
+            </p>
+          </div>
+          {grade.officialRecord && (
+            <div className="obit-dual-box official">
+              <h3 className="sub-panel-title" style={{ marginTop: 0 }}>
+                제국 공식 기록서 (아드미니스트라툼 · 이단심문소)
+              </h3>
+              <p id="obit-official-record" className="obit-official-record">
+                {grade.officialRecord}
+              </p>
+            </div>
+          )}
+        </section>
 
         <div id="obit-body">
           <div className="obit-meta">
@@ -271,14 +296,14 @@ export default function ObituaryModal({
             flexWrap: "wrap"
           }}
         >
+          <button id="btn-obit-random" type="button" className="btn-primary" onClick={onRestartRandom}>
+            새 운명으로 다시 태어나기
+          </button>
           <button id="btn-obit-chronicle" type="button" className="btn-ghost" onClick={onOpenChronicle}>
             전체 인생 기록서 읽기
           </button>
           <button id="btn-obit-copy" type="button" className="btn-ghost" onClick={onCopyObituary}>
             부고·핵심 전기 복사
-          </button>
-          <button id="btn-obit-random" type="button" className="btn-primary" onClick={onRestartRandom}>
-            새 운명으로 다시 태어나기
           </button>
           <button id="btn-obit-custom" type="button" className="btn-gold" onClick={onRestartCustom}>
             지정 출생으로 다시 시작

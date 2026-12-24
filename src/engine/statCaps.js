@@ -362,6 +362,15 @@ export function getStatCap(state, statKey, deps) {
     if (total > mortalCeiling) total = mortalCeiling;
   }
 
+  // v3.0 Phase 1 제국 현실성 가드: 무혼(블랭크/오메가 파리아)은 본능적 불쾌감으로 인해 매력(Fel) 하드 캡 적용
+  if (statKey === "Fel") {
+    if (tags.includes("omega_pariah") || (trait && trait.id === "omega_pariah")) {
+      total = Math.min(total, 35);
+    } else if (tags.includes("blank") || (trait && trait.id === "blank")) {
+      total = Math.min(total, 45);
+    }
+  }
+
   return clamp(Math.round(total), 20, 100);
 }
 
@@ -668,6 +677,14 @@ export function isTraitImmune(state, traitTag, getCareer = null) {
       isIncorruptibleTags(tags) ||
       tags.includes("blank") ||
       tags.includes("omega_pariah")
+    );
+  }
+  if (traitTag === "silver_tongue") {
+    return (
+      tags.includes("blank") ||
+      tags.includes("omega_pariah") ||
+      state.traitId === "blank" ||
+      state.traitId === "omega_pariah"
     );
   }
   return false;

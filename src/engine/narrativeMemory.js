@@ -177,7 +177,8 @@ export function applyAlignDeltaWithOpposition(state, deltaObj) {
     }
   }
 
-  // 자비 <-> 암흑 실질 길항 (동시에 양수로 오르는 경우는 상호 감쇠 생략)
+  // 자비 <-> 암흑 실질 길항 및 극단 교조 <-> 자비 상호 길항 (동시에 양수로 오르는 경우는 상호 감쇠 생략)
+  const posDogmatic = Number.isFinite(deltaObj.dogmatic) && deltaObj.dogmatic > 0 ? deltaObj.dogmatic : 0;
   if (posHumane >= 3 && posRuthless <= 0 && cur.ruthless > 25) {
     const drain = Math.max(2, Math.round(posHumane * 0.6));
     cur.ruthless = clamp(cur.ruthless - drain, 0, 100);
@@ -185,6 +186,14 @@ export function applyAlignDeltaWithOpposition(state, deltaObj) {
   if (posRuthless >= 3 && posHumane <= 0 && cur.humane > 25) {
     const drain = Math.max(2, Math.round(posRuthless * 0.6));
     cur.humane = clamp(cur.humane - drain, 0, 100);
+  }
+  if (posDogmatic >= 3 && posHumane <= 0 && cur.dogmatic >= 45 && cur.humane > 35) {
+    const drain = Math.max(2, Math.round(posDogmatic * 0.5));
+    cur.humane = Math.max(30, clamp(cur.humane - drain, 0, 100));
+  }
+  if (posHumane >= 3 && posDogmatic <= 0 && cur.humane >= 45 && cur.dogmatic > 35) {
+    const drain = Math.max(2, Math.round(posHumane * 0.5));
+    cur.dogmatic = Math.max(30, clamp(cur.dogmatic - drain, 0, 100));
   }
 
   state.alignment = cur;

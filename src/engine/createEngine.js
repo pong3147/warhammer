@@ -21,6 +21,7 @@ import {
   SAVE_VERSION,
   SOCIAL_TIER_LABELS,
   SOCIAL_TIER_ORDER,
+  STANCES,
   STAT_META,
   URBAN_LEVEL_LABELS,
   URBAN_LEVEL_ORDER,
@@ -51,6 +52,7 @@ import {
   NOBLE_HIDDEN_LOW_CAREERS,
   getMinCareerYears,
   isUnboundCareer,
+  isAutoVerticalPromotionTarget,
   isParachuteNobleOfficer,
   isIncorruptibleTags,
   isDirectSuccessorReq,
@@ -105,6 +107,8 @@ import {
   getFactionDutyProfile,
   createFactionDutiesModule
 } from "./factionDuties.js";
+import { createEventAdapterModule } from "./eventAdapter.js";
+import { createCohortPeers } from "./cohortLegacy.js";
 
 export function createImperiumEngine(DATA) {
   function warnUnknownId(kind, id) {
@@ -134,7 +138,8 @@ export function createImperiumEngine(DATA) {
     getCharacter,
     getChapter,
     getCareerShortName,
-    describeReq
+    describeReq,
+    describeUnmetReq
   } = coreFmt;
 
   function randInt(min, max) {
@@ -290,13 +295,27 @@ export function createImperiumEngine(DATA) {
     let mult = 1.0;
     if (sourceType === "join") {
       mult = ratio >= 0.92 ? 0.75 : 1.0;
-    } else {
-      if (ratio < 0.80) mult = 1.0;
-      else if (ratio < 0.92) mult = 0.75;
-      else mult = 0.50;
+      const scaled = Math.max(1, Math.round(rawGain * mult));
+      const next = clamp(cur + scaled, 5, cap);
+      state.stats[statKey] = next;
+      return next - cur;
     }
 
-    const scaled = Math.max(1, Math.round(rawGain * mult));
+    // v3.0 Phase 1: 이벤트 출처 수확 체감 강화 (48세 만렙 인플레 차단)
+    if (ratio < 0.55) mult = 1.0;
+    else if (ratio < 0.72) mult = 0.65;
+    else if (ratio < 0.85) mult = 0.35;
+    else mult = 0.15;
+
+    const eff = rawGain * mult;
+    if (eff <= 0) return 0;
+    const whole = Math.floor(eff);
+    const frac = eff - whole;
+    let scaled = whole + (Math.random() < frac ? 1 : 0);
+    if (scaled <= 0 && ((career && career.tier >= 5 && isSpecialty) || (isEliteBody && isSpecialty))) {
+      scaled = 1;
+    }
+    if (scaled <= 0) return 0;
     const next = clamp(cur + scaled, 5, cap);
     state.stats[statKey] = next;
     return next - cur;
@@ -530,6 +549,7 @@ export function createImperiumEngine(DATA) {
     if (extra && extra.eventPremise) entry.eventPremise = extra.eventPremise;
     if (extra && extra.choiceSummary) entry.choiceSummary = extra.choiceSummary;
     if (extra && extra.isEpochMontage) entry.isEpochMontage = true;
+    if (extra && extra.isAutoResolvedEvent) entry.isAutoResolvedEvent = true;
     if (logAge >= 14) {
       const lifeExpNow = typeof computeLifeExpectancyRef === "function" ? computeLifeExpectancyRef(state) : 70;
       const lifeRatioNow = logAge / Math.max(1, lifeExpNow);
@@ -690,6 +710,7 @@ export function createImperiumEngine(DATA) {
     getCareer,
     getCharacter,
     getCareerShortName,
+    getCareerDisplayTitle,
     getLivingSaintAspect,
     addLog
   });
@@ -748,8 +769,22 @@ export function createImperiumEngine(DATA) {
     createComingOfAgeEvent,
     applyCareerJoinEffects,
     createDynamicCareerOfferEvent,
+    tryAutoVerticalPromotion,
     attemptCareerChange
   } = careerRulesMod;
+
+  const eventAdapter = createEventAdapterModule({
+    getCareer,
+    getWorld,
+    checkReq,
+    computeCheckPreview,
+    applyDiminishedStatGain,
+    applyAlignDelta,
+    addLog,
+    formatDeltaText,
+    resolveEventText,
+    randInt
+  });
 
   const outcomeChronicleMod = createOutcomeChronicleModule({
     DATA,
@@ -829,7 +864,9 @@ export function createImperiumEngine(DATA) {
     checkMilestoneTraitAwakening,
     director,
     pickDynamicStorylet: storyletEngine.pickDynamicStorylet,
-    canAccessWorld
+    canAccessWorld,
+    eventAdapter,
+    tryAutoVerticalPromotion
   });
   const {
     advanceQuarter,
@@ -895,7 +932,7 @@ export function createImperiumEngine(DATA) {
             c.tree === "chaos";
           if (!isCooling && !closedSourceBlocked && meaningful) readyEventCareers.push(c);
           lockedCareers.push(c);
-        } else if (isManualCareerAllowed(state, c, curCareer)) {
+        } else if (isManualCareerAllowed(state, c, curCareer) && !isAutoVerticalPromotionTarget(curCareer, c)) {
           unlockedCareers.push(c);
         } else {
           lockedCareers.push(c);
@@ -1057,6 +1094,7 @@ export function createImperiumEngine(DATA) {
     FOCUSES,
     ERA_PRESETS,
     TAG_LABELS,
+    STANCES,
     NOBLE_HIDDEN_LOW_CAREERS,
     clamp,
     hasBatchim,
@@ -1076,6 +1114,7 @@ export function createImperiumEngine(DATA) {
     computeCheckPreview,
     getMinCareerYears,
     isUnboundCareer,
+    isAutoVerticalPromotionTarget,
     isParachuteNobleOfficer,
     isManualCareerAllowed,
     getAdmissionPreview,
@@ -1102,6 +1141,15 @@ export function createImperiumEngine(DATA) {
     resolveBondText,
     resolveEventBonds,
     describeReq,
+    describeUnmetReq,
+    setStance: (state, stanceId) => {
+      if (!state || !STANCES[stanceId]) return false;
+      state.stance = stanceId;
+      return true;
+    },
+    classifyEventTier: eventAdapter.classifyEventTier,
+    isEventBlockedByRealismGuard: eventAdapter.isEventBlockedByRealismGuard,
+    createCohortPeers: (st) => createCohortPeers(st, { DATA, randInt }),
     rollD100,
     computeLifeExpectancy,
     createCharacter,

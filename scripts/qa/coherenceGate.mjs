@@ -428,8 +428,8 @@ export async function runCoherenceGate({
       }
       const ui = st.pendingEvent.choices.findIndex((c) => !c.req);
       Engine.resolvePendingChoice(st, ui >= 0 ? ui : 0);
-      if (st.worldId !== opts.startWorld || st.deployReturn !== null) {
-        fail("9C", `${opts.label}: return failed (world=${st.worldId}, ret=${JSON.stringify(st.deployReturn)})`);
+      if (st.worldId !== opts.targetWorld || st.deployReturn !== null) {
+        fail("9C", `${opts.label}: deployed stay invariant failed (world=${st.worldId}, target=${opts.targetWorld}, ret=${JSON.stringify(st.deployReturn)})`);
       }
     };
 

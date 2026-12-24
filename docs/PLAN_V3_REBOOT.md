@@ -1,0 +1,51 @@
+# 1 / QUADRILLION : IMPERIALIS VITA — v3.0 리부트 마스터 계획서
+
+> 본 문서는 48년 실전 플레이 로그 분석(`유리엘 스털링`), 《80억 분의 1》 실사 조사(1배속 최속 30분+ 호흡), 7인 에이전트 9턴 집중 토론 최종 합의안을 정본으로 삼은 v3.0 리부트 다단계 실행 계획서다.
+> 불변 기술·접근성·고증·QA 규칙은 [`AGENTS.md`](../AGENTS.md), 현행 아키텍처와 완료 로드맵 인덱스는 [`PROJECT_GUIDE.md`](../PROJECT_GUIDE.md)를 참조한다.
+
+---
+
+## 1. 7인 토론 최종 합의 핵심 원칙
+
+1. **기존 자산 100% 보존 + 비파괴 어댑터:** 기존 71개 사건 파일(873건)·29대 역사 연표·1,107개 연대기·21세력 92직군·48종 개념 사전·5대 코덱스를 유지하고, 엔진 경계에 `src/engine/eventAdapter.js`를 추가해 `auto` / `major` / `quarantine` 3등급으로 분류·정규화한다.
+2. **WCAG 2.2.1 접근성 불변선:** 센스리더 낭독 도중 타임아웃되는 시간제한 타이머 자동 결정은 영구 금지한다. `radiogroup`/`radio`/`tablist` 등 가상커서를 이탈시키는 복합 위젯 대신 일반 `<button aria-pressed>`를 사용한다.
+3. **30분+ 호흡과 황금 리듬:** 행동 방침(`신중` · `균형` · `과감`)과 연간 삶의 초점이 안전한 일상 자동 연대기에 즉시 반영되며, 성인기 2~3년당 1회(생애 12~18회)의 핵심 승부처에서만 시간을 멈춘다.
+4. **기각 확정 항목:** 타이머 자동 결정, 정사 영구 분기(나비효과), 워프 사운드스케이프(센스리더 음성 간섭), 별도 사후 2막 관전 모드, 가게 경영·상시 미세 조작 슬라이더, 동기 3인 고정 직업 템플릿.
+5. **실측 우선 게이트:** Phase 1 완료 및 자동 QA 전량 통과 후, 사용자의 센스리더 1~2생애 직접 실측 통과 전에는 Phase 2에 진입하지 않는다.
+
+---
+
+## 2. 단계별 로드맵
+
+### Phase 1 — Playtest Build 1 `[완료]`
+* **센스리더 네이티브 평탄화:** `YearProgressBar.tsx` 50ms `setInterval` 제거, `ActiveEventPanel.tsx` + `formatters.js` `describeUnmetReq` 기반 62개 `불가` 스팸 제거, `<p class="event-text">` 본문 선행(스포트라이트 하단 이동), `GameApp.tsx` 메인 플레이 패널 DOM 선행(CSS Grid 시각 배치 유지), `FocusGrid.tsx` 인라인 평탄화 및 행동 방침 3버튼(`신중`/`균형`/`과감`) 추가, `DossierPanel.tsx` 보유 이력 `<details>` 기본 접힘, `ObituaryModal.tsx` 배경 `inert` + `aria-hidden="true"`·단일 `aria-labelledby`·`#btn-obit-random` 최선두 배치.
+* **비파괴 `src/engine/eventAdapter.js`:** 3등급 분류(`362 major / 511 auto / 0 quarantine`, `ev.alignBias` 도덕 딜레마 및 28종 `difficulty: "grimdark"` 사건 전원 `major` 보존), 제국 현실성 가드 5대 규칙(스콜라 생도 외부 전선 격리, 고위 신분 하층 폭행 차단, 교단·제국 직할 행성 총독 사건 차단, 블랭크 사이킥·설교 격리 및 기서약자 `ev_blank_recruit` 차단, 성역·행성 지명 정합성 가드), 성인기 2~3년당 1회(6~8분기) 승부처 쿨다운, 방침·초점 기반 안전 자동 연대기(`<= 215자`), 인플레이션 정규화(실패·대실패 시 긍정 스탯 상승 0, 무대가 확정 버프 상한, 이벤트 출처 수확 체감 강화 + Tier 5+ 전공 최소 +1 보존).
+* **고증·서약 불변선:** `statCaps.js` 블랭크 `Fel <= 45` / 오메가 파리아 `Fel <= 35` 하드 캡 및 `silver_tongue` 면역, `narrativeMemory.js` 극단 `dogmatic <-> humane` 상호 길항, `careerRules.js` `CLOSED_VOW_TREES`에 `ecclesiarchy`·`commissariat` 추가 및 T3+ 동급·하위 측면 스카우트 차단(T2 사병의 적격 타 기관 스카우트 초빙 허용), `timeStepper.js` `deployOffer` 1분기 순간이동 복귀(`deployReturn`) 폐지.
+* **동일 조직 수직 자동 승급:** `careerRules.js` `tryAutoVerticalPromotion`으로 정규 조직 내 치명 시련·특수 분기(`tempestus_scion`, `commissar`)·최고위 추대 제외 직계 상위 승급을 자동 발령(`[자동 승급]`).
+* **1단계 서사·여운 패키지 (`src/engine/cohortLegacy.js`):** `SAVE_VERSION 9 -> 10`, 23행성·92직군 랜덤 동기 3인(`15·30·50세` 궤적), 10년 주기(10~70세 필멸자 벤치마크) 제국 동기 100만 명 생존율·백분위 1줄 기록, 영혼의 전당 직전 생애 1회 교차 사건, 이중 부고(진실의 생애 대 제국 공식 왜곡 기록), 5줄 핵심 성적표.
+* **QA 게이트 & 회귀 테스트:** `distGate.mjs` 신규 모듈 격리 감시, `coherenceGate.mjs` 실파병 불변식 갱신, `tests/a11y-core.test.tsx` 부고 첫 버튼 동기화, `tests/v3-phase1.test.tsx` 신설(7테스트).
+* **Phase 1 완료 검증 결과 (전 항목 0오류 통과):**
+  * `npm run verify`: `qa.mjs` **0오류** (`Gate 1~6` + `Gate 9A~9I`: `9A p95=0.0%<=15%, 3peat=0`, `9E alignViol=0 checked=1280`, `9G ghost=0 mortalNamed p95=3/max=3`, `9H posTrait=55.8% negTrait=53.3% cap50=0.0%[0/80] dutyZeroRoi=0 ellipsis=0`, `300 lives maxRepeat=2 reachedCareers=49/92 eventTitlePreserved=100.0% chronDup=0.0% 1000q=2539.0ms`), `audit-health.mjs` (`seed=3566245533`, 200생애, `0 crashes/softlocks/emptyOutcomes/silentChoices/migrateFailures/bondLeaks/incorruptibleLeaks`, `retireExec=6/6`, `maxLog=217<=260`, `maxSr=408<=580`, `maxAdultQ=12<=18`, `maxCentQ=12<=18`, `hallOK=200/200`, `backupOK=60/60`, `maxSave=1083.1KB<=2048KB`, `nearLimit=0`), `typecheck` 0오류, `Vitest` **11파일 90/90 PASS**, Astro 9페이지 빌드(3.23s), `Gate 8 dist` 격리 **0오류**(`codexOverviewJS=0KB, narrativeLeaks=0, engineLeaks=0`).
+  * `npm run blind-log`: **6/6 5대 불변식 통과** (`0/0/0/0/0`, 목표 달성 4/6: `krieg@50`, `ministorum_confessor@47`, `sector_lord@235`, `chapter_master@421`).
+  * `qa:deep` 정적·도달성 + 단독 심층 프로브: `Gate 7A/7B`(93노드, 78 `anyPastCareers`, 2,519 specs, `directCareerMatch 92/92 · 92/92`) · `Gate 7D`(119 엣지, 0 데드락) · `Gate 7E`(902항목, 0 누수) 통과. (`qa:deep` 전체 실행은 기존 알려진 10분 러너 타임아웃으로 후반부에서 중단되어 잔여 2개 프로브를 단독 실행) 단독 `Alignment Comparative`(3축×45생애) 전원 통과(`humane 34/45 [164/47/34]`, `dogmatic 43/45 [32/126/15]`, `ruthless 43/45 [40/33/134]`), 단독 `Grimdark`(300생애, `medAge=54, violent=55%, grimdarkEvents=752, reachedCareers=36/92, maxRep=2`) 통과.
+  * 100생애 텔레메트리(`seed=42424242` + 블랭크 정치 초점 20생애): 필멸자 평균 수명 `42.9세`, 성인 핵심 승부처 평균 **`13.7회`**(40~60세 구간 **`15.5회`**, `n=31` — 기존 48세 로그 51회에서 목표 범위 12~18회 안착), 일상 자동 연대기 평균 `28.4회`, 판정 실패 긍정 스탯 `0건`, 48세 평균 능력치 `47.4`(단일 상한 100은 초인·전공 특화 표본), 블랭크 최대 교섭 `45`, 1분기 순간이동 잔재 `0건`, 자동 승급 `53회`, 이중 부고 `100/100`, 5줄 성적표 `100/100`.
+
+
+### Phase 2 — 연속성 2대 축 `[예정]` (Phase 1 센스리더 실측 통과 후 착수)
+* **대가의 제국식 복리·도약 사다리:** 하층민·일반인도 길드 장악, 콜드 트레이드 밀수, 로그 트레이더 영장 출자, 이단심문관 로제트 징발로 도약하되 십일조·아뎁투스 아르비테스 감시·정적 암살·유혹형 카오스 거래가 복리로 따라붙는 구조(필멸자 능력치 소프트캡 60~70 + 영구 상흔 결합).
+* **다년 전역 정박 · 무명 전우 의리 · 장기 인연:** 브락스 공성전·아마겟돈·사바트 성전 등 전역에 수년간 정박하며 보급난과 무명 전우의 의리를 겪는 장기 트랙.
+
+### Phase 3 — 서사 정점 `[예정]` (Phase 2 플레이테스트 후 착수)
+* **경량 운명점(황제의 은총):** 치명적 대실패·순직 위기에서 영구 상흔·의체 대가로 기적 생존.
+* **대표 네임드 5인 3막 아크:** 카이아파스 케인, 그레고르 아이젠혼, 이브람 건트, 세바스찬 야릭, 로부테 길리먼의 결함과 변화를 행동·대사로 보여 주는 다막 연작 및 전용 연대기.
+
+---
+
+## 3. 사용자 수동 실측 체크리스트 (Phase 1 -> Phase 2 게이트)
+
+1. 게임 시작 직후 센스리더 가상커서로 내렸을 때 인물 상태 40줄이 아니라 시간 제어, 초점·행동 방침, 사건, 실시간 인생 기록이 먼저 잡히는가?
+2. 1~4배속 자동 진행 중 50ms 끊김이나 버퍼 튐 현상이 사라졌는가?
+3. 잠긴 선택지가 1줄로 간결하게 읽히고 `불가` 연쇄 낭독이 사라졌는가?
+4. 일상 사건이 방침(`신중`/`균형`/`과감`)대로 자연 연대기로 흘러가며, 성인기 2~3년마다 1번씩 묵직한 승부처가 적당한 간격으로 뜨는가?
+5. 동일 조직 수직 자동 승급과 제국 현실성 가드(블랭크·스콜라 프로제니움·순간이동 차단)가 자연스럽게 동작하는가?
+6. 10년 동기 생존율, 15·30·50세 랜덤 동기 3인, 사망 시 5줄 성적표 + 이중 부고, 다음 생애의 직전 생애 1회 교차 사건이 매끄럽게 읽히는가?

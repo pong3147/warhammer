@@ -91,7 +91,7 @@ describe("Imperialis Vita — Phase 2 Director, 25-Faction Duties, Prose Synthes
 
     const { container: dom } = render(<DossierPanel state={st} engine={realEngine} />);
     expect(dom.querySelectorAll("h2").length).toBe(1);
-    expect(dom.querySelectorAll("h3").length).toBe(4);
+    expect(dom.querySelectorAll("h3").length).toBe(3);
 
     const perksText = dom.querySelector("#trait-perks-list")?.textContent || "";
     expect(perksText).toContain("준비 태세");

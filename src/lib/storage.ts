@@ -124,7 +124,7 @@ export interface HallEntry {
   lastAlignKey?: "humane" | "dogmatic" | "ruthless" | null;
   faith: number;
   corruption: number;
-  grade: { rank?: string; title?: string; verdict?: string; score?: number } | null;
+  grade: { rank?: string; title?: string; verdict?: string; officialRecord?: string; score?: number } | null;
 }
 
 function isPlainObject(val: unknown): val is Record<string, unknown> {
@@ -339,6 +339,9 @@ export function sanitizeHallEntry(raw: unknown): HallEntry | null {
     if (typeof r.grade.rank === "string" && r.grade.rank.trim()) cleanGrade.rank = asSafeText(r.grade.rank, "", 120);
     if (typeof r.grade.title === "string" && r.grade.title.trim()) cleanGrade.title = asSafeText(r.grade.title, "", 200);
     if (typeof r.grade.verdict === "string" && r.grade.verdict.trim()) cleanGrade.verdict = asSafeText(r.grade.verdict, "", 1400);
+    if (typeof r.grade.officialRecord === "string" && r.grade.officialRecord.trim()) {
+      cleanGrade.officialRecord = asSafeText(r.grade.officialRecord, "", 400);
+    }
     const parsedScore = parseFiniteNumber(r.grade.score);
     if (parsedScore !== null) cleanGrade.score = asFiniteNumber(parsedScore, 0, -10000, 100000);
     if (Object.keys(cleanGrade).length > 0) grade = cleanGrade;

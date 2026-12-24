@@ -59,8 +59,11 @@ export default function DossierPanel({ state, engine }: Props) {
     state.tags.includes("living_saint") ||
     state.tags.includes("daemon_prince");
 
+  const stanceName =
+    state.stance === "cautious" ? "신중" : state.stance === "bold" ? "과감" : "균형";
+
   return (
-    <aside className="panel" aria-labelledby="heading-dossier">
+    <aside className="panel dossier-panel" aria-labelledby="heading-dossier">
       <div className="panel-header">
         <h2 id="heading-dossier" className="panel-title">
           인물 상태
@@ -145,8 +148,10 @@ export default function DossierPanel({ state, engine }: Props) {
 
       <div className="vital-block align-block">
         <div className="vital-row">
-          <span>도덕 성향</span>
-          <strong id="val-alignment">{alignInfo.fullLabel}</strong>
+          <span>도덕 성향 · 행동 방침</span>
+          <strong id="val-alignment">
+            {alignInfo.fullLabel} · {stanceName}
+          </strong>
         </div>
         <div id="val-alignment-detail" className="align-detail">
           {alignInfo.detail}
@@ -230,33 +235,35 @@ export default function DossierPanel({ state, engine }: Props) {
         )}
       </ul>
 
-      <h3 className="sub-panel-title">보유 이력 및 특성</h3>
-      <ul id="tag-cloud" className="tag-cloud">
-        {(state.tags || []).length === 0 ? (
-          <li className="tag-chip">특이 이력 없음</li>
-        ) : (
-          state.tags.map((t: string) => {
-            const actor =
-              state.actors && Object.prototype.hasOwnProperty.call(state.actors, t)
-                ? state.actors[t]
-                : null;
-            const distantWorldName =
-              actor && actor.status === "distant" && actor.worldId && actor.worldId !== state.worldId
-                ? engine.getWorld(actor.worldId).name
-                : "";
-            return (
-              <li
-                key={t}
-                className={`tag-chip${t.startsWith("mark_") || t === "heretic" || t === "wanted_by_inquisition" || t === "crippled_limb" || t === "shell_shocked" || t === "warp_scarred" || t === "chronic_toxins" || t === "notorious_ruthless" || t === "imperial_debt" ? " danger" : ""}`}
-              >
-                {engine.formatBondTagLabel
-                  ? engine.formatBondTagLabel(t, state.bonds, engine.TAG_LABELS, "colon", distantWorldName)
-                  : engine.TAG_LABELS?.[t] || t}
-              </li>
-            );
-          })
-        )}
-      </ul>
+      <details id="dossier-tags-details" className="dossier-memory-details">
+        <summary>보유 이력 및 특성 ({(state.tags || []).length}건)</summary>
+        <ul id="tag-cloud" className="tag-cloud">
+          {(state.tags || []).length === 0 ? (
+            <li className="tag-chip">특이 이력 없음</li>
+          ) : (
+            state.tags.map((t: string) => {
+              const actor =
+                state.actors && Object.prototype.hasOwnProperty.call(state.actors, t)
+                  ? state.actors[t]
+                  : null;
+              const distantWorldName =
+                actor && actor.status === "distant" && actor.worldId && actor.worldId !== state.worldId
+                  ? engine.getWorld(actor.worldId).name
+                  : "";
+              return (
+                <li
+                  key={t}
+                  className={`tag-chip${t.startsWith("mark_") || t === "heretic" || t === "wanted_by_inquisition" || t === "crippled_limb" || t === "shell_shocked" || t === "warp_scarred" || t === "chronic_toxins" || t === "notorious_ruthless" || t === "imperial_debt" ? " danger" : ""}`}
+                >
+                  {engine.formatBondTagLabel
+                    ? engine.formatBondTagLabel(t, state.bonds, engine.TAG_LABELS, "colon", distantWorldName)
+                    : engine.TAG_LABELS?.[t] || t}
+                </li>
+              );
+            })
+          )}
+        </ul>
+      </details>
 
       {((Array.isArray(state.memoryHooks) && state.memoryHooks.length > 0) ||
         (state.worldLedger && Object.keys(state.worldLedger).length > 0)) && (() => {

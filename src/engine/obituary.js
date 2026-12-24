@@ -9,6 +9,10 @@ import {
 import { getAcquiredTraits } from "./statCaps.js";
 import { resolveBondText } from "./narrativeMemory.js";
 import { FLAGSHIP_ARCS } from "./narrativeDirector.js";
+import {
+  buildFiveLineScorecard,
+  buildOfficialImperialRecord
+} from "./cohortLegacy.js";
 
 export function createObituaryModule(deps) {
   const {
@@ -470,7 +474,15 @@ export function createObituaryModule(deps) {
 
     const withEpilogue = (res, mode = "loyal") => {
       const extra = buildObituaryEpilogue(state, mode);
-      return extra ? { ...res, verdict: `${res.verdict} ${extra}` } : res;
+      const merged = extra ? { ...res, verdict: `${res.verdict} ${extra}` } : { ...res };
+      const getCareerDisplayTitle = deps.getCareerDisplayTitle || ((st) => (getCareer(st.careerId) || {}).name || st.careerId);
+      merged.officialRecord = buildOfficialImperialRecord(state, merged, { getWorld, getCareer });
+      merged.scorecardLines = buildFiveLineScorecard(state, merged, {
+        getWorld,
+        getCareer,
+        getCareerDisplayTitle
+      });
+      return merged;
     };
 
     const chaosGodNames = [];

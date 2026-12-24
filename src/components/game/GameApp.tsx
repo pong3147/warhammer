@@ -11,6 +11,7 @@ import {
   clearActiveState,
   downloadTextFile,
   loadActiveState,
+  loadHall,
   loadPrefs,
   saveActiveState,
   savePrefs,
@@ -29,6 +30,7 @@ import StartScreen from "./StartScreen";
 import TimeControlPanel, { type BooleanPrefKey } from "./TimeControlPanel";
 import type {
   ActionResult,
+  ActionStance,
   ContextualCareerOption,
   ContextualOptions,
   GameDataBundle,
@@ -63,6 +65,10 @@ function isMajorAutoLog(l: LogEntry): boolean {
       l.kind === "event" ||
       (typeof l.badge === "string" &&
         (l.badge === "유아기 역사 목격" ||
+          l.badge === "자동 승급" ||
+          l.badge === "제국 동기" ||
+          l.badge === "동기 궤적" ||
+          l.badge === "전생의 흔적" ||
           l.badge === "은하 속보" ||
           l.badge === "성역 속보" ||
           l.badge === "은하 위기 속보" ||
@@ -78,11 +84,14 @@ function isMajorAutoLog(l: LogEntry): boolean {
 
 function logPriorityRank(l: LogEntry): number {
   if (l.kind === "death") return 4;
-  if (l.kind === "career" || l.badge === "유아기 역사 목격") return 3;
+  if (l.kind === "career" || l.badge === "유아기 역사 목격" || l.badge === "자동 승급") return 3;
   if (l.isEpochMontage) return 3;
   if (l.kind === "danger") return 2;
   if (
     l.kind === "event" ||
+    l.badge === "제국 동기" ||
+    l.badge === "동기 궤적" ||
+    l.badge === "전생의 흔적" ||
     l.badge === "은하 속보" ||
     l.badge === "성역 속보" ||
     l.badge === "은하 위기 속보" ||
@@ -552,7 +561,25 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       clearChoiceAnnounceTimer();
       resumeSpeedRef.current = 0;
       setBreatherUntil(0);
-      const charState = rt.engine.createCharacter(config);
+      const latestHall = !config.prevLifeLegacy ? loadHall()[0] : undefined;
+      const derivedLegacy = latestHall
+        ? {
+            name: latestHall.name,
+            homeWorldId: latestHall.homeWorldId,
+            careerTitle: latestHall.careerTitle,
+            deathCause: latestHall.deathCause,
+            deathYear: latestHall.deathYear,
+            age: latestHall.age,
+            isHeretic: Boolean(
+              (Array.isArray(latestHall.tags) && latestHall.tags.includes("heretic")) ||
+                (latestHall.corruption || 0) >= 65 ||
+                /EXCOMMUNICATE|DAMNATUS|CHAOS SPAWN/.test(latestHall.grade?.rank || "")
+            )
+          }
+        : config.prevLifeLegacy;
+      const charState = rt.engine.createCharacter(
+        derivedLegacy ? { ...config, prevLifeLegacy: derivedLegacy } : config
+      );
       stateRef.current = charState;
       setState(charState);
       setObitOpen(false);
@@ -681,6 +708,31 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       bump();
       const meta = rt.engine.FOCUSES[focusId];
       if (meta) showToast(`연간 삶의 초점을 변경했다: ${meta.name}.`, true);
+    },
+    [bump, persistState, showToast]
+  );
+
+  const handleSelectStance = useCallback(
+    (stanceId: ActionStance) => {
+      const cur = stateRef.current;
+      const rt = runtimeRef.current;
+      if (!cur || !rt || !cur.alive) return;
+      if (typeof rt.engine.setStance === "function") {
+        rt.engine.setStance(cur, stanceId);
+      } else {
+        cur.stance = stanceId;
+      }
+      persistState(cur, rt.engine);
+      bump();
+      const meta = rt.engine.STANCES && rt.engine.STANCES[stanceId];
+      const stanceName = meta
+        ? meta.name
+        : stanceId === "cautious"
+        ? "신중"
+        : stanceId === "bold"
+        ? "과감"
+        : "균형";
+      showToast(`행동 방침을 변경했다: ${stanceName}.`, true);
     },
     [bump, persistState, showToast]
   );
@@ -1067,9 +1119,7 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
           />
         ) : (
           <div id="play-dashboard" className="game-grid">
-            <DossierPanel state={state} engine={runtime.engine} />
-
-            <section className="panel" aria-labelledby="heading-control">
+            <section className="panel main-play-panel" aria-labelledby="heading-control">
               <TimeControlPanel
                 speed={speed}
                 alive={state.alive}
@@ -1092,13 +1142,18 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
                 currentFocus={state.focus}
                 focuses={runtime.engine.FOCUSES}
                 doctrine={runtime.engine.getCareerDoctrine ? runtime.engine.getCareerDoctrine(state) : null}
+                currentStance={state.stance}
+                stances={runtime.engine.STANCES}
                 onSelectFocus={handleSelectFocus}
+                onSelectStance={handleSelectStance}
               />
 
               <ActiveEventPanel state={state} engine={runtime.engine} onChoose={handleChooseEvent} />
 
               <RecentChronicleList logs={state.logs || []} onOpenFullChronicle={handleOpenRecentChronicle} />
             </section>
+
+            <DossierPanel state={state} engine={runtime.engine} />
 
             {contextualOptions && (
               <AutonomousPanel

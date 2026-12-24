@@ -833,9 +833,9 @@ describe("Imperialis Vita — Game Mechanics, Stratification & Track A/B Regress
     expect(c0Text).not.toContain("실패 시 특성 획득: 포탄 충격");
     expect(c0Text).not.toContain("포탄 충격");
 
-    // ObituaryModal aria-labelledby includes #obit-rank and #obit-title
+    // ObituaryModal aria-labelledby points solely to Korean #obit-title (#obit-rank is aria-hidden)
     fireEvent.click(gContainer.querySelectorAll(".choice-btn")[1]);
-    expect(gContainer.querySelector("#obit-backdrop[role='dialog']")).toHaveAttribute("aria-labelledby", "obit-rank obit-title");
+    expect(gContainer.querySelector("#obit-backdrop[role='dialog']")).toHaveAttribute("aria-labelledby", "obit-title");
     gUnmount();
     localStorage.clear();
 

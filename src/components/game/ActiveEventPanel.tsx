@@ -91,6 +91,8 @@ export default function ActiveEventPanel({ state, engine, onChoose }: Props) {
               ))}
             </div>
 
+            <p className="event-text">{ev.text}</p>
+
             {namedChars.length > 0 && (
               <details
                 key={`${ev.id}-${isRepeatEncounter ? "repeat" : "first"}`}
@@ -125,8 +127,6 @@ export default function ActiveEventPanel({ state, engine, onChoose }: Props) {
                 </div>
               </details>
             )}
-
-            <p className="event-text">{ev.text}</p>
 
             <div className="event-choices">
               {(ev.choices || []).map((ch: EventChoice, idx: number) => {
@@ -190,8 +190,11 @@ export default function ActiveEventPanel({ state, engine, onChoose }: Props) {
 
                 let oddsNode: React.ReactNode = <span className="choice-odds">확정</span>;
                 if (!unlocked) {
+                  const unmetText = engine.describeUnmetReq
+                    ? engine.describeUnmetReq(state, ch.req)
+                    : engine.describeReq(ch.req);
                   oddsNode = (
-                    <span className="choice-odds locked">잠김 · {engine.describeReq(ch.req)}</span>
+                    <span className="choice-odds locked">잠김 · {unmetText}</span>
                   );
                 } else if (ch.check) {
                   const preview = engine.computeCheckPreview

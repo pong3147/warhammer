@@ -42,6 +42,7 @@ import {
   recordWorldDeed,
   syncActorsWithBonds
 } from "./narrativeDirector.js";
+import { normalizeEventOutcome } from "./eventAdapter.js";
 
 export function createOutcomeChronicleModule(deps) {
   const {
@@ -88,20 +89,6 @@ export function createOutcomeChronicleModule(deps) {
       !outcome.instantDeath &&
       !outcome.trialFailFor
     );
-    const hasSubstantialFailCost = !isOrdinaryCheckFail || Boolean(
-      (outcome.wounds && outcome.wounds < 0) ||
-      (outcome.corruption && outcome.corruption > 0) ||
-      (outcome.faith && outcome.faith < 0) ||
-      (outcome.stats && Object.values(outcome.stats).some((v) => v < 0)) ||
-      (Array.isArray(outcome.addTags) &&
-        outcome.addTags.some(
-          (t) =>
-            (ACQUIRED_TRAIT_EFFECTS[t] && ACQUIRED_TRAIT_EFFECTS[t].kind === "negative") ||
-            t === "disowned_noble" ||
-            t === "heretic"
-        )) ||
-      (Array.isArray(outcome.removeTags) && outcome.removeTags.length > 0)
-    );
 
     if (outcome.chooseChapter) {
       const chap = getChapter(outcome.chooseChapter);
@@ -129,7 +116,7 @@ export function createOutcomeChronicleModule(deps) {
       appliedOutcomeStats = {};
       for (const [k, delta] of Object.entries(outcome.stats)) {
         if (state.stats[k] !== undefined) {
-          const effDelta = isOrdinaryCheckFail && !hasSubstantialFailCost && delta > 0 ? 0 : delta;
+          const effDelta = isOrdinaryCheckFail && delta > 0 ? 0 : delta;
           const actual = effDelta !== 0 ? applyDiminishedStatGain(state, k, effDelta, statSource) : 0;
           if (actual !== 0) appliedOutcomeStats[k] = actual;
         }
@@ -597,18 +584,7 @@ export function createOutcomeChronicleModule(deps) {
               ? attachMemoryLead(bondResolved, state)
               : bondResolved;
         } else if (state.deployReturn && state.deployReturn.forTimelineId === outcome.chainTimelineId) {
-          const ret = state.deployReturn;
           state.deployReturn = null;
-          const retWorld = getWorld(ret.worldId);
-          if (retWorld && retWorld.id === ret.worldId && (!retWorld.destroyedYear || state.year < retWorld.destroyedYear)) {
-            state.worldId = retWorld.id;
-            state.segmentum =
-              retWorld.segmentum !== "random"
-                ? retWorld.segmentum
-                : (ret.segmentum && DATA && DATA.SEGMENTA && DATA.SEGMENTA[ret.segmentum] ? ret.segmentum : state.segmentum);
-            syncImperialNihilus(state);
-            onWorldMovedActors(state, retWorld.id);
-          }
         }
       }
     }
@@ -733,49 +709,31 @@ export function createOutcomeChronicleModule(deps) {
       )
     };
 
-    applyOutcome(state, outcome, rollResult, "event", eventContext);
+    const skipMajorNorm = Boolean(
+      !outcome ||
+      outcome.acceptCareerOffer ||
+      outcome.chooseChapter ||
+      ev.isCareerOffer ||
+      ev.isHonorableEnding ||
+      ev.isCrisisBrink ||
+      ev.isComingOfAge ||
+      ev.id === "ev_inquisitor_ordo" ||
+      (typeof ev.id === "string" &&
+        (ev.id.startsWith("dyn_chapter_oath_") || ev.id.startsWith("dyn_assassin_clade_")))
+    );
+    const effectiveOutcome = skipMajorNorm
+      ? outcome
+      : normalizeEventOutcome(outcome, rollResult, "major");
+
+    applyOutcome(state, effectiveOutcome, rollResult, "event", eventContext);
     if (ev.setGlobalFlag === "greatRiftOpened") {
       syncImperialNihilus(state);
     }
 
     if (state.alive) {
       if (state.deployReturn && state.deployReturn.forTimelineId === ev.id) {
-        const ret = state.deployReturn;
+        // v3.0 Phase 1: 1분기 순간이동 복귀 폐지 (전구 실파병 체류)
         state.deployReturn = null;
-        if (!outcome || !outcome.moveWorld) {
-          const retWorld = getWorld(ret.worldId);
-          if (retWorld && retWorld.id === ret.worldId && (!retWorld.destroyedYear || state.year < retWorld.destroyedYear)) {
-            state.worldId = retWorld.id;
-            state.segmentum =
-              retWorld.segmentum !== "random"
-                ? retWorld.segmentum
-                : (ret.segmentum && DATA && DATA.SEGMENTA && DATA.SEGMENTA[ret.segmentum] ? ret.segmentum : state.segmentum);
-            syncImperialNihilus(state);
-            markWorldMoved(state, retWorld.id);
-            onWorldMovedActors(state, retWorld.id);
-            addLog(
-              state,
-              `[${ev.title}] 원정 임무를 마치고 원래 주둔지인 ${retWorld.name}${josa(retWorld.name, "으로/로")} 복귀했다.`,
-              "event",
-              null,
-              { badge: "원정 복귀" }
-            );
-          } else if (state.worldId === "voidborn") {
-            const fallbackWorld = getWorld("generic_civilised");
-            state.worldId = fallbackWorld.id;
-            if (!state.visitedWorlds.includes(fallbackWorld.id)) state.visitedWorlds.push(fallbackWorld.id);
-            syncImperialNihilus(state);
-            markWorldMoved(state, fallbackWorld.id);
-            onWorldMovedActors(state, fallbackWorld.id);
-            addLog(
-              state,
-              `원래 주둔지(${retWorld ? retWorld.name : ret.worldId})가 소실되어 ${fallbackWorld.name}${josa(fallbackWorld.name, "으로/로")} 재배치되었다.`,
-              "event",
-              null,
-              { badge: "원정 복귀" }
-            );
-          }
-        }
       }
       if (!state.milestoneCounters || typeof state.milestoneCounters !== "object") {
         state.milestoneCounters = { wsWins: 0, bsWins: 0, intWins: 0, wpWins: 0, felInfWins: 0, severeSurvivals: 0 };
@@ -788,7 +746,7 @@ export function createOutcomeChronicleModule(deps) {
         else if (sk === "WP") state.milestoneCounters.wpWins += 1;
         else if (sk === "Fel" || sk === "Inf") state.milestoneCounters.felInfWins += 1;
       }
-      if ((outcome && (outcome.wounds || 0) < 0 && state.wounds <= 35) || (prevWounds <= 35 && state.wounds > 0 && ev.isCrisisBrink)) {
+      if ((effectiveOutcome && (effectiveOutcome.wounds || 0) < 0 && state.wounds <= 35) || (prevWounds <= 35 && state.wounds > 0 && ev.isCrisisBrink)) {
         state.milestoneCounters.severeSurvivals += 1;
       }
       if (!state.pendingEvent) {
@@ -800,7 +758,7 @@ export function createOutcomeChronicleModule(deps) {
       eventTitle: ev.title,
       choiceLabel: choice.label,
       rollResult,
-      outcome
+      outcome: effectiveOutcome
     };
   }
 

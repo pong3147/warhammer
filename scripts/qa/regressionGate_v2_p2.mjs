@@ -120,7 +120,7 @@ export async function runV2Phase2RegressionGate({ DATA, Engine, fail }) {
     const migV9 = Engine.migrateState(rawV8);
     if (
       !migV9 ||
-      migV9.saveVersion !== 9 ||
+      migV9.saveVersion !== Engine.SAVE_VERSION ||
       migV9.deceasedBonds.bond_family !== "세라피나" ||
       migV9.deceasedBonds.bond_heir !== "알렉시스" ||
       Object.prototype.hasOwnProperty.call(migV9.deceasedBonds, "bond_rival") ||

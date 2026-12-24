@@ -14,6 +14,34 @@ export const SPEED_OPTIONS = [
   { speed: 16, id: "btn-speed-16", label: "16배속 (1년 3.75초)" }
 ] as const;
 
+export type ActionStance = "cautious" | "balanced" | "bold";
+
+export interface StanceMeta {
+  id: string;
+  name: string;
+  shortLabel: string;
+  desc: string;
+}
+
+export interface CohortPeer {
+  name: string;
+  homeWorldId: string;
+  homeWorldName: string;
+  careerId: string;
+  careerName: string;
+  destiny: string;
+}
+
+export interface PrevLifeLegacy {
+  name: string;
+  homeWorldId: string;
+  careerTitle: string;
+  deathCause: string;
+  deathYear: number;
+  age: number;
+  isHeretic: boolean;
+}
+
 export interface StartConfig {
   mode: "random" | "custom";
   difficulty?: "standard" | "grimdark";
@@ -23,6 +51,7 @@ export interface StartConfig {
   traitId?: string;
   gender?: string;
   customName?: string;
+  prevLifeLegacy?: PrevLifeLegacy | null;
 }
 
 export interface RollModifier {
@@ -59,6 +88,7 @@ export interface LogEntry {
   lifeChapter?: string | null;
   isHighlight?: boolean;
   isEpochMontage?: boolean;
+  isAutoResolvedEvent?: boolean;
 }
 
 export interface AlignmentScores {
@@ -88,6 +118,8 @@ export interface LifeGrade {
   title: string;
   verdict: string;
   score?: number;
+  officialRecord?: string;
+  scorecardLines?: string[];
 }
 
 export interface AcquiredTraitSummary {
@@ -469,6 +501,13 @@ export interface GameState extends CharacterSummaryState {
   alignment?: AlignmentScores;
   rejuvenatCount?: number;
   augmeticsCount?: number;
+  stance?: string;
+  lastMajorEventQuarterAbs?: number;
+  cohortPeers?: CohortPeer[];
+  cohortDecadesLogged?: number[];
+  cohortPeerMilestonesLogged?: number[];
+  prevLifeLegacy?: PrevLifeLegacy | null;
+  prevLifeCrossingDone?: boolean;
   [key: string]: unknown;
 }
 
@@ -578,6 +617,7 @@ export interface ChronicleEngineView {
 
 export interface ImperiumEngine extends ChronicleEngineView, StorageEngineView {
   FOCUSES: Record<string, FocusMeta>;
+  STANCES?: Record<string, StanceMeta>;
   ERA_PRESETS: EraPreset[];
   TAG_LABELS: Record<string, string>;
   ALIGNMENT_META?: Record<string, AlignmentMetaItem>;
@@ -592,6 +632,8 @@ export interface ImperiumEngine extends ChronicleEngineView, StorageEngineView {
   canUseBlackShipSurrender?: (state: GameState) => { ok: boolean; reason?: string };
   checkReq: (state: GameState, req?: Record<string, unknown> | null) => boolean;
   describeReq: (req?: Record<string, unknown> | null) => string;
+  describeUnmetReq?: (state: GameState, req?: Record<string, unknown> | null) => string;
+  setStance?: (state: GameState, stanceId: ActionStance) => boolean;
   computeCheckPreview?: (state: GameState, check: EventCheck, evCtx?: PendingEvent | Record<string, unknown> | null) => CheckPreview;
   getAdmissionPreview?: (state: GameState, career: ContextualCareerOption) => AdmissionPreview | null;
   evaluateTravelAttempt: (state: GameState, targetWorldId: string) => TravelEvaluation;

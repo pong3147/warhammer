@@ -11,6 +11,11 @@ import {
 import { getStatCap } from "./statCaps.js";
 import { sanitizeAndBackfillBonds, sanitizeDeceasedBonds } from "./narrativeMemory.js";
 import { sanitizePhase2State, syncActorsWithBonds } from "./narrativeDirector.js";
+import {
+  createCohortPeers,
+  sanitizeCohortPeers,
+  sanitizePrevLifeLegacy
+} from "./cohortLegacy.js";
 
 const FORBIDDEN_PROTO_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
@@ -332,6 +337,13 @@ export function createStateLifecycleModule(deps) {
       pendingEvent: null,
       deployReturn: null,
       lastRoll: null,
+      stance: "balanced",
+      lastMajorEventQuarterAbs: -999,
+      cohortPeers: createCohortPeers({ birthYear }, { DATA, randInt }),
+      cohortDecadesLogged: [],
+      cohortPeerMilestonesLogged: [],
+      prevLifeLegacy: sanitizePrevLifeLegacy(config.prevLifeLegacy),
+      prevLifeCrossingDone: false,
       logs: []
     };
 
@@ -626,6 +638,25 @@ export function createStateLifecycleModule(deps) {
     syncActorsWithBonds(st, randInt);
     // SAVE_VERSION 8 -> 9: 부고용 영면 배우자·후계자(deceasedBonds) 새니타이징 및 구버전 memoryHooks 무손실 백필
     sanitizeDeceasedBonds(st, { allowMemoryBackfill: prevSaveVer < 9 });
+
+    // SAVE_VERSION 9 -> 10: v3.0 Phase 1 행동 방침 · 승부처 쿨다운 · 랜덤 동기 3인 · 전생 유산 무손실 백필
+    if (st.stance !== "cautious" && st.stance !== "balanced" && st.stance !== "bold") {
+      st.stance = "balanced";
+    }
+    const lastMajNum = finiteNum(st.lastMajorEventQuarterAbs);
+    st.lastMajorEventQuarterAbs = Number.isFinite(lastMajNum) ? Math.floor(lastMajNum) : -999;
+    st.cohortPeers = sanitizeCohortPeers(st.cohortPeers);
+    if (st.cohortPeers.length === 0) {
+      st.cohortPeers = createCohortPeers({ birthYear: st.birthYear }, { DATA, randInt });
+    }
+    st.cohortDecadesLogged = Array.isArray(st.cohortDecadesLogged)
+      ? st.cohortDecadesLogged.filter((n) => Number.isFinite(n)).map((n) => Math.floor(n))
+      : [];
+    st.cohortPeerMilestonesLogged = Array.isArray(st.cohortPeerMilestonesLogged)
+      ? st.cohortPeerMilestonesLogged.filter((n) => Number.isFinite(n)).map((n) => Math.floor(n))
+      : [];
+    st.prevLifeLegacy = sanitizePrevLifeLegacy(st.prevLifeLegacy);
+    st.prevLifeCrossingDone = Boolean(st.prevLifeCrossingDone);
 
     st.logs = st.logs.filter(
       (entry) => entry && typeof entry === "object" && !Array.isArray(entry) && typeof entry.text === "string"

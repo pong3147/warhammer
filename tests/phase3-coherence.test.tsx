@@ -94,7 +94,7 @@ describe("Imperialis Vita — Phase 3 Coherence (deployOffer · logPremise/logSu
     fireEvent.click(chainedChoices[chainedChoices.length - 1] as HTMLButtonElement);
 
     expect(container.querySelector("#active-event-heading")).toBeNull();
-    expect(container.querySelector("#meta-world")?.textContent || "").toContain("마크라그");
+    expect(container.querySelector("#meta-world")?.textContent || "").toContain("아마겟돈");
     act(() => {
       vi.advanceTimersByTime(2600);
     });
@@ -327,28 +327,19 @@ describe("Imperialis Vita — Phase 3 Coherence (deployOffer · logPremise/logSu
     expect(st.worldId).toBe("voidborn");
     expect(st.segmentum).toBe("pacificus");
     expect(st.pendingEvent?.id).toBe("tl_sabbat_crusade");
-    expect(st.deployReturn).toEqual({
-      worldId: "terra",
-      segmentum: "solar",
-      forTimelineId: "tl_sabbat_crusade"
-    });
+    expect(st.deployReturn).toBeNull();
 
-    // Save/reload mid-expedition preserves deployReturn only while tl_sabbat_crusade is pending
+    // Save/reload mid-expedition keeps theater deployment and null deployReturn
     localStorage.setItem(ACTIVE_SAVE_KEY, JSON.stringify(st));
     const reloaded = loadActiveState(realEngine)!;
-    expect(reloaded.deployReturn).toEqual({
-      worldId: "terra",
-      segmentum: "solar",
-      forTimelineId: "tl_sabbat_crusade"
-    });
+    expect(reloaded.deployReturn).toBeNull();
 
     const uncondIdx = reloaded.pendingEvent.choices.findIndex((c: any) => !c.req);
     expect(uncondIdx).toBeGreaterThanOrEqual(0);
     realEngine.resolvePendingChoice(reloaded, uncondIdx);
-    expect(reloaded.worldId).toBe("terra");
-    expect(reloaded.segmentum).toBe("solar");
+    expect(reloaded.worldId).toBe("voidborn");
+    expect(reloaded.segmentum).toBe("pacificus");
     expect(reloaded.deployReturn).toBeNull();
-    expect(reloaded.logs.some((l: any) => l.badge === "원정 복귀")).toBe(true);
   });
 
   it("prevents AutonomousPanel focus-shift from clobbering narrative #sr-live logs and surfaces major logs in handleFastForward", () => {
