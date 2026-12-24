@@ -68,7 +68,8 @@ export default function FullChronicleView({
 
   const handleFilterChange = (next: ChronicleFilter, label: string) => {
     setFilter(next);
-    onAnnounce(`${label} 필터를 적용했다.`);
+    const nextCount = filterChronicleLogs(state.logs || [], next).length;
+    onAnnounce(`${label} 필터를 적용했다. (${nextCount}건)`);
   };
 
   const handleJumpToHeading = (targetId: string, label: string) => {

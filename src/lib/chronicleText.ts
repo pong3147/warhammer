@@ -35,10 +35,11 @@ export function isHighlightLogEntry(l: LogEntry): boolean {
 }
 
 export function filterChronicleLogs(logs: LogEntry[], scope: ChronicleExportScope): LogEntry[] {
-  const isDaily = (kind: string) => kind === "chronicle" || kind === "chronicle-grim";
+  const isDaily = (l: LogEntry) =>
+    l.kind === "chronicle" || l.kind === "chronicle-grim" || Boolean(l.isAutoResolvedEvent);
   if (scope === "highlights") return logs.filter(isHighlightLogEntry);
-  if (scope === "chronicle") return logs.filter((l) => isDaily(l.kind));
-  if (scope === "major") return logs.filter((l) => !isDaily(l.kind));
+  if (scope === "chronicle") return logs.filter(isDaily);
+  if (scope === "major") return logs.filter((l) => !isDaily(l));
   return logs;
 }
 
@@ -150,7 +151,7 @@ export function buildPlainTextChronicle(
   const careerTrail = (charState.careerHistory || [charState.careerId])
     .filter((id: string) => id && id !== "child")
     .map((id: string) => engine.getCareer(id).name);
-  if (careerTrail.length > 0) lines.push(`거쳐 온 진로: ${careerTrail.join(", 다음 ")}`);
+  if (careerTrail.length > 0) lines.push(`거쳐 온 진로: ${careerTrail.join(" · ")}`);
 
   const visited = (charState.visitedWorlds || [charState.homeWorldId])
     .map((id: string) => engine.getWorld(id).name)
@@ -170,7 +171,7 @@ export function buildPlainTextChronicle(
       .map((id: string) => data.TIMELINE.find((t) => t.id === id))
       .filter((t): t is NonNullable<typeof t> => Boolean(t))
       .map((t) => `${engine.formatImperialYear(t.year)} ${t.title}`)
-      .join(" / ");
+      .join(", ");
     lines.push(`목격한 역사 대사건: ${tls}`);
   }
   if ((charState.tags || []).length > 0) {
@@ -184,12 +185,22 @@ export function buildPlainTextChronicle(
         .join(", ")}`
     );
   }
+  const deceasedBonds = charState.deceasedBonds || {};
+  const deceasedPairs = Object.entries(deceasedBonds)
+    .filter(([, name]) => typeof name === "string" && name.trim().length > 0)
+    .map(([slot, name]) => `${(engine.TAG_LABELS && engine.TAG_LABELS[slot]) || slot}(${name})`);
+  if (deceasedPairs.length > 0) {
+    lines.push(`영면한 인연: ${deceasedPairs.join(", ")}`);
+  }
   if (grade) {
     lines.push("");
     lines.push("[최종 부고 및 평결]");
     lines.push(`최종 부고: ${grade.rank} — ${grade.title}`);
     lines.push(`사인: ${charState.deathCause}`);
     lines.push(`평결: ${grade.verdict}`);
+    if (grade.officialRecord) {
+      lines.push(`제국 공식 기록서: ${grade.officialRecord}`);
+    }
   }
 
   const filtered = filterChronicleLogs(charState.logs || [], scope);

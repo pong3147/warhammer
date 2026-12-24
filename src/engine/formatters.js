@@ -21,7 +21,7 @@ export const STANCES = {
     id: "bold",
     name: "과감",
     shortLabel: "과감",
-    desc: "공훈과 명성을 노리고 적극 도전하되 경미한 피로와 상처를 감수한다."
+    desc: "공훈과 성장을 노려 적극 도전한다(승부처 간격 단축 · 경미한 부상 감수)."
   }
 };
 
@@ -1065,8 +1065,14 @@ export function createCoreFormatters(DATA) {
     const worldTags = (curWorld && Array.isArray(curWorld.tags)) ? curWorld.tags : [];
     const alignScores = normalizeAlignment(state);
     const alignInfo = getAlignmentInfo(state);
-    const roleBand = computeRoleBand(state, curCareer);
+    const roleBand = computeRoleBand(state, curCareer, tagSet);
     const roleIdx = ROLE_BAND_ORDER.indexOf(roleBand);
+    const socialTier = computeSocialTier(state, curCareer, tagSet);
+    const socialIdx = SOCIAL_TIER_ORDER.indexOf(socialTier);
+    const lifeRealm = computeLifeRealm(state, curCareer, curWorld, tagSet);
+    const bodyClass = computeBodyClass(state, curCareer, tagSet);
+    const originClass = computeOriginClass(state, tagSet);
+    const habitat = computeHabitat(state, curCareer, curWorld, tagSet);
     const reasons = [];
     const pushReason = (msg) => {
       if (msg && !reasons.includes(msg) && reasons.length < 2) reasons.push(msg);
@@ -1074,10 +1080,15 @@ export function createCoreFormatters(DATA) {
 
     if (req.minAge !== undefined && (state.age || 0) < req.minAge) pushReason(`${req.minAge}세 이상 필요`);
     if (req.maxAge !== undefined && (state.age || 0) > req.maxAge) pushReason(`${req.maxAge}세 이하만 가능`);
+    if (req.minYear !== undefined && (state.year || 0) < req.minYear) pushReason(`${formatImperialYear(req.minYear)} 이후 가능`);
+    if (req.maxYear !== undefined && (state.year || 0) > req.maxYear) pushReason(`${formatImperialYear(req.maxYear)} 이전만 가능`);
+    if (req.difficulty && (state.difficulty || "standard") !== req.difficulty) {
+      pushReason(req.difficulty === "grimdark" ? "그림다크 모드 전용" : "표준 모드 전용");
+    }
     if (req.gender && state.gender !== req.gender) pushReason(req.gender === "male" ? "남성 전용" : "여성 전용");
     if (req.stats && typeof req.stats === "object") {
       for (const [k, v] of Object.entries(req.stats)) {
-        if ((state.stats && state.stats[k] || 0) < v) {
+        if (((state.stats && state.stats[k]) || 0) < v) {
           const meta = STAT_META[k];
           pushReason(`${meta ? meta.name : k} ${v} 필요`);
         }
@@ -1089,8 +1100,11 @@ export function createCoreFormatters(DATA) {
     if (req.maxCorruption !== undefined && (state.corruption || 0) > req.maxCorruption) pushReason(`오염 ${req.maxCorruption} 이하 필요`);
     if (req.minWounds !== undefined && (state.wounds || 0) < req.minWounds) pushReason(`생명력 ${req.minWounds} 필요`);
     if (req.maxWounds !== undefined && (state.wounds || 0) > req.maxWounds) pushReason(`생명력 ${req.maxWounds} 이하 필요`);
+    if (req.maxCareerTier !== undefined && ((curCareer && curCareer.tier) || 0) > req.maxCareerTier) {
+      pushReason(`Tier ${req.maxCareerTier} 이하만 가능`);
+    }
     if (req.anyCareers && req.anyCareers.length && !req.anyCareers.includes(state.careerId)) {
-      pushReason(`${getCareerShortName(req.anyCareers[0])} 등 직군 필요`);
+      pushReason(`${getCareerShortName(req.anyCareers[0])}${req.anyCareers.length > 1 ? " 등" : ""} 직군 필요`);
     }
     if (req.anyTrees && req.anyTrees.length && !req.anyTrees.includes(curCareer.tree)) {
       pushReason(`${TREE_NAME_BY_ID.get(req.anyTrees[0]) || req.anyTrees[0]} 소속 필요`);
@@ -1098,8 +1112,13 @@ export function createCoreFormatters(DATA) {
     if (req.anyPastCareers && req.anyPastCareers.length) {
       const hist = Array.isArray(state.careerHistory) ? state.careerHistory : [];
       if (!req.anyPastCareers.some((id) => hist.includes(id))) {
-        pushReason(`${getCareerShortName(req.anyPastCareers[0])} 경력 필요`);
+        pushReason(`${getCareerShortName(req.anyPastCareers[0])}${req.anyPastCareers.length > 1 ? " 등" : ""} 경력 필요`);
       }
+    }
+    if (req.excludePastCareers && req.excludePastCareers.length) {
+      const hist = Array.isArray(state.careerHistory) ? state.careerHistory : [];
+      const hitPast = req.excludePastCareers.find((id) => hist.includes(id));
+      if (hitPast) pushReason(`${getCareerShortName(hitPast)} 경력 불가`);
     }
     if (req.anyChapters && req.anyChapters.length && (!state.chapterId || !req.anyChapters.includes(state.chapterId))) {
       const ch = getChapter(req.anyChapters[0]);
@@ -1118,13 +1137,26 @@ export function createCoreFormatters(DATA) {
       const sObj = DATA.SEGMENTA && DATA.SEGMENTA[req.anySegmenta[0]];
       pushReason(`${(sObj && sObj.name) || req.anySegmenta[0]} 성역 필요`);
     }
+    if (req.anyFocus && req.anyFocus.length && !req.anyFocus.includes(state.focus)) {
+      const fObj = FOCUSES[req.anyFocus[0]];
+      pushReason(`${(fObj && fObj.name) || req.anyFocus[0]} 초점 필요`);
+    }
     if (req.allTags && req.allTags.length) {
       for (const t of req.allTags) {
         if (!tagSet.has(t)) pushReason(`${TAG_LABELS[t] || t} 필요`);
       }
     }
     if (req.anyTags && req.anyTags.length && !req.anyTags.some((t) => tagSet.has(t))) {
-      pushReason(`${TAG_LABELS[req.anyTags[0]] || req.anyTags[0]} 등 필요`);
+      pushReason(`${TAG_LABELS[req.anyTags[0]] || req.anyTags[0]}${req.anyTags.length > 1 ? " 등" : ""} 필요`);
+    }
+    if (req.minTagAge && typeof req.minTagAge === "object") {
+      const acqMap = state.tagAcquiredAge && typeof state.tagAcquiredAge === "object" ? state.tagAcquiredAge : {};
+      for (const [t, yrs] of Object.entries(req.minTagAge)) {
+        if (!tagSet.has(t)) pushReason(`${TAG_LABELS[t] || t} 필요`);
+        else if ((state.age || 0) - (Number.isFinite(acqMap[t]) ? acqMap[t] : 0) < yrs) {
+          pushReason(`${TAG_LABELS[t] || t} ${yrs}년 경과 필요`);
+        }
+      }
     }
     if (req.minAlign && typeof req.minAlign === "object") {
       for (const [k, v] of Object.entries(req.minAlign)) {
@@ -1146,6 +1178,17 @@ export function createCoreFormatters(DATA) {
         : ((ALIGNMENT_META[req.anyDominantAlign[0]] && ALIGNMENT_META[req.anyDominantAlign[0]].name) || req.anyDominantAlign[0]);
       pushReason(`${name} 성향 필요`);
     }
+    if (req.minSocialTier) {
+      const needS = SOCIAL_TIER_ORDER.indexOf(req.minSocialTier);
+      if (needS >= 0 && socialIdx < needS) pushReason(`${SOCIAL_TIER_LABELS[req.minSocialTier] || req.minSocialTier} 이상 필요`);
+    }
+    if (req.maxSocialTier) {
+      const maxS = SOCIAL_TIER_ORDER.indexOf(req.maxSocialTier);
+      if (maxS >= 0 && socialIdx > maxS) pushReason(`${SOCIAL_TIER_LABELS[req.maxSocialTier] || req.maxSocialTier} 이하만 가능`);
+    }
+    if (req.anySocialTiers && req.anySocialTiers.length && !req.anySocialTiers.includes(socialTier)) {
+      pushReason(`${SOCIAL_TIER_LABELS[req.anySocialTiers[0]] || req.anySocialTiers[0]} 계층 필요`);
+    }
     if (req.minRoleBand) {
       const needIdx = ROLE_BAND_ORDER.indexOf(req.minRoleBand);
       if (needIdx >= 0 && roleIdx < needIdx) pushReason(`${ROLE_BAND_LABELS[req.minRoleBand] || req.minRoleBand} 이상 필요`);
@@ -1153,6 +1196,30 @@ export function createCoreFormatters(DATA) {
     if (req.maxRoleBand) {
       const maxIdx = ROLE_BAND_ORDER.indexOf(req.maxRoleBand);
       if (maxIdx >= 0 && roleIdx > maxIdx) pushReason(`${ROLE_BAND_LABELS[req.maxRoleBand] || req.maxRoleBand} 이하만 가능`);
+    }
+    if (req.anyRealms && req.anyRealms.length && !req.anyRealms.includes(lifeRealm)) {
+      pushReason(`${LIFE_REALM_LABELS[req.anyRealms[0]] || req.anyRealms[0]} 필요`);
+    }
+    if (req.excludeRealms && req.excludeRealms.length && req.excludeRealms.includes(lifeRealm)) {
+      pushReason("현재 생활권 불가");
+    }
+    if (req.anyBodyClasses && req.anyBodyClasses.length && !req.anyBodyClasses.includes(bodyClass)) {
+      pushReason(`${BODY_CLASS_LABELS[req.anyBodyClasses[0]] || req.anyBodyClasses[0]} 필요`);
+    }
+    if (req.excludeBodyClasses && req.excludeBodyClasses.length && req.excludeBodyClasses.includes(bodyClass)) {
+      pushReason("현재 신체 분류 불가");
+    }
+    if (req.anyOriginClasses && req.anyOriginClasses.length && !req.anyOriginClasses.includes(originClass)) {
+      pushReason(`${ORIGIN_CLASS_LABELS[req.anyOriginClasses[0]] || req.anyOriginClasses[0]} 출신 필요`);
+    }
+    if (req.excludeOriginClasses && req.excludeOriginClasses.length && req.excludeOriginClasses.includes(originClass)) {
+      pushReason("현재 출신 계층 불가");
+    }
+    if (req.anyHabitats && req.anyHabitats.length && !req.anyHabitats.includes(habitat)) {
+      pushReason(`${HABITAT_LABELS[req.anyHabitats[0]] || req.anyHabitats[0]} 환경 필요`);
+    }
+    if (req.excludeHabitats && req.excludeHabitats.length && req.excludeHabitats.includes(habitat)) {
+      pushReason("현재 서식 환경 불가");
     }
     if (req.greatRift === true && !(state.globalFlags && state.globalFlags.greatRiftOpened)) {
       pushReason("대균열 이후 가능");
@@ -1164,14 +1231,11 @@ export function createCoreFormatters(DATA) {
       const hitTag = req.excludeTags.find((t) => tagSet.has(t));
       if (hitTag) {
         const lbl = TAG_LABELS[hitTag] || hitTag;
-        pushReason(lbl.length <= 16 ? `${lbl} 신분 불가` : "현재 신분 불가");
+        pushReason(lbl.length <= 16 ? `${lbl} 불가` : "현재 상태 불가");
       }
     }
     if (req.excludeTrees && req.excludeTrees.length && req.excludeTrees.includes(curCareer.tree)) {
       pushReason("현재 소속 기관 불가");
-    }
-    if (req.excludeRealms && req.excludeRealms.length && req.excludeRealms.includes(computeLifeRealm(state, curCareer))) {
-      pushReason("현재 생활권 불가");
     }
     if (req.excludeWorlds && req.excludeWorlds.length && req.excludeWorlds.includes(state.worldId)) {
       pushReason("현재 행성 불가");
@@ -1181,6 +1245,31 @@ export function createCoreFormatters(DATA) {
     }
     if (req.excludeChapters && req.excludeChapters.length && state.chapterId && req.excludeChapters.includes(state.chapterId)) {
       pushReason("현재 챕터 불가");
+    }
+    if (req.minLifeRatio !== undefined || req.maxLifeRatio !== undefined) {
+      pushReason("해당 생애 구간 전용");
+    }
+    if (req.maxYearsOnWorld !== undefined) {
+      pushReason(`행성 체류 ${req.maxYearsOnWorld}년 이내 가능`);
+    }
+    if (req.firstVisitOnly === true) {
+      pushReason("행성 초회 방문 전용");
+    }
+    if (req.sceneNeeds && typeof req.sceneNeeds === "object") {
+      pushReason("현장 행성 조건 미충족");
+    }
+    if (reasons.length === 0 && Array.isArray(req.or) && req.or.length > 0) {
+      const branchDesc = describeUnmetReq(state, req.or[0]);
+      if (branchDesc && branchDesc !== "조건 미충족") pushReason(branchDesc);
+    }
+    if (reasons.length === 0) {
+      const desc = describeReq(req);
+      if (desc) {
+        if (desc.length <= 48) return desc;
+        const cut = desc.slice(0, 48);
+        const lastSpace = cut.lastIndexOf(" ");
+        return (lastSpace >= 20 ? cut.slice(0, lastSpace) : cut).trim();
+      }
     }
     return reasons.length > 0 ? reasons.join(" · ") : "조건 미충족";
   }

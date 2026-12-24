@@ -98,8 +98,14 @@ export function buildPoolIndex(items) {
   const byChapter = new Map();
   const byWorld = new Map();
   const byCareer = new Map();
+  const byTree = new Map();
   const byTag = new Map();
-  const general = [];
+  const byFocus = new Map();
+  const grimdarkOnly = [];
+  const generalChild = [];
+  const generalAdult = [];
+  const generalElder = [];
+  const generalAny = [];
   const pushTo = (map, key, item) => {
     let arr = map.get(key);
     if (!arr) {
@@ -122,11 +128,39 @@ export function buildPoolIndex(items) {
       uniq.forEach((k) => pushTo(byCareer, k, item));
     } else if (req && Array.isArray(req.allTags) && req.allTags.length) {
       pushTo(byTag, req.allTags[0], item);
+    } else if (req && Array.isArray(req.anyTrees) && req.anyTrees.length) {
+      const uniq = new Set(req.anyTrees);
+      uniq.forEach((k) => pushTo(byTree, k, item));
+    } else if (req && Array.isArray(req.anyFocus) && req.anyFocus.length) {
+      const uniq = new Set(req.anyFocus);
+      uniq.forEach((k) => pushTo(byFocus, k, item));
+    } else if (req && req.difficulty === "grimdark") {
+      grimdarkOnly.push(item);
+    } else if (req && req.maxAge !== undefined && req.maxAge <= 13) {
+      generalChild.push(item);
+    } else if (req && req.minAge !== undefined && req.minAge >= 55) {
+      generalElder.push(item);
+    } else if (req && req.minAge !== undefined && req.minAge >= 14) {
+      generalAdult.push(item);
     } else {
-      general.push(item);
+      generalAny.push(item);
     }
   }
-  return { count: items.length, byChapter, byWorld, byCareer, byTag, general };
+  return {
+    count: items.length,
+    byChapter,
+    byWorld,
+    byCareer,
+    byTree,
+    byTag,
+    byFocus,
+    grimdarkOnly,
+    generalChild,
+    generalAdult,
+    generalElder,
+    generalAny,
+    general: generalAny
+  };
 }
 
 export function createReqEvaluatorModule({ DATA, getWorld, getCareer, getLifeExpectancy }) {
@@ -136,15 +170,33 @@ export function createReqEvaluatorModule({ DATA, getWorld, getCareer, getLifeExp
   let EVENT_INDEX = buildPoolIndex(DATA.EVENTS || []);
   let CHRONICLE_INDEX = buildPoolIndex(DATA.CHRONICLES || []);
 
-  function getEventBuckets(state) {
-    if (EVENT_INDEX.count !== (DATA.EVENTS || []).length) EVENT_INDEX = buildPoolIndex(DATA.EVENTS || []);
-    const buckets = [EVENT_INDEX.general];
-    const bw = EVENT_INDEX.byWorld.get(state.worldId);
+  function collectBuckets(index, state, ctx = null) {
+    const age = state.age || 0;
+    const buckets = [index.generalAny];
+    if (age <= 13) {
+      if (index.generalChild.length) buckets.push(index.generalChild);
+    } else {
+      if (index.generalAdult.length) buckets.push(index.generalAdult);
+      if (age >= 55 && index.generalElder.length) buckets.push(index.generalElder);
+    }
+    if ((state.difficulty || "standard") === "grimdark" && index.grimdarkOnly.length) {
+      buckets.push(index.grimdarkOnly);
+    }
+    const bw = index.byWorld.get(state.worldId);
     if (bw) buckets.push(bw);
-    const bc = EVENT_INDEX.byCareer.get(state.careerId);
+    const bc = index.byCareer.get(state.careerId);
     if (bc) buckets.push(bc);
+    const careerObj = (ctx && ctx.career) || getCareer(state.careerId);
+    if (careerObj && careerObj.tree) {
+      const bt = index.byTree.get(careerObj.tree);
+      if (bt) buckets.push(bt);
+    }
+    if (state.focus) {
+      const bf = index.byFocus.get(state.focus);
+      if (bf) buckets.push(bf);
+    }
     if (state.chapterId) {
-      const bch = EVENT_INDEX.byChapter.get(state.chapterId);
+      const bch = index.byChapter.get(state.chapterId);
       if (bch) buckets.push(bch);
     }
     const pushedTagBuckets = new Set();
@@ -152,58 +204,33 @@ export function createReqEvaluatorModule({ DATA, getWorld, getCareer, getLifeExp
     for (let i = 0; i < tags.length; i++) {
       const t = tags[i];
       if (pushedTagBuckets.has(t)) continue;
-      const bt = EVENT_INDEX.byTag.get(t);
-      if (bt) {
+      const btag = index.byTag.get(t);
+      if (btag) {
         pushedTagBuckets.add(t);
-        buckets.push(bt);
+        buckets.push(btag);
       }
     }
     const directMet = state.directMetCharacters || [];
     for (let i = 0; i < directMet.length; i++) {
       const vTag = `met_${directMet[i]}`;
       if (pushedTagBuckets.has(vTag)) continue;
-      const bt = EVENT_INDEX.byTag.get(vTag);
-      if (bt) {
+      const btag = index.byTag.get(vTag);
+      if (btag) {
         pushedTagBuckets.add(vTag);
-        buckets.push(bt);
+        buckets.push(btag);
       }
     }
     return buckets;
   }
 
-  function getChronicleBuckets(state) {
+  function getEventBuckets(state, ctx = null) {
+    if (EVENT_INDEX.count !== (DATA.EVENTS || []).length) EVENT_INDEX = buildPoolIndex(DATA.EVENTS || []);
+    return collectBuckets(EVENT_INDEX, state, ctx);
+  }
+
+  function getChronicleBuckets(state, ctx = null) {
     if (CHRONICLE_INDEX.count !== (DATA.CHRONICLES || []).length) CHRONICLE_INDEX = buildPoolIndex(DATA.CHRONICLES || []);
-    const buckets = [CHRONICLE_INDEX.general];
-    const bw = CHRONICLE_INDEX.byWorld.get(state.worldId);
-    if (bw) buckets.push(bw);
-    const bc = CHRONICLE_INDEX.byCareer.get(state.careerId);
-    if (bc) buckets.push(bc);
-    if (state.chapterId) {
-      const bch = CHRONICLE_INDEX.byChapter.get(state.chapterId);
-      if (bch) buckets.push(bch);
-    }
-    const pushedTagBuckets = new Set();
-    const tags = state.tags || [];
-    for (let i = 0; i < tags.length; i++) {
-      const t = tags[i];
-      if (pushedTagBuckets.has(t)) continue;
-      const bt = CHRONICLE_INDEX.byTag.get(t);
-      if (bt) {
-        pushedTagBuckets.add(t);
-        buckets.push(bt);
-      }
-    }
-    const directMet = state.directMetCharacters || [];
-    for (let i = 0; i < directMet.length; i++) {
-      const vTag = `met_${directMet[i]}`;
-      if (pushedTagBuckets.has(vTag)) continue;
-      const bt = CHRONICLE_INDEX.byTag.get(vTag);
-      if (bt) {
-        pushedTagBuckets.add(vTag);
-        buckets.push(bt);
-      }
-    }
-    return buckets;
+    return collectBuckets(CHRONICLE_INDEX, state, ctx);
   }
 
   function buildHydratedTagSet(state) {
@@ -262,272 +289,343 @@ export function createReqEvaluatorModule({ DATA, getWorld, getCareer, getLifeExp
     };
   }
 
-  function checkReq(state, req, ctx) {
-    if (!req) return true;
+  const COMPILED_REQ_CACHE = new WeakMap();
 
-    if (req.minAge !== undefined && state.age < req.minAge) return false;
-    if (req.maxAge !== undefined && state.age > req.maxAge) return false;
-    if (req.minLifeRatio !== undefined || req.maxLifeRatio !== undefined) {
-      const lr = ctx && Number.isFinite(ctx.lifeRatio) ? ctx.lifeRatio : computeLifeRatio(state);
-      if (req.minLifeRatio !== undefined && lr < req.minLifeRatio) return false;
-      if (req.maxLifeRatio !== undefined && lr > req.maxLifeRatio) return false;
+  function makeValueMatcher(arr) {
+    if (arr.length === 0) return () => false;
+    if (arr.length === 1) {
+      const only = arr[0];
+      return (v) => v === only;
     }
-    if (req.minYear !== undefined && state.year < req.minYear) return false;
-    if (req.maxYear !== undefined && state.year > req.maxYear) return false;
-    if (req.difficulty && (state.difficulty || "standard") !== req.difficulty) return false;
-    if (req.gender && state.gender !== req.gender) return false;
-    if (req.minFaith !== undefined && state.faith < req.minFaith) return false;
-    if (req.maxFaith !== undefined && state.faith > req.maxFaith) return false;
-    if (req.minCorruption !== undefined && state.corruption < req.minCorruption) return false;
-    if (req.maxCorruption !== undefined && state.corruption > req.maxCorruption) return false;
-    if (req.minWounds !== undefined && state.wounds < req.minWounds) return false;
-    if (req.maxWounds !== undefined && state.wounds > req.maxWounds) return false;
+    const set = new Set(arr);
+    return (v) => set.has(v);
+  }
 
-    if (req.anyCareers) {
-      if (!req.anyCareers.includes(state.careerId)) return false;
+  function makeExcludeMatcher(arr) {
+    if (arr.length === 0) return () => true;
+    if (arr.length === 1) {
+      const only = arr[0];
+      return (v) => v !== only;
     }
+    const set = new Set(arr);
+    return (v) => !set.has(v);
+  }
 
-    if (req.anyTrees || req.excludeTrees || req.maxCareerTier !== undefined) {
-      const careerObj = (ctx && ctx.career) || getCareer(state.careerId);
-      if (req.anyTrees && !req.anyTrees.includes(careerObj.tree)) return false;
-      if (req.excludeTrees && req.excludeTrees.includes(careerObj.tree)) return false;
-      if (req.maxCareerTier !== undefined && (careerObj.tier || 0) > req.maxCareerTier) return false;
-    }
+  function compileReq(req) {
+    const fns = [];
 
-    if (req.minSocialTier || req.maxSocialTier || req.anySocialTiers) {
-      const stTier = (ctx && ctx.socialTier) || computeSocialTier(state, (ctx && ctx.career) || getCareer(state.careerId), ctx && ctx.tagSet);
-      const rank = SOCIAL_TIER_RANK[stTier] ?? 1;
-      if (req.minSocialTier && rank < (SOCIAL_TIER_RANK[req.minSocialTier] ?? 0)) return false;
-      if (req.maxSocialTier && rank > (SOCIAL_TIER_RANK[req.maxSocialTier] ?? 3)) return false;
-      if (req.anySocialTiers && !req.anySocialTiers.includes(stTier)) return false;
-    }
-
-    if (req.minRoleBand || req.maxRoleBand) {
-      const rb = (ctx && ctx.roleBand) || computeRoleBand(state, (ctx && ctx.career) || getCareer(state.careerId), ctx && ctx.tagSet);
-      const rbRank = ROLE_BAND_RANK[rb] ?? 1;
-      if (req.minRoleBand && rbRank < (ROLE_BAND_RANK[req.minRoleBand] ?? 0)) return false;
-      if (req.maxRoleBand && rbRank > (ROLE_BAND_RANK[req.maxRoleBand] ?? 4)) return false;
-    }
-
-    if (req.anyRealms || req.excludeRealms) {
-      const realm = (ctx && ctx.lifeRealm) || computeLifeRealm(state, (ctx && ctx.career) || getCareer(state.careerId), (ctx && ctx.world) || getWorld(state.worldId), ctx && ctx.tagSet);
-      if (req.anyRealms && !req.anyRealms.includes(realm)) return false;
-      if (req.excludeRealms && req.excludeRealms.includes(realm)) return false;
-    }
-
-    if (req.anyBodyClasses || req.excludeBodyClasses) {
-      const body = (ctx && ctx.bodyClass) || computeBodyClass(state, (ctx && ctx.career) || getCareer(state.careerId), ctx && ctx.tagSet);
-      if (req.anyBodyClasses && !req.anyBodyClasses.includes(body)) return false;
-      if (req.excludeBodyClasses && req.excludeBodyClasses.includes(body)) return false;
-    }
-
-    if (req.anyOriginClasses || req.excludeOriginClasses) {
-      const oClass = (ctx && ctx.originClass) || computeOriginClass(state, ctx && ctx.tagSet);
-      if (req.anyOriginClasses && !req.anyOriginClasses.includes(oClass)) return false;
-      if (req.excludeOriginClasses && req.excludeOriginClasses.includes(oClass)) return false;
-    }
-
-    if (req.anyHabitats || req.excludeHabitats) {
-      const hab = (ctx && ctx.habitat) || computeHabitat(state, (ctx && ctx.career) || getCareer(state.careerId), (ctx && ctx.world) || getWorld(state.worldId), ctx && ctx.tagSet);
-      if (req.anyHabitats && !req.anyHabitats.includes(hab)) return false;
-      if (req.excludeHabitats && req.excludeHabitats.includes(hab)) return false;
-    }
-
-    if (req.anyPastCareers) {
-      const pastSet = ctx ? ctx.pastCareerSet : new Set(state.careerHistory || [state.careerId]);
-      let ok = false;
-      for (let i = 0; i < req.anyPastCareers.length; i++) {
-        if (pastSet.has(req.anyPastCareers[i])) {
-          ok = true;
-          break;
-        }
-      }
-      if (!ok) return false;
-    }
-
-    if (req.excludePastCareers) {
-      const pastSet = ctx ? ctx.pastCareerSet : new Set(state.careerHistory || [state.careerId]);
-      for (let i = 0; i < req.excludePastCareers.length; i++) {
-        if (pastSet.has(req.excludePastCareers[i])) return false;
-      }
-    }
-
-    if (req.anyChapters) {
-      if (!state.chapterId || !req.anyChapters.includes(state.chapterId)) return false;
-    }
-
-    if (req.excludeChapters) {
-      if (state.chapterId && req.excludeChapters.includes(state.chapterId)) return false;
-    }
-
-    if (req.anyWorlds) {
-      if (!req.anyWorlds.includes(state.worldId)) return false;
-    }
-
-    if (req.anyHomeWorlds) {
-      if (!req.anyHomeWorlds.includes(state.homeWorldId)) return false;
-    }
-
-    if (req.excludeWorlds) {
-      if (req.excludeWorlds.includes(state.worldId)) return false;
-    }
-
-    if (req.excludeHomeWorlds) {
-      if (req.excludeHomeWorlds.includes(state.homeWorldId)) return false;
-    }
-
-    if (req.anySegmenta) {
-      if (!req.anySegmenta.includes(state.segmentum)) return false;
-    }
-
-    if (req.anyFocus) {
-      if (!req.anyFocus.includes(state.focus)) return false;
-    }
-
+    // 1. Cheap scalar checks first
+    if (req.minAge !== undefined) { const v = req.minAge; fns.push((s) => s.age >= v); }
+    if (req.maxAge !== undefined) { const v = req.maxAge; fns.push((s) => s.age <= v); }
+    if (req.minYear !== undefined) { const v = req.minYear; fns.push((s) => s.year >= v); }
+    if (req.maxYear !== undefined) { const v = req.maxYear; fns.push((s) => s.year <= v); }
+    if (req.difficulty) { const v = req.difficulty; fns.push((s) => (s.difficulty || "standard") === v); }
+    if (req.gender) { const v = req.gender; fns.push((s) => s.gender === v); }
+    if (req.minFaith !== undefined) { const v = req.minFaith; fns.push((s) => s.faith >= v); }
+    if (req.maxFaith !== undefined) { const v = req.maxFaith; fns.push((s) => s.faith <= v); }
+    if (req.minCorruption !== undefined) { const v = req.minCorruption; fns.push((s) => s.corruption >= v); }
+    if (req.maxCorruption !== undefined) { const v = req.maxCorruption; fns.push((s) => s.corruption <= v); }
+    if (req.minWounds !== undefined) { const v = req.minWounds; fns.push((s) => s.wounds >= v); }
+    if (req.maxWounds !== undefined) { const v = req.maxWounds; fns.push((s) => s.wounds <= v); }
     if (req.greatRift !== undefined) {
-      const opened = Boolean(state.globalFlags && state.globalFlags.greatRiftOpened);
-      if (opened !== req.greatRift) return false;
+      const needOpen = req.greatRift;
+      fns.push((s) => Boolean(s.globalFlags && s.globalFlags.greatRiftOpened) === needOpen);
     }
 
-    if (req.sceneNeeds && typeof req.sceneNeeds === "object") {
-      const w = (ctx && ctx.world) || getWorld(state.worldId);
-      const caps = (w && w.capabilities) || {};
-      const sn = req.sceneNeeds;
-      if (sn.minUrban !== undefined) {
-        const wRank = URBAN_LEVEL_RANK[caps.urbanLevel] ?? 0;
-        const reqRank = URBAN_LEVEL_RANK[sn.minUrban] ?? 0;
-        if (wRank < reqRank) return false;
-      }
-      if (sn.hasManufactorum !== undefined && Boolean(caps.hasManufactorum) !== Boolean(sn.hasManufactorum)) {
-        return false;
-      }
-      if (sn.hasCivicMarkets !== undefined && Boolean(caps.hasCivicMarkets) !== Boolean(sn.hasCivicMarkets)) {
-        return false;
-      }
-      if (sn.hasSpaceportTraffic !== undefined && Boolean(caps.hasSpaceportTraffic) !== Boolean(sn.hasSpaceportTraffic)) {
-        return false;
-      }
-      if (sn.frontline !== undefined && Boolean(caps.isWarzone) !== Boolean(sn.frontline)) {
-        return false;
-      }
-      if (Array.isArray(sn.anyClimates) && sn.anyClimates.length > 0 && !sn.anyClimates.includes(caps.climate)) {
-        return false;
-      }
-      if (Array.isArray(sn.excludeClimates) && sn.excludeClimates.includes(caps.climate)) {
-        return false;
-      }
+    // 2. Direct string membership checks (Set or ===)
+    if (req.anyCareers) { const m = makeValueMatcher(req.anyCareers); fns.push((s) => m(s.careerId)); }
+    if (req.anyWorlds) { const m = makeValueMatcher(req.anyWorlds); fns.push((s) => m(s.worldId)); }
+    if (req.excludeWorlds) { const m = makeExcludeMatcher(req.excludeWorlds); fns.push((s) => m(s.worldId)); }
+    if (req.anyHomeWorlds) { const m = makeValueMatcher(req.anyHomeWorlds); fns.push((s) => m(s.homeWorldId)); }
+    if (req.excludeHomeWorlds) { const m = makeExcludeMatcher(req.excludeHomeWorlds); fns.push((s) => m(s.homeWorldId)); }
+    if (req.anySegmenta) { const m = makeValueMatcher(req.anySegmenta); fns.push((s) => m(s.segmentum)); }
+    if (req.anyFocus) { const m = makeValueMatcher(req.anyFocus); fns.push((s) => m(s.focus)); }
+    if (req.anyChapters) { const m = makeValueMatcher(req.anyChapters); fns.push((s) => Boolean(s.chapterId) && m(s.chapterId)); }
+    if (req.excludeChapters) { const m = makeExcludeMatcher(req.excludeChapters); fns.push((s) => !s.chapterId || m(s.chapterId)); }
+
+    // 3. Career tree & tier
+    if (req.anyTrees || req.excludeTrees || req.maxCareerTier !== undefined) {
+      const mAny = req.anyTrees ? makeValueMatcher(req.anyTrees) : null;
+      const mExcl = req.excludeTrees ? makeExcludeMatcher(req.excludeTrees) : null;
+      const maxT = req.maxCareerTier;
+      fns.push((s, c) => {
+        const careerObj = (c && c.career) || getCareer(s.careerId);
+        if (mAny && !mAny(careerObj.tree)) return false;
+        if (mExcl && !mExcl(careerObj.tree)) return false;
+        if (maxT !== undefined && (careerObj.tier || 0) > maxT) return false;
+        return true;
+      });
     }
 
-    if (req.maxYearsOnWorld !== undefined) {
-      const visitsMap = state.worldVisits && typeof state.worldVisits === "object" ? state.worldVisits : null;
-      const entry = visitsMap ? visitsMap[state.worldId] : null;
-      const arrivedYear =
-        entry && Number.isFinite(entry.arrivedYear)
-          ? entry.arrivedYear
-          : (state.recentContext && Number.isFinite(state.recentContext.movedWorldAtYear) && state.recentContext.movedWorldAtYear >= 0
-              ? state.recentContext.movedWorldAtYear
-              : (Number.isFinite(state.year) ? state.year : 0));
-      const yearsHere = Math.max(0, (Number.isFinite(state.year) ? state.year : 0) - arrivedYear);
-      if (yearsHere > req.maxYearsOnWorld) return false;
+    // 4. Stratification axes
+    if (req.minSocialTier || req.maxSocialTier || req.anySocialTiers) {
+      const minR = req.minSocialTier ? (SOCIAL_TIER_RANK[req.minSocialTier] ?? 0) : null;
+      const maxR = req.maxSocialTier ? (SOCIAL_TIER_RANK[req.maxSocialTier] ?? 3) : null;
+      const mAny = req.anySocialTiers ? makeValueMatcher(req.anySocialTiers) : null;
+      fns.push((s, c) => {
+        const stTier = (c && c.socialTier) || computeSocialTier(s, (c && c.career) || getCareer(s.careerId), c && c.tagSet);
+        const rank = SOCIAL_TIER_RANK[stTier] ?? 1;
+        if (minR !== null && rank < minR) return false;
+        if (maxR !== null && rank > maxR) return false;
+        if (mAny && !mAny(stTier)) return false;
+        return true;
+      });
+    }
+    if (req.minRoleBand || req.maxRoleBand) {
+      const minR = req.minRoleBand ? (ROLE_BAND_RANK[req.minRoleBand] ?? 0) : null;
+      const maxR = req.maxRoleBand ? (ROLE_BAND_RANK[req.maxRoleBand] ?? 4) : null;
+      fns.push((s, c) => {
+        const rb = (c && c.roleBand) || computeRoleBand(s, (c && c.career) || getCareer(s.careerId), c && c.tagSet);
+        const rbRank = ROLE_BAND_RANK[rb] ?? 1;
+        if (minR !== null && rbRank < minR) return false;
+        if (maxR !== null && rbRank > maxR) return false;
+        return true;
+      });
+    }
+    if (req.anyRealms || req.excludeRealms) {
+      const mAny = req.anyRealms ? makeValueMatcher(req.anyRealms) : null;
+      const mExcl = req.excludeRealms ? makeExcludeMatcher(req.excludeRealms) : null;
+      fns.push((s, c) => {
+        const realm = (c && c.lifeRealm) || computeLifeRealm(s, (c && c.career) || getCareer(s.careerId), (c && c.world) || getWorld(s.worldId), c && c.tagSet);
+        if (mAny && !mAny(realm)) return false;
+        if (mExcl && !mExcl(realm)) return false;
+        return true;
+      });
+    }
+    if (req.anyBodyClasses || req.excludeBodyClasses) {
+      const mAny = req.anyBodyClasses ? makeValueMatcher(req.anyBodyClasses) : null;
+      const mExcl = req.excludeBodyClasses ? makeExcludeMatcher(req.excludeBodyClasses) : null;
+      fns.push((s, c) => {
+        const body = (c && c.bodyClass) || computeBodyClass(s, (c && c.career) || getCareer(s.careerId), c && c.tagSet);
+        if (mAny && !mAny(body)) return false;
+        if (mExcl && !mExcl(body)) return false;
+        return true;
+      });
+    }
+    if (req.anyOriginClasses || req.excludeOriginClasses) {
+      const mAny = req.anyOriginClasses ? makeValueMatcher(req.anyOriginClasses) : null;
+      const mExcl = req.excludeOriginClasses ? makeExcludeMatcher(req.excludeOriginClasses) : null;
+      fns.push((s, c) => {
+        const oClass = (c && c.originClass) || computeOriginClass(s, c && c.tagSet);
+        if (mAny && !mAny(oClass)) return false;
+        if (mExcl && !mExcl(oClass)) return false;
+        return true;
+      });
+    }
+    if (req.anyHabitats || req.excludeHabitats) {
+      const mAny = req.anyHabitats ? makeValueMatcher(req.anyHabitats) : null;
+      const mExcl = req.excludeHabitats ? makeExcludeMatcher(req.excludeHabitats) : null;
+      fns.push((s, c) => {
+        const hab = (c && c.habitat) || computeHabitat(s, (c && c.career) || getCareer(s.careerId), (c && c.world) || getWorld(s.worldId), c && c.tagSet);
+        if (mAny && !mAny(hab)) return false;
+        if (mExcl && !mExcl(hab)) return false;
+        return true;
+      });
     }
 
-    if (req.firstVisitOnly === true) {
-      const visitsMap = state.worldVisits && typeof state.worldVisits === "object" ? state.worldVisits : null;
-      const entry = visitsMap ? visitsMap[state.worldId] : null;
-      const visitCount = entry && Number.isFinite(entry.visits) ? entry.visits : 1;
-      if (visitCount > 1) return false;
+    // 5. Life ratio
+    if (req.minLifeRatio !== undefined || req.maxLifeRatio !== undefined) {
+      const minLR = req.minLifeRatio;
+      const maxLR = req.maxLifeRatio;
+      fns.push((s, c) => {
+        const lr = c && Number.isFinite(c.lifeRatio) ? c.lifeRatio : computeLifeRatio(s);
+        if (minLR !== undefined && lr < minLR) return false;
+        if (maxLR !== undefined && lr > maxLR) return false;
+        return true;
+      });
     }
 
-    if (req.stats) {
-      for (const k in req.stats) {
-        if ((state.stats[k] || 0) < req.stats[k]) return false;
-      }
-    }
-
-    const tagSet = ctx ? ctx.tagSet : (req.allTags || req.anyTags || req.excludeTags || req.minTagAge ? buildHydratedTagSet(state) : null);
+    // 6. Tag predicates
     if (req.allTags) {
-      for (let i = 0; i < req.allTags.length; i++) {
-        const t = req.allTags[i];
-        if (!tagSet.has(t)) return false;
-      }
+      const arr = req.allTags;
+      fns.push((s, c) => {
+        const tagSet = c ? c.tagSet : buildHydratedTagSet(s);
+        for (let i = 0; i < arr.length; i++) if (!tagSet.has(arr[i])) return false;
+        return true;
+      });
     }
-
     if (req.anyTags) {
-      let ok = false;
-      for (let i = 0; i < req.anyTags.length; i++) {
-        const t = req.anyTags[i];
-        if (tagSet.has(t)) {
-          ok = true;
-          break;
-        }
-      }
-      if (!ok) return false;
+      const arr = req.anyTags;
+      fns.push((s, c) => {
+        const tagSet = c ? c.tagSet : buildHydratedTagSet(s);
+        for (let i = 0; i < arr.length; i++) if (tagSet.has(arr[i])) return true;
+        return false;
+      });
     }
-
     if (req.excludeTags) {
-      for (let i = 0; i < req.excludeTags.length; i++) {
-        const t = req.excludeTags[i];
-        if (tagSet.has(t)) return false;
-      }
+      const arr = req.excludeTags;
+      fns.push((s, c) => {
+        const tagSet = c ? c.tagSet : buildHydratedTagSet(s);
+        for (let i = 0; i < arr.length; i++) if (tagSet.has(arr[i])) return false;
+        return true;
+      });
     }
-
     if (req.minTagAge && typeof req.minTagAge === "object") {
-      const acqMap = state.tagAcquiredAge && typeof state.tagAcquiredAge === "object" ? state.tagAcquiredAge : null;
-      for (const t in req.minTagAge) {
-        if (!tagSet.has(t)) return false;
-        const acquiredAge = acqMap && Number.isFinite(acqMap[t]) ? acqMap[t] : 0;
-        if ((state.age || 0) - acquiredAge < req.minTagAge[t]) return false;
-      }
+      const entries = Object.entries(req.minTagAge);
+      fns.push((s, c) => {
+        const tagSet = c ? c.tagSet : buildHydratedTagSet(s);
+        const acqMap = s.tagAcquiredAge && typeof s.tagAcquiredAge === "object" ? s.tagAcquiredAge : null;
+        const age = s.age || 0;
+        for (let i = 0; i < entries.length; i++) {
+          const t = entries[i][0];
+          if (!tagSet.has(t)) return false;
+          const acquiredAge = acqMap && Number.isFinite(acqMap[t]) ? acqMap[t] : 0;
+          if (age - acquiredAge < entries[i][1]) return false;
+        }
+        return true;
+      });
     }
 
+    // 7. World tags
     if (req.anyWorldTags || req.excludeWorldTags) {
-      const wTagSet = ctx ? ctx.worldTagSet : (WORLD_TAG_SET_BY_ID.get(state.worldId) || new Set((getWorld(state.worldId).tags) || []));
-      if (req.anyWorldTags) {
-        let ok = false;
-        for (let i = 0; i < req.anyWorldTags.length; i++) {
-          if (wTagSet.has(req.anyWorldTags[i])) {
-            ok = true;
-            break;
+      const anyArr = req.anyWorldTags || null;
+      const exclArr = req.excludeWorldTags || null;
+      fns.push((s, c) => {
+        const wTagSet = c ? c.worldTagSet : (WORLD_TAG_SET_BY_ID.get(s.worldId) || new Set((getWorld(s.worldId).tags) || []));
+        if (anyArr) {
+          let ok = false;
+          for (let i = 0; i < anyArr.length; i++) {
+            if (wTagSet.has(anyArr[i])) { ok = true; break; }
+          }
+          if (!ok) return false;
+        }
+        if (exclArr) {
+          for (let i = 0; i < exclArr.length; i++) {
+            if (wTagSet.has(exclArr[i])) return false;
           }
         }
-        if (!ok) return false;
-      }
-      if (req.excludeWorldTags) {
-        for (let i = 0; i < req.excludeWorldTags.length; i++) {
-          if (wTagSet.has(req.excludeWorldTags[i])) return false;
-        }
-      }
+        return true;
+      });
     }
 
+    // 8. Past careers
+    if (req.anyPastCareers) {
+      const arr = req.anyPastCareers;
+      fns.push((s, c) => {
+        const pastSet = c ? c.pastCareerSet : new Set(s.careerHistory || [s.careerId]);
+        for (let i = 0; i < arr.length; i++) if (pastSet.has(arr[i])) return true;
+        return false;
+      });
+    }
+    if (req.excludePastCareers) {
+      const arr = req.excludePastCareers;
+      fns.push((s, c) => {
+        const pastSet = c ? c.pastCareerSet : new Set(s.careerHistory || [s.careerId]);
+        for (let i = 0; i < arr.length; i++) if (pastSet.has(arr[i])) return false;
+        return true;
+      });
+    }
+
+    // 9. Stats
+    if (req.stats) {
+      const entries = Object.entries(req.stats);
+      fns.push((s) => {
+        const st = s.stats;
+        for (let i = 0; i < entries.length; i++) {
+          if ((st[entries[i][0]] || 0) < entries[i][1]) return false;
+        }
+        return true;
+      });
+    }
+
+    // 10. World scene capabilities & visit history
+    if (req.sceneNeeds && typeof req.sceneNeeds === "object") {
+      const sn = req.sceneNeeds;
+      const minUrbanRank = sn.minUrban !== undefined ? (URBAN_LEVEL_RANK[sn.minUrban] ?? 0) : null;
+      const hasMfg = sn.hasManufactorum !== undefined ? Boolean(sn.hasManufactorum) : null;
+      const hasMkt = sn.hasCivicMarkets !== undefined ? Boolean(sn.hasCivicMarkets) : null;
+      const hasPort = sn.hasSpaceportTraffic !== undefined ? Boolean(sn.hasSpaceportTraffic) : null;
+      const isFront = sn.frontline !== undefined ? Boolean(sn.frontline) : null;
+      const mAnyClim = Array.isArray(sn.anyClimates) && sn.anyClimates.length > 0 ? makeValueMatcher(sn.anyClimates) : null;
+      const mExclClim = Array.isArray(sn.excludeClimates) ? makeExcludeMatcher(sn.excludeClimates) : null;
+      fns.push((s, c) => {
+        const w = (c && c.world) || getWorld(s.worldId);
+        const caps = (w && w.capabilities) || {};
+        if (minUrbanRank !== null && (URBAN_LEVEL_RANK[caps.urbanLevel] ?? 0) < minUrbanRank) return false;
+        if (hasMfg !== null && Boolean(caps.hasManufactorum) !== hasMfg) return false;
+        if (hasMkt !== null && Boolean(caps.hasCivicMarkets) !== hasMkt) return false;
+        if (hasPort !== null && Boolean(caps.hasSpaceportTraffic) !== hasPort) return false;
+        if (isFront !== null && Boolean(caps.isWarzone) !== isFront) return false;
+        if (mAnyClim && !mAnyClim(caps.climate)) return false;
+        if (mExclClim && !mExclClim(caps.climate)) return false;
+        return true;
+      });
+    }
+    if (req.maxYearsOnWorld !== undefined) {
+      const maxY = req.maxYearsOnWorld;
+      fns.push((s) => {
+        const visitsMap = s.worldVisits && typeof s.worldVisits === "object" ? s.worldVisits : null;
+        const entry = visitsMap ? visitsMap[s.worldId] : null;
+        const arrivedYear =
+          entry && Number.isFinite(entry.arrivedYear)
+            ? entry.arrivedYear
+            : (s.recentContext && Number.isFinite(s.recentContext.movedWorldAtYear) && s.recentContext.movedWorldAtYear >= 0
+                ? s.recentContext.movedWorldAtYear
+                : (Number.isFinite(s.year) ? s.year : 0));
+        const yearsHere = Math.max(0, (Number.isFinite(s.year) ? s.year : 0) - arrivedYear);
+        return yearsHere <= maxY;
+      });
+    }
+    if (req.firstVisitOnly === true) {
+      fns.push((s) => {
+        const visitsMap = s.worldVisits && typeof s.worldVisits === "object" ? s.worldVisits : null;
+        const entry = visitsMap ? visitsMap[s.worldId] : null;
+        const visitCount = entry && Number.isFinite(entry.visits) ? entry.visits : 1;
+        return visitCount <= 1;
+      });
+    }
+
+    // 11. Alignment
     if (req.minAlign || req.maxAlign || req.anyDominantAlign) {
-      const al = ctx && ctx.align ? ctx.align : normalizeAlignment(state);
-      if (req.minAlign) {
-        for (const k in req.minAlign) {
-          if ((al[k] || 0) < req.minAlign[k]) return false;
+      const minE = req.minAlign ? Object.entries(req.minAlign) : null;
+      const maxE = req.maxAlign ? Object.entries(req.maxAlign) : null;
+      const mDom = req.anyDominantAlign ? makeValueMatcher(req.anyDominantAlign) : null;
+      fns.push((s, c) => {
+        const al = c && c.align ? c.align : normalizeAlignment(s);
+        if (minE) {
+          for (let i = 0; i < minE.length; i++) if ((al[minE[i][0]] || 0) < minE[i][1]) return false;
         }
-      }
-      if (req.maxAlign) {
-        for (const k in req.maxAlign) {
-          if ((al[k] || 0) > req.maxAlign[k]) return false;
+        if (maxE) {
+          for (let i = 0; i < maxE.length; i++) if ((al[maxE[i][0]] || 0) > maxE[i][1]) return false;
         }
-      }
-      if (req.anyDominantAlign) {
-        const dom = ctx && ctx.alignDominant ? ctx.alignDominant : getAlignmentInfo(state).dominant;
-        if (!req.anyDominantAlign.includes(dom)) return false;
-      }
+        if (mDom) {
+          const dom = c && c.alignDominant ? c.alignDominant : getAlignmentInfo(s).dominant;
+          if (!mDom(dom)) return false;
+        }
+        return true;
+      });
     }
 
+    // 12. Logical OR (compiled recursively)
     if (req.or && Array.isArray(req.or)) {
-      let ok = false;
-      for (let i = 0; i < req.or.length; i++) {
-        if (checkReq(state, req.or[i], ctx)) {
-          ok = true;
-          break;
+      const branches = req.or.map((br) => (br ? compileReq(br) : null));
+      fns.push((s, c) => {
+        for (let i = 0; i < branches.length; i++) {
+          const bfns = branches[i];
+          if (!bfns) return true;
+          let ok = true;
+          for (let j = 0; j < bfns.length; j++) {
+            if (!bfns[j](s, c)) { ok = false; break; }
+          }
+          if (ok) return true;
         }
-      }
-      if (!ok) return false;
+        return false;
+      });
     }
 
+    return fns;
+  }
+
+  function checkReq(state, req, ctx) {
+    if (!req) return true;
+    let fns = COMPILED_REQ_CACHE.get(req);
+    if (!fns) {
+      fns = compileReq(req);
+      COMPILED_REQ_CACHE.set(req, fns);
+    }
+    for (let i = 0; i < fns.length; i++) {
+      if (!fns[i](state, ctx)) return false;
+    }
     return true;
   }
 

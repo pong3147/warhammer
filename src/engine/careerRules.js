@@ -74,12 +74,20 @@ export function isUnboundCareer(careerId) {
   return UNBOUND_CAREERS.has(careerId);
 }
 
-const NON_AUTO_BRANCH_CAREERS = new Set(["tempestus_scion", "commissar"]);
+const NON_AUTO_BRANCH_CAREERS = new Set([
+  "tempestus_scion",
+  "commissar",
+  "knight_freeblade",
+  "chaos_champion",
+  "chaos_lord"
+]);
 
 export function isAutoVerticalPromotionTarget(curCareer, targetCareer) {
   if (!curCareer || !targetCareer || !targetCareer.selectable) return false;
   if (NON_AUTO_BRANCH_CAREERS.has(targetCareer.id)) return false;
+  if (targetCareer.entryMode === "event") return false;
   if (UNBOUND_CAREERS.has(curCareer.id)) return false;
+  if (curCareer.tree === "chaos" || targetCareer.tree === "chaos") return false;
   if (targetCareer.tree !== curCareer.tree) return false;
   if ((targetCareer.tier || 1) <= (curCareer.tier || 1)) return false;
   if ((targetCareer.tier || 1) >= 6 || Boolean(targetCareer.isApex)) return false;
@@ -124,7 +132,7 @@ export function isClosedVowCrossBlocked(curCareer, targetCareer, isDirectCrossLi
   );
 }
 
-export function isCareerTransitionBlockedPure(tags, curCareer, targetCareer, alignInfo = null) {
+export function isCareerTransitionBlockedPure(tags, curCareer, targetCareer, alignInfo = null, traitId = null) {
   if (!curCareer || !targetCareer) return true;
   const hasTag = (t) => (tags instanceof Set ? tags.has(t) : Array.isArray(tags) && tags.includes(t));
   const curIsTranshuman =
@@ -134,7 +142,14 @@ export function isCareerTransitionBlockedPure(tags, curCareer, targetCareer, ali
     hasTag("grey_knight") ||
     hasTag("daemon_prince") ||
     hasTag("living_saint");
-  if ((hasTag("blank") || hasTag("omega_pariah")) && targetCareer.tree === "ecclesiarchy") return true;
+  const isBlank =
+    hasTag("blank") ||
+    hasTag("omega_pariah") ||
+    traitId === "blank" ||
+    traitId === "omega_pariah";
+  if (isBlank && (targetCareer.tree === "ecclesiarchy" || targetCareer.tree === "sororitas" || targetCareer.tree === "living_saint")) {
+    return true;
+  }
   if (hasTag("assassin") && targetCareer.tree !== "officio_assassinorum" && targetCareer.tree !== "chaos") return true;
   if (hasTag("living_saint") && targetCareer.tree !== "living_saint") return true;
   if (hasTag("navigator") && ["astartes", "grey_knights", "custodes", "sororitas", "psyker"].includes(targetCareer.tree)) return true;
@@ -148,12 +163,30 @@ export function isCareerTransitionBlockedPure(tags, curCareer, targetCareer, ali
   return false;
 }
 
-export function isManualCareerAllowedPure(tags, curCareer, targetCareer) {
+const SCHOLA_CADET_ALLOWED_TREES = new Set([
+  "commissariat",
+  "sororitas",
+  "militarum",
+  "arbites",
+  "administratum",
+  "ecclesiarchy",
+  "inquisition",
+  "officio_assassinorum",
+  "navy",
+  "chaos"
+]);
+
+export function isManualCareerAllowedPure(tags, curCareer, targetCareer, traitId = null) {
   if (!curCareer || !targetCareer || !targetCareer.selectable) return false;
   if (targetCareer.entryMode === "event") return false;
   if (curCareer.id === targetCareer.id) return false;
-  if (isCareerTransitionBlockedPure(tags, curCareer, targetCareer)) return false;
+  if (isCareerTransitionBlockedPure(tags, curCareer, targetCareer, null, traitId)) return false;
   const hasTag = (t) => (tags instanceof Set ? tags.has(t) : Array.isArray(tags) && tags.includes(t));
+  // 스콜라 프로제니움 생도는 폐쇄 기숙 기관 소속이므로 하층민·갱단·스키타리 수동 이탈을 차단한다.
+  if (curCareer.id === "schola_cadet") {
+    if (!SCHOLA_CADET_ALLOWED_TREES.has(targetCareer.tree)) return false;
+    if (targetCareer.id === "pdf_trooper") return false;
+  }
   // 귀족 · 로그 트레이더 · 테라 고위 귀족(!disowned_noble)은 수동 전직 창에서 하위·사병 직군을 숨긴다
   const isUpperNoblePatronage =
     (hasTag("noble") || hasTag("rogue_trader_blood") || hasTag("terra_elite")) &&
@@ -323,7 +356,9 @@ export function createCareerRulesModule(deps) {
     syncImperialNihilus,
     applyOutcome,
     finalizeDeath,
-    consumeMemoryHook
+    consumeMemoryHook,
+    formatDeltaText,
+    isTraitImmune
   } = deps;
 
   function resolveTrialTransitWorldId(state, career) {
@@ -391,13 +426,13 @@ export function createCareerRulesModule(deps) {
     if (!state || !targetCareer) return true;
     const cur = curCareer || getCareer(state.careerId);
     const aInfo = alignInfo || getAlignmentInfo(state);
-    return isCareerTransitionBlockedPure(state.tags || [], cur, targetCareer, aInfo);
+    return isCareerTransitionBlockedPure(state.tags || [], cur, targetCareer, aInfo, state.traitId || null);
   }
 
   function isManualCareerAllowed(state, targetCareer, curCareer = null) {
     if (!state || !targetCareer) return false;
     const cur = curCareer || getCareer(state.careerId);
-    return isManualCareerAllowedPure(state.tags || [], cur, targetCareer);
+    return isManualCareerAllowedPure(state.tags || [], cur, targetCareer, state.traitId || null);
   }
 
   function createChapterSelectionEvent(state) {
@@ -459,7 +494,12 @@ export function createCareerRulesModule(deps) {
 
   function createAssassinCladeEvent(state) {
     if (!state || hasAssassinClade(state)) return null;
-    const isBlank = (state.tags || []).includes("blank");
+    const tags = state.tags || [];
+    const isBlank =
+      tags.includes("blank") ||
+      tags.includes("omega_pariah") ||
+      state.traitId === "blank" ||
+      state.traitId === "omega_pariah";
     const choices = [
       {
         label: "빈디카레 템플 — 초장거리 저격과 일발일살의 침묵 (사격 +8, 민첩 +4, 의지 +4)",
@@ -470,7 +510,10 @@ export function createCareerRulesModule(deps) {
         }
       },
       {
-        label: "칼리두스 템플 — 폴리모르핀 변신과 적진 심장부 잠입 (교섭 +8, 지성 +5, 민첩 +4)",
+        label: isBlank
+          ? "칼리두스 템플 (무혼 진입 불가 — 폴리모르핀으로 공허 오라 은폐 불가)"
+          : "칼리두스 템플 — 폴리모르핀 변신과 적진 심장부 잠입 (교섭 +8, 지성 +5, 민첩 +4)",
+        ...(isBlank ? { req: { excludeTags: ["blank", "omega_pariah"] } } : {}),
         effect: {
           text: "폴리모르핀 생체 변형 약물과 크탄 페이즈 소드를 하사받으며 칼리두스 템플의 천의 얼굴을 지닌 침투 암살자로 거듭났다.",
           stats: { Fel: 8, Int: 5, Ag: 4 },
@@ -490,7 +533,7 @@ export function createCareerRulesModule(deps) {
         label: isBlank
           ? "쿨렉수스 템플 (블랭크 전용 · 추천) — 영혼 없는 공포의 사이커 처형자 (의지 +10, 지성 +6, 민첩 +4)"
           : "쿨렉수스 템플 (블랭크 자질 필수) — 사이커와 악마를 소멸시키는 공허의 처형자",
-        req: { allTags: ["blank"] },
+        req: { anyTags: ["blank", "omega_pariah"] },
         effect: {
           text: "이단 사이커의 심장을 멈추는 아니무스 스페쿨룸 투구를 쓰고 쿨렉수스 템플의 살아 있는 공허로 서약했다.",
           stats: { WP: 10, Int: 6, Ag: 4 },
@@ -553,6 +596,7 @@ export function createCareerRulesModule(deps) {
     }
     if (oj.addTags) {
       for (const t of oj.addTags) {
+        if (typeof isTraitImmune === "function" && isTraitImmune(state, t, getCareer)) continue;
         if (!state.tags.includes(t)) {
           state.tags.push(t);
           recordTagAcquisition(state, t);
@@ -903,7 +947,7 @@ export function createCareerRulesModule(deps) {
           markWorldMoved(state, prevWorldId);
           onWorldMovedActors(state, prevWorldId);
         }
-        state.wounds = clamp(state.wounds - 28, 5, state.maxWounds);
+        state.wounds = clamp(state.wounds - 28, Math.min(state.wounds, 5), state.maxWounds);
         state.careerRetryAfter = state.careerRetryAfter || {};
         state.careerRetryAfter[career.id] = state.year + 2;
         addLog(state, `${transitPrefix}${trialPhrase}에서 탈락해 큰 부상을 입었으나, 간신히 목숨을 건져 본래 행성으로 호송 복귀했다.`, "danger", roll);
@@ -1128,11 +1172,13 @@ export function createCareerRulesModule(deps) {
       state.year - (Number.isFinite(state.lastCareerChangeYear) ? state.lastCareerChangeYear : state.year)
     );
 
+    const declined = state.declinedCareers && typeof state.declinedCareers === "object" ? state.declinedCareers : {};
     const eligible = [];
     for (let i = 0; i < DATA.CAREERS.length; i++) {
       const c = DATA.CAREERS[i];
       if (!isAutoVerticalPromotionTarget(cur, c)) continue;
       if (history.includes(c.id)) continue;
+      if (Number.isFinite(declined[c.id]) && state.year - declined[c.id] < 8) continue;
       if (isCareerTransitionBlocked(state, c, cur, alignInfo)) continue;
       const minY = getMinCareerYears(cur, c, false);
       if (minY > 0 && yearsInCareer < minY) continue;
@@ -1160,36 +1206,50 @@ export function createCareerRulesModule(deps) {
       const hw = getWorld(state.homeWorldId);
       state.chapterName = hw.astartesChapter || "울트라마린 후계 챕터";
     }
-    if (picked.onJoin) {
-      applyCareerJoinEffects(state, picked.onJoin);
-    }
+    const joinApplied = picked.onJoin ? applyCareerJoinEffects(state, picked.onJoin) : null;
     applySupersedeTags(state, picked);
 
     const newTitle = getCareerDisplayTitle(state, picked);
+    let promoMsg;
+    if (picked.tree === "custodes") {
+      promoMsg = `수많은 전장의 무훈과 수호자단의 서약을 인정받아 [${prevTitle}]에서 [${newTitle}] 직위로 승격되었다.`;
+    } else if (picked.tree === "astartes" || picked.tree === "grey_knights") {
+      promoMsg = `수많은 전장의 무훈과 형제단의 서약을 인정받아 [${prevTitle}]에서 [${newTitle}] 직위로 승격되었다.`;
+    } else if (picked.tree === "sororitas" || picked.tree === "ecclesiarchy") {
+      promoMsg = `확고한 신앙과 헌신을 인정받아 [${prevTitle}]에서 [${newTitle}] 직위로 서품·승격되었다.`;
+    } else if (picked.tree === "mechanicus") {
+      promoMsg = `옴니시아의 로직과 축적된 공적을 인정받아 [${prevTitle}]에서 [${newTitle}] 직위로 승급 승인되었다.`;
+    } else if (picked.tree === "inquisition" || picked.tree === "officio_assassinorum") {
+      promoMsg = `기밀 공적과 냉혹한 충성을 인정받아 [${prevTitle}]에서 [${newTitle}] 직위로 상향 배속되었다.`;
+    } else {
+      promoMsg = `재직 연한과 공훈을 인정받아 [${prevTitle}]에서 [${newTitle}] 직위로 자동 승급 발령되었다.`;
+    }
     addLog(
       state,
-      `재직 연한과 공훈을 인정받아 [${prevTitle}]에서 [${newTitle}] 직위로 자동 승급 발령되었다.`,
+      promoMsg,
       "career",
       null,
-      { badge: "자동 승급", isHighlight: true }
+      {
+        badge: "자동 승급",
+        isHighlight: true,
+        deltaText: typeof formatDeltaText === "function" ? formatDeltaText(joinApplied) : ""
+      }
     );
 
+    let pendingEvent = null;
     if (picked.id === "astartes_scout" && !state.chapterId && state.alive && !state.pendingEvent) {
-      const chapEv = createChapterSelectionEvent(state);
-      if (chapEv) state.pendingEvent = chapEv;
+      pendingEvent = createChapterSelectionEvent(state) || null;
     } else if (picked.id === "assassin_initiate" && !hasAssassinClade(state) && state.alive && !state.pendingEvent) {
-      const cladeEv = createAssassinCladeEvent(state);
-      if (cladeEv) state.pendingEvent = cladeEv;
+      pendingEvent = createAssassinCladeEvent(state) || null;
     } else if (
       ["inquisitor", "lord_inquisitor", "inquisitor_representative"].includes(picked.id) &&
       state.alive &&
       !state.pendingEvent
     ) {
-      const ordoEv = createOrdoSelectionEvent(state);
-      if (ordoEv) state.pendingEvent = ordoEv;
+      pendingEvent = createOrdoSelectionEvent(state) || null;
     }
 
-    return { promoted: true, career: picked };
+    return { promoted: true, career: picked, pendingEvent };
   }
 
   return {

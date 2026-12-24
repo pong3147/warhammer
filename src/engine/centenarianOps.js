@@ -124,7 +124,7 @@ const TRANSHUMAN_OPS = [
             faith: 3
           },
           fail: {
-            text: "호송 도중 매복에 걸려 치열한 백병전 끝에 간신히 성유물을 지켜냈다.",
+            text: "호송 도중 매복에 걸려 치열한 백병전 끝에 간신히 성유물을 지켜 냈다.",
             wounds: -10,
             stats: { WS: 1 }
           }

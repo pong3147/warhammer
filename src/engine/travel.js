@@ -441,7 +441,9 @@ export function createTravelModule(deps) {
     const hotIds = [];
     if (state.year >= 136 && state.year <= 151) hotIds.push("cadia");
     if (state.year >= 441 && state.year <= 446) hotIds.push("armageddon", "fenris");
+    if (state.year >= 743 && state.year <= 746) hotIds.push("macragge");
     if (state.year >= 938 && state.year <= 941) hotIds.push("armageddon");
+    if (state.year >= 991 && state.year <= 993) hotIds.push("macragge");
     if (state.year >= 995 && state.year <= 997) hotIds.push("baal", "macragge");
     if (state.year >= 995 && state.year <= 998) hotIds.push("armageddon");
     // 999.M41 카디아 붕괴 전 전시 핫월드 창구로 의도적으로 상한을 999로 제한한다.

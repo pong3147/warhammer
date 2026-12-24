@@ -250,10 +250,16 @@ export function createObituaryModule(deps) {
     }
     if (tags.includes("bond_comrade") || tags.includes("bond_guard_comrade")) {
       const com = bn("bond_guard_comrade") || bn("bond_comrade");
+      const isKrieg = state.homeWorldId === "krieg" || state.worldId === "krieg";
       if (isLongLived) {
         return com
           ? `오래전 먼저 떠난 전우 ${com}의 낡은 인식표와 기억이 그대의 마지막 길을 배웅했다.`
           : "오래전 먼저 떠난 옛 전우들의 낡은 인식표와 기억이 그대의 마지막 길을 배웅했다.";
+      }
+      if (isKrieg) {
+        return com
+          ? `포화를 함께 견뎠던 전우 ${com}${josa(com, "이/가")} 흙먼지 묻은 인식표를 수습해 대열의 침묵으로 속죄의 완수를 기렸다.`
+          : "포화를 함께 견뎠던 전우가 흙먼지 묻은 인식표를 수습해 대열의 침묵으로 속죄의 완수를 기렸다.";
       }
       return com
         ? `포화를 함께 견뎠던 전우 ${com}${josa(com, "이/가")} 빈 술잔 하나를 채워 두고 그대의 몫까지 살아남으리라 맹세했다.`
@@ -373,7 +379,7 @@ export function createObituaryModule(deps) {
     // 3) 도덕 성향 & 신앙/후천 특성 결 (최대 1문장)
     const acquired = getAcquiredTraits(state);
     const posTrait = acquired.find((t) => t.kind === "positive") || null;
-    const traitTagPhrase = posTrait ? `[${posTrait.name}]${josa(posTrait.name, "이라/라")} 불렸던 저력과 함께 ` : "";
+    const traitTagPhrase = posTrait ? `'${posTrait.name}'${josa(posTrait.name, "이라/라")} 불렸던 저력과 함께 ` : "";
 
     if (mode === "spawn") {
       if (alignInfo.dominant === "ruthless") {
@@ -420,7 +426,7 @@ export function createObituaryModule(deps) {
       if (isSecretGuardian) {
         lines.push(`${traitTagPhrase}수단과 방법을 가리지 않고 제국의 이면을 도려낸 그 행적은 결코 세속의 역사에 기록되지 않았다.`);
       } else if (state.corruption < 35) {
-        lines.push(`${traitTagPhrase}워프에 굴복하지 않고도 냉혹한 수완만으로 제국의 정글을 지배했던 세속적 악인의 표본이었다.`);
+        lines.push(`${traitTagPhrase}워프에 굴복하지 않고도 냉혹한 수완만으로 제국의 권력 암투를 지배했던 세속적 악인의 표본이었다.`);
       } else {
         lines.push(`${traitTagPhrase}수단과 방법을 가리지 않았던 암흑의 행적은 이단심문소 비밀 문서고의 의혹 속에 봉인되었다.`);
       }

@@ -122,7 +122,9 @@ export const CHAOS_REVOKED_IMPERIAL_TAGS = [
   "nav_novator",
   "paternoval_envoy",
   "knight_scion",
+  "knight_freeblade",
   "knight_high_king",
+  "sacristan_oath",
   "sanctioned_psyker",
   "psyker_primaris",
   "saint_vessel"
@@ -268,7 +270,7 @@ export function markWorldMoved(state, worldId = null) {
   recordWorldVisit(state, worldId || state.worldId, false);
 }
 
-const MAJOR_TAG_PREFIXES = [
+export const MAJOR_TAG_PREFIXES = [
   "bond_",
   "mark_",
   "clade_",
@@ -280,7 +282,7 @@ const MAJOR_TAG_PREFIXES = [
   "ordo_"
 ];
 
-const MAJOR_TAG_EXACT = new Set([
+export const MAJOR_TAG_EXACT = new Set([
   "living_miracle",
   "hero_of_imperium",
   "stc_finder",

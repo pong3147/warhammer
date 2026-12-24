@@ -9,6 +9,7 @@ export default [
     req: {
       minAge: 16,
       minYear: 445,
+      // 정사 수치의 달들은 444~445.M41 직후이나 플레이어 펜리스 방문 창구 유지를 위해 449까지 완화한다.
       maxYear: 449,
       anyWorlds: ["fenris"],
       excludeTags: ["heretic", "chaos_aligned", "renegade_marine", "chaos_lord", "daemon_prince", "custodes", "high_lord_terra"]

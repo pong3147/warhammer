@@ -222,13 +222,14 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
   }, [clearChoiceAnnounceTimer, clearFocusTimer]);
 
   const persistState = useCallback(
-    (charState: GameState | null, eng: ImperiumEngine) => {
-      if (!charState || !eng) return;
+    (charState: GameState | null, eng: ImperiumEngine): boolean => {
+      if (!charState || !eng) return false;
       const ok = saveActiveState(charState, eng);
       if (!ok && !storageWarnedRef.current) {
         storageWarnedRef.current = true;
         showToast("브라우저 저장 공간이 부족해 자동 저장에 실패했다. 영혼의 전당에서 백업을 권장한다.", true);
       }
+      return ok;
     },
     [showToast]
   );
@@ -371,13 +372,16 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       setSavedSummary(null);
       setObitOpen(true);
       const deathSummary = `${charState.name}, ${charState.age}세로 생애 마감. 사인: ${charState.deathCause}`;
+      const announceMsg = !saved
+        ? `${deathSummary}. 브라우저 저장 공간이 부족해 영혼의 전당 등록에 실패했다. 기록을 복사·백업하라.`
+        : deathSummary;
       if (!saved) {
-        const warnMsg = "브라우저 저장 공간이 부족해 영혼의 전당 등록에 실패했다. 기록을 복사·백업하라.";
-        showToast(warnMsg, false);
-        announce(`${deathSummary}. ${warnMsg}`);
-        return;
+        showToast("브라우저 저장 공간이 부족해 영혼의 전당 등록에 실패했다. 기록을 복사·백업하라.", false);
       }
-      announce(deathSummary);
+      choiceAnnounceTimerRef.current = window.setTimeout(() => {
+        choiceAnnounceTimerRef.current = null;
+        announce(announceMsg);
+      }, CHOICE_ANNOUNCE_DELAY_MS);
     },
     [announce, clearChoiceAnnounceTimer, showToast]
   );
@@ -410,7 +414,10 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       }
 
       const newlyUnlocked = detectNewCareerUnlocks(cur, engine);
-      const shouldPersist = res.status === "event" || Boolean(res.isNewYear);
+      const hasNewAutoEvent = Boolean(
+        cur.logs[0] && cur.logs[0] !== prevTopLog && cur.logs[0].isAutoResolvedEvent
+      );
+      const shouldPersist = res.status === "event" || Boolean(res.isNewYear) || hasNewAutoEvent;
 
       if (res.status === "event" && cur.pendingEvent) {
         clearChoiceAnnounceTimer();
@@ -453,17 +460,15 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
               ? newLogs.filter(isMajorAutoLog)
               : newLogs;
           if (candidates.length > 0) {
-            let targetLog: LogEntry = candidates[0];
-            let bestRank = logPriorityRank(targetLog);
-            for (let i = 1; i < candidates.length; i++) {
-              const r = logPriorityRank(candidates[i]);
-              if (r > bestRank) {
-                bestRank = r;
-                targetLog = candidates[i];
-              }
-            }
-            const badgePrefix = targetLog.badge ? `[${targetLog.badge}] ` : "";
-            const logMsg = `${targetLog.year}, ${targetLog.age}세: ${badgePrefix}${targetLog.text}`;
+            const ranked = [...candidates].sort((a, b) => logPriorityRank(b) - logPriorityRank(a));
+            const topItems = ranked.slice(0, 2);
+            const parts = topItems.map((item) => {
+              const badgePrefix = item.badge ? `[${item.badge}] ` : "";
+              const deltaSuffix = item.deltaText ? ` (${item.deltaText})` : "";
+              return `${badgePrefix}${item.text}${deltaSuffix}`;
+            });
+            const head = topItems[0];
+            const logMsg = `${head.year}, ${head.age}세: ${parts.join(" / ")}`;
             pendingNarrativeMsgRef.current = logMsg;
             announce(logMsg);
           }
@@ -561,25 +566,29 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       clearChoiceAnnounceTimer();
       resumeSpeedRef.current = 0;
       setBreatherUntil(0);
-      const latestHall = !config.prevLifeLegacy ? loadHall()[0] : undefined;
-      const derivedLegacy = latestHall
-        ? {
-            name: latestHall.name,
-            homeWorldId: latestHall.homeWorldId,
-            careerTitle: latestHall.careerTitle,
-            deathCause: latestHall.deathCause,
-            deathYear: latestHall.deathYear,
-            age: latestHall.age,
+      const hallEntries = !config.prevLifeLegacy ? loadHall() : [];
+      const charState = rt.engine.createCharacter(config);
+      if (!config.prevLifeLegacy && hallEntries.length > 0) {
+        const maxCrossingYear = charState.birthYear + 45;
+        const matchedHall = hallEntries.find((h) => h && Number.isFinite(h.deathYear) && h.deathYear <= maxCrossingYear);
+        if (matchedHall) {
+          const hallCareer = rt.engine.getCareer(matchedHall.careerId);
+          charState.prevLifeLegacy = {
+            name: matchedHall.name,
+            homeWorldId: matchedHall.homeWorldId,
+            careerTitle: matchedHall.careerTitle,
+            deathCause: matchedHall.deathCause,
+            deathYear: matchedHall.deathYear,
+            age: matchedHall.age,
             isHeretic: Boolean(
-              (Array.isArray(latestHall.tags) && latestHall.tags.includes("heretic")) ||
-                (latestHall.corruption || 0) >= 65 ||
-                /EXCOMMUNICATE|DAMNATUS|CHAOS SPAWN/.test(latestHall.grade?.rank || "")
+              (hallCareer && hallCareer.tree === "chaos") ||
+                (Array.isArray(matchedHall.tags) && matchedHall.tags.includes("heretic")) ||
+                (matchedHall.corruption || 0) >= 65 ||
+                /EXCOMMUNICATE|DAMNATUS|CHAOS SPAWN|APOTHEOSIS|DAEMON PRINCE/.test(matchedHall.grade?.rank || "")
             )
-          }
-        : config.prevLifeLegacy;
-      const charState = rt.engine.createCharacter(
-        derivedLegacy ? { ...config, prevLifeLegacy: derivedLegacy } : config
-      );
+          };
+        }
+      }
       stateRef.current = charState;
       setState(charState);
       setObitOpen(false);
@@ -587,12 +596,14 @@ export default function GameApp({ engineOverride, dataOverride, narrativeCounts 
       setSpeedState(1);
       setProgressResetToken((t) => t + 1);
       syncKnownUnlocked(charState, rt.engine);
-      persistState(charState, rt.engine);
+      const savedOk = persistState(charState, rt.engine);
       setSavedSummary(null);
       bump();
       const homeWorld = rt.engine.getWorld(charState.homeWorldId);
+      const birthVerb = charState.homeWorldId === "krieg" ? "배양·등록" : "탄생";
+      const startMsg = `${charState.name} ${birthVerb}. ${homeWorld.name}, ${rt.engine.formatImperialYear(charState.birthYear)}. 1배속으로 생애를 시작한다.`;
       announce(
-        `${charState.name} 탄생. ${homeWorld.name}, ${rt.engine.formatImperialYear(charState.birthYear)}. 1배속으로 생애를 시작한다.`
+        savedOk ? startMsg : `${startMsg} 브라우저 저장 공간 부족으로 자동 저장에 실패했다.`
       );
       scheduleFocus(() => {
         if (!stateRef.current?.pendingEvent) {

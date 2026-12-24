@@ -234,7 +234,7 @@ export function createCareerActionsModule(deps) {
       const corrDiff = state.corruption - prevCorr;
       state.faith = clamp(state.faith + 7, 0, 100);
       const woundLoss = scaleWoundDamage ? scaleWoundDamage(state, -7) : -7;
-      state.wounds = clamp(state.wounds + woundLoss, 5, state.maxWounds);
+      state.wounds = clamp(state.wounds + woundLoss, Math.min(state.wounds, 5), state.maxWounds);
       const deltaParts = [];
       if (corrDiff < 0) deltaParts.push(`오염 ${corrDiff}`);
       deltaParts.push("신앙 +7", `생명력 ${woundLoss}`);
@@ -291,7 +291,7 @@ export function createCareerActionsModule(deps) {
             }
           }
           if (evalRes.denyWounds) {
-            state.wounds = clamp(state.wounds + evalRes.denyWounds, 5, state.maxWounds);
+            state.wounds = clamp(state.wounds + evalRes.denyWounds, Math.min(state.wounds, 5), state.maxWounds);
           }
           const denyText = evalRes.denyText || "상부의 불허로 성간 이동 청원이 기각되었다.";
           addLog(state, `[${target.name} 이동 청원 기각] ${denyText}`, "danger", rollMeta, { badge: "이동 불허" });

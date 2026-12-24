@@ -870,7 +870,7 @@ export function createOutcomeChronicleModule(deps) {
     const counts = state.chronicleCounts && typeof state.chronicleCounts === "object"
       ? state.chronicleCounts
       : (state.chronicleCounts = {});
-    const buckets = getChronicleBuckets(state);
+    const buckets = getChronicleBuckets(state, ctx);
     const pool = [];
     for (let b = 0; b < buckets.length; b++) {
       const arr = buckets[b];
@@ -1047,7 +1047,7 @@ export function createOutcomeChronicleModule(deps) {
     const alignInfo = ctx.alignInfo || getAlignmentInfo(state);
     const counts = state.chronicleCounts && typeof state.chronicleCounts === "object" ? state.chronicleCounts : {};
     const recentSet = new Set(state.recentChronicles || []);
-    const buckets = getChronicleBuckets(state);
+    const buckets = getChronicleBuckets(state, ctx);
     for (let b = 0; b < buckets.length; b++) {
       const arr = buckets[b];
       for (let i = 0; i < arr.length; i++) {

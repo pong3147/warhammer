@@ -516,8 +516,17 @@ export default function HallOfSoulsApp() {
                   lines.push(`부고: ${item.grade.rank || ""} — ${item.grade.title}`);
                 }
                 if (verdictFull) lines.push(`평결: ${verdictFull}`);
+                if (item.grade && item.grade.officialRecord) {
+                  lines.push(`제국 공식 기록서: ${item.grade.officialRecord}`);
+                }
                 if (alignInfo) lines.push(`도덕 성향: ${alignInfo.fullLabel} (${alignInfo.detail})`);
                 if (tagNames.length > 0) lines.push(`주요 이력: ${tagNames.join(", ")}`);
+                if (item.deceasedBonds && typeof item.deceasedBonds === "object") {
+                  const decNames = Object.entries(item.deceasedBonds)
+                    .filter(([, v]) => typeof v === "string" && v.trim().length > 0)
+                    .map(([k, v]) => `${(coreFmt.TAG_LABELS && coreFmt.TAG_LABELS[k]) || k}(${v.trim()})`);
+                  if (decNames.length > 0) lines.push(`영면한 인연: ${decNames.join(", ")}`);
+                }
                 if (highlights.length > 0) {
                   lines.push("", "[핵심 생애 연대기]");
                   for (const h of highlights) {
@@ -561,7 +570,28 @@ export default function HallOfSoulsApp() {
                           <span className="sr-only"> ({item.name}, {item.age}세)</span>
                         </summary>
                         <div className="hall-detail-body">
+                          {item.grade && Array.isArray(item.grade.scorecardLines) && item.grade.scorecardLines.length > 0 && (
+                            <ul className="hall-scorecard" aria-label="생애 핵심 성적표">
+                              {item.grade.scorecardLines.slice(0, 5).map((ln, idx) => (
+                                <li key={idx}>{ln}</li>
+                              ))}
+                            </ul>
+                          )}
                           {verdictFull && <p className="hall-verdict">{verdictFull}</p>}
+                          {item.grade && item.grade.officialRecord && (
+                            <p className="hall-official-record">
+                              <strong>제국 공식 기록서:</strong> {item.grade.officialRecord}
+                            </p>
+                          )}
+                          {item.deceasedBonds && Object.keys(item.deceasedBonds).length > 0 && (
+                            <p className="hall-verdict">
+                              <strong>영면한 인연:</strong>{" "}
+                              {Object.entries(item.deceasedBonds)
+                                .filter(([, v]) => typeof v === "string" && v.trim().length > 0)
+                                .map(([k, v]) => `${(coreFmt.TAG_LABELS && coreFmt.TAG_LABELS[k]) || k}(${v.trim()})`)
+                                .join(", ")}
+                            </p>
+                          )}
                           <div className="hall-card-actions">
                             <button
                               type="button"

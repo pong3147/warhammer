@@ -654,7 +654,8 @@
   }
 
   .named-spotlight-summary,
-  .named-spotlight-summary::after {
+  .named-spotlight-summary::after,
+  .stance-btn {
     transition: none;
   }
 }
@@ -684,9 +685,10 @@
   font-family: var(--font-body);
   font-size: 13px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 8px 10px;
   transition: all 0.15s ease;
 }
 

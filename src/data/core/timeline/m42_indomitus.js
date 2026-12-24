@@ -287,7 +287,7 @@ export const TIMELINE_M42_INDOMITUS = [
       },
       {
         label: "[의지 판정 · 잠재력 개방] 밀려드는 초자연적 감각을 받아들여 잠재 사이킥을 일깨운다",
-        req: { excludeChapters: ["black_templars"], excludeTags: ["psyker", "blank", "custodes", "astartes", "grey_knight", "sororitas", "daemon_prince", "dreadnought", "ogryn", "mechanicus"] },
+        req: { excludeChapters: ["black_templars"], excludeTags: ["psyker", "blank", "omega_pariah", "navigator", "sister_of_silence", "living_saint", "custodes", "astartes", "grey_knight", "sororitas", "daemon_prince", "dreadnought", "ogryn", "ratling", "mechanicus"] },
         check: { stat: "WP", diff: -10 },
         success: {
           text: "눈동자에 푸른 워프 불꽃이 어른거린다! 그대는 후천적으로 사이커 자질에 눈떴다. 막대한 힘과 함께 검은 함선의 위협이 뒤따를 것이다.",

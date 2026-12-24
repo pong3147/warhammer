@@ -116,7 +116,7 @@ export const PROSE_SKELETONS = [
             `격벽 너머 별빛을 바라보며 다가올 직무 배치를 위해 ${ctx.focusObj} 준비했다.`
           ], v)
         : pickVar([
-            `${ctx.place} 성년 배속을 기다리며 하루하루 ${ctx.focusObj} 익히며 성장했다.`,
+            `${ctx.place} 성년 배속을 기다리며 하루하루 ${ctx.focusObj} 익혀 나갔다.`,
             `어른들의 일과를 곁에서 도우며 거친 환경 속 '${ctx.focus.name}'에 조금씩 익숙해졌다.`,
             `곧 다가올 성인 편입을 앞두고 몸과 마음을 단련하며 ${ctx.focusObj} 이어 갔다.`
           ], v)
@@ -237,7 +237,7 @@ export const PROSE_SKELETONS = [
     build: (ctx, v = 0) => pickVar([
       `${ctx.place} 암호 통신문과 심문 조서를 대조하며 [${ctx.title}]의 첩보망을 조용히 넓혔다.`,
       `봉인된 금서 사본과 성계 밀고 기록을 재검토하며 [${ctx.title}]의 조사와 '${ctx.focus.name}'에 매진했다.`,
-      `로제트의 그림자 아래 잠행 요원들의 보고를 취합하며 ${ctx.place} 이단 징후를 추적했다.`
+      `로제트의 권위 속에 잠행 요원들의 보고를 취합하며 ${ctx.place} 이단 징후를 추적했다.`
     ], v)
   },
   {
@@ -560,6 +560,13 @@ function buildResonanceSentence(state, ctx, deps = {}) {
       const elapsed = curAge - metAge;
       if (k === "bond_family" && elapsed >= 65) return false;
       if (k === "bond_heir" && elapsed >= 85) return false;
+      if (
+        !ctx.isTranshuman &&
+        ["bond_childhood_friend", "bond_comrade", "bond_guard_comrade", "bond_mentor", "bond_rival"].includes(k) &&
+        elapsed >= 75
+      ) {
+        return false;
+      }
       return true;
     });
     if (distantKey) {
@@ -574,6 +581,7 @@ function buildResonanceSentence(state, ctx, deps = {}) {
       const isSecretTranshuman =
         ["custodes", "grey_knights", "officio_assassinorum"].includes(ctx.tree) ||
         ctx.tags.includes("sister_of_silence");
+      const isModestCivilian = ctx.socialTier === "underclass" || ctx.socialTier === "common";
       let picked = null;
       if (distantKey === "bond_rival") {
         picked = pickCooled([
@@ -598,6 +606,12 @@ function buildResonanceSentence(state, ctx, deps = {}) {
           `${wName} 방면에서 복무 중인 ${actLabel}의 짧은 전황 보고가 통신망에 닿았다.`,
           `${wName} 전선의 ${actLabel}${josa(actLabel, "이/가")} 아직 대열을 지키고 있다는 명부 기록을 보았다.`,
           `보급 수송선을 통해 ${actLabel}의 군번과 무사 표식이 간략히 전해졌다.`
+        ]);
+      } else if (isModestCivilian) {
+        picked = pickCooled([
+          `${wName}에 남은 ${actLabel}에게서 상선 우편낭에 실려 온 안부 서신이 닿았다.`,
+          `먼 ${wName}에서 화물 수송선을 타고 온 ${actLabel}의 낡은 편지가 수중에 도착했다.`,
+          `정기 성간 우편물 속에서 ${actLabel}의 익숙한 필체를 확인하며 잠시 숨을 골랐다.`
         ]);
       } else {
         picked = pickCooled([

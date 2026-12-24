@@ -185,9 +185,9 @@ export function runDistBundleGate({ rootDir, readRel, fail, coreData, glossaryTe
   if (gameLazyNarrative.length === 0) {
     fail(8, "dist/index.html dynamic import tracer failed to detect lazy narrative chunk (check Rolldown/Vite output syntax)");
   }
-  const gameGlossaryLeak = gameStaticGraph.filter((c) => glossaryDataChunks.has(c));
+  const gameGlossaryLeak = gameFullGraph.filter((c) => glossaryDataChunks.has(c));
   if (gameGlossaryLeak.length) {
-    fail(8, `dist/index.html eagerly bundles 67KB glossary prose chunk(s): ${gameGlossaryLeak.join(", ")}`);
+    fail(8, `dist/index.html bundles 67KB glossary prose chunk(s): ${gameGlossaryLeak.join(", ")}`);
   }
 
   // 4. Static SSR card count parity against live CORE_DATA & GLOSSARY_TERMS

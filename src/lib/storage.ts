@@ -118,13 +118,21 @@ export interface HallEntry {
   metCharacters: string[];
   tags: string[];
   bonds?: Record<string, string>;
+  deceasedBonds?: Record<string, string>;
   highlights?: HallHighlight[];
   stats?: Record<string, number>;
   alignment?: { humane: number; dogmatic: number; ruthless: number };
   lastAlignKey?: "humane" | "dogmatic" | "ruthless" | null;
   faith: number;
   corruption: number;
-  grade: { rank?: string; title?: string; verdict?: string; officialRecord?: string; score?: number } | null;
+  grade: {
+    rank?: string;
+    title?: string;
+    verdict?: string;
+    officialRecord?: string;
+    scorecardLines?: string[];
+    score?: number;
+  } | null;
 }
 
 function isPlainObject(val: unknown): val is Record<string, unknown> {
@@ -304,11 +312,13 @@ export function sanitizeHallEntry(raw: unknown): HallEntry | null {
       ? asFiniteNumber(parsedDeath, birthYear + age, 0, 200000)
       : birthYear + age;
 
-  const homeWorldId = asSafeText(r.homeWorldId, "generic_hive", 80) || "generic_hive";
+  const rawHomeWorld = asSafeText(r.homeWorldId, "generic_hive", 80) || "generic_hive";
+  const homeWorldId = FORBIDDEN_PROTO_KEYS.has(rawHomeWorld) ? "generic_hive" : rawHomeWorld;
   const visitedRaw = asStringList(r.visitedWorlds, 40);
   const visitedWorlds = visitedRaw.length ? visitedRaw : [homeWorldId];
 
-  const careerId = asSafeText(r.careerId, "child", 80) || "child";
+  const rawCareerId = asSafeText(r.careerId, "child", 80) || "child";
+  const careerId = FORBIDDEN_PROTO_KEYS.has(rawCareerId) ? "child" : rawCareerId;
   const historyRaw = asStringList(r.careerHistory, 40);
   const careerHistory = historyRaw.length ? historyRaw : [careerId];
 
@@ -342,6 +352,13 @@ export function sanitizeHallEntry(raw: unknown): HallEntry | null {
     if (typeof r.grade.officialRecord === "string" && r.grade.officialRecord.trim()) {
       cleanGrade.officialRecord = asSafeText(r.grade.officialRecord, "", 400);
     }
+    if (Array.isArray(r.grade.scorecardLines)) {
+      const cleanLines = r.grade.scorecardLines
+        .filter((ln): ln is string => typeof ln === "string" && ln.trim().length > 0)
+        .map((ln) => ln.trim().slice(0, 160))
+        .slice(0, 5);
+      if (cleanLines.length > 0) cleanGrade.scorecardLines = cleanLines;
+    }
     const parsedScore = parseFiniteNumber(r.grade.score);
     if (parsedScore !== null) cleanGrade.score = asFiniteNumber(parsedScore, 0, -10000, 100000);
     if (Object.keys(cleanGrade).length > 0) grade = cleanGrade;
@@ -371,6 +388,21 @@ export function sanitizeHallEntry(raw: unknown): HallEntry | null {
     }
     if (count > 0) bonds = cleanBonds;
   }
+  let deceasedBonds: Record<string, string> | undefined;
+  if (isPlainObject(r.deceasedBonds)) {
+    const cleanDec: Record<string, string> = {};
+    let count = 0;
+    for (const [k, v] of Object.entries(r.deceasedBonds)) {
+      if (FORBIDDEN_PROTO_KEYS.has(k) || !BOND_TAG_KEY_SET.has(k)) continue;
+      const cleanName = asSafeText(v, "", 40);
+      if (cleanName) {
+        cleanDec[k] = cleanName;
+        count++;
+        if (count >= 15) break;
+      }
+    }
+    if (count > 0) deceasedBonds = cleanDec;
+  }
   const highlights = sanitizeHighlights(r.highlights, HALL_MAX_HIGHLIGHTS);
 
   return {
@@ -392,6 +424,7 @@ export function sanitizeHallEntry(raw: unknown): HallEntry | null {
     metCharacters: asStringList(r.metCharacters, 60),
     tags: rawTags,
     ...(bonds ? { bonds } : {}),
+    ...(deceasedBonds ? { deceasedBonds } : {}),
     ...(highlights ? { highlights } : {}),
     ...(stats ? { stats } : {}),
     ...(alignment ? { alignment } : {}),
@@ -486,6 +519,7 @@ export function saveToHall(charState: GameState, engine: StorageEngineView): boo
     metCharacters: [...(charState.metCharacters || [])],
     tags: sortedTags,
     bonds: charState.bonds && typeof charState.bonds === "object" ? { ...charState.bonds } : undefined,
+    deceasedBonds: charState.deceasedBonds && typeof charState.deceasedBonds === "object" ? { ...charState.deceasedBonds } : undefined,
     highlights,
     stats: { ...(charState.stats || {}) },
     alignment: engine.normalizeAlignment(charState),
@@ -611,20 +645,20 @@ export function applyImportedBackup(rawText: string, engine: StorageEngineView):
     };
   }
 
+  if (preparedActive) {
+    if (!saveActiveState(preparedActive, engine)) {
+      return { ok: false, error: "브라우저 저장 공간 부족으로 진행 중 생애를 복원하지 못했다.", restoredHallCount: 0, skippedHallCount, restoredActive: null, restoredPrefs: null };
+    }
+  }
+
   if (mergedHall !== null) {
     if (!writeHallWithFallback(mergedHall)) {
-      return { ok: false, error: "브라우저 저장 공간 부족으로 영혼의 전당을 불러오지 못했다.", restoredHallCount: 0, skippedHallCount, restoredActive: null, restoredPrefs: null };
+      return { ok: false, error: "브라우저 저장 공간 부족으로 영혼의 전당을 불러오지 못했다.", restoredHallCount: 0, skippedHallCount, restoredActive: preparedActive, restoredPrefs: null };
     }
   }
 
   if (preparedPrefs) {
     savePrefs(preparedPrefs);
-  }
-
-  if (preparedActive) {
-    if (!saveActiveState(preparedActive, engine)) {
-      return { ok: false, error: "브라우저 저장 공간 부족으로 진행 중 생애를 복원하지 못했다.", restoredHallCount, skippedHallCount, restoredActive: null, restoredPrefs: preparedPrefs };
-    }
   }
 
   return { ok: true, restoredHallCount, skippedHallCount, restoredActive: preparedActive, restoredPrefs: preparedPrefs };

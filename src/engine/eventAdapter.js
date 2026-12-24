@@ -8,11 +8,23 @@ import {
 } from "./formatters.js";
 import { ACQUIRED_TRAIT_EFFECTS, ANOMALY_TAG_EFFECTS } from "./statCaps.js";
 import { UNBOUND_CAREERS } from "./careerRules.js";
-import { resolveBondText } from "./narrativeMemory.js";
+import { MAJOR_TAG_EXACT, MAJOR_TAG_PREFIXES, resolveBondText } from "./narrativeMemory.js";
 
-const NO_GOVERNOR_WORLDS = new Set(["ophelia7", "terra", "mars", "titan", "voidborn"]);
+// 실제 데이터(worlds.js)에서 행성 총독이 존재하지 않는 직할·포지·챕터 모성 및 공허 출신지
+const NO_GOVERNOR_WORLDS = new Set([
+  "ophelia7",
+  "terra",
+  "mars",
+  "generic_forge",
+  "baal",
+  "fenris",
+  "nocturne",
+  "macragge",
+  "voidborn"
+]);
 
 const PROTECTED_EXACT_TAGS = new Set([
+  ...MAJOR_TAG_EXACT,
   "heretic",
   "psyker",
   "sanctioned_psyker",
@@ -32,11 +44,34 @@ const PROTECTED_EXACT_TAGS = new Set([
   "tanith_ghost",
   "renegade_marine",
   "chaos_lord",
+  "chaos_champion",
+  "sister_of_silence",
+  "blank",
+  "astartes",
+  "custodes",
+  "grey_knight",
+  "navigator",
+  "tech_heresy",
+  "rogue_psyker",
+  "penal_mark",
+  "xenos_contact",
+  "rejuvenat",
+  "bionic",
+  "deathwatch_vet",
+  "terminator_honors",
+  "death_company",
+  "inner_circle",
+  "emperors_champion",
+  "librarius_trained",
+  "daemon_bane",
+  "rogue_warrant_charter",
   ...Object.keys(ANOMALY_TAG_EFFECTS),
   ...Object.keys(ACQUIRED_TRAIT_EFFECTS)
 ]);
 
-const PROTECTED_TAG_PREFIXES = ["bond_", "ordo_", "chapter_", "clade_", "mark_", "met_"];
+const PROTECTED_TAG_PREFIXES = Array.from(
+  new Set([...MAJOR_TAG_PREFIXES, "chapter_", "met_"])
+);
 
 function isProtectedStoryTag(tag) {
   if (typeof tag !== "string" || !tag) return false;
@@ -84,24 +119,53 @@ function reqUsesProtectedTag(req) {
   return false;
 }
 
+function reqReferencesPsyker(req) {
+  if (!req || typeof req !== "object") return false;
+  for (const list of [req.allTags, req.anyTags]) {
+    if (Array.isArray(list) && list.some((t) => t === "psyker" || t === "sanctioned_psyker" || t === "rogue_psyker")) {
+      return true;
+    }
+  }
+  if (Array.isArray(req.or) && req.or.some(reqReferencesPsyker)) return true;
+  return false;
+}
+
+function findSentenceEndPositions(str) {
+  const positions = [];
+  const re = /[.!?](?=\s|$)/g;
+  let m;
+  while ((m = re.exec(str)) !== null) {
+    positions.push(m.index);
+  }
+  return positions;
+}
+
 function trimToChronicleLength(rawText, maxChars = 215) {
   const clean = String(rawText || "").replace(/\s+/g, " ").trim();
   if (!clean) return "";
   if (clean.length <= maxChars) return clean;
-  const slice = clean.slice(0, maxChars);
-  const lastPeriod = Math.max(
-    slice.lastIndexOf("."),
-    slice.lastIndexOf("!"),
-    slice.lastIndexOf("?")
-  );
-  if (lastPeriod >= 70) {
-    return slice.slice(0, lastPeriod + 1).trim();
+  const ends = findSentenceEndPositions(clean);
+  let lastInside = -1;
+  let firstAfter = -1;
+  for (let i = 0; i < ends.length; i++) {
+    if (ends[i] < maxChars) lastInside = ends[i];
+    else {
+      firstAfter = ends[i];
+      break;
+    }
   }
+  if (lastInside >= 70) {
+    return clean.slice(0, lastInside + 1).trim();
+  }
+  if (firstAfter >= 0 && firstAfter <= maxChars + 45) {
+    return clean.slice(0, firstAfter + 1).trim();
+  }
+  const slice = clean.slice(0, maxChars);
   const lastSpace = slice.lastIndexOf(" ");
   if (lastSpace >= 70) {
-    return `${slice.slice(0, lastSpace).trim()}...`;
+    return slice.slice(0, lastSpace).trim();
   }
-  return `${slice.trim()}...`;
+  return slice.trim();
 }
 
 function capPositiveStatsMap(rawStats, maxTotal, maxSingle = null) {
@@ -151,16 +215,24 @@ export function normalizeEventOutcome(outcome, rollInfo = null, mode = "major") 
 
   const isCheckFail = Boolean(rollInfo && !rollInfo.success);
 
-  // 모든 일반 판정 실패·대실패 시 긍정 스탯 상승(delta > 0) 예외 없이 0 차단
-  if (isCheckFail && cloned.stats) {
-    for (const [k, v] of Object.entries(cloned.stats)) {
-      if (Number.isFinite(v) && v > 0) delete cloned.stats[k];
+  // 모든 일반 판정 실패·대실패 시 긍정 스탯 상승(delta > 0) 및 무료 신앙/비부정 보상 태그 차단
+  if (isCheckFail) {
+    if (cloned.stats) {
+      for (const [k, v] of Object.entries(cloned.stats)) {
+        if (Number.isFinite(v) && v > 0) delete cloned.stats[k];
+      }
+      if (Object.keys(cloned.stats).length === 0) delete cloned.stats;
     }
-    if (Object.keys(cloned.stats).length === 0) delete cloned.stats;
+    if (Number.isFinite(cloned.faith) && cloned.faith > 0) {
+      delete cloned.faith;
+    }
+    if (Array.isArray(cloned.addTags) && mode === "auto") {
+      delete cloned.addTags;
+    }
   }
 
   if (mode === "auto") {
-    // 안전 불변식: 자동 연대기에서는 사망·전직·이동·타락·부정 특성 부여 원천 차단
+    // 안전 불변식: 자동 연대기에서는 사망·전직·이동·타락·특수 변이/태그 부여 원천 차단
     delete cloned.instantDeath;
     delete cloned.forceCareer;
     delete cloned.acceptCareerOffer;
@@ -169,24 +241,21 @@ export function normalizeEventOutcome(outcome, rollInfo = null, mode = "major") 
     delete cloned.chooseChapter;
     delete cloned.trialFailFor;
     delete cloned.incrementRejuvenat;
+    delete cloned.corruptionReset;
+    delete cloned.woundsBonus;
+    delete cloned.lifeBonusExtra;
+    delete cloned.extraLifeBonus;
+    delete cloned.setGlobalFlag;
     delete cloned.startArc;
     delete cloned.advanceArc;
+    delete cloned.recordMemory;
+    delete cloned.recordWorldDeed;
+    delete cloned.grantPreparedCheck;
     delete cloned.scheduleEvent;
     delete cloned.chainTimelineId;
     delete cloned.deployReturn;
-
-    if (Array.isArray(cloned.addTags)) {
-      cloned.addTags = cloned.addTags.filter((t) => {
-        if (typeof t !== "string") return false;
-        if (isProtectedStoryTag(t)) return false;
-        return true;
-      });
-      if (cloned.addTags.length === 0) delete cloned.addTags;
-    }
-    if (Array.isArray(cloned.removeTags)) {
-      cloned.removeTags = cloned.removeTags.filter((t) => !isProtectedStoryTag(t));
-      if (cloned.removeTags.length === 0) delete cloned.removeTags;
-    }
+    delete cloned.addTags;
+    delete cloned.removeTags;
 
     if (Number.isFinite(cloned.corruption) && cloned.corruption > 0) {
       delete cloned.corruption;
@@ -221,14 +290,14 @@ export function normalizeEventOutcome(outcome, rollInfo = null, mode = "major") 
           t === "wanted_by_inquisition" ||
           (typeof t === "string" && t.startsWith("mark_"))
       );
-    const hasCost =
-      (Number.isFinite(cloned.wounds) && cloned.wounds < 0) ||
-      (Number.isFinite(cloned.corruption) && cloned.corruption > 0) ||
-      (Number.isFinite(cloned.faith) && cloned.faith < 0) ||
+    const hasSubstantialCost =
+      (Number.isFinite(cloned.wounds) && cloned.wounds <= -5) ||
+      (Number.isFinite(cloned.corruption) && cloned.corruption >= 3) ||
+      (Number.isFinite(cloned.faith) && cloned.faith <= -5) ||
       hasNegStat ||
       hasNegTag;
 
-    if (!hasCost) {
+    if (!hasSubstantialCost) {
       const capped = capPositiveStatsMap(cloned.stats, 2, 1);
       if (capped) cloned.stats = capped;
       else delete cloned.stats;
@@ -248,6 +317,9 @@ export function normalizeEventOutcome(outcome, rollInfo = null, mode = "major") 
   return cloned;
 }
 
+const MAX_CACHE_ENTRIES = 1600;
+const GOVERNOR_RE = /행성\s*총독|총독\s*궁전|총독\s*저택/;
+
 export function createEventAdapterModule(deps = {}) {
   const {
     getCareer,
@@ -265,11 +337,36 @@ export function createEventAdapterModule(deps = {}) {
   const tierCache = new Map();
   const textScanCache = new Map();
 
+  function setBoundedCache(map, key, val) {
+    if (!key) return;
+    if (map.size >= MAX_CACHE_ENTRIES) {
+      const firstKey = map.keys().next().value;
+      if (firstKey !== undefined) map.delete(firstKey);
+    }
+    map.set(key, val);
+  }
+
   function getEventHaystack(ev) {
     if (!ev) return "";
     if (ev.id && textScanCache.has(ev.id)) return textScanCache.get(ev.id);
-    const hay = `${ev.title || ""} ${ev.text || ""}`;
-    if (ev.id) textScanCache.set(ev.id, hay);
+    const parts = [ev.title || "", ev.text || ""];
+    if (Array.isArray(ev.leadVariants)) {
+      for (let i = 0; i < ev.leadVariants.length; i++) {
+        if (ev.leadVariants[i] && ev.leadVariants[i].lead) parts.push(ev.leadVariants[i].lead);
+      }
+    }
+    if (Array.isArray(ev.textVariants)) {
+      for (let i = 0; i < ev.textVariants.length; i++) {
+        if (ev.textVariants[i] && ev.textVariants[i].text) parts.push(ev.textVariants[i].text);
+      }
+    }
+    if (Array.isArray(ev.choices)) {
+      for (let i = 0; i < ev.choices.length; i++) {
+        if (ev.choices[i] && ev.choices[i].label) parts.push(ev.choices[i].label);
+      }
+    }
+    const hay = parts.join(" ");
+    setBoundedCache(textScanCache, ev.id, hay);
     return hay;
   }
 
@@ -279,34 +376,38 @@ export function createEventAdapterModule(deps = {}) {
 
     const choices = Array.isArray(ev.choices) ? ev.choices : [];
     if (choices.length === 0) {
-      if (ev.id) tierCache.set(ev.id, "quarantine");
+      setBoundedCache(tierCache, ev.id, "quarantine");
       return "quarantine";
     }
 
-    const isMajor =
-      Boolean(
-        ev.isTimeline ||
-        ev.isTimelineDeployOffer ||
-        ev.isCareerOffer ||
-        ev.isComingOfAge ||
-        ev.isCrisisBrink ||
-        ev.isHonorableEnding ||
-        ev.isPrevLifeCrossing ||
-        ev.isArcBeat ||
-        ev.grimdarkMisfortune ||
-        ev.forceMajor ||
-        Boolean(ev.alignBias) ||
-        (Array.isArray(ev.characters) && ev.characters.length > 0) ||
-        (ev.req && ev.req.maxAge !== undefined && ev.req.maxAge <= 13) ||
-        (ev.req && ev.req.minAge !== undefined && ev.req.minAge >= 55) ||
-        reqUsesProtectedTag(ev.req)
-      );
+    const isMajor = Boolean(
+      ev.isTimeline ||
+      ev.isTimelineDeployOffer ||
+      ev.isCareerOffer ||
+      ev.isComingOfAge ||
+      ev.isCrisisBrink ||
+      ev.isHonorableEnding ||
+      ev.isPrevLifeCrossing ||
+      ev.isArcBeat ||
+      ev.isReckoningEvent ||
+      ev.isCampaignEvent ||
+      ev.isLeapLadderEvent ||
+      ev.grimdarkMisfortune ||
+      ev.forceMajor ||
+      Boolean(ev.alignBias) ||
+      Boolean(ev.req && ev.req.difficulty === "grimdark") ||
+      (Array.isArray(ev.characters) && ev.characters.length > 0) ||
+      (ev.req && ev.req.maxAge !== undefined && ev.req.maxAge <= 13) ||
+      (ev.req && ev.req.minAge !== undefined && ev.req.minAge >= 55) ||
+      reqUsesProtectedTag(ev.req)
+    );
 
     if (isMajor) {
-      if (ev.id) tierCache.set(ev.id, "major");
+      setBoundedCache(tierCache, ev.id, "major");
       return "major";
     }
 
+    const isPsykerEvent = reqReferencesPsyker(ev.req);
     const outcomes = collectChoiceOutcomes(choices);
     for (let i = 0; i < outcomes.length; i++) {
       const out = outcomes[i];
@@ -317,27 +418,45 @@ export function createEventAdapterModule(deps = {}) {
         out.instantDeath ||
         out.chooseChapter ||
         out.moveWorld ||
+        out.moveSegmentum ||
         out.incrementRejuvenat ||
+        out.warpYearShift ||
+        out.corruptionReset ||
+        out.woundsBonus ||
+        out.lifeBonusExtra ||
+        out.extraLifeBonus ||
+        out.setGlobalFlag ||
+        out.recordMemory ||
+        out.recordWorldDeed ||
+        out.grantPreparedCheck ||
         out.startArc ||
         out.advanceArc ||
         out.scheduleEvent ||
         out.chainTimelineId ||
         out.trialFailFor
       ) {
-        if (ev.id) tierCache.set(ev.id, "major");
+        setBoundedCache(tierCache, ev.id, "major");
         return "major";
       }
-      if (Array.isArray(out.addTags) && out.addTags.some(isProtectedStoryTag)) {
-        if (ev.id) tierCache.set(ev.id, "major");
+      if (
+        (Number.isFinite(out.corruption) && (out.corruption >= 5 || (isPsykerEvent && out.corruption > 0))) ||
+        (Number.isFinite(out.wounds) && out.wounds <= -12) ||
+        (Number.isFinite(out.faith) && Math.abs(out.faith) >= 10)
+      ) {
+        setBoundedCache(tierCache, ev.id, "major");
         return "major";
       }
-      if (Array.isArray(out.removeTags) && out.removeTags.some(isProtectedStoryTag)) {
-        if (ev.id) tierCache.set(ev.id, "major");
+      if (Array.isArray(out.addTags) && out.addTags.length > 0) {
+        setBoundedCache(tierCache, ev.id, "major");
+        return "major";
+      }
+      if (Array.isArray(out.removeTags) && out.removeTags.length > 0) {
+        setBoundedCache(tierCache, ev.id, "major");
         return "major";
       }
     }
 
-    if (ev.id) tierCache.set(ev.id, "auto");
+    setBoundedCache(tierCache, ev.id, "auto");
     return "auto";
   }
 
@@ -349,7 +468,7 @@ export function createEventAdapterModule(deps = {}) {
     const tagSet = (reqCtx && reqCtx.tagSet) || new Set(tags);
     let _hay = null;
     const hay = () => (_hay === null ? (_hay = getEventHaystack(ev)) : _hay);
-    const roleBand = (reqCtx && reqCtx.roleBand) || computeRoleBand(state, career);
+    const roleBand = (reqCtx && reqCtx.roleBand) || computeRoleBand(state, career, tagSet);
 
     // 1. 스콜라 프로제니움 생도 외부 전선·야전 네임드 격리
     if (state.careerId === "schola_cadet") {
@@ -374,11 +493,11 @@ export function createEventAdapterModule(deps = {}) {
       }
     }
 
-    // 3. 교단·제국 직할 행성(행성 총독 부재) 총독 궁전 사건 차단
+    // 3. 교단·포지·챕터 모성·제국 직할 행성(행성 총독 부재) 총독 궁전 사건 차단
     if (
       NO_GOVERNOR_WORLDS.has(state.worldId) &&
       !ev.isTimeline &&
-      hay().includes("행성 총독") &&
+      GOVERNOR_RE.test(hay()) &&
       !(ev.req && Array.isArray(ev.req.anyWorlds) && ev.req.anyWorlds.includes(state.worldId))
     ) {
       return true;
@@ -408,13 +527,11 @@ export function createEventAdapterModule(deps = {}) {
     }
 
     // 5. 성역·행성 지명 정합성 가드 (이악스 역병 전쟁 등)
-    if (ev.id === "ev_s18_macro_plague_iax" && state.segmentum !== "ultima" && state.worldId !== "macragge") {
-      return true;
-    }
     if (
-      !ev.isTimeline &&
       world &&
+      !ev.isTimeline &&
       state.segmentum !== "ultima" &&
+      state.worldId !== "macragge" &&
       ev.id &&
       ev.id.includes("plague_iax")
     ) {
@@ -467,30 +584,35 @@ export function createEventAdapterModule(deps = {}) {
     const scored = unlocked.map(({ ch, idx }) => {
       const hasCheck = Boolean(ch.check);
       const preview = hasCheck && computeCheckPreview
-        ? computeCheckPreview(state, ch.check, ev)
+        ? computeCheckPreview(state, ch.check, { ...ev, skipBuffs: true })
         : null;
       const target = preview ? preview.target : 100;
       const statKey = hasCheck ? ch.check.stat : null;
       const isFocusStat = Boolean(statKey && focusStats.includes(statKey));
       const isSpecStat = Boolean(statKey && specStats.includes(statKey));
       const label = ch.label || "";
+      const eff = ch.effect || ch.outcome || null;
+      const safePenalty = !hasCheck && eff
+        ? (Number.isFinite(eff.wounds) && eff.wounds < 0 ? Math.abs(eff.wounds) * 4 : 0) +
+          (Number.isFinite(eff.corruption) && eff.corruption > 0 ? eff.corruption * 5 : 0)
+        : 0;
       const alignBonus =
-        alignInfo.dominant === "humane" && (label.includes("보호") || label.includes("구호") || label.includes("숨겨")) ? 12 :
-        alignInfo.dominant === "dogmatic" && (label.includes("규율") || label.includes("신고") || label.includes("기도")) ? 12 :
-        alignInfo.dominant === "ruthless" && (label.includes("징발") || label.includes("암시장") || label.includes("이익")) ? 12 : 0;
+        alignInfo.dominant === "humane" && /보호|구호|숨겨/.test(label) ? 12 :
+        alignInfo.dominant === "dogmatic" && /규율|고발|기도/.test(label) ? 12 :
+        alignInfo.dominant === "ruthless" && /징발|암시장|이익을|이득을/.test(label) ? 12 : 0;
 
       let score = 0;
       if (stance === "cautious") {
-        if (!hasCheck) score = 80;
+        if (!hasCheck) score = 80 - safePenalty;
         else if (target >= 70) score = 60 + (target - 70) * 0.5;
         else score = 10 + target * 0.2;
       } else if (stance === "bold") {
         if (hasCheck && target >= 40) score = 65 + (isFocusStat ? 20 : 0) + (isSpecStat ? 12 : 0) + target * 0.15;
         else if (hasCheck) score = 35 + target * 0.3;
-        else score = 20;
+        else score = 20 - safePenalty * 0.5;
       } else {
         if (hasCheck && target >= 55) score = 62 + (isFocusStat ? 16 : 0) + (isSpecStat ? 10 : 0) + (target - 55) * 0.3;
-        else if (!hasCheck) score = 58;
+        else if (!hasCheck) score = 58 - safePenalty * 0.75;
         else score = 18 + target * 0.2;
       }
       score += alignBonus;
@@ -515,16 +637,20 @@ export function createEventAdapterModule(deps = {}) {
     if (ch.check && preview) {
       const roll = randInt ? randInt(1, 100) : Math.floor(Math.random() * 100) + 1;
       const success = roll <= preview.target;
+      const critSuccess = success && roll <= 5;
+      const critFail = !success && roll >= 96;
       rollMeta = {
         statKey: ch.check.stat,
         statName: preview.statName,
         roll,
         target: preview.target,
         success,
-        critSuccess: roll <= 5,
-        critFail: roll >= 96
+        critSuccess,
+        critFail
       };
-      rawOut = success ? ch.success : ch.fail;
+      if (critSuccess && ch.critSuccess && ch.critSuccess.text) rawOut = ch.critSuccess;
+      else if (critFail && ch.critFail && ch.critFail.text) rawOut = ch.critFail;
+      else rawOut = success ? ch.success : ch.fail;
     } else {
       rawOut = ch.effect || ch.outcome || ch.success;
     }
@@ -555,11 +681,22 @@ export function createEventAdapterModule(deps = {}) {
     let appliedWounds = 0;
     if (Number.isFinite(norm.wounds) && norm.wounds !== 0) {
       const prev = state.wounds;
-      state.wounds = clamp(state.wounds + norm.wounds, norm.wounds < 0 ? 5 : 0, state.maxWounds);
+      const minW = norm.wounds < 0 ? Math.min(state.wounds, 5) : 0;
+      state.wounds = clamp(state.wounds + norm.wounds, minW, state.maxWounds);
       appliedWounds = state.wounds - prev;
     }
+    let appliedFaith = 0;
     if (Number.isFinite(norm.faith) && norm.faith !== 0) {
-      state.faith = clamp(state.faith + norm.faith, 0, 100);
+      const prevF = state.faith;
+      const effF = norm.faith > 0 && state.faith >= 80 ? Math.max(1, Math.round(norm.faith * 0.6)) : norm.faith;
+      state.faith = clamp(state.faith + effF, 0, 100);
+      appliedFaith = state.faith - prevF;
+    }
+    let appliedCorr = 0;
+    if (Number.isFinite(norm.corruption) && norm.corruption < 0) {
+      const prevC = state.corruption;
+      state.corruption = clamp(state.corruption + norm.corruption, 0, 100);
+      appliedCorr = state.corruption - prevC;
     }
     if (norm.align && applyAlignDelta) {
       applyAlignDelta(state, norm.align);
@@ -572,7 +709,8 @@ export function createEventAdapterModule(deps = {}) {
     const deltaObj = {};
     if (Object.keys(appliedStats).length > 0) deltaObj.stats = appliedStats;
     if (appliedWounds !== 0) deltaObj.wounds = appliedWounds;
-    if (Number.isFinite(norm.faith) && norm.faith !== 0) deltaObj.faith = norm.faith;
+    if (appliedFaith !== 0) deltaObj.faith = appliedFaith;
+    if (appliedCorr !== 0) deltaObj.corruption = appliedCorr;
     if (norm.align) deltaObj.align = norm.align;
     const deltaText = formatDeltaText ? formatDeltaText(deltaObj) : "";
 
@@ -585,12 +723,15 @@ export function createEventAdapterModule(deps = {}) {
 
     const logKind = rollMeta && !rollMeta.success ? "danger" : "normal";
     const resolvedPremise = resolveEventText ? resolveEventText(ev, state, reqCtx) : ev.text;
+    const premiseTrimmed = trimToChronicleLength(resolvedPremise, 120);
     const shortBadge = `일상 · ${stanceMeta.shortLabel}`;
     if (addLog) {
       addLog(state, cleaned, logKind, null, {
         badge: shortBadge,
         deltaText,
         eventId: ev.id || null,
+        eventTitle: ev.title || null,
+        eventPremise: premiseTrimmed || null,
         isAutoResolvedEvent: true
       });
     }
@@ -598,7 +739,7 @@ export function createEventAdapterModule(deps = {}) {
     return {
       emitted: true,
       eventId: ev.id,
-      premise: trimToChronicleLength(resolvedPremise, 120),
+      premise: premiseTrimmed,
       text: cleaned,
       stance: stanceKey,
       roll: rollMeta

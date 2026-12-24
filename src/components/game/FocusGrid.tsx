@@ -33,7 +33,7 @@ const DEFAULT_STANCE_LIST: StanceMeta[] = [
     id: "bold",
     name: "과감",
     shortLabel: "과감",
-    desc: "공훈과 명성을 노리고 적극 도전하되 경미한 피로를 감수한다."
+    desc: "공훈과 성장을 노려 적극 도전한다(승부처 간격 단축 · 경미한 부상 감수)."
   }
 ];
 
@@ -73,10 +73,10 @@ export default function FocusGrid({
     <>
       {onSelectStance && (
         <div className="stance-section">
-          <h3 className="sub-panel-title" style={{ marginTop: 0 }}>
+          <h3 id="heading-stance" className="sub-panel-title" style={{ marginTop: 0 }}>
             행동 방침 (일상 자동 처리)
           </h3>
-          <div id="stance-grid" className="stance-grid">
+          <div id="stance-grid" className="stance-grid" role="group" aria-labelledby="heading-stance">
             {stanceList.map((s) => {
               const active = currentStance === s.id;
               return (
@@ -96,10 +96,10 @@ export default function FocusGrid({
         </div>
       )}
 
-      <h3 className="sub-panel-title" style={{ marginTop: onSelectStance ? "8px" : 0 }}>
+      <h3 id="heading-focus" className="sub-panel-title" style={{ marginTop: onSelectStance ? "8px" : 0 }}>
         연간 삶의 초점
       </h3>
-      <div id="focus-grid" className="focus-grid">
+      <div id="focus-grid" className="focus-grid" role="group" aria-labelledby="heading-focus">
         {Object.entries(focuses).map(([key, f]) => {
           const focusId = f.id || key;
           const active = currentFocus === focusId;

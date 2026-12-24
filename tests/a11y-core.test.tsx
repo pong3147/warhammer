@@ -837,10 +837,15 @@ describe("Imperialis Vita — A11y Core (Focus · Modal · SR · Pacing · Codex
       }
       return Storage.prototype.setItem.call(this, key, value);
     });
+    vi.useFakeTimers();
     try {
       fireEvent.click(qCont.querySelector(".choice-btn")!);
+      act(() => {
+        vi.advanceTimersByTime(120);
+      });
       expect(qCont.querySelector("#sr-live")?.textContent || "").toContain("영혼의 전당 등록에 실패했다");
     } finally {
+      vi.useRealTimers();
       setItemSpy.mockRestore();
       qUnm();
     }

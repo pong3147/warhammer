@@ -604,8 +604,21 @@ export function createFactionDutiesModule(deps) {
       corruption: !isChaos && !incorruptible && (state.corruption || 0) > 10 ? -2 : 0,
       grantPreparedCheck: { label: `${doctrineName} 응용`, bonus: isAltCapped ? 8 : 6 }
     };
+    const altFailText =
+      p.altFailText ||
+      (isChaos
+        ? "은밀한 뒷거래가 배신과 균열로 번지며 피로와 상처만 남겼다."
+        : ["inquisition", "arbites", "commissariat", "officio_assassinorum"].includes(p.key)
+          ? "우회 감찰과 기밀 교섭이 엇나가며 수사선에 잡음이 끼고 피로가 쌓였다."
+          : ["militarum", "astartes", "grey_knights", "custodes", "imperial_knight", "sororitas"].includes(p.key)
+            ? "기동 우회와 전술 교섭이 예상보다 지연되며 진형 소모와 경상이 따랐다."
+            : ["mechanicus", "navis_navigator", "psyker"].includes(p.key)
+              ? "보조 연산과 의례 우회가 어긋나 역류 피로와 작업 손실이 남았다."
+              : ["ecclesiarchy", "saint_vessel", "living_saint"].includes(p.key)
+                ? "중재 설교와 위무 시도가 군중의 의심을 완전히 걷지 못해 심신이 지쳤다."
+                : "대안 협상과 우회 처리는 예상보다 어긋나 피로와 소모만 남겼다.");
     const c2Fail = {
-      text: "대안 협상과 우회 처리는 예상보다 어긋나 피로와 소모만 남겼다.",
+      text: altFailText,
       wounds: -6
     };
 

@@ -382,6 +382,7 @@ export interface CharacterSummaryState {
   seenTimeline?: string[];
   tags?: string[];
   bonds?: Record<string, string>;
+  deceasedBonds?: Partial<Record<string, string>>;
   deathCause?: string;
   finalGrade?: LifeGrade | null;
   stats: Record<string, number>;
@@ -626,6 +627,8 @@ export interface ImperiumEngine extends ChronicleEngineView, StorageEngineView {
   getTrait: (id: string) => TraitSummary;
   clamp: (value: number, min: number, max: number) => number;
   computeLifeExpectancy: (state: CharacterSummaryState) => number;
+  isImmortalBodyClass?: (bodyClass: string) => boolean;
+  computeBodyClass?: (state: CharacterSummaryState, career?: CareerSummary | null, tagSet?: Set<string> | null) => string;
   getAllStatCaps?: (state: GameState) => Record<string, number>;
   getAwakenedAnomalies?: (state: GameState) => AwakenedAnomalySummary[];
   isTraitImmune?: (state: GameState, traitKey: string) => boolean;

@@ -25,7 +25,7 @@ export const CAREERS_FAITH = [
       minFaith: 55,
       maxCorruption: 10,
       or: [{ anyTags: ["schola", "pious", "saint_spark"] }, { anyWorldTags: ["shrine", "sororitas"] }, { minAlign: { dogmatic: 20 } }],
-      excludeTags: ["abhuman", "psyker", "heretic", "navigator", "mutant_sanctioned", "assassin", "living_saint"]
+      excludeTags: ["abhuman", "psyker", "blank", "omega_pariah", "heretic", "navigator", "mutant_sanctioned", "assassin", "living_saint"]
     },
     selectable: true,
     onJoin: { stats: { WP: 5, BS: 4, WS: 4, Inf: 4 }, addTags: ["sororitas_novitiate", "pious"] },
@@ -60,7 +60,7 @@ export const CAREERS_FAITH = [
         { maxAge: 30, anyWorldTags: ["shrine", "sororitas"] },
         { maxAge: 30, minAlign: { dogmatic: 25 } }
       ],
-      excludeTags: ["abhuman", "psyker", "heretic", "navigator", "mutant_sanctioned", "assassin", "living_saint"]
+      excludeTags: ["abhuman", "psyker", "blank", "omega_pariah", "heretic", "navigator", "mutant_sanctioned", "assassin", "living_saint"]
     },
     selectable: true,
     onJoin: { stats: { WP: 8, BS: 6, WS: 6, T: 5, Inf: 6 }, addTags: ["sororitas", "power_armor"] },
@@ -90,7 +90,7 @@ export const CAREERS_FAITH = [
       stats: { WP: 60, BS: 54, WS: 50 },
       minFaith: 74,
       maxCorruption: 6,
-      excludeTags: ["heretic"]
+      excludeTags: ["heretic", "blank", "omega_pariah"]
     },
     selectable: true,
     onJoin: { stats: { WP: 6, BS: 6, WS: 6, Inf: 8 }, addTags: ["celestian", "sororitas", "power_armor"] },
@@ -120,7 +120,7 @@ export const CAREERS_FAITH = [
       stats: { WP: 65, Fel: 55, WS: 52, Inf: 50 },
       minFaith: 80,
       maxCorruption: 5,
-      excludeTags: ["heretic"]
+      excludeTags: ["heretic", "blank", "omega_pariah"]
     },
     selectable: true,
     onJoin: { stats: { WP: 8, Inf: 12, Fel: 8 }, addTags: ["canoness", "hero_of_imperium"] },
@@ -150,7 +150,7 @@ export const CAREERS_FAITH = [
       stats: { WP: 90, Fel: 84, WS: 64, Inf: 90 },
       minFaith: 92,
       maxCorruption: 3,
-      excludeTags: ["heretic", "high_lord_terra"]
+      excludeTags: ["heretic", "high_lord_terra", "blank", "omega_pariah"]
     },
     selectable: true,
     trialCheck: { stat: "WP", diff: -40, title: "테라·오펠리아 양대 콘벤트 합동 수녀회장 추대 심의", failDeathChance: 0.18 },

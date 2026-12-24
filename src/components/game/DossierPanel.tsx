@@ -52,15 +52,15 @@ export default function DossierPanel({ state, engine }: Props) {
   const pD = sumA > 0 ? (sD / sumA) * 100 : 33.3;
   const pR = sumA > 0 ? Math.max(0, 100 - pH - pD) : 33.4;
 
-  const isSupernatural =
-    state.tags.includes("astartes") ||
-    state.tags.includes("custodes") ||
-    state.tags.includes("grey_knight") ||
-    state.tags.includes("living_saint") ||
-    state.tags.includes("daemon_prince");
+  const bodyClass = engine.computeBodyClass ? engine.computeBodyClass(state, career) : "mortal";
+  const isSupernatural = engine.isImmortalBodyClass
+    ? engine.isImmortalBodyClass(bodyClass)
+    : bodyClass === "transhuman" || bodyClass === "dreadnought" || bodyClass === "daemonic";
 
+  const stanceKey = state.stance || "balanced";
   const stanceName =
-    state.stance === "cautious" ? "신중" : state.stance === "bold" ? "과감" : "균형";
+    (engine.STANCES && engine.STANCES[stanceKey] && engine.STANCES[stanceKey].shortLabel) ||
+    (stanceKey === "cautious" ? "신중" : stanceKey === "bold" ? "과감" : "균형");
 
   return (
     <aside className="panel dossier-panel" aria-labelledby="heading-dossier">
@@ -235,7 +235,7 @@ export default function DossierPanel({ state, engine }: Props) {
         )}
       </ul>
 
-      <details id="dossier-tags-details" className="dossier-memory-details">
+      <details id="dossier-tags-details" className="dossier-tags-details">
         <summary>보유 이력 및 특성 ({(state.tags || []).length}건)</summary>
         <ul id="tag-cloud" className="tag-cloud">
           {(state.tags || []).length === 0 ? (

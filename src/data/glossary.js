@@ -93,7 +93,7 @@ export const GLOSSARY_TERMS = [
     category: "imperium",
     summary: "침묵하는 황제를 대신해 인류제국 전체를 통치하는 최고 원로원 12석(상임 9석 · 비상임 3석).",
     body: "제국 원로원(세나토룸 임페리알리스)의 정점에 선 12명의 최고 권력자 회의체다. 아드미니스트라툼 장관, 에클레시아크, 화성 파브리케이터-제너럴, 이단심문소 대표, 그랜드 프로보스트 마셜, 아스트라 텔레파티카 총관, 아스트로노미칸 총관, 항해사 파테르노발 특사, 오피시오 아사시노룸 그랜드 마스터가 상임 9석을 이루며, 아스트라 밀리타룸 총사령관과 로드 하이 애드미럴, 쿠스토데스 캡틴-제너럴, 아베스 상크토룸 등이 비상임 3석에 참여한다. M42 초 로부테 길리먼이 섭정으로 복귀한 뒤에도 제국 통치의 중추로 기능한다.",
-    inGameNote: "게임 내 최상위 Tier 6 엔드게임 목표로 테라의 하이 로드 12종 대표 직위(상임 의석 및 주요 비상임 의석)와 원로원 전용 정치·섭정 갈등 사건이 구현되어 있다.",
+    inGameNote: "게임 내 최상위 Tier 6 엔드게임 목표로 테라의 하이 로드 12종 대표 직위(상임 의석 및 주요 비상임 의석; 아스트로노미칸 총관·아스트라 텔레파티카 총관은 게임상 단일 사이킥 의석 master_of_astronomicum으로 통합 구현)와 원로원 전용 정치·섭정 갈등 사건이 구현되어 있다.",
     relatedGlossaryIds: ["imperium_of_man", "administratum_rogue_trader", "indomitus_crusade"],
     relatedCodexLinks: [
       { label: "제국 행정부 직군", href: "/codex/careers/#tree-administratum" },

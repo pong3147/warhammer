@@ -407,6 +407,13 @@ export function createStateLifecycleModule(deps) {
       return null;
     }
     const st = raw;
+    if (raw.stats && typeof raw.stats === "object" && !Array.isArray(raw.stats)) {
+      const cleanStats = {};
+      for (const [k, v] of Object.entries(raw.stats)) {
+        if (!FORBIDDEN_PROTO_KEYS.has(k)) cleanStats[k] = v;
+      }
+      st.stats = cleanStats;
+    }
     if (!WORLD_BY_ID.has(st.worldId)) {
       warnUnknownId("worldId", st.worldId);
       st.worldId = DATA.WORLDS[0].id;
@@ -476,7 +483,8 @@ export function createStateLifecycleModule(deps) {
     st.lastCareerActionYear = Number.isFinite(st.lastCareerActionYear) ? st.lastCareerActionYear : -999;
     st.lastCareerOfferYear = Number.isFinite(st.lastCareerOfferYear) ? st.lastCareerOfferYear : -999;
     st.lastCareerChangeYear = Number.isFinite(st.lastCareerChangeYear) ? st.lastCareerChangeYear : -999;
-    const prevSaveVer = Number.isFinite(Number(st.saveVersion)) ? Number(st.saveVersion) : 1;
+    const saveVerNum = finiteNum(st.saveVersion);
+    const prevSaveVer = Number.isFinite(saveVerNum) ? Math.floor(saveVerNum) : 1;
     st.lastCentenarianOpYear = Number.isFinite(st.lastCentenarianOpYear) ? st.lastCentenarianOpYear : -999;
     st.lastNamedEncounterYear = Number.isFinite(st.lastNamedEncounterYear) ? st.lastNamedEncounterYear : -999;
     st.lastEnvHazardYear = Number.isFinite(st.lastEnvHazardYear) ? st.lastEnvHazardYear : -999;
@@ -505,8 +513,17 @@ export function createStateLifecycleModule(deps) {
     st.eventCounts = sanitizeNumericCountMap(st.eventCounts, 0);
     if (!st.globalFlags || typeof st.globalFlags !== "object" || Array.isArray(st.globalFlags)) {
       st.globalFlags = { greatRiftOpened: st.year >= 999 };
+    } else {
+      const cleanFlags = {};
+      for (const [fk, fv] of Object.entries(st.globalFlags)) {
+        if (!FORBIDDEN_PROTO_KEYS.has(fk)) cleanFlags[fk] = Boolean(fv);
+      }
+      st.globalFlags = cleanFlags;
     }
-    if (!Array.isArray(st.visitedWorlds) || !st.visitedWorlds.length) st.visitedWorlds = [st.worldId];
+    st.visitedWorlds = Array.isArray(st.visitedWorlds)
+      ? Array.from(new Set(st.visitedWorlds.filter((w) => typeof w === "string" && w && !FORBIDDEN_PROTO_KEYS.has(w) && WORLD_BY_ID.has(w))))
+      : [];
+    if (!st.visitedWorlds.length) st.visitedWorlds = [st.worldId];
     if (!st.visitedWorlds.includes(st.worldId)) st.visitedWorlds.push(st.worldId);
 
     // SAVE_VERSION 6 -> 7: 행성 체류 원장(worldVisits) 새니타이징 및 백필
@@ -562,6 +579,8 @@ export function createStateLifecycleModule(deps) {
     st.heardNews = cleanIdArr(st.heardNews);
     st.recentChronicles = cleanIdArr(st.recentChronicles);
     st.recentCentenarianOps = Array.from(new Set(cleanIdArr(st.recentCentenarianOps))).slice(0, 6);
+    st.careerHistory = cleanIdArr(st.careerHistory).filter((cid) => CAREER_BY_ID.has(cid));
+    if (!st.careerHistory.length) st.careerHistory = [st.careerId];
 
     // SAVE_VERSION 4 -> 5: state.tags에 남아 있던 met_* raw ID를 directMetCharacters/metCharacters로 무손실 이관
     const cleanedTags = [];
@@ -643,17 +662,25 @@ export function createStateLifecycleModule(deps) {
     if (st.stance !== "cautious" && st.stance !== "balanced" && st.stance !== "bold") {
       st.stance = "balanced";
     }
+    const maxCurQAbs = st.year * 3 + ((st.quarter || 1) - 1);
     const lastMajNum = finiteNum(st.lastMajorEventQuarterAbs);
-    st.lastMajorEventQuarterAbs = Number.isFinite(lastMajNum) ? Math.floor(lastMajNum) : -999;
+    st.lastMajorEventQuarterAbs = Number.isFinite(lastMajNum)
+      ? Math.min(Math.floor(lastMajNum), maxCurQAbs)
+      : -999;
     st.cohortPeers = sanitizeCohortPeers(st.cohortPeers);
     if (st.cohortPeers.length === 0) {
-      st.cohortPeers = createCohortPeers({ birthYear: st.birthYear }, { DATA, randInt });
+      let seed = Math.abs((st.birthYear || 980) * 2654435761) >>> 0;
+      const seededRandInt = (a, b) => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return a + (seed % Math.max(1, b - a + 1));
+      };
+      st.cohortPeers = createCohortPeers({ birthYear: st.birthYear }, { DATA, randInt: seededRandInt });
     }
     st.cohortDecadesLogged = Array.isArray(st.cohortDecadesLogged)
-      ? st.cohortDecadesLogged.filter((n) => Number.isFinite(n)).map((n) => Math.floor(n))
+      ? Array.from(new Set(st.cohortDecadesLogged.filter((n) => Number.isFinite(n)).map((n) => Math.floor(n)))).slice(0, 20)
       : [];
     st.cohortPeerMilestonesLogged = Array.isArray(st.cohortPeerMilestonesLogged)
-      ? st.cohortPeerMilestonesLogged.filter((n) => Number.isFinite(n)).map((n) => Math.floor(n))
+      ? Array.from(new Set(st.cohortPeerMilestonesLogged.filter((n) => Number.isFinite(n)).map((n) => Math.floor(n)))).slice(0, 10)
       : [];
     st.prevLifeLegacy = sanitizePrevLifeLegacy(st.prevLifeLegacy);
     st.prevLifeCrossingDone = Boolean(st.prevLifeCrossingDone);

@@ -22,7 +22,7 @@ export const ORIGINS = [
     lifeMod: 0,
     faithMod: 5,
     tags: ["citizen"],
-    desc: "하루 14시간 노동과 황제 찬송가로 채워지는 평범한 제국 시민의 가정. 평범하다는 것 자체가 이 은하에선 기적이다.",
+    desc: "하루 14시간 노동과 황제 찬송가로 채워지는 평범한 제국 시민의 일상. 평범하게 살아남는다는 것 자체가 이 은하에선 기적이다.",
     source: "Imperium Maledictum Core"
   },
   {
@@ -34,7 +34,7 @@ export const ORIGINS = [
     lifeMod: -2,
     faithMod: 10,
     tags: ["military_blood"],
-    desc: "대대로 행성 방위군(PDF)과 아스트라 밀리타룸에 피를 바쳐 온 무인의 가문. 어릴 적부터 제식과 사격술을 익힌다.",
+    desc: "대대로 행성 방위군(PDF)과 아스트라 밀리타룸에 피를 바쳐 온 무인의 계보. 어릴 적부터 제식과 사격술을 익힌다.",
     source: "Codex: Astra Militarum"
   },
   {

@@ -326,7 +326,22 @@ export async function runCoherenceGate({
               ].join(" ")
             )
             .join(" ");
-          const txt = `${ev.title || ""} ${Engine.resolveEventText(ev, st)} ${choiceTxts}`;
+          const variantTxts = [];
+          if (Array.isArray(ev.leadVariants)) {
+            for (const lv of ev.leadVariants) {
+              if (lv && typeof lv.lead === "string" && (!lv.req || Engine.checkReq(st, lv.req))) {
+                variantTxts.push(lv.lead);
+              }
+            }
+          }
+          if (Array.isArray(ev.textVariants)) {
+            for (const tv of ev.textVariants) {
+              if (tv && typeof tv.text === "string" && (!tv.req || Engine.checkReq(st, tv.req))) {
+                variantTxts.push(tv.text);
+              }
+            }
+          }
+          const txt = `${ev.title || ""} ${Engine.resolveEventText(ev, st)} ${variantTxts.join(" ")} ${choiceTxts}`;
           const m = txt.match(banRe);
           if (m) {
             urbanLeaks++;

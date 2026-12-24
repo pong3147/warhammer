@@ -12,10 +12,11 @@ import { createEventAdapterModule, normalizeEventOutcome } from "../src/engine/e
 import {
   buildCohortDecadeLog,
   buildCohortPeerMilestoneLog,
+  computeCohortStanding,
   createCohortPeers,
   createPrevLifeCrossingEvent
 } from "../src/engine/cohortLegacy.js";
-import { STORAGE_KEY } from "../src/lib/storage";
+import { ACTIVE_SAVE_KEY, STORAGE_KEY } from "../src/lib/storage";
 import { FULL_DATA, realEngine, startCustomCharacter } from "./_helpers";
 
 describe("v3.0 Reboot — Phase 1 (Playtest Build 1)", () => {
@@ -392,6 +393,7 @@ describe("v3.0 Reboot — Phase 1 (Playtest Build 1)", () => {
     st.cohortPeers = peers;
 
     st.age = 30;
+    st.year = st.birthYear + 30;
     const decadeLog = buildCohortDecadeLog(st, { getWorld: realEngine.getWorld, getCareer: realEngine.getCareer });
     expect(decadeLog.length).toBeLessThanOrEqual(220);
     expect(decadeLog).toContain("100만 명");
@@ -417,8 +419,8 @@ describe("v3.0 Reboot — Phase 1 (Playtest Build 1)", () => {
           name: "카엘 전생자",
           mode: "random",
           age: 44,
-          birthYear: 940,
-          deathYear: 984,
+          birthYear: 891,
+          deathYear: 935,
           homeWorldId: "cadia",
           visitedWorlds: ["cadia"],
           careerId: "astra_militarum",
@@ -435,6 +437,12 @@ describe("v3.0 Reboot — Phase 1 (Playtest Build 1)", () => {
         }
       ])
     );
+    const appRender = render(<GameApp engineOverride={realEngine} dataOverride={FULL_DATA} />);
+    startCustomCharacter(appRender.container);
+    const savedActive = JSON.parse(localStorage.getItem(ACTIVE_SAVE_KEY) || "null");
+    expect(savedActive?.prevLifeLegacy?.name).toBe("카엘 전생자");
+    expect(savedActive?.prevLifeLegacy?.careerTitle).toBe("아스트라 밀리타룸 병사");
+    appRender.unmount();
 
     // ObituaryModal Dual Obituary + 5-line scorecard + inert & aria-hidden + #btn-obit-random first
     st.alive = false;
@@ -464,5 +472,74 @@ describe("v3.0 Reboot — Phase 1 (Playtest Build 1)", () => {
     expect(obitButtons[0]?.id).toBe("btn-obit-random");
     expect(container.querySelector("#obit-rank")).toHaveAttribute("aria-hidden", "true");
     expect(container.querySelector("#obit-backdrop")).toHaveAttribute("aria-labelledby", "obit-title");
+  });
+
+  it("enforces Phase 1.5 audit fixes (auto-promo exclusions, monotonic survivalPct, deathYear guard, auto skipBuffs & wounds clamp)", () => {
+    const knightBase = realEngine.getCareer("knight_scion") || realEngine.getCareer("knight_squire");
+    for (const id of ["knight_freeblade", "chaos_champion", "chaos_lord", "militarum_general"]) {
+      const target = realEngine.getCareer(id);
+      const from = id.startsWith("chaos") ? realEngine.getCareer("chaos_cultist") : id === "knight_freeblade" ? knightBase : realEngine.getCareer("militarum_officer");
+      expect(isAutoVerticalPromotionTarget(from, target)).toBe(false);
+    }
+
+    const probe = realEngine.createCharacter({ mode: "custom", worldId: "cadia", originId: "imperial_citizen", traitId: "none", eraId: "armageddon", gender: "male" });
+    let prevPct = 100;
+    for (let age = 10; age <= 120; age++) {
+      probe.age = age;
+      const { survivalPct } = computeCohortStanding(probe, { getWorld: realEngine.getWorld, getCareer: realEngine.getCareer });
+      expect(survivalPct).toBeLessThanOrEqual(prevPct);
+      prevPct = survivalPct;
+    }
+
+    probe.age = 30;
+    probe.year = 980;
+    probe.prevLifeLegacy = {
+      name: "미래의 전생자",
+      homeWorldId: "cadia",
+      careerTitle: "아스트라 밀리타룸 병사",
+      deathCause: "전사",
+      deathYear: 999,
+      age: 40,
+      isHeretic: false
+    };
+    expect(createPrevLifeCrossingEvent(probe, { getWorld: realEngine.getWorld })).toBeNull();
+
+    // resolveAutoChronicleEvent must skip buffs (keep preparedCheck) and must not reverse-heal wounds === 1
+    const autoAdapter = createEventAdapterModule({
+      getCareer: realEngine.getCareer,
+      getWorld: realEngine.getWorld,
+      checkReq: realEngine.checkReq,
+      computeCheckPreview: realEngine.computeCheckPreview!,
+      applyDiminishedStatGain: () => 0,
+      applyAlignDelta: () => {},
+      addLog: () => {},
+      formatDeltaText: () => "",
+      resolveEventText: (ev: any) => ev.text || "",
+      randInt: () => 100
+    });
+    probe.wounds = 1;
+    probe.stats.WS = 20;
+    probe.preparedCheck = { label: "사전 준비", bonus: 10, expiresYear: 990 };
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
+    const autoEv = {
+      id: "ev_p15_auto_test",
+      title: "야간 초소 점검",
+      text: "어둠 속에서 발소리가 들렸다.",
+      choices: [
+        {
+          label: "[백병 판정] 맞선다",
+          check: { stat: "WS", diff: 0 },
+          success: { text: "막아 냈다.", stats: { WS: 1 } },
+          fail: { text: "스쳐 베였다.", wounds: -4 }
+        },
+        {
+          label: "경보를 울리고 물러난다",
+          effect: { text: "무사히 보고했다.", wounds: -3 }
+        }
+      ]
+    };
+    autoAdapter.resolveAutoChronicleEvent(probe, autoEv, null);
+    expect(probe.preparedCheck).toBeTruthy();
+    expect(probe.wounds).toBe(1);
   });
 });

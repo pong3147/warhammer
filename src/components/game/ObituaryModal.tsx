@@ -38,6 +38,7 @@ export default function ObituaryModal({
   const modalRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
+  const skipRestoreRef = useRef(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -59,6 +60,7 @@ export default function ObituaryModal({
       return;
     }
 
+    skipRestoreRef.current = false;
     const isValidFocusTarget = (el: Element | null): el is HTMLElement =>
       el instanceof HTMLElement &&
       el !== document.body &&
@@ -113,6 +115,10 @@ export default function ObituaryModal({
         el.removeAttribute("inert");
         el.removeAttribute("aria-hidden");
       }
+      if (skipRestoreRef.current) {
+        skipRestoreRef.current = false;
+        return;
+      }
       const prev = lastFocusedRef.current;
       if (
         prev &&
@@ -154,13 +160,21 @@ export default function ObituaryModal({
   const originObj = engine.getOrigin(state.originId);
   const acquiredTraits: AcquiredTraitSummary[] =
     typeof engine.getAcquiredTraits === "function" ? engine.getAcquiredTraits(state) : [];
-  const bondLabels = (state.tags || [])
-    .filter((t: string) => typeof t === "string" && t.startsWith("bond_"))
-    .map((t: string) =>
-      engine.formatBondTagLabel
-        ? engine.formatBondTagLabel(t, state.bonds, engine.TAG_LABELS, "paren")
-        : (engine.TAG_LABELS && engine.TAG_LABELS[t]) || t
-    );
+  const activeBondTags = (state.tags || []).filter(
+    (t: string) => typeof t === "string" && t.startsWith("bond_")
+  );
+  const activeBondSet = new Set(activeBondTags);
+  const bondLabels = activeBondTags.map((t: string) =>
+    engine.formatBondTagLabel
+      ? engine.formatBondTagLabel(t, state.bonds, engine.TAG_LABELS, "paren")
+      : (engine.TAG_LABELS && engine.TAG_LABELS[t]) || t
+  );
+  const deceasedBondLabels =
+    state.deceasedBonds && typeof state.deceasedBonds === "object"
+      ? Object.entries(state.deceasedBonds)
+          .filter(([k, v]) => !activeBondSet.has(k) && typeof v === "string" && v.trim().length > 0)
+          .map(([k, v]) => `${(engine.TAG_LABELS && engine.TAG_LABELS[k]) || k}(${v.trim()})`)
+      : [];
   const careerDisplayTitle = engine.getCareerDisplayTitle(state);
   const chapParenSuffix = chap && !careerDisplayTitle.includes(chap.name) ? ` (${chap.name})` : "";
   const scorecardLines: string[] =
@@ -186,10 +200,10 @@ export default function ObituaryModal({
       <div className="obituary-modal" ref={modalRef}>
         <div id="obit-rank" className="obit-rank" aria-hidden="true">
           {grade.rank}
-          {state.difficulty === "grimdark" ? " [그림다크 기록]" : ""}
         </div>
         <h2 id="obit-title" ref={titleRef} className="obit-title" tabIndex={-1}>
           {state.name} ({state.age}세) — {grade.title}
+          {state.difficulty === "grimdark" ? " [그림다크 기록]" : ""}
         </h2>
 
         <div className="obit-turning-points">
@@ -212,7 +226,7 @@ export default function ObituaryModal({
           {grade.officialRecord && (
             <div className="obit-dual-box official">
               <h3 className="sub-panel-title" style={{ marginTop: 0 }}>
-                제국 공식 기록서 (아드미니스트라툼 · 이단심문소)
+                제국 공식 기록서 (공보)
               </h3>
               <p id="obit-official-record" className="obit-official-record">
                 {grade.officialRecord}
@@ -248,6 +262,11 @@ export default function ObituaryModal({
                 <strong>인연 기록 ({bondLabels.length}):</strong> {bondLabels.join(", ")}
               </div>
             )}
+            {deceasedBondLabels.length > 0 && (
+              <div>
+                <strong>영면한 인연 ({deceasedBondLabels.length}):</strong> {deceasedBondLabels.join(", ")}
+              </div>
+            )}
             {careerTrail.length > 1 && (
               <div>
                 <strong>거쳐 온 진로:</strong>{" "}
@@ -273,7 +292,7 @@ export default function ObituaryModal({
             </div>
             <div>
               <strong>목격한 역사 대사건 ({tlNames.length}):</strong>{" "}
-              {tlNames.length ? tlNames.join(" / ") : "없음"}
+              {tlNames.length ? tlNames.join(", ") : "없음"}
             </div>
           </div>
 
@@ -296,16 +315,40 @@ export default function ObituaryModal({
             flexWrap: "wrap"
           }}
         >
-          <button id="btn-obit-random" type="button" className="btn-primary" onClick={onRestartRandom}>
+          <button
+            id="btn-obit-random"
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              skipRestoreRef.current = true;
+              onRestartRandom();
+            }}
+          >
             새 운명으로 다시 태어나기
           </button>
-          <button id="btn-obit-chronicle" type="button" className="btn-ghost" onClick={onOpenChronicle}>
+          <button
+            id="btn-obit-chronicle"
+            type="button"
+            className="btn-ghost"
+            onClick={() => {
+              skipRestoreRef.current = true;
+              onOpenChronicle();
+            }}
+          >
             전체 인생 기록서 읽기
           </button>
           <button id="btn-obit-copy" type="button" className="btn-ghost" onClick={onCopyObituary}>
             부고·핵심 전기 복사
           </button>
-          <button id="btn-obit-custom" type="button" className="btn-gold" onClick={onRestartCustom}>
+          <button
+            id="btn-obit-custom"
+            type="button"
+            className="btn-gold"
+            onClick={() => {
+              skipRestoreRef.current = true;
+              onRestartCustom();
+            }}
+          >
             지정 출생으로 다시 시작
           </button>
           <button id="btn-obit-close" type="button" className="btn-ghost" onClick={onClose}>

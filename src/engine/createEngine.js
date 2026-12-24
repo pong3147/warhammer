@@ -404,7 +404,9 @@ export function createImperiumEngine(DATA) {
     }
 
     let usedPreparedCheck = false;
+    const skipBuffs = Boolean(evCtx && evCtx.skipBuffs);
     if (
+      !skipBuffs &&
       state &&
       state.preparedCheck &&
       Number.isFinite(state.preparedCheck.bonus) &&
@@ -420,7 +422,7 @@ export function createImperiumEngine(DATA) {
     }
 
     let usedMemoryHookId = null;
-    if (typeof director !== "undefined" && director && typeof director.findMatchingMemoryHook === "function") {
+    if (!skipBuffs && typeof director !== "undefined" && director && typeof director.findMatchingMemoryHook === "function") {
       const matchedHook = director.findMatchingMemoryHook(state, statKey, evCtx);
       if (matchedHook && Number.isFinite(matchedHook.bonus) && matchedHook.bonus > 0) {
         usedMemoryHookId = matchedHook.id;
@@ -753,7 +755,9 @@ export function createImperiumEngine(DATA) {
     syncImperialNihilus,
     applyOutcome: (...args) => applyOutcome(...args),
     finalizeDeath,
-    consumeMemoryHook: director.consumeMemoryHook
+    consumeMemoryHook: director.consumeMemoryHook,
+    formatDeltaText,
+    isTraitImmune
   });
   const {
     isCareerTransitionBlocked,

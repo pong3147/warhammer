@@ -80,7 +80,7 @@ export function createTimeStepperModule(deps) {
     tryAutoVerticalPromotion
   } = deps;
 
-  function countTimelineNewNamed(tl, directMetSet) {
+  function countTimelineNewNamed(tl, directMetSet, state = null, reqCtx = null) {
     if (!tl || typeof tl !== "object") return 0;
     let maxUnmet = Array.isArray(tl.characters)
       ? tl.characters.filter((cid) => !directMetSet.has(cid)).length
@@ -88,6 +88,8 @@ export function createTimeStepperModule(deps) {
     const choices = Array.isArray(tl.choices) ? tl.choices : [];
     for (let i = 0; i < choices.length; i++) {
       const ch = choices[i];
+      if (!ch) continue;
+      if (ch.req && state && !checkReq(state, ch.req, reqCtx)) continue;
       const outs = [ch && ch.effect, ch && ch.success, ch && ch.critSuccess, ch && ch.fail, ch && ch.critFail];
       for (let j = 0; j < outs.length; j++) {
         const tags = outs[j] && Array.isArray(outs[j].addTags) ? outs[j].addTags : null;
@@ -132,7 +134,7 @@ export function createTimeStepperModule(deps) {
     if (
       targetWorld.id === "voidborn" &&
       curCareer &&
-      !["navy", "rogue_trader", "inquisition", "astartes", "grey_knights", "custodes", "chaos", "navis_navigator", "militarum", "commissariat", "sororitas"].includes(curCareer.tree)
+      !["navy", "rogue_trader", "inquisition", "astartes", "grey_knights", "custodes", "chaos", "navis_navigator", "militarum", "commissariat", "sororitas", "mechanicus", "imperial_knight", "officio_assassinorum", "psyker", "arbites"].includes(curCareer.tree)
     ) {
       return false;
     }
@@ -144,7 +146,7 @@ export function createTimeStepperModule(deps) {
       return false;
     }
     const directMet = new Set(Array.isArray(state.directMetCharacters) ? state.directMetCharacters : []);
-    const unmetCount = countTimelineNewNamed(tl, directMet);
+    const unmetCount = countTimelineNewNamed(tl, directMet, state, reqCtx);
     if (unmetCount > 0 && directMet.size + unmetCount > getNamedEncounterBudget(state, curCareer)) {
       return false;
     }
@@ -273,6 +275,39 @@ export function createTimeStepperModule(deps) {
     state.consecutiveDailyQuarters = 0;
   }
 
+  function insertMontageBeforeNewLogs(state, prevHead, years, spanLabel, ageOverride, montageOpts = null) {
+    let added = 0;
+    while (added < state.logs.length && state.logs[added] !== prevHead) added++;
+    const newerLogs = state.logs.splice(0, added);
+    flushQuietMontage(state, years, spanLabel, ageOverride, montageOpts);
+    state.logs.unshift(...newerLogs);
+    if (typeof pruneLogsToMax === "function") pruneLogsToMax(state);
+  }
+
+  function finalizePendingEvent(state, evObj, beforeDispatch = null) {
+    if (typeof beforeDispatch === "function") {
+      beforeDispatch();
+    } else if ((state.quietCompressedCount || 0) >= 2) {
+      flushQuietMontage(state, 1);
+    }
+    state.quietAdultQuarters = 0;
+    state.consecutiveDailyQuarters = 0;
+    state.quietCompressedCount = 0;
+    state.quietStartYear = null;
+    if (state.age >= 14 && eventAdapter && typeof eventAdapter.markMajorEventFired === "function") {
+      eventAdapter.markMajorEventFired(state);
+    }
+    if (state.age >= 6 && state.age < 14) {
+      state.childEventsSeen = (state.childEventsSeen || 0) + 1;
+    }
+    const bondResolved = resolveEventBonds(evObj, state);
+    state.pendingEvent =
+      director && typeof director.attachMemoryLead === "function"
+        ? director.attachMemoryLead(bondResolved, state)
+        : bondResolved;
+    return { status: "event", event: state.pendingEvent };
+  }
+
   function runAnnualSettlement(state, { allowHazard = true } = {}) {
     const world = getWorld(state.worldId);
     const focus = FOCUSES[state.focus] || FOCUSES.survival;
@@ -367,7 +402,7 @@ export function createTimeStepperModule(deps) {
             : world.id === "baal"
             ? "14세가 되어 방사능 사막의 성인 시련을 버텨 내고 바알 유목 부족의 전사로 자리 잡았다."
             : world.id === "fenris"
-            ? "14세가 되어 혹한의 성인 사냥을 마치고 펜리스 부족 전사단(카얼)의 창을 들었다."
+            ? "14세가 되어 혹한의 성인 사냥을 마치고 펜리스 부족 전사단의 창을 들었다."
             : `${world.name}의 척박한 야생에서 살아남아 14세에 토착 부족 방위 전사로 자리 잡았다.`;
         addLog(state, frontierMsg, "career", null, { badge: "직무 편입" });
       } else if (!state.tags.includes("schola")) {
@@ -576,8 +611,10 @@ export function createTimeStepperModule(deps) {
     }
 
     // v3.0 Phase 1: 동일 조직 수직 자동 승급 · 10년 주기 제국 동기 생존율 · 15/30/50세 동기 3인 궤적
+    let promoPendingEvent = null;
     if (state.alive && !state.pendingEvent && state.age >= 16 && typeof tryAutoVerticalPromotion === "function") {
-      tryAutoVerticalPromotion(state, makeReqContext(state));
+      const promoRes = tryAutoVerticalPromotion(state, makeReqContext(state));
+      if (promoRes && promoRes.pendingEvent) promoPendingEvent = promoRes.pendingEvent;
     }
     if (state.alive && state.age >= 10 && state.age <= 70 && state.age % 10 === 0) {
       if (!Array.isArray(state.cohortDecadesLogged)) state.cohortDecadesLogged = [];
@@ -596,14 +633,14 @@ export function createTimeStepperModule(deps) {
       if (!Array.isArray(state.cohortPeerMilestonesLogged)) state.cohortPeerMilestonesLogged = [];
       if (!state.cohortPeerMilestonesLogged.includes(state.age)) {
         state.cohortPeerMilestonesLogged.push(state.age);
-        const peerText = buildCohortPeerMilestoneLog(state, state.age);
+        const peerText = buildCohortPeerMilestoneLog(state, state.age, { getCareer });
         if (peerText) {
           addLog(state, peerText, "event", null, { badge: "동기 궤적" });
         }
       }
     }
 
-    return { hazardLogged };
+    return { hazardLogged, pendingEvent: promoPendingEvent };
   }
 
   function evaluateBeatTriggers(state, isNewYear, beforeDispatch = null, isYearlyStep = false) {
@@ -630,29 +667,7 @@ export function createTimeStepperModule(deps) {
       return previouslyMetCharacters;
     }
 
-    const dispatchPending = (evObj) => {
-      if (typeof beforeDispatch === "function") {
-        beforeDispatch();
-      } else if ((state.quietCompressedCount || 0) >= 2) {
-        flushQuietMontage(state, 1);
-      }
-      state.quietAdultQuarters = 0;
-      state.consecutiveDailyQuarters = 0;
-      state.quietCompressedCount = 0;
-      state.quietStartYear = null;
-      if (state.age >= 14 && eventAdapter && typeof eventAdapter.markMajorEventFired === "function") {
-        eventAdapter.markMajorEventFired(state);
-      }
-      if (state.age >= 6 && state.age < 14) {
-        state.childEventsSeen = (state.childEventsSeen || 0) + 1;
-      }
-      const bondResolved = resolveEventBonds(evObj, state);
-      state.pendingEvent =
-        director && typeof director.attachMemoryLead === "function"
-          ? director.attachMemoryLead(bondResolved, state)
-          : bondResolved;
-      return { status: "event", event: state.pendingEvent };
-    };
+    const dispatchPending = (evObj) => finalizePendingEvent(state, evObj, beforeDispatch);
 
     // 아스타르테스 드레드노트 긴급 발동 체크
     if (state.wounds <= 38 && state.wounds > 0 && state.tags.includes("astartes") && !state.tags.includes("dreadnought") && !state.seenEvents.includes("ev_dreadnought_choice")) {
@@ -812,7 +827,7 @@ export function createTimeStepperModule(deps) {
         let segNamedBudgetExceeded = false;
         if (isSegOnlyDispatchable) {
           const directMetSet = new Set(Array.isArray(state.directMetCharacters) ? state.directMetCharacters : []);
-          const unmetCount = countTimelineNewNamed(tl, directMetSet);
+          const unmetCount = countTimelineNewNamed(tl, directMetSet, state, reqCtx);
           if (
             unmetCount > 0 &&
             directMetSet.size + unmetCount > getNamedEncounterBudget(state, getCareer(state.careerId))
@@ -929,6 +944,8 @@ export function createTimeStepperModule(deps) {
     if (
       majorCooldownReady &&
       state.prevLifeLegacy &&
+      Number.isFinite(state.prevLifeLegacy.deathYear) &&
+      state.year >= state.prevLifeLegacy.deathYear &&
       !state.prevLifeCrossingDone &&
       state.age >= 22 &&
       state.age <= 45 &&
@@ -981,133 +998,151 @@ export function createTimeStepperModule(deps) {
     let staticEventsExhausted = false;
     let autoEventEmitted = false;
     if (state.age >= 6) {
-      const countsMap = state.eventCounts || {};
-      const seenSet = new Set(state.seenEvents || []);
-      const recentEvs = state.recentEvents || [];
-      const recentSet = new Set(recentEvs);
-      const recentShortSet = new Set(recentEvs.slice(0, 6));
-      const directMetList = Array.isArray(state.directMetCharacters) ? state.directMetCharacters : [];
-      const directMetSet = new Set(directMetList);
-      const namedBudget = getNamedEncounterBudget(state, curCareerForCrisis);
-      const namedCooldownActive = state.year - (state.lastNamedEncounterYear ?? -999) < NAMED_COOLDOWN_YEARS;
-      const freshMajor = [];
-      const shortMajor = [];
-      const freshAuto = [];
-      const shortAuto = [];
+      const wantMajor = majorCooldownReady && Math.random() < majorChance;
+      const wantAuto =
+        state.age >= 14 &&
+        Boolean(eventAdapter && typeof eventAdapter.resolveAutoChronicleEvent === "function") &&
+        Math.random() < autoChance;
+      const needExhaustCheck = !wantMajor && !wantAuto && majorCooldownReady && adultQuietQ >= 5 && adultQuietQ < 9;
 
-      const buckets = getEventBuckets(state);
-      for (let b = 0; b < buckets.length; b++) {
-        const arr = buckets[b];
-        for (let i = 0; i < arr.length; i++) {
-          const ev = arr[i];
-          if (ev.once && seenSet.has(ev.id)) continue;
-          const limit = ev.once ? 1 : (ev.maxRepeats || 2);
-          if ((countsMap[ev.id] || 0) >= limit) continue;
-          if (!checkReq(state, ev.req, reqCtx)) continue;
-          const tier = eventAdapter && typeof eventAdapter.classifyEventTier === "function"
-            ? eventAdapter.classifyEventTier(ev)
-            : "major";
-          if (tier === "quarantine") continue;
-          if (eventAdapter && typeof eventAdapter.isEventBlockedByRealismGuard === "function" && eventAdapter.isEventBlockedByRealismGuard(state, ev, reqCtx)) {
-            continue;
-          }
-          // Phase 1B: 신규 네임드 랜덤 사건에만 예산(필멸 3명/초인·Tier5+ 4명)과 10년 쿨다운 적용 (기조우 후속 사건 예외)
-          if (Array.isArray(ev.characters) && ev.characters.length > 0 && !isFollowUpToAlreadyMet(ev, directMetSet)) {
-            const unmetCount = ev.characters.filter((cid) => !directMetSet.has(cid)).length;
-            if (unmetCount > 0 && (directMetList.length + unmetCount > namedBudget || namedCooldownActive)) continue;
-          }
-          if (tier === "auto" && state.age >= 14) {
-            if (!recentSet.has(ev.id)) freshAuto.push(ev);
-            if (!recentShortSet.has(ev.id)) shortAuto.push(ev);
-          } else {
-            if (!recentSet.has(ev.id)) freshMajor.push(ev);
-            if (!recentShortSet.has(ev.id)) shortMajor.push(ev);
-          }
-        }
-      }
+      if (wantMajor || wantAuto || needExhaustCheck) {
+        const countsMap = state.eventCounts || {};
+        const seenSet = new Set(state.seenEvents || []);
+        const recentEvs = state.recentEvents || [];
+        const recentSet = new Set(recentEvs);
+        const recentShortSet = new Set(recentEvs.slice(0, 6));
+        const directMetList = Array.isArray(state.directMetCharacters) ? state.directMetCharacters : [];
+        const directMetSet = new Set(directMetList);
+        const namedBudget = getNamedEncounterBudget(state, curCareerForCrisis);
+        const namedCooldownActive = state.year - (state.lastNamedEncounterYear ?? -999) < NAMED_COOLDOWN_YEARS;
+        const freshMajor = [];
+        const shortMajor = [];
+        const freshAuto = [];
+        const shortAuto = [];
+        const needMajorScan = wantMajor || needExhaustCheck;
+        let foundAnyEligible = false;
 
-      const majorPool = freshMajor.length > 0 ? freshMajor : shortMajor;
-      const autoPool = freshAuto.length > 0 ? freshAuto : shortAuto;
-      const hasChaosMark =
-        reqCtx.tagSet.has("mark_khorne") ||
-        reqCtx.tagSet.has("mark_tzeentch") ||
-        reqCtx.tagSet.has("mark_nurgle") ||
-        reqCtx.tagSet.has("mark_slaanesh");
-      const needsChaosMark = reqCtx.tagSet.has("heretic") && !hasChaosMark;
-      const alignInfo = getAlignmentInfo(state);
-      const alignBoost = alignInfo.tier >= 3 ? 2.6 : alignInfo.tier === 2 ? 2.1 : 1.7;
-      const namedMult = computeNamedEncounterMultiplier(directMetList.length);
-      const curDoctrine = getCareerDoctrine(state, curCareerForCrisis, getLivingSaintAspect);
-      const focusSynergyActive = Boolean(curDoctrine && curDoctrine.focusId && state.focus === curDoctrine.focusId);
-
-      const weightEvent = (ev) => {
-        let w = ev.weight || 15;
-        const isWorldSpecific = ev.req && ev.req.anyWorlds && ev.req.anyWorlds.includes(state.worldId);
-        const isCareerSpecific =
-          (ev.req && ev.req.anyCareers && ev.req.anyCareers.includes(state.careerId)) ||
-          (ev.req && curCareerForCrisis && ev.req.anyTrees && ev.req.anyTrees.includes(curCareerForCrisis.tree));
-        const isPastContrast = ev.req && Array.isArray(ev.req.anyPastCareers) && ev.req.anyPastCareers.length > 0;
-        const isChapterSpecific = ev.req && ev.req.anyChapters && state.chapterId && ev.req.anyChapters.includes(state.chapterId);
-        const isEraSpecific = ev.req && (ev.req.minYear !== undefined || ev.req.maxYear !== undefined);
-        const isNamedEncounter = Array.isArray(ev.characters) && ev.characters.length > 0;
-        if (needsChaosMark && ev.id === "ev_chaos_whispers") w *= 5.0;
-        else if (isChapterSpecific) w *= 3.0;
-        else if (isNamedEncounter) w *= namedMult;
-        else if (isPastContrast) w *= 2.8;
-        else if (isCareerSpecific) w *= focusSynergyActive ? 3.5 : 2.6;
-        else if (isWorldSpecific || isEraSpecific) w *= 2.6;
-        if (isBondFollowUpEvent(ev)) {
-          w *= 6.5;
-        }
-        if (ev.alignBias && alignInfo.dominant !== "neutral") {
-          if (ev.alignBias === alignInfo.dominant) w *= alignBoost;
-          else w *= 0.4;
-        }
-        if (state.difficulty === "grimdark" && ev.grimdarkMisfortune) {
-          w *= 1.65;
-        }
-        return { item: ev, w };
-      };
-
-      if (majorCooldownReady && Math.random() < majorChance) {
-        if (majorPool.length > 0) {
-          const picked = pickWeighted(majorPool.map(weightEvent), "w").item;
-          if (picked.once) state.seenEvents.push(picked.id);
-          state.eventCounts = countsMap;
-          state.eventCounts[picked.id] = (state.eventCounts[picked.id] || 0) + 1;
-          state.recentEvents = [picked.id, ...recentEvs].slice(0, 14);
-          const previouslyMetCharacters = captureAndMarkSpotlights(picked);
-          return {
-            result: dispatchPending(Object.assign(
-              { isTimeline: false },
-              picked,
-              {
-                text: resolveEventText(picked, state, reqCtx),
-                hasLeadVariant: hasMatchedLeadVariant(picked, state, reqCtx)
-              },
-              previouslyMetCharacters ? { previouslyMetCharacters } : null
-            ))
-          };
-        }
-        staticEventsExhausted = true;
-      }
-
-      if (autoPool.length > 0 && state.age >= 14 && Math.random() < autoChance && eventAdapter && typeof eventAdapter.resolveAutoChronicleEvent === "function") {
-        const pickedAuto = pickWeighted(autoPool.map(weightEvent), "w").item;
-        if ((state.quietCompressedCount || 0) >= 2) {
-          if (typeof beforeDispatch === "function") {
-            beforeDispatch();
-          } else {
-            flushQuietMontage(state, 1);
+        const buckets = getEventBuckets(state, reqCtx);
+        for (let b = 0; b < buckets.length && !(needExhaustCheck && foundAnyEligible); b++) {
+          const arr = buckets[b];
+          for (let i = 0; i < arr.length; i++) {
+            const ev = arr[i];
+            if (ev.once && seenSet.has(ev.id)) continue;
+            const limit = ev.once ? 1 : (ev.maxRepeats || 2);
+            if ((countsMap[ev.id] || 0) >= limit) continue;
+            const tier = eventAdapter && typeof eventAdapter.classifyEventTier === "function"
+              ? eventAdapter.classifyEventTier(ev)
+              : "major";
+            if (tier === "quarantine") continue;
+            const isAutoTier = tier === "auto" && state.age >= 14;
+            if (isAutoTier && !wantAuto && !needExhaustCheck) continue;
+            if (!isAutoTier && !needMajorScan) continue;
+            if (!checkReq(state, ev.req, reqCtx)) continue;
+            if (eventAdapter && typeof eventAdapter.isEventBlockedByRealismGuard === "function" && eventAdapter.isEventBlockedByRealismGuard(state, ev, reqCtx)) {
+              continue;
+            }
+            // Phase 1B: 신규 네임드 랜덤 사건에만 예산(필멸 3명/초인·Tier5+ 4명)과 10년 쿨다운 적용 (기조우 후속 사건 예외)
+            if (Array.isArray(ev.characters) && ev.characters.length > 0 && !isFollowUpToAlreadyMet(ev, directMetSet)) {
+              const unmetCount = ev.characters.filter((cid) => !directMetSet.has(cid)).length;
+              if (unmetCount > 0 && (directMetList.length + unmetCount > namedBudget || namedCooldownActive)) continue;
+            }
+            foundAnyEligible = true;
+            if (needExhaustCheck) break;
+            if (isAutoTier) {
+              if (!recentSet.has(ev.id)) freshAuto.push(ev);
+              if (!recentShortSet.has(ev.id)) shortAuto.push(ev);
+            } else {
+              if (!recentSet.has(ev.id)) freshMajor.push(ev);
+              if (!recentShortSet.has(ev.id)) shortMajor.push(ev);
+            }
           }
         }
-        const autoRes = eventAdapter.resolveAutoChronicleEvent(state, pickedAuto, reqCtx);
-        if (autoRes && autoRes.emitted) {
-          autoEventEmitted = true;
+
+        const majorPool = freshMajor.length > 0 ? freshMajor : shortMajor;
+        const autoPool = freshAuto.length > 0 ? freshAuto : shortAuto;
+        const hasChaosMark =
+          reqCtx.tagSet.has("mark_khorne") ||
+          reqCtx.tagSet.has("mark_tzeentch") ||
+          reqCtx.tagSet.has("mark_nurgle") ||
+          reqCtx.tagSet.has("mark_slaanesh");
+        const needsChaosMark = reqCtx.tagSet.has("heretic") && !hasChaosMark;
+        const alignInfo = getAlignmentInfo(state);
+        const alignBoost = alignInfo.tier >= 3 ? 2.6 : alignInfo.tier === 2 ? 2.1 : 1.7;
+        const namedMult = computeNamedEncounterMultiplier(directMetList.length);
+        const curDoctrine = getCareerDoctrine(state, curCareerForCrisis, getLivingSaintAspect);
+        const focusSynergyActive = Boolean(curDoctrine && curDoctrine.focusId && state.focus === curDoctrine.focusId);
+
+        const weightEvent = (ev) => {
+          let w = ev.weight || 15;
+          const isWorldSpecific = ev.req && ev.req.anyWorlds && ev.req.anyWorlds.includes(state.worldId);
+          const isCareerSpecific =
+            (ev.req && ev.req.anyCareers && ev.req.anyCareers.includes(state.careerId)) ||
+            (ev.req && curCareerForCrisis && ev.req.anyTrees && ev.req.anyTrees.includes(curCareerForCrisis.tree));
+          const isPastContrast = ev.req && Array.isArray(ev.req.anyPastCareers) && ev.req.anyPastCareers.length > 0;
+          const isChapterSpecific = ev.req && ev.req.anyChapters && state.chapterId && ev.req.anyChapters.includes(state.chapterId);
+          const isEraSpecific = ev.req && (ev.req.minYear !== undefined || ev.req.maxYear !== undefined);
+          const isNamedEncounter = Array.isArray(ev.characters) && ev.characters.length > 0;
+          if (needsChaosMark && ev.id === "ev_chaos_whispers") w *= 5.0;
+          else if (isChapterSpecific) w *= 3.0;
+          else if (isNamedEncounter) w *= namedMult;
+          else if (isPastContrast) w *= 2.8;
+          else if (isCareerSpecific) w *= focusSynergyActive ? 3.5 : 2.6;
+          else if (isWorldSpecific || isEraSpecific) w *= 2.6;
+          if (isBondFollowUpEvent(ev)) {
+            w *= 6.5;
+          }
+          if (ev.alignBias && alignInfo.dominant !== "neutral") {
+            if (ev.alignBias === alignInfo.dominant) w *= alignBoost;
+            else w *= 0.4;
+          }
+          if (state.difficulty === "grimdark" && ev.grimdarkMisfortune) {
+            w *= 1.65;
+          }
+          return { item: ev, w };
+        };
+
+        if (wantMajor) {
+          if (majorPool.length > 0) {
+            const picked = pickWeighted(majorPool.map(weightEvent), "w").item;
+            if (picked.once) state.seenEvents.push(picked.id);
+            state.eventCounts = countsMap;
+            state.eventCounts[picked.id] = (state.eventCounts[picked.id] || 0) + 1;
+            state.recentEvents = [picked.id, ...recentEvs].slice(0, 14);
+            const previouslyMetCharacters = captureAndMarkSpotlights(picked);
+            return {
+              result: dispatchPending(Object.assign(
+                { isTimeline: false },
+                picked,
+                {
+                  text: resolveEventText(picked, state, reqCtx),
+                  hasLeadVariant: hasMatchedLeadVariant(picked, state, reqCtx)
+                },
+                previouslyMetCharacters ? { previouslyMetCharacters } : null
+              ))
+            };
+          }
+          staticEventsExhausted = true;
         }
-      }
-      if (majorPool.length === 0 && autoPool.length === 0) {
-        staticEventsExhausted = true;
+
+        if (wantAuto && autoPool.length > 0) {
+          const pickedAuto = pickWeighted(autoPool.map(weightEvent), "w").item;
+          if ((state.quietCompressedCount || 0) >= 2) {
+            if (typeof beforeDispatch === "function") {
+              beforeDispatch();
+            } else {
+              flushQuietMontage(state, 1);
+            }
+          }
+          const autoRes = eventAdapter.resolveAutoChronicleEvent(state, pickedAuto, reqCtx);
+          if (autoRes && autoRes.emitted) {
+            autoEventEmitted = true;
+          }
+        }
+        if (needExhaustCheck && !foundAnyEligible) {
+          staticEventsExhausted = true;
+        } else if (wantMajor && majorPool.length === 0 && (!wantAuto || autoPool.length === 0)) {
+          staticEventsExhausted = true;
+        }
       }
     }
 
@@ -1217,14 +1252,8 @@ export function createTimeStepperModule(deps) {
       }
       state.quietCompressedCount = 0;
       state.quietStartYear = null;
-      const insertMontageBeforeNewLogs = (prevHead, years, spanLabel, ageOverride, montageOpts = null) => {
-        let added = 0;
-        while (added < state.logs.length && state.logs[added] !== prevHead) added++;
-        const newerLogs = state.logs.splice(0, added);
-        flushQuietMontage(state, years, spanLabel, ageOverride, montageOpts);
-        state.logs.unshift(...newerLogs);
-        if (typeof pruneLogsToMax === "function") pruneLogsToMax(state);
-      };
+      const insertMontageHere = (prevHead, years, spanLabel, ageOverride, montageOpts = null) =>
+        insertMontageBeforeNewLogs(state, prevHead, years, spanLabel, ageOverride, montageOpts);
 
       const targetSpan = randInt(3, 5);
       const epochStartYear = state.year + 1;
@@ -1245,7 +1274,7 @@ export function createTimeStepperModule(deps) {
         if (settle.hazardLogged) hazardUsed = true;
         if (state.logs[0] !== prevHeadSettle) {
           if (segYears >= 1) {
-            insertMontageBeforeNewLogs(
+            insertMontageHere(
               prevHeadSettle,
               segYears,
               formatYearSpanLabel(segStartYear, state.year - 1),
@@ -1258,6 +1287,22 @@ export function createTimeStepperModule(deps) {
         } else {
           segYears += 1;
         }
+        if (settle && settle.pendingEvent) {
+          const disp = finalizePendingEvent(state, settle.pendingEvent, () => {
+            if (segYears >= 2) {
+              insertMontageHere(
+                prevHeadSettle,
+                segYears - 1,
+                formatYearSpanLabel(segStartYear, state.year - 1),
+                state.age - 1,
+                { activeEpochOverride: prevActiveEpoch }
+              );
+              segStartYear = state.year + 1;
+              segYears = 0;
+            }
+          });
+          return Object.assign({ isNewYear: true, yearsElapsed }, disp);
+        }
         if (state.pendingEvent) {
           return { status: "event", event: state.pendingEvent, isNewYear: true, yearsElapsed };
         }
@@ -1268,7 +1313,7 @@ export function createTimeStepperModule(deps) {
           true,
           () => {
             if (segYears >= 2) {
-              insertMontageBeforeNewLogs(
+              insertMontageHere(
                 prevHeadBeat,
                 segYears - 1,
                 formatYearSpanLabel(segStartYear, state.year - 1),
@@ -1287,7 +1332,7 @@ export function createTimeStepperModule(deps) {
         // 미출력 100세+ 수작업 마일스톤 연대기가 열리면 에포크 몽타주보다 우선 출력 (단일 연도 라벨 중복 보정)
         if (!beat.infantWitnessLogged && hasUnseenFreshChronicle(state, beat.reqCtx, 100)) {
           if (segYears >= 2) {
-            insertMontageBeforeNewLogs(
+            insertMontageHere(
               prevHeadBeat,
               segYears - 1,
               formatYearSpanLabel(segStartYear, state.year - 1),
@@ -1298,12 +1343,12 @@ export function createTimeStepperModule(deps) {
             segYears = 0;
           }
           applyChronicle(state, beat.reqCtx, { minReqAge: 100 });
-          state.quietAdultQuarters = (state.quietAdultQuarters || 0) + 1;
+          state.quietAdultQuarters = (state.quietAdultQuarters || 0) + Math.max(1, yearsElapsed) * 3;
           return { status: "ok", isNewYear: true, yearsElapsed, quietCompressed: false };
         }
         if (state.logs[0] !== prevHeadBeat) {
           if (segYears >= 2) {
-            insertMontageBeforeNewLogs(
+            insertMontageHere(
               prevHeadBeat,
               segYears - 1,
               formatYearSpanLabel(segStartYear, state.year - 1),
@@ -1326,7 +1371,7 @@ export function createTimeStepperModule(deps) {
             : formatImperialDate(state.year, state.quarter || 1);
         flushQuietMontage(state, segYears, spanLabel);
       }
-      state.quietAdultQuarters = (state.quietAdultQuarters || 0) + 1;
+      state.quietAdultQuarters = (state.quietAdultQuarters || 0) + Math.max(1, yearsElapsed) * 3;
       return { status: "ok", isNewYear: true, yearsElapsed, quietCompressed: false };
     }
 
@@ -1369,32 +1414,34 @@ export function createTimeStepperModule(deps) {
     }
 
     let hazardThisTick = false;
+    let settlePendingEvent = null;
     if (isNewYear) {
       const prevHeadSettle = state.logs[0];
       const prevActiveEpoch = state.activeEpoch ? { ...state.activeEpoch } : null;
       const settle = runAnnualSettlement(state, { allowHazard: true });
       hazardThisTick = Boolean(settle && settle.hazardLogged);
+      settlePendingEvent = settle && settle.pendingEvent ? settle.pendingEvent : null;
       if (
         state.logs[0] !== prevHeadSettle &&
         (state.quietCompressedCount || 0) >= 1 &&
         Number.isFinite(state.quietStartYear) &&
         state.quietStartYear < state.year
       ) {
-        let added = 0;
-        while (added < state.logs.length && state.logs[added] !== prevHeadSettle) added++;
-        const settleLogs = state.logs.splice(0, added);
-        flushQuietMontage(
+        insertMontageBeforeNewLogs(
           state,
+          prevHeadSettle,
           Math.max(1, state.year - state.quietStartYear),
           formatYearSpanLabel(state.quietStartYear, state.year - 1),
           state.age - 1,
           { activeEpochOverride: prevActiveEpoch }
         );
-        state.logs.unshift(...settleLogs);
-        if (typeof pruneLogsToMax === "function") pruneLogsToMax(state);
       }
     }
 
+    if (settlePendingEvent) {
+      const disp = finalizePendingEvent(state, settlePendingEvent);
+      return Object.assign({ isNewYear, yearsElapsed: isNewYear ? 1 : 0 }, disp);
+    }
     if (state.pendingEvent) {
       return { status: "event", event: state.pendingEvent, isNewYear, yearsElapsed: isNewYear ? 1 : 0 };
     }
@@ -1492,7 +1539,7 @@ export function createTimeStepperModule(deps) {
     }
 
     if (state.age >= 14) {
-      state.quietAdultQuarters = (state.quietAdultQuarters || 0) + 1;
+      state.quietAdultQuarters = (state.quietAdultQuarters || 0) + (isYearlyStep ? 3 : 1);
     }
     return { status: "ok", isNewYear, yearsElapsed: isNewYear ? 1 : 0, quietCompressed };
   }

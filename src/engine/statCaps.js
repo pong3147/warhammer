@@ -676,7 +676,9 @@ export function isTraitImmune(state, traitTag, getCareer = null) {
     return (
       isIncorruptibleTags(tags) ||
       tags.includes("blank") ||
-      tags.includes("omega_pariah")
+      tags.includes("omega_pariah") ||
+      state.traitId === "blank" ||
+      state.traitId === "omega_pariah"
     );
   }
   if (traitTag === "silver_tongue") {
