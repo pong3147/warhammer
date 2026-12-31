@@ -12,7 +12,7 @@
 | :---: | --- | --- | --- |
 | **1** | [`AGENTS.md`](./AGENTS.md) | **전체 필독** | 절대 불변 기술·스크린 리더 접근성·소프트락 차단·고증/나무위키 표기 표준·QA 6대 게이트·아카이브 이관 규칙 |
 | **2** | [`PROJECT_GUIDE.md`](./PROJECT_GUIDE.md) | **전체 또는 2·4·6장 위주** | 현행 디렉토리·모듈 용량·코퍼스 수치·엔진 스키마(`checkReq`/`applyOutcome`)·6장 차기 예정 단계 확인 |
-| **3** | 활성 `docs/PLAN_*.md` (현재 없음 — v2.1 정비 단계까지 완료) | **신규 다단계 계획 착수 시 생성** | v2.0 근본 아키텍처 개편(`Phase 1A~4`) 및 `v2.1` 정비 단계 100% 완료 · [`docs/archive/PLAN_V2_OVERHAUL.md`](./docs/archive/PLAN_V2_OVERHAUL.md) · [`docs/archive/PLAN_V2_1_POLISH.md`](./docs/archive/PLAN_V2_1_POLISH.md) 이관 완료 |
+| **3** | [`docs/PLAN_V4_REBOOT.md`](./docs/PLAN_V4_REBOOT.md) | **현재 활성 계획서 (v4.0 전면 리부트)** | v3.0 Phase 2 완료 후 전환된 v4.0 코덱스 보존형 전면 리부트 마스터 계획서 (`Stage 0~3`). v3.0 Phase 1~2 기록은 [`docs/PLAN_V3_REBOOT.md`](./docs/PLAN_V3_REBOOT.md) 참조 |
 | **4** | 실제 수정 대상 소스/데이터 파일 | **담당 작업 범위 파일만 선별 열람** | 아래 3장의 레이어별 매핑표 참고 (`src/data/events/**` 전 71파일을 통독하지 말 것) |
 
 ### 기본 제외 구역 (새 세션에서 기본적으로 읽지 말 것)
@@ -44,6 +44,7 @@
 | **개념 사전 · 제국 코덱스 · 영혼의 전당** | `src/pages/**`, `src/components/{glossary,codex,hall}/*.tsx`, `src/styles/astro-pages.css` | `src/data/narrative.js` 및 21개 비경량 시뮬레이션 엔진 모듈 초기 번들 유입 `0KB` 격리(Gate 2 · Gate 8 검증) |
 | **코어 메타데이터 · 개념 사전** | `src/data/core/{worlds,origins,chapters,characters,tags}.js`, `src/data/core/careers/*.js`, `src/data/core/timeline/*.js`, `src/data/glossary.js` | 신규 이력 태그는 반드시 `src/data/core/tags.js` 등록(`TAG_LABELS` 누락 시 QA 실패) |
 | **분기 사건 · 일상 연대기 서사** | `src/data/events/{careers,chapters,worlds,themes}/*.js` (73파일, `themes/{reckoning_ladders_v3,campaigns_comrades_v3}.js` 포함), `src/data/chronicles/*.js` (34파일, `{v3_phase2_continuity,v3_phase2_grimdark}.js` 포함) | `export default [...]` 배치 시 `import.meta.glob`·QA 자동 인식. 사건 `110KB/2,200줄`, 연대기 `70KB/1,400줄` 상한 |
+| **v4.0 격리 프로토타입 (코어 엔진 · 단일 전기 UI · 프리뷰 라우트)** | `src/v4/{types.ts,engine/*.ts,data/*.ts,lib/*.ts,components/*.tsx,styles/v4-stream.css}`, `src/pages/v4/index.astro`, `tests/v4-core.test.tsx` | Stage 3 메인 전환 전까지 기존 v3 9개 페이지·22엔진 모듈·98테스트와 완전 격리 운영. 순수 TypeScript(`any` 0건), 단일 `#sr-live`, `src/v4/styles/` 전용 CSS 로드 |
 | **QA 스위트 · 퍼징 · 블라인드 감사 · 테스트 · CI** | `scripts/qa.mjs`, `scripts/qa/{distGate,personaGate,careerGate,coherenceGate,coherenceSimGate,regressionGate_s17_23,regressionGate_s24_27,regressionGate_v2_p1b,regressionGate_v2_p2,regressionGate_v3_p2,phase3Gate}.mjs` (11모듈), `scripts/audit-health.mjs`, `scripts/coverage-report.mjs`, `scripts/blind-playlog.mjs` (`npm run blind-log`), `tests/{a11y-core,game-mechanics,bonds-and-crises,chronicle-hall,phase1a-overhaul,phase1b-physics,phase2-director,phase3-coherence,phase4-coherence,v21-polish,v3-phase1,v3-phase2}.test.tsx` (12스위트 · 98테스트), `.github/workflows/{qa,deploy}.yml` | `npm run verify` (Gate 1~6 + **Gate 9A~9I** + audit + typecheck + 98 tests + build + Gate 8) + `npm run qa:deep` + `npm run coverage` + `npm run blind-log` 0오류 필수 (`scripts/`·`tests/`·`src/styles/` 포함 용량 상시 감시) |
 
 ### 병렬 에이전트 작업 시 파일 소유권 경계 (`imperialis-vita-orchestrator` 규약)

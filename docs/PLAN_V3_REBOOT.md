@@ -1,5 +1,7 @@
 # 1 / QUADRILLION : IMPERIALIS VITA — v3.0 리부트 마스터 계획서
 
+> **[v4.0 리부트로 전환됨]:** 본 계획서는 Phase 1 · Phase 1.5 · Phase 2까지 완료된 시점에서 전략 전환되었다. Phase 2.5 및 Phase 3의 목표와 v3.0 구조 감사 결과는 신규 활성 계획서인 [`docs/PLAN_V4_REBOOT.md`](./PLAN_V4_REBOOT.md)로 통합 이관되었다.
+>
 > 본 문서는 48년 실전 플레이 로그 분석(`유리엘 스털링`), 《80억 분의 1》 실사 조사(1배속 최속 30분+ 호흡), 7인 에이전트 9턴 집중 토론 최종 합의안을 정본으로 삼은 v3.0 리부트 다단계 실행 계획서다.
 > 불변 기술·접근성·고증·QA 규칙은 [`AGENTS.md`](../AGENTS.md), 현행 아키텍처와 완료 로드맵 인덱스는 [`PROJECT_GUIDE.md`](../PROJECT_GUIDE.md)를 참조한다.
 
