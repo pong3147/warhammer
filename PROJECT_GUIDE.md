@@ -31,7 +31,7 @@ warhammer/
 ├── AGENTS.md                         # AI 에이전트 작업 방향 · 불변 규칙 · 고증/표기 표준 · QA/아카이브 게이트
 ├── PROJECT_GUIDE.md                  # (본 문서) 현행 아키텍처 · 파일별 수록 현황 · 스키마 · 아카이브 인덱스 · 보류 후보
 ├── docs/
-│   ├── PLAN_V4_REBOOT.md             # (활성) v4.0 코덱스 보존형 전면 리부트 마스터 계획서 (Stage 0/1A [완료] · Stage 1B [실측 대기] · Stage 2~3 [예정])
+│   ├── PLAN_V4_REBOOT.md             # (활성) v4.0 코덱스 보존형 전면 리부트 마스터 계획서 (Stage 0/1A [완료] · Stage 1B [실측 대기] · Stage 1B.5/2/3 [예정])
 │   ├── PLAN_V3_REBOOT.md             # (전환) v3.0 리부트 마스터 계획서 (Phase 1/1.5/2 [완료] · Phase 2.5~3 v4.0 통합 이관)
 │   └── archive/                      # 완료 단계 무손실 아카이브 (ROADMAP_STAGE01_18_6 ~ STAGE29 + ROADMAP_V2_PHASE1A/1B/2/3/4 + PLAN_V2_OVERHAUL + AUDIT_STAGE21_23 + 구 PLAN 3종)
 ├── .github/workflows/
@@ -275,7 +275,7 @@ warhammer/
 
 ## 6. 완료 로드맵 요약 (`v2.0` · `v2.1` · `v3.0 Phase 1~2`) 및 활성 계획 · 백로그
 
-> **운영 규약 (`AGENTS.md` 1장):** Stage 1~29, **v2.0 근본 아키텍처 개편 전 5세션** 및 **`v2.1` 정비 단계**는 모두 **100% 완료**되어 `docs/archive/`로 무손실 이관되었다. `v3.0`은 Phase 2까지 완료 후 전략 전환되어 현재 활성 계획서는 **[`docs/PLAN_V4_REBOOT.md`](./docs/PLAN_V4_REBOOT.md)**이며, **Stage 0(계획 정본화) `[완료]` -> Stage 1A(격리 코어·단일 전기 스트림 UI 프로토타입·마감 패치) `[완료]` -> Stage 1B(대표 5원형 45국면·10역사·6시련·3인 감사 PASS) `[실측 대기]` -> Stage 2(14원형·180국면·4.2MB 산문 정제 이관) `[예정]` -> Stage 3(전당·직군 코덱스 개편·v4 QA·`/` 승격) `[예정]`** 순서로 진행한다.
+> **운영 규약 (`AGENTS.md` 1장):** Stage 1~29, **v2.0 근본 아키텍처 개편 전 5세션** 및 **`v2.1` 정비 단계**는 모두 **100% 완료**되어 `docs/archive/`로 무손실 이관되었다. `v3.0`은 Phase 2까지 완료 후 전략 전환되어 현재 활성 계획서는 **[`docs/PLAN_V4_REBOOT.md`](./docs/PLAN_V4_REBOOT.md)**이며, **Stage 0(계획 정본화) `[완료]` -> Stage 1A(격리 코어·단일 전기 스트림 UI 프로토타입·마감 패치) `[완료]` -> Stage 1B(대표 5원형 45국면·10역사·6시련·3인 감사 PASS) `[실측 대기]` -> Stage 1B.5(1차 실측 피드백 코어 체감 정비·v3 배경 연대기 1차 240선+ 이관·감사 진단 로그) `[예정]` -> Stage 2(14원형·180국면·4.2MB 산문 정제 이관) `[예정]` -> Stage 3(전당·직군 코덱스 개편·v4 QA·`/` 승격) `[예정]`** 순서로 진행한다.
 
 ### 6.1 최근 완료 · 예정 요약표 (Stage 28 ~ v3.0 Phase 2.5)
 
@@ -293,7 +293,7 @@ warhammer/
 | **v3.0 Reboot Phase 1.5** | **Phase 1 3인 감사 P0/P1 해소 · 이월 P2 전량 정비 · `qa:deep` 10배 가속** (`L3`) | `[완료]` | 3인 감사 지적 `P0/P1` 전수 해소(`cohortLegacy`·`eventAdapter`·`careerRules`·`stateLifecycle`·`storage`·`GameApp`), §6.2 이월 `P2` 전량 정비(고증·문체·SR·Gate 9B 변주 스캔·Gate 8 `fullGraph`), `reqEvaluator.js` 11버킷 파티션 + `WeakMap` `compileReq` + `timeStepper.js` 조기 게이팅으로 `qa:deep` **`1m54.851s`** 완주(`1000q 2539ms -> 240.3ms`), Vitest **91/91 PASS**, `blind-log` 6/6, 독립 3인 감사 만장일치 **`PASS`** | [PLAN_V3_REBOOT](./docs/PLAN_V3_REBOOT.md) |
 | **v3.0 Reboot Phase 2** | **연속성 2대 축 — 복리 청산·도약 사다리·영구 상흔 · 장기 전역 정박·무명 전우 (`SAVE_VERSION 10 -> 11`)** (`L4`) | `[완료]` | 신규 2모듈(`reckoningLadder.js`·`campaignTheater.js`, 총 **22모듈**), 4축 복리 압박 `state.reckoning` · 4대 도약 사다리 양방향 진입 · `40/70/95` 비치명 탈출로 · 불가역 영구 상흔 5종 · 필멸자 소프트캡(`60/70` + 헤드룸), 다년 전역 4막(정사 5선+범용 2종 · 5역할 · 민간 이동/사적 전직/파견 제안 잠금 · 무명 전우 `bonds`/`deceasedBonds` 즉시 이관), 사건 +40(`EVENTS=913`), 연대기 +35(`CHRONICLES=1,142`), `TAG_LABELS` +21(`251`), `regressionGate_v3_p2.mjs`, `v3-phase2.test.tsx`(Vitest **12파일 98/98 PASS**), `qa:deep` **`2m1.742s`**, `blind-log` 6/6, 독립 3인 Round 2 감사 만장일치 **`PASS`** | [PLAN_V3_REBOOT](./docs/PLAN_V3_REBOOT.md) |
 | **v3.0 Reboot Phase 2.5~3** | **v4.0 전면 리부트로 전략 전환 (통합 이관)** | `[전환]` | v3.0 비파괴 어댑터 15겹 충돌 및 6대 구조 결함 감사 결과에 따라 v4.0 코덱스 보존형 전면 리부트로 통합 이관 | [PLAN_V3_REBOOT](./docs/PLAN_V3_REBOOT.md) |
-| **v4.0 Reboot Stage 0~3** | **코덱스 보존형 전면 리부트 (1년 1문단 · 4축+오염 점화 · 3역량+양상 · 대가 거래 · 14원형 · 단일 전기 UI)** (`L4`) | `[진행]` | Stage 0 `[완료]` · Stage 1A `[완료]` · Stage 1B `[실측 대기]`(대표 5원형 **45국면**·30멀티액트·30.2% 극한 판정·**10역사**·**6시련**·치명 위기 `crisis` 반전·공유 은하 원장 `legacy` 갈림길·초장수 1.8x/2.5x 배율·`/v4/` 내비 링크·Gate 1/3/8 v4 편입 · `v4-core.test.tsx` **17/17** 포함 Vitest **13파일 115/115 PASS** · 독립 3인 감사 Round 2 만장일치 **`PASS`** · 사용자 `/warhammer/v4/` 센스리더 실측 승인 대기) -> Stage 2 `[예정]`(14원형·180국면·산문 정제) -> Stage 3 `[예정]`(전당·코덱스·`/` 승격) | [PLAN_V4_REBOOT](./docs/PLAN_V4_REBOOT.md) |
+| **v4.0 Reboot Stage 0~3** | **코덱스 보존형 전면 리부트 (1년 1문단 · 4축+오염 점화 · 3역량+양상 · 대가 거래 · 14원형 · 단일 전기 UI)** (`L4`) | `[진행]` | Stage 0 `[완료]` · Stage 1A `[완료]` · Stage 1B `[실측 대기]`(대표 5원형 **45국면**·30멀티액트·30.2% 극한 판정·**10역사**·**6시련**·치명 위기 `crisis` 반전·공유 은하 원장 `legacy` 갈림길·초장수 1.8x/2.5x 배율·`/v4/` 내비 링크·Gate 1/3/8 v4 편입 · `v4-core.test.tsx` **17/17** 포함 Vitest **13파일 115/115 PASS** · 독립 3인 감사 Round 2 만장일치 **`PASS`**) -> Stage 1B.5 `[예정]`(1차 실측 피드백 6대 결함 정비: 엔진 4모듈 분해·가족 성씨/인연 분산·4대 서식지/체류 행성 이동·노화/회복/역량 재균형·은총 3대 대가 실체화·서원 8종·v3 배경 연대기 240선+ 1차 이관·감사 진단 `.txt`) -> Stage 2 `[예정]`(14원형·180국면·산문 정제) -> Stage 3 `[예정]`(전당·코덱스·`/` 승격) | [PLAN_V4_REBOOT](./docs/PLAN_V4_REBOOT.md) |
 
 ### 6.2 이월된 비차단 `P2` 백로그 (`v3.0 Phase 3+` 검토 후보)
 

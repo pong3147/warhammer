@@ -70,13 +70,40 @@ v3.0은 기존 Dark Heresy식 8스탯 TRPG 위에 비파괴 어댑터로 《80�
   - 자동 검증 및 감사 통과: `npm run verify` 전체 0오류(`tests/v4-core.test.tsx` 17/17 포함 Vitest 13파일 115/115 PASS, Gate 1~9 및 Gate 8 10라우트 격리), 독립 3인 읽기 전용 감사(`iv_lore_auditor`, `iv_prose_a11y_critic`, `iv_redteam_reviewer`) Round 2 전원 만장일치 PASS.
 - 남은 필수 하드 게이트: 사용자가 `/warhammer/v4/`에서 센스리더로 2~3생애를 직접 플레이해 자동 흐름 낭독 속도, 대가 거래 손맛, 단일 스트림 동선을 승인하기 전에는 Stage 2에 진입하지 않는다.
 
+### Stage 1B.5 — 실측 피드백 코어 체감 정비 · 배경 연대기 1차 이관 · 진단 로그 구축 [예정]
+- 전환 배경: 사용자 1차 센스리더 실측(`마르쿠스 콜드웰` 36세 로그 등)에서 드러난 6대 체감 결함(행성당 2줄 일상 돌려막기 및 유아기 어른 문구 출력, 봉건·야만 행성 내 하이브 공장 국면 불일치, 가족 성씨 불일치 및 보호자 쏠림, 28세 조기 노화 및 26세 회복 중단과 자동 체력 소모 비가시화, 0~13세 유년기 역량 공짜 적립 및 빠른 정예화, 황제의 은총 3대 대가 체감 부족, 3종 고정 서원 반복)을 Stage 2 물량 확장 전에 근본 해결한다.
+- 트랙 0 — 엔진 선제 모듈 분해 및 타입 확장:
+  - `src/v4/engine/v4Engine.ts`(1,563줄)를 `v4WorldHabitat.ts`, `v4Chronicle.ts`, `v4Decisions.ts`, `v4Engine.ts` 4모듈로 무순환 분해하고 기존 공개 export 경로를 유지해 하위 호환 100%를 보장한다.
+  - `src/v4/types.ts`에 `WorldHabitat` (`"industrial" | "fortress_war" | "frontier_wild" | "civic_agri_void"`), `V4State` 선택 필드(`homeWorldId`, `homeWorldName`, `recentDailyIds`, `recentBondIds`, `maxBodyCap`, `lastYearAutoDelta`, `startSeed`), `YearLogEntry.diagnosticLine`, `ChapterScenario.habitats`·`excludeHabitats`, `V4WorldProfile.habitat`을 추가한다.
+- 트랙 1 — 가족 성씨 · 인연 분산 · 4대 서식지 · 체류 행성 이동:
+  - 비크리그 `family` 인연(보호자, 손아래 형제) 생성 시 주인공 성씨를 상속해 남남 성씨 가족 모순을 제거한다.
+  - `recentBondIds`(최근 3회 등장 큐)를 도입해 신뢰도 1순위 보호자만 무한 반복되지 않고 형제·작업반 동료·전우·동기가 균형 있게 등장하게 분산한다.
+  - 23개 행성을 4대 서식지(`industrial`, `fortress_war`, `frontier_wild`, `civic_agri_void`)로 분류하고 서식지별 하층민 직함 매핑(봉건 행성 `변방 부역민` -> `영지 장인` -> `촌락 장로` -> `영주 집사`, 보이드본 `갑판 노역자` -> `기관 정비공` -> `갑판 조장` -> `선창 감독관` 등)을 적용한다.
+  - 출신 행성 `homeWorldId`와 현재 체류 행성 `worldId`를 분리해 방위군 입대·커미사르 배속·심문소 파견·아스타르테스 성전 출정·카디아 및 타니스 멸망 시 실제 전선이나 거점 행성으로 이동하게 구현한다.
+  - 기존 산업·하이브 특화 국면에 `habitats`/`excludeHabitats` 필터를 적용하되, 제외만으로 생기는 풀 고갈을 막기 위해 `src/v4/data/chapters/frontierAndCivic.ts`에 변방·문명·농업·함대 전용 국면 6선을 추가한다(총 51국면).
+- 트랙 2 — 육신 · 노화 · 회복 · 역량 성장 곡선 재균형:
+  - 0~13세 유년기에는 연간 초점에 의한 자동 역량 포인트 적립을 0으로 차단하고, 0세 시작 기본 역량도 일반 3점·전공 8점으로 하향해 유아기 공짜 `숙련` 폭주를 제거한다.
+  - `getAptitudeRank` 등급 기준을 `보통 20 / 숙련 45 / 정예 72 / 전설 92`로 상향하고, 성인기 연간 초점 자동 역량 상승을 2년 +1 수준으로 축소하며 국면 역량 보상 스케일을 정돈해 평범한 필멸자가 한 우물을 파야 중년에 `숙련`, 생애 정점에 `정예`, 초인·극한 돌파자만 `전설`에 닿게 조정한다.
+  - 변방·하이브 기대수명 하한을 46세 수준으로 현실화하고, 노화 감쇠 개시선을 `age > lifeExp * 0.85`(최소 42세 이상)로 상향한다. `생존과 회복` 초점은 기대수명 90% 이하에서 회복 +4 및 노화 감쇠 40% 완충으로 복원하되 95% 초과 고령 노화 불사 루프는 차단 유지한다.
+  - 자동 승급(`tryAutoRankPromotion`)을 노화 감쇠 계산보다 먼저 평가해 승급 당일 `lifeBonus` 누락 급사를 막고, 노화·환경 소모·입지 붕괴·상흔·고립·오염에 의한 자동 수치 증감을 한 해 기록 `deltaSummary`에 명시한다.
+- 트랙 3 — 황제의 은총 3대 대가 실체화:
+  - 영구 상흔(`scar`): 상흔 1개당 기대수명 -6년과 최대 육신 상한 -10(최저 상한 40, `getMaxBodyCap`)을 적용해 상단 헤더에 `육신 64 / 90`처럼 가시화하고 회복 효율 -1 페널티를 부여한다.
+  - 결속 동료 희생(`bond`): 희생 즉시 상실 충격(신앙 -10, 입지 -6)과 영구 양상 `asp_survivor_guilt`("생존자의 죄책감")를 각인하고, 생존 인연이 0명이 되면 고립 상태(매년 신앙 -2, 회복 효율 저하, 고립 일상 문구)를 발동한다.
+  - 워프 오염 점화(`corruption`): 3단계 중간 압박 구간(`25~49` 입지 엔트로피 +2, `50~74` 엔트로피 +4·신앙 -3·감시 압박, `75~99` 엔트로피 +5·신앙 -4·육신 -3 침식)을 구현해 100 미만 구간도 실질 위협이 되게 만든다.
+- 트랙 4 — 성찰 서원 8종 확장 및 연령대별 질문 분기:
+  - 15세 입문 서원 4종, 30세 시험·전환(기존 서원 고수 강화 + 진실·부채·금기 서원 3종), 50세·70세·초장수 매 세기 유산·회고 서원으로 연령대별 문항과 선택지를 완전히 분리한다.
+- 트랙 5 — 기존 v3 배경 연대기 1차 대량 정제 이관:
+  - v3 `childhood_infants`, `childhood`, `childhood_elite`, `worlds`, `worlds_generic`, `lifecycle`, `bonds_everyday_s27`, `eras`의 우수 한국어 산문을 정제해 v4 전용 분할 모듈 `src/v4/data/dailyChronicles/{childhoodDaily,habitatWorldDaily,adultAndBondDaily}.ts`(총 240선+)로 이관한다(영아 1~5세 24선, 아동 6~13세 36선, 23행성·4서식지 성인, 노년·초장수, 초점·오염·고립 반응, 관계별 안부 변주 포함, v3 번들 0KB 격리 유지).
+  - `v4Chronicle.ts`의 `recentDailyIds`(최근 24개 비반복 쿨다운) 선택기에 연결해 2줄 돌려막기와 유아기 어른 문구 출력을 0건으로 해소한다.
+- 트랙 6 — 감사 진단용 `.txt` 분리 및 QA·독립 3인 감사:
+  - 기존 감상용 `전체 전기 .txt 내려받기`를 유지한 채 `감사 진단용 .txt 내려받기`(`buildDiagnosticV4Chronicle`: 상단 메타·시드·자질·양상·전체 결속 로스터 + 연도별 1줄 상태·초점·방침·역량 원점수·자동변화 스냅샷 + 하단 시스템 집계 요약) 버튼을 완독 탭과 부고 모달에 추가한다.
+  - `scripts/qa.mjs` Gate 2 `uiFiles`에 `src/v4/components`를 편입하고, 초장수 5년·10년 보폭 내 밀집 역사 연도 클램핑을 적용한다.
+  - `tests/v4-core.test.tsx`에 Stage 1B.5 회귀 테스트를 추가해 `npm run verify` 0오류 및 독립 3인 읽기 전용 감사 만장일치 PASS를 통과한 뒤 사용자 2차 센스리더 실측 확인을 받는다.
+
 ### Stage 2 — 14원형 풀 확장 및 기존 4.2MB 산문 정제 이관 [예정]
-- Stage 1B 레드팀 이월 선제 과제(Stage 2 착수 전 우선 처리):
-  - `src/v4/engine/v4Engine.ts`(1,563줄) 2,200줄 상한 초과 방지를 위해 `v4Lifecycle.ts`, `v4Decisions.ts`, `v4Trials.ts`로 선제 모듈 분해.
-  - 초장수 5년·10년 압축 보폭에서 밀집 역사 연도를 건너뛰지 않도록 다음 미경험 역사 연도 기준 보폭 클램핑 추가.
-  - `scripts/qa.mjs` Gate 2 `uiFiles`에 `src/v4/components` 정식 편입 및 `crisis_accept_death` 선택 시 임종 유언장(`will`) 연결 여부 검토.
+- Stage 1B.5 이월 검토 사항: `crisis_accept_death` 선택 시 임종 유언장(`will`) 연결 여부 최종 결정.
 - 나머지 9원형 활성화, 멀티액트 국면 180선, 29대 M41~M42 역사 연표 전량, 28인 네임드 핵심 조우, 제국 시련 25~30종 완성.
-- 기존 `src/data/events/**` 및 `src/data/chronicles/**`의 우수 한국어 산문을 배경 연대기와 멀티액트 국면 원재료로 선별 정제 흡수.
+- 나머지 v3 `src/data/events/**` 및 9개 신규 원형 `src/data/chronicles/**`의 우수 한국어 산문을 배경 연대기와 멀티액트 국면 원재료로 선별 정제 흡수.
 
 ### Stage 3 — 영혼의 전당·직군 코덱스 개편, v4 QA 스위트 구축 및 메인 전환 [예정]
 - `HallOfSoulsApp.tsx`를 v4 나의 제국 인구 통계·공유 은하 원장·v3 읽기 전용 과거 아카이브 구조로 개편.
