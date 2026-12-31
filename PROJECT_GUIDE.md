@@ -31,7 +31,7 @@ warhammer/
 ├── AGENTS.md                         # AI 에이전트 작업 방향 · 불변 규칙 · 고증/표기 표준 · QA/아카이브 게이트
 ├── PROJECT_GUIDE.md                  # (본 문서) 현행 아키텍처 · 파일별 수록 현황 · 스키마 · 아카이브 인덱스 · 보류 후보
 ├── docs/
-│   ├── PLAN_V3_REBOOT.md             # (활성) v3.0 리부트 마스터 계획서 (Phase 1/1.5/2 [완료] · Phase 3 [예정])
+│   ├── PLAN_V3_REBOOT.md             # (활성) v3.0 리부트 마스터 계획서 (Phase 1/1.5/2 [완료] · Phase 2.5/3 [예정])
 │   └── archive/                      # 완료 단계 무손실 아카이브 (ROADMAP_STAGE01_18_6 ~ STAGE29 + ROADMAP_V2_PHASE1A/1B/2/3/4 + PLAN_V2_OVERHAUL + AUDIT_STAGE21_23 + 구 PLAN 3종)
 ├── .github/workflows/
 │   ├── qa.yml                        # PR·수동 자동 검증 (qa.mjs [Gate 1~6 + Gate 9A~9I] + audit-health.mjs --lives=100 + typecheck + npm test + astro build + qa:dist)
@@ -264,9 +264,9 @@ warhammer/
 
 ## 6. 완료 로드맵 요약 (`v2.0` · `v2.1` · `v3.0 Phase 1~2`) 및 활성 계획 · 백로그
 
-> **운영 규약 (`AGENTS.md` 1장):** Stage 1~29, **v2.0 근본 아키텍처 개편 전 5세션** 및 **`v2.1` 정비 단계**는 모두 **100% 완료**되어 `docs/archive/`로 무손실 이관되었다. 현재 활성 계획서는 **[`docs/PLAN_V3_REBOOT.md`](./docs/PLAN_V3_REBOOT.md)**이며, **Phase 1 `[완료]` -> Phase 1.5 `[완료]` -> Phase 2 `[완료]` -> Phase 3 (경량 운명점 · 대표 네임드 5인 3막 아크) `[예정]`** 순서로 진행한다.
+> **운영 규약 (`AGENTS.md` 1장):** Stage 1~29, **v2.0 근본 아키텍처 개편 전 5세션** 및 **`v2.1` 정비 단계**는 모두 **100% 완료**되어 `docs/archive/`로 무손실 이관되었다. 현재 활성 계획서는 **[`docs/PLAN_V3_REBOOT.md`](./docs/PLAN_V3_REBOOT.md)**이며, **Phase 1 `[완료]` -> Phase 1.5 `[완료]` -> Phase 2 `[완료]` -> Phase 2.5 (실전 로그 기반 '인생 시뮬레이션' 체감 전환 · 자동 선택 투명화 · 팝업 다이어트 · 생애 목표/자율 서사 · 버그 수리 `SAVE_VERSION 11 -> 12`) `[예정]` -> Phase 3 (경량 운명점 · 대표 네임드 5인 3막 아크) `[예정]`** 순서로 진행한다.
 
-### 6.1 최근 완료 요약표 (Stage 28 ~ v3.0 Phase 2)
+### 6.1 최근 완료 · 예정 요약표 (Stage 28 ~ v3.0 Phase 2.5)
 
 | 단계 | 트랙명 | 상태 | 핵심 달성 내역 | 상세 문서 |
 | --- | --- | :---: | --- | --- |
@@ -281,6 +281,7 @@ warhammer/
 | **v3.0 Reboot Phase 1** | **Playtest Build 1 — 센스리더 평탄화 · `eventAdapter` · 현실성 가드 · 자동 승급 · `cohortLegacy` (`SAVE_VERSION 9 -> 10`)** (`L4`) | `[완료]` | 신규 2모듈(`eventAdapter.js`·`cohortLegacy.js`, 총 **20모듈**), 50ms 타이머 제거/`describeUnmetReq`/메인 패널 DOM 선행/행동 방침 3버튼/접힌 태그, 3등급 분류(`362 major / 511 auto`), 5대 현실성 가드, 동일 조직 수직 자동 승급, 랜덤 동기 3인·10년 생존율·직전 생애 1회 교차·이중 부고·5줄 성적표, `v3-phase1.test.tsx`(Vitest **90/90 PASS**), `npm run verify` 0오류, `blind-log` 6/6 | [PLAN_V3_REBOOT](./docs/PLAN_V3_REBOOT.md) |
 | **v3.0 Reboot Phase 1.5** | **Phase 1 3인 감사 P0/P1 해소 · 이월 P2 전량 정비 · `qa:deep` 10배 가속** (`L3`) | `[완료]` | 3인 감사 지적 `P0/P1` 전수 해소(`cohortLegacy`·`eventAdapter`·`careerRules`·`stateLifecycle`·`storage`·`GameApp`), §6.2 이월 `P2` 전량 정비(고증·문체·SR·Gate 9B 변주 스캔·Gate 8 `fullGraph`), `reqEvaluator.js` 11버킷 파티션 + `WeakMap` `compileReq` + `timeStepper.js` 조기 게이팅으로 `qa:deep` **`1m54.851s`** 완주(`1000q 2539ms -> 240.3ms`), Vitest **91/91 PASS**, `blind-log` 6/6, 독립 3인 감사 만장일치 **`PASS`** | [PLAN_V3_REBOOT](./docs/PLAN_V3_REBOOT.md) |
 | **v3.0 Reboot Phase 2** | **연속성 2대 축 — 복리 청산·도약 사다리·영구 상흔 · 장기 전역 정박·무명 전우 (`SAVE_VERSION 10 -> 11`)** (`L4`) | `[완료]` | 신규 2모듈(`reckoningLadder.js`·`campaignTheater.js`, 총 **22모듈**), 4축 복리 압박 `state.reckoning` · 4대 도약 사다리 양방향 진입 · `40/70/95` 비치명 탈출로 · 불가역 영구 상흔 5종 · 필멸자 소프트캡(`60/70` + 헤드룸), 다년 전역 4막(정사 5선+범용 2종 · 5역할 · 민간 이동/사적 전직/파견 제안 잠금 · 무명 전우 `bonds`/`deceasedBonds` 즉시 이관), 사건 +40(`EVENTS=913`), 연대기 +35(`CHRONICLES=1,142`), `TAG_LABELS` +21(`251`), `regressionGate_v3_p2.mjs`, `v3-phase2.test.tsx`(Vitest **12파일 98/98 PASS**), `qa:deep` **`2m1.742s`**, `blind-log` 6/6, 독립 3인 Round 2 감사 만장일치 **`PASS`** | [PLAN_V3_REBOOT](./docs/PLAN_V3_REBOOT.md) |
+| **v3.0 Reboot Phase 2.5** | **실전 로그 기반 '인생 시뮬레이션' 체감 전환 · 자동 선택 투명화 · 생애 목표/자율 서사 · 버그 수리 (`SAVE_VERSION 11 -> 12`)** (`L4`) | `[예정]` | 축 A(자동 선택 `choiceSummary` 명시 · 자동 사건 1회 상한 · 전역 1~2막 자동화/3~4막 핵심 정지 · 글로벌 브리더 · 진행 자율도 3단계) + 축 B(개인 생애 목표 `state.ambition` · 팝업 밖 관계/세월 자율 연대기 · 플레이어 주도 전략 조타) + 축 C(전사 전우 다중 보존 · 시련 탈락 사망 문구 · 비질루스 매핑 · 전역 3막 신뢰도 보정 · 소꿉친구 순서 · 이월 P2 정비) | [PLAN_V3_REBOOT](./docs/PLAN_V3_REBOOT.md) |
 
 ### 6.2 이월된 비차단 `P2` 백로그 (`v3.0 Phase 3+` 검토 후보)
 
