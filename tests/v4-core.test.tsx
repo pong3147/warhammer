@@ -2,14 +2,17 @@ import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import V4App from "../src/v4/components/V4App";
+import { getRankTitle } from "../src/v4/data/archetypes";
+import { hasBatchim, josa } from "../src/v4/engine/koreanJosa";
 import {
   advanceOneYear,
   buildPlainTextV4Chronicle,
   createV4Life,
+  getAvailableFateCosts,
   resolveV4Decision,
   triggerProactiveAction
 } from "../src/v4/engine/v4Engine";
-import { computeMyImperiumStats, loadV4Hall, saveV4SoulToHall } from "../src/v4/lib/v4Storage";
+import { computeMyImperiumStats, loadV4Hall, saveV4ActiveState, saveV4SoulToHall } from "../src/v4/lib/v4Storage";
 import type { V4State } from "../src/v4/types";
 
 const FORBIDDEN_RE = /(어뎁투스|아비테스|어드미니스트라툼|스콜라 프로게니움|임페리움 상투스|이\(가\)|은\(는\)|\(으\)로|[★↗←✓↑↓])/;
@@ -242,5 +245,342 @@ describe("v4.0 코어 엔진 및 단일 전기 스트림 UI 회귀 테스트", (
     const evHeading = document.getElementById("active-event-heading");
     expect(evHeading).not.toBeNull();
     expect(document.activeElement).toBe(evHeading);
+  });
+
+  it("100생애에서 조사 불일치·미치환 토큰·가족 전우 오치환·여성/블랭크 아스타르테스 0건을 유지한다", () => {
+    for (let i = 0; i < 100; i += 1) {
+      let s = createV4Life({ mode: "fate", seed: 5000 + i });
+      if (s.archetypeId === "astartes") {
+        expect(s.gender).toBe("male");
+        expect(s.corruptionImmune).toBe(false);
+        expect(s.aspects.some((a) => a.id === "asp_blank")).toBe(false);
+      }
+
+      const familyNames = s.bonds.filter((b) => b.relation === "family").map((b) => b.name);
+      let guard = 0;
+      while (s.alive && guard < 180) {
+        guard += 1;
+        if (s.pendingDecision) {
+          expect(s.pendingDecision.text).not.toMatch(/\{bond/);
+          for (const ch of s.pendingDecision.choices) {
+            expect(ch.label).not.toMatch(/\{bond/);
+          }
+          if (
+            s.pendingDecision.chapterId === "ch_guard_trench_attrition" ||
+            s.pendingDecision.chapterId === "ch_astartes_trial_blood"
+          ) {
+            for (const fam of familyNames) {
+              expect(s.pendingDecision.text).not.toContain(fam);
+            }
+          }
+          // 이름 뒤 받침-조사 불일치 검증
+          for (const b of s.bonds) {
+            const hasB = hasBatchim(b.name);
+            const wrongParticles = hasB
+              ? [`${b.name}가 `, `${b.name}는 `, `${b.name}를 `, `${b.name}와 `, `${b.name}와의 `]
+              : [`${b.name}이 `, `${b.name}은 `, `${b.name}을 `, `${b.name}과 `, `${b.name}과의 `];
+            for (const bad of wrongParticles) {
+              expect(s.pendingDecision.text).not.toContain(bad);
+            }
+          }
+          const idx = (i + guard) % s.pendingDecision.choices.length;
+          s = resolveV4Decision(s, s.pendingDecision.choices[idx].id, { seed: 9500 + i * 100 + guard });
+        } else {
+          s = advanceOneYear(s, 7500 + i * 100 + guard);
+        }
+      }
+
+      if (s.obituary) {
+        const expectedHeadlineSuffix = `${josa(
+          getRankTitle(s.archetypeId, s.rankIndex, s.age, s.worldId === "krieg"),
+          "으로/로"
+        )} 생을 마감하다`;
+        expect(s.obituary.truthHeadline).toContain(expectedHeadlineSuffix);
+        expect(s.obituary.truthSummary).toContain(`${josa(s.obituary.causeOfDeath, "으로/로")} 눈을 감았다.`);
+      }
+      const plain = buildPlainTextV4Chronicle(s);
+      expect(plain).not.toMatch(/\{bond/);
+    }
+
+    // 14~17세 이단심문소 견습 직함 vs 18세 정식 수행원 직함 정합성
+    expect(getRankTitle("inquisition", 0, 14, false)).toBe("심문소 견습 정보원");
+    expect(getRankTitle("inquisition", 0, 17, false)).toBe("심문소 견습 정보원");
+    expect(getRankTitle("inquisition", 0, 18, false)).toBe("심문소 수행원");
+  });
+
+  it("파괴된 행성 붕괴 후 일상 문구 전환 및 자유 서사 시대-연도 보정을 보장한다", () => {
+    // 자유 서사: era_indomitus + tanith(765.M41 멸망) -> 출생 연도 747.M41과 시대명 동기화
+    const tanith = createV4Life({
+      mode: "free",
+      eraId: "era_indomitus",
+      worldId: "tanith",
+      archetypeId: "astra_militarum",
+      seed: 301
+    });
+    expect(tanith.birthYear).toBe(747);
+    expect(tanith.eraId).toBe("era_sabbat_vraks");
+
+    // 카디아 999.M41 이후 붕괴 후 유민 문구 출력
+    const cadiaBase = createV4Life({
+      mode: "free",
+      eraId: "era_indomitus",
+      worldId: "cadia",
+      archetypeId: "astra_militarum",
+      seed: 302
+    });
+    const postFall: V4State = {
+      ...cadiaBase,
+      year: 999,
+      age: 20,
+      pendingDecision: null,
+      seenHistoryIds: ["hist_fall_of_cadia"],
+      seenReflections: [15]
+    };
+    const nextYear = advanceOneYear(postFall, 303);
+    const lifeLog = nextYear.logs.find((l) => l.year === 1000);
+    expect(lifeLog).toBeDefined();
+    expect(lifeLog?.text).not.toContain("카스르 요새의 경보 사이렌");
+    expect(lifeLog?.text).toMatch(/카디안 유민|카디아는 부서졌으되/);
+  });
+
+  it("황제의 은총 0-대가 익스플로잇을 차단한다(블랭크 오염 대가·무인연 희생 대가 불가)", () => {
+    const base = createV4Life({
+      mode: "free",
+      eraId: "era_eisenhorn",
+      worldId: "terra",
+      archetypeId: "inquisition",
+      seed: 401
+    });
+    const blankNoBonds: V4State = {
+      ...base,
+      age: 25,
+      year: base.birthYear + 25,
+      corruptionImmune: true,
+      bonds: base.bonds.map((b) => ({ ...b, alive: false, diedAge: 20 })),
+      fatePoints: 2,
+      pendingDecision: {
+        id: "dec_exploit_test",
+        kind: "chapter",
+        title: "은총 악용 차단 테스트",
+        subtitle: "25세",
+        text: "극한 승부처",
+        allowFatePoint: true,
+        choices: [
+          {
+            id: "c_risk",
+            label: "돌파한다",
+            costSummary: "극한 판정",
+            mode: "gamble",
+            aptitude: "might",
+            baseChance: 1,
+            outcomeText: "돌파했다.",
+            delta: { standing: 10 },
+            failText: "실패했다.",
+            failDelta: { body: -10 }
+          }
+        ]
+      }
+    };
+
+    expect(getAvailableFateCosts(blankNoBonds)).toEqual(["scar"]);
+
+    // 직접 엔진에 corruption 또는 bond를 넘겨도 scar로 강제 폴백되며 거짓 로그가 나오지 않음
+    const afterCorrupt = resolveV4Decision(blankNoBonds, "c_risk", {
+      useFatePoint: true,
+      fateCost: "corruption",
+      seed: 999
+    });
+    expect(afterCorrupt.gauges.corruption).toBe(0);
+    expect(afterCorrupt.aspects.some((a) => a.id.startsWith("scar_fate_"))).toBe(true);
+    expect(afterCorrupt.logs[0].text).not.toContain("워프 오염이 스며들었다");
+
+    const afterBond = resolveV4Decision(blankNoBonds, "c_risk", {
+      useFatePoint: true,
+      fateCost: "bond",
+      seed: 999
+    });
+    expect(afterBond.aspects.some((a) => a.id.startsWith("scar_fate_"))).toBe(true);
+  });
+
+  it("시련 조건 정합성(크리그 유년기 제외) 및 중도 달성 보존(급진파 심문관)을 보장한다", () => {
+    // 크리그 시련: 유년기 국면 2개만으로는 미달성, 성인 국면 2개 시 달성
+    const krieg = createV4Life({ mode: "trial", trialId: "trial_krieg_survivor", seed: 501 });
+    const childOnlyDead: V4State = {
+      ...krieg,
+      age: 25,
+      year: krieg.birthYear + 25,
+      completedChapters: ["ch_child_krieg_vat", "ch_child_ration_sibling"],
+      gauges: { ...krieg.gauges, body: 1 },
+      willResolved: true,
+      pendingDecision: {
+        id: "dec_die_k",
+        kind: "chapter",
+        title: "테스트 사망",
+        subtitle: "25세",
+        text: "사망",
+        choices: [
+          {
+            id: "c_die",
+            label: "종료",
+            costSummary: "사망",
+            mode: "tradeoff",
+            outcomeText: "종료.",
+            delta: { triggerDeath: "전선 소모사" }
+          }
+        ]
+      }
+    };
+    const resChildOnly = resolveV4Decision(childOnlyDead, "c_die");
+    expect(resChildOnly.obituary?.trialCleared).toBe(false);
+
+    const adultCleared = resolveV4Decision(
+      { ...childOnlyDead, completedChapters: ["ch_guard_trench_attrition", "ch_guard_quartermaster"] },
+      "c_die"
+    );
+    expect(adultCleared.obituary?.trialCleared).toBe(true);
+
+    // 급진파 심문관: 50세 시점에 신앙 60+ 오염 30+ 달성 후 사망 직전 수치 하락해도 달성 보존
+    const rad = createV4Life({ mode: "trial", trialId: "trial_radical_edge", seed: 502 });
+    const at49: V4State = {
+      ...rad,
+      age: 49,
+      year: rad.birthYear + 49,
+      gauges: { body: 80, standing: 70, faith: 65, corruption: 35, corruptionIgnited: true },
+      seenReflections: [15, 30, 50],
+      pendingDecision: null
+    };
+    const at50 = advanceOneYear(at49, 503);
+    expect(at50.trialClearedDuringLife).toBe(true);
+
+    const diedLater = resolveV4Decision(
+      {
+        ...at50,
+        age: 54,
+        year: at50.year + 4,
+        gauges: { ...at50.gauges, faith: 40, corruption: 20 },
+        willResolved: true,
+        pendingDecision: childOnlyDead.pendingDecision
+      },
+      "c_die"
+    );
+    expect(diedLater.obituary?.trialCleared).toBe(true);
+    expect(diedLater.obituary?.trialRewardTitle).toBe("그림자 심문관");
+  });
+
+  it("V4App 접근성·투명성: 출처·감면 예고·은총 버튼 비활성·모달 inert/Tab 트랩·복귀 포커스를 검증한다", () => {
+    vi.useFakeTimers();
+
+    // 배경 헤더/푸터 랜드마크 배치
+    const header = document.createElement("header");
+    header.className = "top-header";
+    document.body.appendChild(header);
+
+    const base = createV4Life({
+      mode: "free",
+      eraId: "era_indomitus",
+      worldId: "krieg",
+      archetypeId: "astra_militarum",
+      seed: 601
+    });
+    const activeWithDecision: V4State = {
+      ...base,
+      age: 20,
+      year: base.birthYear + 20,
+      corruptionImmune: true,
+      bonds: base.bonds.map((b) => ({ ...b, alive: false, diedAge: 18 })),
+      fatePoints: 2,
+      logs: [
+        {
+          id: "log_test_choice",
+          year: base.birthYear + 19,
+          yearSpanLabel: "998.M41",
+          age: 19,
+          archetypeId: "astra_militarum",
+          rankTitle: "제국 방위군 병사",
+          worldName: "크리그",
+          kind: "decision",
+          badge: "갈림길",
+          title: "선행 갈림길",
+          text: "선행 결과 문단.",
+          choiceSummary: "선행 선택지 요약",
+          deltaSummary: "공훈선 +10",
+          isHighlight: true
+        },
+        ...base.logs
+      ],
+      pendingDecision: {
+        id: "dec_ui_check",
+        kind: "chapter",
+        title: "출처와 감면 테스트",
+        subtitle: "20세",
+        text: "본문",
+        source: "Imperial Armour: Test Source",
+        allowFatePoint: true,
+        choices: [
+          {
+            id: "c_disc",
+            label: "감면 선택지",
+            costSummary: "육신 -10",
+            mode: "tradeoff",
+            discountedByAspectId: "asp_vita_womb",
+            outcomeText: "성공.",
+            delta: { body: -10 },
+            discountedDelta: { body: -5 }
+          },
+          {
+            id: "c_die_now",
+            label: "즉시 영면 테스트",
+            costSummary: "사망",
+            mode: "gamble",
+            aptitude: "might",
+            baseChance: 50,
+            outcomeText: "영면.",
+            delta: { triggerDeath: "전선 소모사" },
+            failText: "영면.",
+            failDelta: { triggerDeath: "전선 소모사" }
+          }
+        ]
+      }
+    };
+    saveV4ActiveState(activeWithDecision);
+
+    render(<V4App />);
+    fireEvent.click(screen.getByRole("button", { name: "저장된 v4 생애 이어하기" }));
+
+    // 출처 표기 및 특성 감면 예고 확인
+    expect(screen.getByText("출처: Imperial Armour: Test Source")).toBeInTheDocument();
+    expect(screen.getByText(/특성 감면 적용: 비타-움 배양 개체/)).toBeInTheDocument();
+
+    // 은총 체크 후 불가 대가 2종 disabled 확인
+    fireEvent.click(screen.getByRole("checkbox", { name: /황제의 은총 사용/ }));
+    expect(screen.getByRole("button", { name: /생존 인연 없음/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /무혼 면역으로 불가/ })).toBeDisabled();
+
+    // 전체 전기 완독 탭에서 choiceSummary / deltaSummary 렌더링 확인
+    fireEvent.click(screen.getByRole("button", { name: "전체 전기 완독" }));
+    expect(screen.getByText("선택: 선행 선택지 요약")).toBeInTheDocument();
+    expect(screen.getByText("변화: 공훈선 +10")).toBeInTheDocument();
+
+    // 실시간 전기로 복귀 후 사망 -> 모달 inert 및 Tab 트랩 확인
+    fireEvent.click(screen.getByRole("button", { name: "실시간 전기" }));
+    fireEvent.click(screen.getByRole("button", { name: /즉시 영면 테스트/ }));
+
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(header.hasAttribute("inert")).toBe(true);
+
+    const closeBtn = screen.getByRole("button", { name: "닫기" });
+    closeBtn.focus();
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(document.activeElement).toBe(document.getElementById("v4-epitaph-input"));
+
+    // 모달에서 새 운명 시작 -> 시작 화면 헤딩으로 포커스 복원 확인
+    fireEvent.click(screen.getByRole("button", { name: "새 운명 시작" }));
+    act(() => {
+      vi.advanceTimersByTime(10);
+    });
+    expect(header.hasAttribute("inert")).toBe(false);
+    expect(document.activeElement).toBe(document.getElementById("v4-start-heading"));
+
+    document.body.removeChild(header);
   });
 });

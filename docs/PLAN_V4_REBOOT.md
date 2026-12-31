@@ -52,14 +52,16 @@ v3.0은 기존 Dark Heresy식 8스탯 TRPG 위에 비파괴 어댑터로 《80�
 - `docs/PLAN_V4_REBOOT.md` 정본 작성, `docs/PLAN_V3_REBOOT.md` 전환 안내 표기, `STRUCTURE.md` 및 `PROJECT_GUIDE.md` 활성 계획 동기화.
 - 기존 v3 9개 페이지와 98개 테스트를 100% 무손상 유지하기 위해 `src/v4/` 독립 네임스페이스와 `src/pages/v4/index.astro` 프리뷰 라우트 격리 전략 확정.
 
-### Stage 1A — v4.0 격리 코어 엔진 및 단일 전기 스트림 프로토타입 [진행]
-- `src/v4/types.ts`, `src/v4/engine/koreanJosa.ts`, `src/v4/data/archetypes.ts`, `src/v4/data/worldsAndEras.ts`, `src/v4/data/chaptersStage1A.ts`, `src/v4/engine/v4Engine.ts`, `src/v4/lib/v4Storage.ts` 구축.
-- 대표 5원형 + 멀티액트 국면 15선 + 대표 M41~M42 역사 5선 + 제국 시련 3종 + 0세 출발 가정 결속 + 1년 1문단 배경 통계-생활 시뮬레이터 + 성찰·유언·이중 부고 구현.
-- `src/v4/styles/v4-stream.css`, `src/v4/components/V4App.tsx`, `V4StartScreen.tsx`, `V4ObituaryModal.tsx`, `src/pages/v4/index.astro` 구축.
-- `tests/v4-core.test.tsx` 회귀·접근성·100생애 퍼징 테스트 추가 및 `npm run verify` 0오류 통과.
+### Stage 1A — v4.0 격리 코어 엔진 및 단일 전기 스트림 프로토타입 [완료]
+- `src/v4/types.ts`, `src/v4/engine/koreanJosa.ts`, `src/v4/data/archetypes.ts`, `src/v4/data/worldsAndEras.ts`, `src/v4/data/chaptersStage1A.ts`, `src/v4/engine/v4Engine.ts`, `src/v4/lib/v4Storage.ts` 구축 완료.
+- 대표 5원형 + 멀티액트 국면 15선 + 대표 M41~M42 역사 5선 + 제국 시련 3종 + 0세 출발 가정 결속 + 1년 1문단 배경 통계-생활 시뮬레이터 + 성찰·유언·이중 부고 구현 완료.
+- `src/v4/styles/v4-stream.css`, `src/v4/components/V4App.tsx`, `V4StartScreen.tsx`, `V4ObituaryModal.tsx`, `src/pages/v4/index.astro` 구축 완료.
+- Stage 1A 마감 패치 완료: 동적 조사 토큰 및 부고·크리그 출생 `josa()` 전수 적용(100생애 조사 불일치 0건), 성인기 조직 인연 자동 생성 및 고유 이름 중복 방지(가족-전우 오치환 0건), 아스타르테스 남성·비블랭크 고증 가드, 14~17세 이단심문소 견습 직함 정합, 파괴 행성 붕괴 후 유민 일상 및 자유 서사 시대-연도 보정, 황제의 은총 불가 대가 차단 및 상흔 폴백, 시련 조건 정합 및 중도 달성 플래그 보존, `requiredAspectId` 평가 연결, 모달 전체 배경 `inert`·Tab 포커스 트랩·복귀 포커스·포커스 선이동 후 80ms 지연 `#sr-live` 정렬, 갈림길 출처·감면 예고·전체 전기 선택/변화 요약 노출, React 19 StrictMode 부수 효과 분리 및 저장 실패 경고 반영.
+- `tests/v4-core.test.tsx` 13개 회귀·접근성·100생애 퍼징 테스트 전원 통과 및 전체 `npm run verify`(Vitest 13파일 111/111 PASS) 0오류 확인.
 
 ### Stage 1B — 대표 5원형 수직 슬라이스 확충 및 사용자 센스리더 실측 게이트 [예정]
-- 대표 5원형 멀티액트 국면을 45선으로, M41~M42 대표 역사를 10선으로, 제국 시련을 6종으로 확충.
+- 대표 5원형 멀티액트 국면을 45선으로, M41~M42 대표 역사를 10선으로, 제국 시련을 6종으로 확충(시련 해금 보상 및 공유 은하 원장 특수 선택지 실연동 포함).
+- Stage 1A 이월 검토 항목: 초장수 `stepYears = 5/10` 도약 시 엔트로피·초점·노화 배율 정책 확정, 황제의 은총 `kind: "crisis"` 치명 위기 반전 연결, `/warhammer/v4/` 프리뷰 진입 안내 정리.
 - 독립 3인 읽기 전용 감사(`iv_lore_auditor`, `iv_prose_a11y_critic`, `iv_redteam_reviewer`) 만장일치 통과.
 - 실측 게이트: 사용자가 `/warhammer/v4/`에서 센스리더로 2~3생애를 직접 플레이해 자동 흐름 낭독 속도, 대가 거래 손맛, 단일 스트림 동선을 승인하기 전에는 Stage 2에 진입하지 않는다.
 

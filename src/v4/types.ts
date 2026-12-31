@@ -131,6 +131,7 @@ export interface PendingDecision {
   kind: "chapter" | "history" | "reflection" | "will" | "crisis" | "promotion_offer";
   chapterId?: string;
   beatIndex?: number;
+  bondActorId?: string;
   title: string;
   subtitle: string;
   text: string;
@@ -158,6 +159,7 @@ export interface ChapterScenario {
   maxStanding?: number;
   requiresCorruptionIgnited?: boolean;
   requiredAspectId?: string;
+  preferredBondRelations?: BondActor["relation"][];
   source: string;
   beats: ChapterBeat[];
 }
@@ -247,6 +249,7 @@ export interface V4State {
   id: string;
   mode: PlayMode;
   trialId: string | null;
+  trialClearedDuringLife?: boolean;
   name: string;
   gender: "male" | "female";
   eraId: string;

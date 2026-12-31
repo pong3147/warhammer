@@ -16,17 +16,22 @@ export function hasBatchim(word: string): boolean {
   return false;
 }
 
-export function josa(word: string, pair: "은/는" | "이/가" | "을/를" | "와/과" | "으로/로"): string {
+export type JosaPair = "은/는" | "이/가" | "을/를" | "와/과" | "으로/로" | "와의/과의";
+
+export function josa(word: string, pair: JosaPair): string {
   const b = hasBatchim(word);
   if (pair === "은/는") return `${word}${b ? "은" : "는"}`;
   if (pair === "이/가") return `${word}${b ? "이" : "가"}`;
   if (pair === "을/를") return `${word}${b ? "을" : "를"}`;
   if (pair === "와/과") return `${word}${b ? "과" : "와"}`;
+  if (pair === "와의/과의") return `${word}${b ? "과의" : "와의"}`;
   if (pair === "으로/로") {
     const trimmed = word.trim();
+    const lastChar = trimmed[trimmed.length - 1] || "";
     const last = trimmed.charCodeAt(trimmed.length - 1);
-    const isRieul = last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 === 8;
-    return `${word}${!b || isRieul ? "로" : "으로"}`;
+    const isRieulHangul = last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 === 8;
+    const isRieulDigit = lastChar === "1" || lastChar === "7" || lastChar === "8";
+    return `${word}${!b || isRieulHangul || isRieulDigit ? "로" : "으로"}`;
   }
   return word;
 }

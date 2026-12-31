@@ -1,7 +1,14 @@
 import { ARCHETYPES_META, getRankTitle, STAGE1_ARCHETYPES } from "../data/archetypes";
 import { V4_CHAPTERS_STAGE1A, V4_TRIALS } from "../data/chaptersStage1A";
 import { getV4Era, getV4World, V4_ERAS, V4_HISTORY, V4_WORLDS } from "../data/worldsAndEras";
-import { formatCohortSurvival, formatImperialYear, formatYearSpan, getAptitudeRank, josa } from "./koreanJosa";
+import {
+  formatCohortSurvival,
+  formatImperialYear,
+  formatYearSpan,
+  getAptitudeRank,
+  josa,
+  type JosaPair
+} from "./koreanJosa";
 import {
   APTITUDE_LABELS,
   APTITUDE_RANK_LABELS,
@@ -78,16 +85,139 @@ function makeName(gender: "male" | "female", isKrieg: boolean, rng: () => number
   return `${first} ${last}`;
 }
 
+function makeUniqueName(
+  gender: "male" | "female",
+  isKrieg: boolean,
+  usedNames: Set<string>,
+  rng: () => number
+): string {
+  let candidate = makeName(gender, isKrieg, rng);
+  for (let i = 0; i < 16 && usedNames.has(candidate); i += 1) {
+    candidate = makeName(gender, isKrieg, rng);
+  }
+  usedNames.add(candidate);
+  return candidate;
+}
+
 function getPrimaryLivingBond(state: V4State): BondActor | null {
   const living = state.bonds.filter((b) => b.alive);
   if (living.length === 0) return null;
   return living.sort((a, b) => b.trust - a.trust)[0];
 }
 
-function replaceBondTokens(text: string, state: V4State): string {
-  const primary = getPrimaryLivingBond(state);
-  const bondLabel = primary ? primary.name : "이름 없는 동료";
-  return text.replace(/\{bond\}/g, bondLabel);
+function getBondFallbackLabel(preferredRelations?: BondActor["relation"][]): string {
+  if (!preferredRelations || preferredRelations.length === 0) return "이름 없는 동료";
+  if (preferredRelations.every((r) => r === "cohort")) return "이름 없는 동기";
+  if (preferredRelations.includes("comrade") || preferredRelations.includes("vat_kin")) return "이름 없는 전우";
+  return "이름 없는 동료";
+}
+
+function getBondForContext(
+  state: V4State,
+  preferredRelations?: BondActor["relation"][],
+  pinnedBondId?: string
+): BondActor | null {
+  if (pinnedBondId) {
+    const pinned = state.bonds.find((b) => b.id === pinnedBondId && b.alive);
+    if (pinned) return pinned;
+  }
+  const living = state.bonds.filter((b) => b.alive);
+  if (living.length === 0) return null;
+  if (preferredRelations && preferredRelations.length > 0) {
+    const matched = living.filter((b) => preferredRelations.includes(b.relation));
+    if (matched.length === 0) return null;
+    return matched.sort((a, b) => b.trust - a.trust)[0];
+  }
+  return living.sort((a, b) => b.trust - a.trust)[0];
+}
+
+function replaceBondTokens(
+  text: string,
+  state: V4State,
+  bond?: BondActor | null,
+  fallbackLabel = "이름 없는 동료"
+): string {
+  const resolved = bond !== undefined ? bond : getPrimaryLivingBond(state);
+  const bondLabel = resolved ? resolved.name : fallbackLabel;
+  return text.replace(
+    /\{bond(?::(은\/는|이\/가|을\/를|와\/과|으로\/로|와의\/과의))?\}/g,
+    (_match, pair?: JosaPair) => (pair ? josa(bondLabel, pair) : bondLabel)
+  );
+}
+
+export function getAvailableFateCosts(state: V4State): FateCostKind[] {
+  const costs: FateCostKind[] = ["scar"];
+  if (state.bonds.some((b) => b.alive)) {
+    costs.push("bond");
+  }
+  if (!state.corruptionImmune) {
+    costs.push("corruption");
+  }
+  return costs;
+}
+
+function ensureAdultRoleBond(state: V4State, rng: () => number): void {
+  const world = getV4World(state.worldId);
+  const usedNames = new Set<string>([state.name, ...state.bonds.map((b) => b.name)]);
+  if (state.archetypeId === "astartes") {
+    if (!state.bonds.some((b) => b.alive && b.relation === "cohort")) {
+      state.bonds.push({
+        id: `bond_astartes_cohort_${state.year}_${state.bonds.length}`,
+        name: makeUniqueName("male", false, usedNames, rng),
+        role: "아스타르테스 동기 후보생",
+        relation: "cohort",
+        trust: 58,
+        alive: true,
+        metAge: state.age,
+        worldName: state.worldName
+      });
+    }
+    return;
+  }
+  if (state.archetypeId === "astra_militarum") {
+    if (!world.isKrieg && !state.bonds.some((b) => b.alive && (b.relation === "comrade" || b.relation === "vat_kin"))) {
+      state.bonds.push({
+        id: `bond_guard_comrade_${state.year}_${state.bonds.length}`,
+        name: makeUniqueName(rng() < 0.5 ? "male" : "female", false, usedNames, rng),
+        role: "분대 전우",
+        relation: "comrade",
+        trust: 56,
+        alive: true,
+        metAge: state.age,
+        worldName: state.worldName
+      });
+    }
+    return;
+  }
+  if (state.archetypeId === "inquisition") {
+    if (!state.bonds.some((b) => b.alive && b.relation === "comrade")) {
+      state.bonds.push({
+        id: `bond_inq_comrade_${state.year}_${state.bonds.length}`,
+        name: makeUniqueName(rng() < 0.5 ? "male" : "female", false, usedNames, rng),
+        role: "심문소 동료 수행원",
+        relation: "comrade",
+        trust: 54,
+        alive: true,
+        metAge: state.age,
+        worldName: state.worldName
+      });
+    }
+    return;
+  }
+  if (state.archetypeId === "menial_citizen") {
+    if (!world.isKrieg && !state.bonds.some((b) => b.alive && b.relation === "comrade")) {
+      state.bonds.push({
+        id: `bond_menial_comrade_${state.year}_${state.bonds.length}`,
+        name: makeUniqueName(rng() < 0.5 ? "male" : "female", false, usedNames, rng),
+        role: "작업반 동료",
+        relation: "comrade",
+        trust: 52,
+        alive: true,
+        metAge: state.age,
+        worldName: state.worldName
+      });
+    }
+  }
 }
 
 export function computeLifeExpectancyV4(state: V4State): number {
@@ -206,7 +336,7 @@ export function createV4Life(
   const mode = config.mode || "fate";
   const trial = mode === "trial" ? V4_TRIALS.find((t) => t.id === config.trialId) || V4_TRIALS[0] : null;
 
-  const era = trial
+  let era = trial
     ? getV4Era(trial.fixedEraId)
     : mode === "free" && config.eraId
       ? getV4Era(config.eraId)
@@ -223,14 +353,11 @@ export function createV4Life(
 
   if (world.destroyedYear && birthYear >= world.destroyedYear - 6) {
     birthYear = world.destroyedYear - 18;
+    const matchedEra = V4_ERAS.find((e) => birthYear >= e.minYear && birthYear <= e.maxYear);
+    if (matchedEra) {
+      era = matchedEra;
+    }
   }
-
-  const gender: "male" | "female" =
-    config.gender === "male" || config.gender === "female"
-      ? config.gender
-      : rng() < 0.5
-        ? "male"
-        : "female";
 
   const archetypeId: Stage1ArchetypeId = trial
     ? trial.fixedArchetypeId
@@ -238,14 +365,23 @@ export function createV4Life(
       ? config.archetypeId
       : pickWeighted(STAGE1_ARCHETYPES, (id) => world.startingArchetypeWeights[id] || 5, rng);
 
+  const gender: "male" | "female" =
+    archetypeId === "astartes"
+      ? "male"
+      : config.gender === "male" || config.gender === "female"
+        ? config.gender
+        : rng() < 0.5
+          ? "male"
+          : "female";
+
   const name = makeName(gender, Boolean(world.isKrieg), rng);
   const aspects: AspectEntry[] = trial ? [...trial.startingAspects] : [];
 
-  // 선천 자질 1종 (블랭크 면역 포함)
+  // 선천 자질 1종 (블랭크 면역 포함, 아스타르테스는 고증상 블랭크 제외)
   const talentRoll = rng();
   let corruptionImmune = false;
   if (!trial) {
-    if (talentRoll < 0.1) {
+    if (archetypeId !== "astartes" && talentRoll < 0.1) {
       corruptionImmune = true;
       aspects.push({
         id: "asp_blank",
@@ -303,7 +439,7 @@ export function createV4Life(
     }));
 
   const birthText = world.isKrieg
-    ? `${formatImperialYear(birthYear)}, 크리그 지하 비타-움 배양실에서 ${josa(name, "이/가")} 일련번호를 부여받았다. 곁에는 배양 동기 ${bonds[0].name}와 ${josa(bonds[1].name, "이/가")} 함께 등록되었다.`
+    ? `${formatImperialYear(birthYear)}, 크리그 지하 비타-움 배양실에서 ${josa(name, "이/가")} 일련번호를 부여받았다. 곁에는 배양 동기 ${josa(bonds[0].name, "와/과")} ${josa(bonds[1].name, "이/가")} 함께 등록되었다.`
     : `${formatImperialYear(birthYear)}, ${world.name}에서 ${josa(name, "이/가")} 태어났다. 출발선에는 ${bonds.map((b) => `${b.role} ${b.name}`).join(", ")}의 숨결이 함께한다.`;
 
   const initialLog: YearLogEntry = {
@@ -325,6 +461,7 @@ export function createV4Life(
     id: `v4_${Date.now()}_${Math.floor(rng() * 100000)}`,
     mode,
     trialId: trial ? trial.id : null,
+    trialClearedDuringLife: false,
     name,
     gender,
     eraId: era.id,
@@ -383,7 +520,8 @@ function checkTrialCleared(state: V4State): { cleared: boolean; rewardTitle?: st
 
   if (trial.id === "trial_krieg_survivor") {
     const livingVatKin = state.bonds.some((b) => b.relation === "vat_kin" && b.alive);
-    const ok = state.worldId === "krieg" && livingVatKin && (state.age >= 38 || state.completedChapters.length >= 2);
+    const adultChapters = state.completedChapters.filter((id) => !id.startsWith("ch_child_"));
+    const ok = state.worldId === "krieg" && livingVatKin && (state.age >= 38 || adultChapters.length >= 2);
     return { cleared: ok, rewardTitle: ok ? trial.rewardTitle : undefined };
   }
   if (trial.id === "trial_hive_ascension") {
@@ -398,6 +536,12 @@ function checkTrialCleared(state: V4State): { cleared: boolean; rewardTitle?: st
   return { cleared: false };
 }
 
+function syncTrialClearedFlag(state: V4State): void {
+  if (!state.trialClearedDuringLife && checkTrialCleared(state).cleared) {
+    state.trialClearedDuringLife = true;
+  }
+}
+
 function buildObituary(state: V4State, causeOfDeath: string, causeCategory: V4Obituary["causeCategory"]): V4Obituary {
   const world = getV4World(state.worldId);
   const rankTitle = getRankTitle(state.archetypeId, state.rankIndex, state.age, Boolean(world.isKrieg));
@@ -406,16 +550,19 @@ function buildObituary(state: V4State, causeOfDeath: string, causeCategory: V4Ob
     .filter((b) => !b.alive)
     .map((b) => `${b.role} ${b.name} (${b.deathNote || "영면"})`);
   const scars = state.aspects.filter((a) => a.kind === "scar").map((a) => a.label);
+  const trialSpec = state.trialId ? V4_TRIALS.find((t) => t.id === state.trialId) : undefined;
   const trialResult = checkTrialCleared(state);
+  const trialCleared = Boolean(state.trialClearedDuringLife || trialResult.cleared);
+  const trialRewardTitle = trialCleared ? trialResult.rewardTitle || trialSpec?.rewardTitle : undefined;
 
-  const truthHeadline = `${state.name}, ${state.age}세에 ${rankTitle}로 생을 마감하다`;
+  const truthHeadline = `${state.name}, ${state.age}세에 ${josa(rankTitle, "으로/로")} 생을 마감하다`;
   const scarSentence = scars.length > 0 ? `몸에는 ${scars.join(", ")}의 흔적이 끝내 지워지지 않았다.` : "";
   const vowSentence =
     state.vowLabel !== "아직 정해지지 않음"
       ? `평생 붙든 서원은 "${state.vowLabel}"였다.`
       : "거창한 서원 대신 하루하루를 버텨 냈다.";
 
-  const truthSummary = `${formatImperialYear(state.birthYear)}부터 ${formatImperialYear(state.year)}까지 ${world.name}에서 출발해 ${causeOfDeath}로 눈을 감았다. ${vowSentence} ${scarSentence} ${state.willSummary}`.trim();
+  const truthSummary = `${formatImperialYear(state.birthYear)}부터 ${formatImperialYear(state.year)}까지 ${world.name}에서 출발해 ${josa(causeOfDeath, "으로/로")} 눈을 감았다. ${vowSentence} ${scarSentence} ${state.willSummary}`.trim();
 
   const officialRecord =
     causeCategory === "warp"
@@ -432,8 +579,8 @@ function buildObituary(state: V4State, causeOfDeath: string, causeCategory: V4Ob
     causeCategory,
     vowOutcome: state.vowLabel,
     willSummary: state.willSummary,
-    trialCleared: trialResult.cleared,
-    trialRewardTitle: trialResult.rewardTitle,
+    trialCleared,
+    trialRewardTitle,
     survivedBonds,
     fallenBonds
   };
@@ -514,7 +661,12 @@ function createReflectionDecision(state: V4State, milestoneAge: number): Pending
   };
 }
 
-function applyOutcomeDelta(state: V4State, delta: OutcomeDelta): string[] {
+function applyOutcomeDelta(
+  state: V4State,
+  delta: OutcomeDelta,
+  pinnedBondId?: string,
+  rng?: () => number
+): string[] {
   const notes: string[] = [];
   const standingLabel = ARCHETYPES_META[state.archetypeId].standingLabel;
 
@@ -560,14 +712,14 @@ function applyOutcomeDelta(state: V4State, delta: OutcomeDelta): string[] {
     });
   }
   if (delta.bondTrustDelta) {
-    const target = getPrimaryLivingBond(state);
+    const target = getBondForContext(state, undefined, pinnedBondId);
     if (target) {
       target.trust = clamp(target.trust + delta.bondTrustDelta, 0, 100);
       notes.push(`${target.name} 신뢰 ${delta.bondTrustDelta > 0 ? `+${delta.bondTrustDelta}` : delta.bondTrustDelta}`);
     }
   }
   if (delta.bondDies) {
-    const target = getPrimaryLivingBond(state);
+    const target = getBondForContext(state, undefined, pinnedBondId);
     if (target) {
       target.alive = false;
       target.diedAge = state.age;
@@ -586,6 +738,7 @@ function applyOutcomeDelta(state: V4State, delta: OutcomeDelta): string[] {
     state.archetypeId = delta.shiftArchetype;
     state.rankIndex = 0;
     state.yearsInRank = 0;
+    ensureAdultRoleBond(state, rng || createRng(state.year * 17 + state.age));
     notes.push(`진로 전환: ${ARCHETYPES_META[delta.shiftArchetype].name}`);
   }
   if (delta.promoteRank) {
@@ -657,6 +810,7 @@ function pickNextChapter(state: V4State, rng: () => number): ChapterScenario | n
     if (typeof ch.minStanding === "number" && state.gauges.standing < ch.minStanding) return false;
     if (typeof ch.maxStanding === "number" && state.gauges.standing > ch.maxStanding) return false;
     if (ch.requiresCorruptionIgnited && !state.gauges.corruptionIgnited) return false;
+    if (ch.requiredAspectId && !state.aspects.some((a) => a.id === ch.requiredAspectId)) return false;
     return true;
   });
   if (eligible.length === 0) return null;
@@ -749,7 +903,11 @@ export function advanceOneYear(prevState: V4State, seed?: number): V4State {
   }
 
   // 3. 기본 한 해 완결 문단 합성 (배경 통계-생활 시뮬레이터)
-  const flavor = world.dailyFlavor[randInt(0, world.dailyFlavor.length - 1, rng)];
+  const flavorPool =
+    world.destroyedYear && state.year >= world.destroyedYear && world.postDestructionFlavor?.length
+      ? world.postDestructionFlavor
+      : world.dailyFlavor;
+  const flavor = flavorPool[randInt(0, flavorPool.length - 1, rng)];
   sentences.push(flavor);
 
   const primaryBond = getPrimaryLivingBond(state);
@@ -774,11 +932,17 @@ export function advanceOneYear(prevState: V4State, seed?: number): V4State {
     );
   }
 
-  // 14세 성인기 입문 문단
+  // 14세 성인기 입문 문단 및 조직 인연 생성
   if (state.age === 14) {
+    ensureAdultRoleBond(state, rng);
     sentences.push(
       `만 14세 성년에 이르러 ${ARCHETYPES_META[state.archetypeId].name} 소속 ${josa(rankTitle, "으로/로")} 공식 편입되었다.`
     );
+  }
+
+  // 이단심문소 만 18세 정식 수행원 전환
+  if (state.age === 18 && state.archetypeId === "inquisition" && state.rankIndex === 0) {
+    sentences.push("만 18세에 이르러 정식 심문소 수행원 신분패를 수여받았다.");
   }
 
   // 자동 승급 점검
@@ -786,6 +950,8 @@ export function advanceOneYear(prevState: V4State, seed?: number): V4State {
   if (promoText) {
     sentences.push(promoText);
   }
+
+  syncTrialClearedFlag(state);
 
   // 입지 20 미만 추락 경고
   if (state.age >= 16 && state.gauges.standing < 20) {
@@ -843,6 +1009,9 @@ export function advanceOneYear(prevState: V4State, seed?: number): V4State {
           isHighlight: true
         });
       } else {
+        const eligibleChoices = h.choices.filter(
+          (c) => !c.requiredAspectId || state.aspects.some((a) => a.id === c.requiredAspectId)
+        );
         state.pendingDecision = {
           id: `dec_${h.id}`,
           kind: "history",
@@ -850,7 +1019,7 @@ export function advanceOneYear(prevState: V4State, seed?: number): V4State {
           subtitle: `${formatImperialYear(h.year)} · 은하 역사 대사건`,
           text: h.adultText,
           source: h.source,
-          choices: h.choices,
+          choices: eligibleChoices.length > 0 ? eligibleChoices : h.choices,
           allowFatePoint: false
         };
         state.lastDecisionAge = state.age;
@@ -875,17 +1044,27 @@ export function advanceOneYear(prevState: V4State, seed?: number): V4State {
     const ch = V4_CHAPTERS_STAGE1A.find((c) => c.id === state.activeChapter?.chapterId);
     const beat = ch?.beats.find((b) => b.beatIndex === state.activeChapter?.nextBeatIndex);
     if (ch && beat) {
+      const targetBond = getBondForContext(state, ch.preferredBondRelations);
+      const fallbackLabel = getBondFallbackLabel(ch.preferredBondRelations);
+      const filteredChoices = beat.choices.filter(
+        (c) => !c.requiredAspectId || state.aspects.some((a) => a.id === c.requiredAspectId)
+      );
+      const activeChoices = filteredChoices.length > 0 ? filteredChoices : beat.choices;
       state.pendingDecision = {
         id: `dec_${ch.id}_b${beat.beatIndex}`,
         kind: "chapter",
         chapterId: ch.id,
         beatIndex: beat.beatIndex,
+        bondActorId: targetBond?.id,
         title: `${ch.title} — ${beat.title}`,
         subtitle: `${state.age}세 · ${formatImperialYear(state.year)}`,
-        text: replaceBondTokens(beat.text, state),
+        text: replaceBondTokens(beat.text, state, targetBond, fallbackLabel),
         source: ch.source,
-        choices: beat.choices.map((c) => ({ ...c, label: replaceBondTokens(c.label, state) })),
-        allowFatePoint: beat.choices.some((c) => c.mode === "gamble")
+        choices: activeChoices.map((c) => ({
+          ...c,
+          label: replaceBondTokens(c.label, state, targetBond, fallbackLabel)
+        })),
+        allowFatePoint: activeChoices.some((c) => c.mode === "gamble")
       };
       state.lastDecisionAge = state.age;
       return state;
@@ -899,6 +1078,12 @@ export function advanceOneYear(prevState: V4State, seed?: number): V4State {
     const ch = pickNextChapter(state, rng);
     if (ch && rng() < 0.65) {
       const beat = ch.beats[0];
+      const targetBond = getBondForContext(state, ch.preferredBondRelations);
+      const fallbackLabel = getBondFallbackLabel(ch.preferredBondRelations);
+      const filteredChoices = beat.choices.filter(
+        (c) => !c.requiredAspectId || state.aspects.some((a) => a.id === c.requiredAspectId)
+      );
+      const activeChoices = filteredChoices.length > 0 ? filteredChoices : beat.choices;
       state.activeChapter = {
         chapterId: ch.id,
         nextBeatIndex: 0,
@@ -909,12 +1094,16 @@ export function advanceOneYear(prevState: V4State, seed?: number): V4State {
         kind: "chapter",
         chapterId: ch.id,
         beatIndex: 0,
+        bondActorId: targetBond?.id,
         title: `${ch.title} — ${beat.title}`,
         subtitle: `${state.age}세 · ${formatImperialYear(state.year)}`,
-        text: replaceBondTokens(beat.text, state),
+        text: replaceBondTokens(beat.text, state, targetBond, fallbackLabel),
         source: ch.source,
-        choices: beat.choices.map((c) => ({ ...c, label: replaceBondTokens(c.label, state) })),
-        allowFatePoint: beat.choices.some((c) => c.mode === "gamble")
+        choices: activeChoices.map((c) => ({
+          ...c,
+          label: replaceBondTokens(c.label, state, targetBond, fallbackLabel)
+        })),
+        allowFatePoint: activeChoices.some((c) => c.mode === "gamble")
       };
       state.lastDecisionAge = state.age;
       return state;
@@ -935,9 +1124,12 @@ export function resolveV4Decision(
   const pending = state.pendingDecision!;
   const choice = pending.choices.find((c) => c.id === choiceId) || pending.choices[0];
   const world = getV4World(state.worldId);
+  const chapterMeta = pending.chapterId ? V4_CHAPTERS_STAGE1A.find((c) => c.id === pending.chapterId) : undefined;
+  const fallbackLabel = getBondFallbackLabel(chapterMeta?.preferredBondRelations);
+  const targetBond = getBondForContext(state, chapterMeta?.preferredBondRelations, pending.bondActorId);
 
   let appliedDelta: OutcomeDelta = choice.delta;
-  let resultText = replaceBondTokens(choice.outcomeText, state);
+  let resultText = replaceBondTokens(choice.outcomeText, state, targetBond, fallbackLabel);
   let badge = pending.kind === "reflection" ? "성찰" : pending.kind === "history" ? "역사 결단" : "갈림길";
 
   const hasDiscountAspect = Boolean(
@@ -951,7 +1143,7 @@ export function resolveV4Decision(
   if (choice.mode === "tradeoff") {
     if ((hasDiscountAspect || hasDiscountAptitude) && choice.discountedDelta) {
       appliedDelta = choice.discountedDelta;
-      resultText = replaceBondTokens(choice.discountedText || choice.outcomeText, state);
+      resultText = replaceBondTokens(choice.discountedText || choice.outcomeText, state, targetBond, fallbackLabel);
     }
   } else if (choice.mode === "gamble") {
     const chance = computeChoiceChance(state, choice);
@@ -961,7 +1153,9 @@ export function resolveV4Decision(
     if (!succeeded && opts?.useFatePoint && state.fatePoints > 0) {
       state.fatePoints -= 1;
       badge = "황제의 은총";
-      const costKind: FateCostKind = opts.fateCost || "scar";
+      const availableCosts = getAvailableFateCosts(state);
+      const costKind: FateCostKind =
+        opts.fateCost && availableCosts.includes(opts.fateCost) ? opts.fateCost : "scar";
       if (costKind === "scar") {
         const scar: AspectEntry = {
           id: `scar_fate_${state.year}`,
@@ -981,15 +1175,18 @@ export function resolveV4Decision(
           resultText = `절체절명의 순간 ${josa(b.name, "이/가")} 대신 몸을 던졌다. ${resultText}`;
         }
       } else if (costKind === "corruption") {
-        if (!state.corruptionImmune) {
-          state.gauges.corruption = clamp(state.gauges.corruption + 25, 0, 100);
-          state.gauges.corruptionIgnited = true;
-        }
+        state.gauges.corruption = clamp(state.gauges.corruption + 25, 0, 100);
+        state.gauges.corruptionIgnited = true;
         resultText = `금지된 기적으로 운명을 비틀었다. ${resultText} 영혼 깊은 곳에 서늘한 워프 오염이 스며들었다.`;
       }
     } else if (!succeeded) {
       appliedDelta = choice.failDelta || { body: -14, standing: -6 };
-      resultText = replaceBondTokens(choice.failText || "극한 승부처에서 밀려나 뼈아픈 대가를 치렀다.", state);
+      resultText = replaceBondTokens(
+        choice.failText || "극한 승부처에서 밀려나 뼈아픈 대가를 치렀다.",
+        state,
+        targetBond,
+        fallbackLabel
+      );
       badge = "승부처 실패";
     } else {
       badge = "승부처 돌파";
@@ -1000,7 +1197,8 @@ export function resolveV4Decision(
     state.willSummary = `임종 유언: ${choice.label}.`;
   }
 
-  const deltaNotes = applyOutcomeDelta(state, appliedDelta);
+  const deltaNotes = applyOutcomeDelta(state, appliedDelta, targetBond?.id || pending.bondActorId, rng);
+  syncTrialClearedFlag(state);
 
   // 멀티액트 국면 상태 전이
   if (pending.kind === "chapter" && pending.chapterId) {
@@ -1070,7 +1268,8 @@ export function triggerProactiveAction(prevState: V4State, actionId: string): V4
     aptitudePoints: act.gainAptitude ? { [act.gainAptitude.key]: act.gainAptitude.points } : undefined,
     shiftArchetype: act.targetArchetype
   };
-  const notes = applyOutcomeDelta(state, delta);
+  const notes = applyOutcomeDelta(state, delta, undefined, createRng(state.year * 31 + state.age));
+  syncTrialClearedFlag(state);
   const world = getV4World(state.worldId);
 
   state.logs.unshift({

@@ -314,6 +314,9 @@ export function getRankTitle(archetypeId: ArchetypeId, rankIndex: number, age: n
     if (archetypeId === "schola_commissariat") return "스콜라 프로제니움 유년 생도";
     return "제국 유년 시민";
   }
+  if (archetypeId === "inquisition" && rankIndex === 0 && age < 18) {
+    return "심문소 견습 정보원";
+  }
   const meta = ARCHETYPES_META[archetypeId];
   const clamped = Math.max(0, Math.min(meta.ranks.length - 1, rankIndex));
   return meta.ranks[clamped].title;

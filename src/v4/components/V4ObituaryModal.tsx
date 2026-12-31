@@ -20,6 +20,7 @@ export default function V4ObituaryModal({
 }: V4ObituaryModalProps) {
   const [epitaph, setEpitaph] = useState(initialEpitaph);
   const [savedNotice, setSavedNotice] = useState(false);
+  const modalBoxRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -28,10 +29,33 @@ export default function V4ObituaryModal({
       if (e.key === "Escape") {
         e.preventDefault();
         onClose();
+        return;
+      }
+      if (e.key === "Tab" && modalBoxRef.current) {
+        const focusables = Array.from(
+          modalBoxRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+        const outsideModal = !active || !modalBoxRef.current.contains(active);
+
+        if (e.shiftKey) {
+          if (outsideModal || active === first || active === headingRef.current) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (outsideModal || active === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
   }, [onClose]);
 
   const obit = state.obituary;
@@ -39,7 +63,7 @@ export default function V4ObituaryModal({
 
   return (
     <div className="v4-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="v4-obit-heading">
-      <div className="v4-modal-box">
+      <div className="v4-modal-box" ref={modalBoxRef}>
         <h2 id="v4-obit-heading" ref={headingRef} tabIndex={-1} className="v4-char-title">
           {obit.truthHeadline}
         </h2>

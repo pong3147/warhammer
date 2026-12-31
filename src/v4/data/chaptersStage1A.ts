@@ -4,8 +4,8 @@ export const V4_TRIALS: TrialSpec[] = [
   {
     id: "trial_krieg_survivor",
     title: "비타-움의 산증인",
-    summary: "크리그의 가혹한 소모 속에서 배양 동기 한 명 이상을 살려 둔 채 38세를 넘기거나 2개 이상 전선 국면을 돌파한다.",
-    goalText: "크리그 출신으로 배양 동기 1인 이상 생존 상태에서 38세 돌파",
+    summary: "크리그의 가혹한 소모 속에서 배양 동기 한 명 이상을 살려 둔 채 38세를 넘기거나 성인 전선 국면 2개를 돌파한다.",
+    goalText: "크리그 출신으로 배양 동기 1인 이상 생존 상태에서 38세 돌파 또는 성인 전선 국면 2개 완수",
     fixedWorldId: "krieg",
     fixedEraId: "era_sabbat_vraks",
     fixedArchetypeId: "astra_militarum",
@@ -75,6 +75,7 @@ export const V4_CHAPTERS_STAGE1A: ChapterScenario[] = [
     minAge: 7,
     maxAge: 13,
     excludeKrieg: true,
+    preferredBondRelations: ["family"],
     source: "Imperium Maledictum: Hive Childhood",
     beats: [
       {
@@ -132,6 +133,7 @@ export const V4_CHAPTERS_STAGE1A: ChapterScenario[] = [
     minAge: 7,
     maxAge: 13,
     kriegOnly: true,
+    preferredBondRelations: ["vat_kin"],
     source: "Lexicanum: Death Korps of Krieg / Vita-Womb",
     beats: [
       {
@@ -155,7 +157,7 @@ export const V4_CHAPTERS_STAGE1A: ChapterScenario[] = [
             label: "교범대로 뒤돌아보지 않고 철조망을 가장 먼저 돌파한다",
             costSummary: "입지 +14, 무력 단련, 결속 신뢰 하락",
             mode: "tradeoff",
-            outcomeText: "냉혹한 속죄 교리에 따라 최단 기록으로 교련을 마쳤으나, {bond}와의 간격이 서늘하게 벌어졌다.",
+            outcomeText: "냉혹한 속죄 교리에 따라 최단 기록으로 교련을 마쳤으나, {bond:와의/과의} 간격이 서늘하게 벌어졌다.",
             delta: { standing: 14, aptitudePoints: { might: 10 }, bondTrustDelta: -14, nextBeatIndex: "end" }
           }
         ]
@@ -169,19 +171,20 @@ export const V4_CHAPTERS_STAGE1A: ChapterScenario[] = [
     minAge: 8,
     maxAge: 14,
     excludeKrieg: true,
+    preferredBondRelations: ["cohort"],
     source: "Lexicanum: Schola Progenium",
     beats: [
       {
         beatIndex: 0,
         title: "규율과 연대",
-        text: "소등 종이 울린 뒤 기숙사 동기 {bond}가 몰래 고향의 빛바랜 사진을 꺼내다 훈련 교관에게 발각될 위기에 놓였다.",
+        text: "소등 종이 울린 뒤 기숙사 동기 {bond:이/가} 몰래 고향의 빛바랜 사진을 꺼내다 훈련 교관에게 발각될 위기에 놓였다.",
         choices: [
           {
             id: "schola_cover_peer",
             label: "내가 기도서를 떨어뜨렸다며 연대 벌칙을 대신 떠안는다",
             costSummary: "육신 -8, 입지 -6, 결속 신뢰 크게 상승",
             mode: "tradeoff",
-            outcomeText: "찬 돌바닥에서 밤새 무릎을 꿇었지만, {bond}는 평생 잊지 못할 빚을 마음에 새겼다.",
+            outcomeText: "찬 돌바닥에서 밤새 무릎을 꿇었지만, {bond:은/는} 평생 잊지 못할 빚을 마음에 새겼다.",
             delta: { body: -8, standing: -6, bondTrustDelta: 18, nextBeatIndex: "end" }
           },
           {
@@ -278,16 +281,17 @@ export const V4_CHAPTERS_STAGE1A: ChapterScenario[] = [
     archetypes: ["menial_citizen"],
     minAge: 18,
     maxAge: 55,
+    preferredBondRelations: ["comrade", "family"],
     source: "Imperium Maledictum: Manufactorum",
     beats: [
       {
         beatIndex: 0,
         title: "쇳물 앞의 선택",
-        text: "노후한 용광로 압력 밸브가 비명을 지르며 터졌다. {bond}와 작업반원 셋이 출구 아래 갇혔고, 감독관은 기계를 먼저 끄라고 외친다.",
+        text: "노후한 용광로 압력 밸브가 비명을 지르며 터졌다. {bond:와/과} 작업반원 셋이 출구 아래 갇혔고, 감독관은 기계를 먼저 끄라고 외친다.",
         choices: [
           {
             id: "factory_save_bond",
-            label: "감독관 명령을 무시하고 뜨거운 증기 속으로 들어가 {bond}를 끌어낸다",
+            label: "감독관 명령을 무시하고 뜨거운 증기 속으로 들어가 {bond:을/를} 끌어낸다",
             costSummary: "육신 -14, 입지 -12, 결속 신뢰 크게 상승",
             mode: "tradeoff",
             outcomeText: "어깨가 데고 임금이 깎였지만, {bond}의 숨이 아직 붙어 있다는 사실만으로 버틸 이유가 남았다.",
@@ -357,16 +361,17 @@ export const V4_CHAPTERS_STAGE1A: ChapterScenario[] = [
     archetypes: ["astra_militarum"],
     minAge: 16,
     maxAge: 50,
+    preferredBondRelations: ["comrade", "vat_kin"],
     source: "Imperial Armour: Trench Warfare",
     beats: [
       {
         beatIndex: 0,
         title: "독가스 포격과 전우 엄호",
-        text: "적의 중포격이 3번 참호를 갈아엎었다. 전우 {bond}가 무너진 목책 아래 다리가 깔린 채 포연 속에서 손을 뻗는다.",
+        text: "적의 중포격이 3번 참호를 갈아엎었다. 전우 {bond:이/가} 무너진 목책 아래 다리가 깔린 채 포연 속에서 손을 뻗는다.",
         choices: [
           {
             id: "trench_pull_comrade",
-            label: "방독면이 찢어질 각오로 돌아가 {bond}를 메고 후송한다",
+            label: "방독면이 찢어질 각오로 돌아가 {bond:을/를} 메고 후송한다",
             costSummary: "육신 -14, 영구 상흔 위험, 결속 신뢰 +22, 입지 +6",
             mode: "tradeoff",
             discountedByAspectId: "asp_vita_womb",
@@ -384,7 +389,7 @@ export const V4_CHAPTERS_STAGE1A: ChapterScenario[] = [
               },
               nextBeatIndex: 1
             },
-            discountedText: "비타-움의 혹독한 훈련 덕분에 독기를 버텨 내며 {bond}를 온전히 구출했다.",
+            discountedText: "비타-움의 혹독한 훈련 덕분에 독기를 버텨 내며 {bond:을/를} 온전히 구출했다.",
             discountedDelta: { body: -7, standing: 12, bondTrustDelta: 22, nextBeatIndex: 1 }
           },
           {
@@ -500,6 +505,7 @@ export const V4_CHAPTERS_STAGE1A: ChapterScenario[] = [
     archetypes: ["schola_commissariat"],
     minAge: 19,
     maxAge: 55,
+    preferredBondRelations: ["cohort", "comrade"],
     source: "Sandy Mitchell: Ciaphas Cain / Codex: Astra Militarum",
     beats: [
       {
@@ -638,6 +644,7 @@ export const V4_CHAPTERS_STAGE1A: ChapterScenario[] = [
     archetypes: ["inquisition"],
     minAge: 24,
     maxAge: 75,
+    preferredBondRelations: ["family", "comrade", "cohort"],
     source: "Dark Heresy: Ordo Hereticus",
     beats: [
       {
@@ -650,7 +657,7 @@ export const V4_CHAPTERS_STAGE1A: ChapterScenario[] = [
             label: "로제트를 들어 올려 가문 전체에 즉각 숙청을 선포한다",
             costSummary: "입지 +20, 신앙 +10, 결속 신뢰 크게 하락",
             mode: "tradeoff",
-            outcomeText: "불길이 첨탑을 삼키고 이단의 뿌리가 뽑혔다. {bond}는 폐허 앞에서 고개를 돌렸다.",
+            outcomeText: "불길이 첨탑을 삼키고 이단의 뿌리가 뽑혔다. {bond:은/는} 폐허 앞에서 고개를 돌렸다.",
             delta: { standing: 20, faith: 10, bondTrustDelta: -18, nextBeatIndex: "end" }
           },
           {
@@ -673,12 +680,13 @@ export const V4_CHAPTERS_STAGE1A: ChapterScenario[] = [
     archetypes: ["astartes"],
     minAge: 14,
     maxAge: 22,
+    preferredBondRelations: ["cohort"],
     source: "Codex: Space Marines",
     beats: [
       {
         beatIndex: 0,
         title: "인간을 벗어나는 밤",
-        text: "아포세카리의 수술대 위에서 검은 갑각 이식이 시작되었다. 열 명 중 여덟이 쓰러지는 고통 속에서 동기 후보생 {bond}가 옆 침대에서 비명을 지른다.",
+        text: "아포세카리의 수술대 위에서 검은 갑각 이식이 시작되었다. 열 명 중 여덟이 쓰러지는 고통 속에서 동기 후보생 {bond:이/가} 옆 침대에서 비명을 지른다.",
         choices: [
           {
             id: "astartes_gamble_endure",
@@ -705,7 +713,7 @@ export const V4_CHAPTERS_STAGE1A: ChapterScenario[] = [
           },
           {
             id: "astartes_chant_oath",
-            label: "챕터 서약문을 읊으며 {bond}와 호흡을 맞춰 천천히 버텨 낸다",
+            label: "챕터 서약문을 읊으며 {bond:와/과} 호흡을 맞춰 천천히 버텨 낸다",
             costSummary: "육신 -10, 신앙 +10, 결속 신뢰 +16",
             mode: "tradeoff",
             outcomeText: "두 후보생의 서약이 수술실에 울려 퍼졌고, 날이 밝았을 때 둘 다 숨을 붙이고 있었다.",

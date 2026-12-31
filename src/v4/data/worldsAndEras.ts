@@ -22,6 +22,7 @@ export interface V4WorldProfile {
   conscriptionRate: number;
   startingArchetypeWeights: Record<Stage1ArchetypeId, number>;
   dailyFlavor: string[];
+  postDestructionFlavor?: string[];
 }
 
 // 5대 시대 권역: 운명 모드에서 M41 초중반 3시대 합계 42% 보장 (0% 사장 영구 해소)
@@ -110,6 +111,10 @@ export const V4_WORLDS: V4WorldProfile[] = [
     dailyFlavor: [
       "공포의 눈이 지평선을 보랏빛으로 물들이는 아래 사격 훈련과 성벽 보수가 이어졌다.",
       "카스르 요새의 경보 사이렌과 라스건 정비 냄새가 일상의 배경음처럼 깔렸다."
+    ],
+    postDestructionFlavor: [
+      "무너진 카디아의 잔해 너머 카디안 유민 함대와 전선 주둔지에서 또 한 해를 버텼다.",
+      "카디아는 부서졌으되 병사는 서 있다는 구호 아래 성전 보급선에서 라스건을 닦았다."
     ]
   },
   {
@@ -256,6 +261,10 @@ export const V4_WORLDS: V4WorldProfile[] = [
     dailyFlavor: [
       "안개 낀 숲 사이로 이동하는 거목들의 소리를 들으며 사냥길을 익혔다.",
       "타니스 퍼스트 앤드 온리의 징집 소문이 돌기 시작한 고요한 한 해였다."
+    ],
+    postDestructionFlavor: [
+      "불타 사라진 타니스의 숲을 기억하며 사바트 성전 수송선 갑판에서 또 한 해를 넘겼다.",
+      "돌아갈 고향 없는 타니스 유민 대열 속에서 전선 배치를 기다렸다."
     ]
   },
   {
@@ -436,7 +445,7 @@ export const V4_HISTORY: HistoricalBeat[] = [
     title: "스카루스 섹터 이단 추적 — 아이젠혼의 시대",
     scope: "galaxy",
     infantSummary: "스카루스 섹터에서 젊은 이단심문관 그레고르 아이젠혼이 금서를 쫓고 있다는 은밀한 풍문이 흘러들었다.",
-    adultText: "240.M41, 오르도 제노스의 젊은 이단심문관 그레고르 아이젠혼이 외계 금서 네크로테크를 둘러싼 음모를 파헤치며 주변 성계에 대대적인 검열이 떨어졌다.",
+    adultText: "240.M41, 오르도 제노스의 젊은 이단심문관 그레고르 아이젠혼이 외계 금서 네크로텍을 둘러싼 음모를 파헤치며 주변 성계에 대대적인 검열이 떨어졌다.",
     source: "Dan Abnett: Xenos (Eisenhorn)",
     choices: [
       {

@@ -33,7 +33,7 @@ export default function V4StartScreen({
 
   return (
     <section className="v4-card" aria-labelledby="v4-start-heading">
-      <h2 id="v4-start-heading" className="v4-char-title">
+      <h2 id="v4-start-heading" tabIndex={-1} className="v4-char-title">
         1 / QUADRILLION v4.0 프로토타입 — 단일 전기 스트림
       </h2>
       <p className="v4-log-text">

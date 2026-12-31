@@ -87,7 +87,7 @@ export function loadV4Hall(): V4HallSoul[] {
   }
 }
 
-export function saveV4SoulToHall(state: V4State, epitaph = ""): V4HallSoul[] {
+export function saveV4SoulToHallWithStatus(state: V4State, epitaph = ""): { souls: V4HallSoul[]; saved: boolean } {
   const existing = loadV4Hall().filter((s) => s.id !== state.id);
   const obit = state.obituary;
   const entry: V4HallSoul = {
@@ -115,27 +115,39 @@ export function saveV4SoulToHall(state: V4State, epitaph = ""): V4HallSoul[] {
     savedAt: Date.now()
   };
   const next = [entry, ...existing].slice(0, 80);
+  let saved = false;
   if (canUseStorage()) {
     try {
       window.localStorage.setItem(V4_HALL_KEY, JSON.stringify(next));
+      saved = true;
     } catch {
-      // 저장 실패 시 메모리 리스트만 반환
+      saved = false;
     }
   }
-  return next;
+  return { souls: next, saved };
+}
+
+export function saveV4SoulToHall(state: V4State, epitaph = ""): V4HallSoul[] {
+  return saveV4SoulToHallWithStatus(state, epitaph).souls;
+}
+
+export function updateSoulEpitaphWithStatus(soulId: string, epitaph: string): { souls: V4HallSoul[]; saved: boolean } {
+  const cleaned = epitaph.trim().slice(0, 140);
+  const next = loadV4Hall().map((s) => (s.id === soulId ? { ...s, epitaph: cleaned } : s));
+  let saved = false;
+  if (canUseStorage()) {
+    try {
+      window.localStorage.setItem(V4_HALL_KEY, JSON.stringify(next));
+      saved = true;
+    } catch {
+      saved = false;
+    }
+  }
+  return { souls: next, saved };
 }
 
 export function updateSoulEpitaph(soulId: string, epitaph: string): V4HallSoul[] {
-  const cleaned = epitaph.trim().slice(0, 140);
-  const next = loadV4Hall().map((s) => (s.id === soulId ? { ...s, epitaph: cleaned } : s));
-  if (canUseStorage()) {
-    try {
-      window.localStorage.setItem(V4_HALL_KEY, JSON.stringify(next));
-    } catch {
-      // 무시
-    }
-  }
-  return next;
+  return updateSoulEpitaphWithStatus(soulId, epitaph).souls;
 }
 
 export function getClearedTrialIds(souls: V4HallSoul[]): string[] {
