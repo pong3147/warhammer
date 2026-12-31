@@ -11,6 +11,7 @@ export function runDistBundleGate({ rootDir, readRel, fail, coreData, glossaryTe
 
   const requiredHtml = [
     "dist/index.html",
+    "dist/v4/index.html",
     "dist/glossary/index.html",
     "dist/hall/index.html",
     "dist/codex/index.html",
@@ -192,6 +193,17 @@ export function runDistBundleGate({ rootDir, readRel, fail, coreData, glossaryTe
     fail(8, `dist/index.html bundles 67KB glossary prose chunk(s): ${gameGlossaryLeak.join(", ")}`);
   }
 
+  // 3B. v4 isolated preview route must stay 100% isolated from v3 narrative & v3 engine chunks
+  const v4Graph = traceChunks(extractEntryChunks(readRel("dist/v4/index.html")), { includeDynamic: true });
+  const v4NarrativeLeaks = v4Graph.filter((c) => narrativeChunks.has(c));
+  const v4EngineLeaks = v4Graph.filter((c) => engineChunks.has(c));
+  if (v4NarrativeLeaks.length) {
+    fail(8, `dist/v4/index.html leaks v3 narrative chunk(s): ${v4NarrativeLeaks.join(", ")}`);
+  }
+  if (v4EngineLeaks.length) {
+    fail(8, `dist/v4/index.html leaks v3 engine chunk(s): ${v4EngineLeaks.join(", ")}`);
+  }
+
   // 4. Static SSR card count parity against live CORE_DATA & GLOSSARY_TERMS
   const countMatches = (rel, re) => (readRel(rel).match(re) || []).length;
   const expectedCards = [
@@ -215,7 +227,7 @@ export function runDistBundleGate({ rootDir, readRel, fail, coreData, glossaryTe
   const hallStaticBytes = traceChunks(extractEntryChunks(readRel("dist/hall/index.html")), { includeDynamic: false })
     .reduce((sum, f) => sum + fs.statSync(path.join(rootDir, f)).size, 0);
   console.log(
-    `[Gate 8] dist/ bundle isolation & SSR verified (9 routes, codexOverviewJS=0KB, ` +
+    `[Gate 8] dist/ bundle isolation & SSR verified (10 routes, codexOverviewJS=0KB, ` +
     `codexStaticJS=${(codexStaticBytes / 1024).toFixed(1)}KB, hallStaticJS=${(hallStaticBytes / 1024).toFixed(1)}KB, ` +
     `narrativeLeaks=0, engineLeaks=0, glossaryProseInGame=0, SSR cards ${expectedCards.map((c) => c[2]).join("/")}).`
   );

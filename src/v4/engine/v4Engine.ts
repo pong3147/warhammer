@@ -1,5 +1,6 @@
 import { ARCHETYPES_META, getRankTitle, STAGE1_ARCHETYPES } from "../data/archetypes";
-import { V4_CHAPTERS_STAGE1A, V4_TRIALS } from "../data/chaptersStage1A";
+import { V4_CHAPTERS_ALL } from "../data/chapters/index";
+import { V4_TRIALS } from "../data/chaptersStage1A";
 import { getV4Era, getV4World, V4_ERAS, V4_HISTORY, V4_WORLDS } from "../data/worldsAndEras";
 import {
   formatCohortSurvival,
@@ -330,7 +331,7 @@ function createStartingBonds(
 export function createV4Life(
   config: V4StartConfig,
   legacySouls: V4HallSoul[] = [],
-  _unlockedTrials: string[] = []
+  unlockedTrials: string[] = []
 ): V4State {
   const rng = createRng(config.seed);
   const mode = config.mode || "fate";
@@ -462,6 +463,9 @@ export function createV4Life(
     mode,
     trialId: trial ? trial.id : null,
     trialClearedDuringLife: false,
+    unlockedTrials: [...unlockedTrials],
+    crisisMiracleUsed: false,
+    legacyEncounterDone: false,
     name,
     gender,
     eraId: era.id,
@@ -533,6 +537,27 @@ function checkTrialCleared(state: V4State): { cleared: boolean; rewardTitle?: st
     const ok = state.age >= 50 && state.gauges.faith >= 60 && state.gauges.corruption >= 30;
     return { cleared: ok, rewardTitle: ok ? trial.rewardTitle : undefined };
   }
+  if (trial.id === "trial_commissar_line") {
+    const strongBond = state.bonds.some((b) => b.alive && b.trust >= 60);
+    const ok =
+      state.archetypeId === "schola_commissariat" && state.rankIndex >= 2 && state.year >= 1000 && strongBond;
+    return { cleared: ok, rewardTitle: ok ? trial.rewardTitle : undefined };
+  }
+  if (trial.id === "trial_astartes_centurion") {
+    const ok =
+      state.archetypeId === "astartes" && state.age >= 200 && state.rankIndex >= 2 && state.gauges.standing >= 60;
+    return { cleared: ok, rewardTitle: ok ? trial.rewardTitle : undefined };
+  }
+  if (trial.id === "trial_tanith_ghost") {
+    const adultChapters = state.completedChapters.filter((id) => !id.startsWith("ch_child_"));
+    const ok =
+      state.worldId === "tanith" &&
+      state.year > 765 &&
+      state.age >= 45 &&
+      state.gauges.corruption === 0 &&
+      adultChapters.length >= 2;
+    return { cleared: ok, rewardTitle: ok ? trial.rewardTitle : undefined };
+  }
   return { cleared: false };
 }
 
@@ -583,6 +608,135 @@ function buildObituary(state: V4State, causeOfDeath: string, causeCategory: V4Ob
     trialRewardTitle,
     survivedBonds,
     fallenBonds
+  };
+}
+
+function isChoiceEligible(state: V4State, choice: DecisionChoice): boolean {
+  if (choice.requiredAspectId && !state.aspects.some((a) => a.id === choice.requiredAspectId)) {
+    return false;
+  }
+  if (choice.requiredTrialId && !state.unlockedTrials?.includes(choice.requiredTrialId)) {
+    return false;
+  }
+  return true;
+}
+
+function shouldTriggerCrisis(state: V4State, fatalCategory: V4Obituary["causeCategory"]): boolean {
+  return Boolean(!state.crisisMiracleUsed && state.fatePoints > 0 && fatalCategory !== "aging" && state.age >= 14);
+}
+
+function createCrisisDecision(
+  state: V4State,
+  fatalCause: string,
+  fatalCategory: V4Obituary["causeCategory"]
+): PendingDecision {
+  const available = getAvailableFateCosts(state).filter((c) => !(fatalCategory === "warp" && c === "corruption"));
+  const choices: DecisionChoice[] = [
+    {
+      id: "crisis_accept_death",
+      label: "기적을 거부하고 제국 신민의 운명을 받아들인다",
+      costSummary: "황제의 은총 미사용 · 그대로 영면",
+      mode: "tradeoff",
+      outcomeText: `${josa(fatalCause, "을/를")} 피하지 않고 조용히 눈을 감았다.`,
+      delta: { triggerDeath: fatalCause }
+    }
+  ];
+
+  if (available.includes("scar")) {
+    choices.push({
+      id: "crisis_miracle_scar",
+      label: "황제의 은총 — 영구 상흔을 각인하고 죽음의 문턱에서 기적적으로 살아난다",
+      costSummary: "황제의 은총 1회 소모 · 영구 상흔 각인 · 치명 위기 탈출",
+      mode: "tradeoff",
+      crisisFateCost: "scar",
+      outcomeText: "죽음의 문턱에서 황제의 빛이 스쳐 지나갔다. 뼈아픈 영구 상흔을 남긴 채 간신히 숨을 되찾았다.",
+      delta: {}
+    });
+  }
+  if (available.includes("bond")) {
+    const primary = getPrimaryLivingBond(state);
+    const bondName = primary ? primary.name : "결속 동료";
+    choices.push({
+      id: "crisis_miracle_bond",
+      label: `황제의 은총 — ${josa(bondName, "이/가")} 대신 몸을 던져 목숨을 건진다`,
+      costSummary: `황제의 은총 1회 소모 · ${bondName} 영면 · 치명 위기 탈출`,
+      mode: "tradeoff",
+      crisisFateCost: "bond",
+      outcomeText: `절체절명의 순간 ${josa(bondName, "이/가")} 앞을 가로막으며 목숨을 건져 냈다.`,
+      delta: {}
+    });
+  }
+  if (available.includes("corruption")) {
+    choices.push({
+      id: "crisis_miracle_corruption",
+      label: "황제의 은총 — 금지된 워프의 힘으로 죽음을 비틀어 되돌린다",
+      costSummary: "황제의 은총 1회 소모 · 워프 오염 +25 점화 · 치명 위기 탈출",
+      mode: "tradeoff",
+      crisisFateCost: "corruption",
+      outcomeText: "금지된 기적으로 운명을 비틀어 목숨을 이었다. 영혼 깊은 곳에 서늘한 워프의 낙인이 남았다.",
+      delta: {}
+    });
+  }
+
+  return {
+    id: `crisis_${state.year}_${state.logs.length}`,
+    kind: "crisis",
+    crisisCategory: fatalCategory,
+    title: "치명적 위기 — 황제의 은총의 갈림길",
+    subtitle: `${state.age}세 · ${formatImperialYear(state.year)} · 남은 은총 ${state.fatePoints}회`,
+    text: `${josa(fatalCause, "이/가")} 목숨을 끊으려 덮쳐 온다. 지금 황제의 은총을 빌려 뼈아픈 대가를 치르고 살아남을지, 운명을 받아들일지 결단해야 한다.`,
+    choices,
+    allowFatePoint: false
+  };
+}
+
+function createLegacyDecision(state: V4State, echo: LegacyEcho): PendingDecision {
+  const epitaphLine = echo.epitaph ? ` 그 아래에는 "${echo.epitaph}"라는 비문이 선명히 남아 있다.` : "";
+  return {
+    id: `legacy_${echo.soulId}_${state.year}`,
+    kind: "legacy",
+    legacyEchoSoulId: echo.soulId,
+    title: `선대의 유품 — ${echo.soulName}의 흔적`,
+    subtitle: `${state.age}세 · ${formatImperialYear(state.year)} · 공유 은하 원장`,
+    text: `보관함 구석에서 과거 ${echo.worldName}의 ${echo.rankTitle} ${josa(echo.soulName, "이/가")} ${formatImperialYear(echo.deathYear)}에 남긴 유품과 기록을 마주쳤다.${epitaphLine}`,
+    source: "1 / QUADRILLION: Shared Galaxy Ledger",
+    choices: [
+      {
+        id: "legacy_inherit_relic",
+        label: `${echo.soulName}의 낡은 인식표와 교훈을 품고 길을 이어 간다`,
+        costSummary: "서사 양상 각인: 선대의 유품 계승 · 신앙 +8 · 결속 신뢰 +8",
+        mode: "tradeoff",
+        outcomeText: `${echo.soulName}의 흔적을 가슴에 품고 선대가 끝내 보지 못한 내일을 향해 발을 디뎠다.`,
+        delta: {
+          faith: 8,
+          bondTrustDelta: 8,
+          addAspect: {
+            id: "asp_legacy_heir",
+            label: "선대의 유품 계승",
+            kind: "deed",
+            effectSummary: "역대 영혼의 교훈을 이어받아 결단과 신앙을 지탱함",
+            permanent: true
+          }
+        }
+      },
+      {
+        id: "legacy_archive_honor",
+        label: "유품과 기록을 제국 기록원에 정식 봉납해 공적을 인정받는다",
+        costSummary: "입지 +14 · 신앙 +4 · 권위 단련",
+        mode: "tradeoff",
+        outcomeText: "선대의 공적이 제국 행정 기록에 정식으로 등재되었고, 그 예우가 너의 입지로 돌아왔다.",
+        delta: { standing: 14, faith: 4, aptitudePoints: { authority: 6 } }
+      },
+      {
+        id: "legacy_decode_notes",
+        label: "유품 안쪽에 숨겨진 금지된 비망록 주석을 몰래 해독한다",
+        costSummary: "지략 크게 단련 · 입지 +6 · 워프 오염 +8 위험",
+        mode: "tradeoff",
+        outcomeText: "선대가 경고해 둔 금기의 행간을 읽어 내며 위험하지만 값진 통찰을 얻었다.",
+        delta: { standing: 6, corruption: 8, aptitudePoints: { cunning: 10 } }
+      }
+    ],
+    allowFatePoint: false
   };
 }
 
@@ -801,7 +955,7 @@ function tryAutoRankPromotion(state: V4State): string | null {
 
 function pickNextChapter(state: V4State, rng: () => number): ChapterScenario | null {
   const world = getV4World(state.worldId);
-  const eligible = V4_CHAPTERS_STAGE1A.filter((ch) => {
+  const eligible = V4_CHAPTERS_ALL.filter((ch) => {
     if (state.completedChapters.includes(ch.id)) return false;
     if (state.age < ch.minAge || state.age > ch.maxAge) return false;
     if (!ch.archetypes.includes(state.archetypeId)) return false;
@@ -811,6 +965,7 @@ function pickNextChapter(state: V4State, rng: () => number): ChapterScenario | n
     if (typeof ch.maxStanding === "number" && state.gauges.standing > ch.maxStanding) return false;
     if (ch.requiresCorruptionIgnited && !state.gauges.corruptionIgnited) return false;
     if (ch.requiredAspectId && !state.aspects.some((a) => a.id === ch.requiredAspectId)) return false;
+    if (ch.requiredTrialId && !state.unlockedTrials?.includes(ch.requiredTrialId)) return false;
     return true;
   });
   if (eligible.length === 0) return null;
@@ -824,8 +979,9 @@ export function advanceOneYear(prevState: V4State, seed?: number): V4State {
   const world = getV4World(state.worldId);
   const arch = ARCHETYPES_META[state.archetypeId];
 
-  // 초장수 압축 보폭: 필멸자 1년, 100세+ 5년, 150세+ 10년
+  // 초장수 압축 보폭: 필멸자 1년(1.0배), 100세+ 5년(1.8배), 150세+ 10년(2.5배)
   const stepYears = state.age >= 150 ? 10 : state.age >= 100 ? 5 : 1;
+  const paceMult = stepYears === 10 ? 2.5 : stepYears === 5 ? 1.8 : 1.0;
   const startYear = state.year + 1;
   state.age += stepYears;
   state.year += stepYears;
@@ -838,35 +994,35 @@ export function advanceOneYear(prevState: V4State, seed?: number): V4State {
 
   // 1. 제국 엔트로피 (성인기 입지 자연 감쇠) & 연간 초점 정산
   if (state.age >= 14) {
-    const entropyLoss = Math.round((arch.baseEntropy + (world.entropyBase - 4)) * state.entropyMultiplier);
+    const entropyLoss = Math.round((arch.baseEntropy + (world.entropyBase - 4)) * state.entropyMultiplier * paceMult);
     state.gauges.standing = clamp(state.gauges.standing - entropyLoss, 0, 100);
   }
 
   const focus: FocusId = state.focus;
   if (focus === "survival") {
     // 불사 루프 차단: 기대수명 70% 이하에서만 소폭 회복
-    const heal = state.age <= lifeExp * 0.7 ? 3 : 0;
+    const heal = state.age <= lifeExp * 0.7 ? Math.round(3 * paceMult) : 0;
     state.gauges.body = clamp(state.gauges.body + heal, 0, 100);
   } else if (focus === "duty") {
-    state.gauges.standing = clamp(state.gauges.standing + 6, 0, 100);
-    state.aptitudePoints.might = clamp(state.aptitudePoints.might + 2, 0, 100);
-    state.aptitudePoints.authority = clamp(state.aptitudePoints.authority + 2, 0, 100);
+    state.gauges.standing = clamp(state.gauges.standing + Math.round(6 * paceMult), 0, 100);
+    state.aptitudePoints.might = clamp(state.aptitudePoints.might + Math.round(2 * paceMult), 0, 100);
+    state.aptitudePoints.authority = clamp(state.aptitudePoints.authority + Math.round(2 * paceMult), 0, 100);
   } else if (focus === "craft") {
-    state.gauges.standing = clamp(state.gauges.standing + 3, 0, 100);
-    state.aptitudePoints.cunning = clamp(state.aptitudePoints.cunning + 3, 0, 100);
-    state.aptitudePoints.might = clamp(state.aptitudePoints.might + 2, 0, 100);
+    state.gauges.standing = clamp(state.gauges.standing + Math.round(3 * paceMult), 0, 100);
+    state.aptitudePoints.cunning = clamp(state.aptitudePoints.cunning + Math.round(3 * paceMult), 0, 100);
+    state.aptitudePoints.might = clamp(state.aptitudePoints.might + Math.round(2 * paceMult), 0, 100);
   } else if (focus === "faith") {
-    state.gauges.faith = clamp(state.gauges.faith + 4, 0, 100);
-    state.gauges.standing = clamp(state.gauges.standing + 2, 0, 100);
+    state.gauges.faith = clamp(state.gauges.faith + Math.round(4 * paceMult), 0, 100);
+    state.gauges.standing = clamp(state.gauges.standing + Math.round(2 * paceMult), 0, 100);
   } else if (focus === "bonds") {
     const b = getPrimaryLivingBond(state);
-    if (b) b.trust = clamp(b.trust + 4, 0, 100);
-    state.gauges.standing = clamp(state.gauges.standing + 1, 0, 100);
+    if (b) b.trust = clamp(b.trust + Math.round(4 * paceMult), 0, 100);
+    state.gauges.standing = clamp(state.gauges.standing + Math.round(1 * paceMult), 0, 100);
   } else if (focus === "forbidden") {
-    state.gauges.standing = clamp(state.gauges.standing + 7, 0, 100);
-    state.aptitudePoints.cunning = clamp(state.aptitudePoints.cunning + 4, 0, 100);
+    state.gauges.standing = clamp(state.gauges.standing + Math.round(7 * paceMult), 0, 100);
+    state.aptitudePoints.cunning = clamp(state.aptitudePoints.cunning + Math.round(4 * paceMult), 0, 100);
     if (!state.corruptionImmune) {
-      state.gauges.corruption = clamp(state.gauges.corruption + 5, 0, 100);
+      state.gauges.corruption = clamp(state.gauges.corruption + Math.round(5 * paceMult), 0, 100);
       if (state.gauges.corruption > 0) state.gauges.corruptionIgnited = true;
     }
   }
@@ -877,7 +1033,7 @@ export function advanceOneYear(prevState: V4State, seed?: number): V4State {
 
   if (state.age > lifeExp * 0.75) {
     const over = (state.age - lifeExp * 0.75) / Math.max(8, lifeExp * 0.25);
-    const decay = Math.max(2, Math.round((3 + over * 5) * (arch.transhuman ? 0.5 : 1.0)));
+    const decay = Math.max(2, Math.round((3 + over * 5) * (arch.transhuman ? 0.5 : 1.0) * paceMult));
     state.gauges.body = clamp(state.gauges.body - decay, 0, 100);
     if (state.gauges.body <= 0) {
       if (state.age < 52 && !arch.transhuman) {
@@ -889,7 +1045,7 @@ export function advanceOneYear(prevState: V4State, seed?: number): V4State {
       }
     }
   } else if (state.age >= 14 && rng() < 0.22) {
-    const attrition = state.stance === "bold" ? 6 : 4;
+    const attrition = Math.round((state.stance === "bold" ? 6 : 4) * (arch.transhuman && stepYears > 1 ? 1.2 : 1.0));
     state.gauges.body = clamp(state.gauges.body - attrition, 0, 100);
     if (state.gauges.body <= 0) {
       fatalCause = "전선 소모와 과로 누적";
@@ -977,8 +1133,13 @@ export function advanceOneYear(prevState: V4State, seed?: number): V4State {
     isHighlight: Boolean(promoText || state.age === 14)
   });
 
-  // 4. 임종 유언장 및 사망 분기
+  // 4. 치명 위기 황제의 은총 반전 -> 임종 유언장 및 사망 분기
   if (fatalCause) {
+    if (shouldTriggerCrisis(state, fatalCategory)) {
+      state.crisisMiracleUsed = true;
+      state.pendingDecision = createCrisisDecision(state, fatalCause, fatalCategory);
+      return state;
+    }
     if (!state.willResolved && state.age >= 14) {
       state.willResolved = true;
       state.pendingDecision = createWillDecision(state, fatalCause);
@@ -1009,9 +1170,7 @@ export function advanceOneYear(prevState: V4State, seed?: number): V4State {
           isHighlight: true
         });
       } else {
-        const eligibleChoices = h.choices.filter(
-          (c) => !c.requiredAspectId || state.aspects.some((a) => a.id === c.requiredAspectId)
-        );
+        const eligibleChoices = h.choices.filter((c) => isChoiceEligible(state, c));
         state.pendingDecision = {
           id: `dec_${h.id}`,
           kind: "history",
@@ -1020,11 +1179,23 @@ export function advanceOneYear(prevState: V4State, seed?: number): V4State {
           text: h.adultText,
           source: h.source,
           choices: eligibleChoices.length > 0 ? eligibleChoices : h.choices,
-          allowFatePoint: false
+          allowFatePoint: (eligibleChoices.length > 0 ? eligibleChoices : h.choices).some((c) => c.mode === "gamble")
         };
         state.lastDecisionAge = state.age;
         return state;
       }
+    }
+  }
+
+  // 5.5 공유 은하 원장 선대 유품 특수 갈림길 (성인기 생애 1회)
+  if (!state.legacyEncounterDone && !state.activeChapter && state.age >= 18) {
+    const nextEcho = state.legacyEchoes.find((e) => !e.used);
+    if (nextEcho && (state.age >= 24 || rng() < 0.25)) {
+      state.legacyEncounterDone = true;
+      nextEcho.used = true;
+      state.pendingDecision = createLegacyDecision(state, nextEcho);
+      state.lastDecisionAge = state.age;
+      return state;
     }
   }
 
@@ -1041,14 +1212,12 @@ export function advanceOneYear(prevState: V4State, seed?: number): V4State {
 
   // 7. 진행 중인 멀티액트 국면 다음 막 전개
   if (state.activeChapter && state.year >= state.activeChapter.nextTriggerYear) {
-    const ch = V4_CHAPTERS_STAGE1A.find((c) => c.id === state.activeChapter?.chapterId);
+    const ch = V4_CHAPTERS_ALL.find((c) => c.id === state.activeChapter?.chapterId);
     const beat = ch?.beats.find((b) => b.beatIndex === state.activeChapter?.nextBeatIndex);
     if (ch && beat) {
       const targetBond = getBondForContext(state, ch.preferredBondRelations);
       const fallbackLabel = getBondFallbackLabel(ch.preferredBondRelations);
-      const filteredChoices = beat.choices.filter(
-        (c) => !c.requiredAspectId || state.aspects.some((a) => a.id === c.requiredAspectId)
-      );
+      const filteredChoices = beat.choices.filter((c) => isChoiceEligible(state, c));
       const activeChoices = filteredChoices.length > 0 ? filteredChoices : beat.choices;
       state.pendingDecision = {
         id: `dec_${ch.id}_b${beat.beatIndex}`,
@@ -1080,9 +1249,7 @@ export function advanceOneYear(prevState: V4State, seed?: number): V4State {
       const beat = ch.beats[0];
       const targetBond = getBondForContext(state, ch.preferredBondRelations);
       const fallbackLabel = getBondFallbackLabel(ch.preferredBondRelations);
-      const filteredChoices = beat.choices.filter(
-        (c) => !c.requiredAspectId || state.aspects.some((a) => a.id === c.requiredAspectId)
-      );
+      const filteredChoices = beat.choices.filter((c) => isChoiceEligible(state, c));
       const activeChoices = filteredChoices.length > 0 ? filteredChoices : beat.choices;
       state.activeChapter = {
         chapterId: ch.id,
@@ -1124,13 +1291,56 @@ export function resolveV4Decision(
   const pending = state.pendingDecision!;
   const choice = pending.choices.find((c) => c.id === choiceId) || pending.choices[0];
   const world = getV4World(state.worldId);
-  const chapterMeta = pending.chapterId ? V4_CHAPTERS_STAGE1A.find((c) => c.id === pending.chapterId) : undefined;
+  const chapterMeta = pending.chapterId ? V4_CHAPTERS_ALL.find((c) => c.id === pending.chapterId) : undefined;
   const fallbackLabel = getBondFallbackLabel(chapterMeta?.preferredBondRelations);
   const targetBond = getBondForContext(state, chapterMeta?.preferredBondRelations, pending.bondActorId);
 
   let appliedDelta: OutcomeDelta = choice.delta;
   let resultText = replaceBondTokens(choice.outcomeText, state, targetBond, fallbackLabel);
-  let badge = pending.kind === "reflection" ? "성찰" : pending.kind === "history" ? "역사 결단" : "갈림길";
+  let badge =
+    pending.kind === "reflection"
+      ? "성찰"
+      : pending.kind === "history"
+        ? "역사 결단"
+        : pending.kind === "legacy"
+          ? "은하 원장"
+          : pending.kind === "crisis"
+            ? "치명 위기"
+            : "갈림길";
+
+  if (pending.kind === "crisis" && choice.crisisFateCost && state.fatePoints > 0) {
+    state.fatePoints -= 1;
+    badge = "황제의 은총";
+    const availableCosts = getAvailableFateCosts(state).filter(
+      (c) => !(pending.crisisCategory === "warp" && c === "corruption")
+    );
+    const costKind: FateCostKind = availableCosts.includes(choice.crisisFateCost) ? choice.crisisFateCost : "scar";
+    if (costKind === "scar") {
+      state.aspects.push({
+        id: `scar_crisis_${state.year}`,
+        label: "영구 상흔: 죽음의 문턱",
+        kind: "scar",
+        effectSummary: "치명적 위기에서 황제의 은총으로 살아난 각인",
+        permanent: true
+      });
+    } else if (costKind === "bond") {
+      const b = getPrimaryLivingBond(state);
+      if (b) {
+        b.alive = false;
+        b.diedAge = state.age;
+        b.deathNote = "치명적 위기에서 대신 몸을 던져 영면";
+      }
+    } else if (costKind === "corruption") {
+      state.gauges.corruption = clamp(state.gauges.corruption + 25, 0, 100);
+      state.gauges.corruptionIgnited = true;
+    }
+    if (pending.crisisCategory === "warp") {
+      state.gauges.corruption = Math.min(state.gauges.corruption, 72);
+    }
+    if (state.gauges.body <= 0) {
+      state.gauges.body = 24;
+    }
+  }
 
   const hasDiscountAspect = Boolean(
     choice.discountedByAspectId && state.aspects.some((a) => a.id === choice.discountedByAspectId)
@@ -1225,7 +1435,14 @@ export function resolveV4Decision(
     archetypeId: state.archetypeId,
     rankTitle: getRankTitle(state.archetypeId, state.rankIndex, state.age, Boolean(world.isKrieg)),
     worldName: state.worldName,
-    kind: pending.kind === "reflection" ? "reflection" : pending.kind === "history" ? "history" : "decision",
+    kind:
+      pending.kind === "reflection"
+        ? "reflection"
+        : pending.kind === "history"
+          ? "history"
+          : pending.kind === "legacy"
+            ? "legacy"
+            : "decision",
     badge,
     title: pending.title,
     text: resultText,
@@ -1242,9 +1459,19 @@ export function resolveV4Decision(
         : "attrition";
     finalizeDeath(state, appliedDelta.triggerDeath, cat);
   } else if (state.gauges.body <= 0) {
-    finalizeDeath(state, "치명상과 소모 누적", "violent");
+    if (shouldTriggerCrisis(state, "violent")) {
+      state.crisisMiracleUsed = true;
+      state.pendingDecision = createCrisisDecision(state, "치명상과 소모 누적", "violent");
+    } else {
+      finalizeDeath(state, "치명상과 소모 누적", "violent");
+    }
   } else if (state.gauges.corruption >= 100) {
-    finalizeDeath(state, "워프 오염 임계 돌파에 따른 영혼 붕괴", "warp");
+    if (shouldTriggerCrisis(state, "warp")) {
+      state.crisisMiracleUsed = true;
+      state.pendingDecision = createCrisisDecision(state, "워프 오염 임계 돌파에 따른 영혼 붕괴", "warp");
+    } else {
+      finalizeDeath(state, "워프 오염 임계 돌파에 따른 영혼 붕괴", "warp");
+    }
   }
 
   return state;
@@ -1289,7 +1516,19 @@ export function triggerProactiveAction(prevState: V4State, actionId: string): V4
   });
 
   if (state.gauges.body <= 0) {
-    finalizeDeath(state, "무리한 능동 결단 중 순직", "violent");
+    if (shouldTriggerCrisis(state, "violent")) {
+      state.crisisMiracleUsed = true;
+      state.pendingDecision = createCrisisDecision(state, "무리한 능동 결단 중 순직", "violent");
+    } else {
+      finalizeDeath(state, "무리한 능동 결단 중 순직", "violent");
+    }
+  } else if (state.gauges.corruption >= 100) {
+    if (shouldTriggerCrisis(state, "warp")) {
+      state.crisisMiracleUsed = true;
+      state.pendingDecision = createCrisisDecision(state, "워프 오염 임계 돌파에 따른 영혼 붕괴", "warp");
+    } else {
+      finalizeDeath(state, "워프 오염 임계 돌파에 따른 영혼 붕괴", "warp");
+    }
   }
 
   return state;

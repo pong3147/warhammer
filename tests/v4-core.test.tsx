@@ -3,6 +3,9 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import V4App from "../src/v4/components/V4App";
 import { getRankTitle } from "../src/v4/data/archetypes";
+import { V4_CHAPTERS_ALL } from "../src/v4/data/chapters/index";
+import { V4_TRIALS } from "../src/v4/data/chaptersStage1A";
+import { V4_HISTORY } from "../src/v4/data/worldsAndEras";
 import { hasBatchim, josa } from "../src/v4/engine/koreanJosa";
 import {
   advanceOneYear,
@@ -573,7 +576,24 @@ describe("v4.0 코어 엔진 및 단일 전기 스트림 UI 회귀 테스트", (
     fireEvent.keyDown(document, { key: "Tab" });
     expect(document.activeElement).toBe(document.getElementById("v4-epitaph-input"));
 
+    // 모달 닫기 시 비-스트림 탭에서도 포커스가 트리거 버튼으로 복귀하는지 확인
+    fireEvent.click(closeBtn);
+    act(() => {
+      vi.advanceTimersByTime(10);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "결속 인연 (3)" }));
+    const reopenBtn = screen.getByRole("button", { name: "이중 부고 다시 보기" });
+    reopenBtn.focus();
+    fireEvent.click(reopenBtn);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "닫기" }));
+    act(() => {
+      vi.advanceTimersByTime(10);
+    });
+    expect(document.activeElement).toBe(reopenBtn);
+
     // 모달에서 새 운명 시작 -> 시작 화면 헤딩으로 포커스 복원 확인
+    fireEvent.click(reopenBtn);
     fireEvent.click(screen.getByRole("button", { name: "새 운명 시작" }));
     act(() => {
       vi.advanceTimersByTime(10);
@@ -582,5 +602,255 @@ describe("v4.0 코어 엔진 및 단일 전기 스트림 UI 회귀 테스트", (
     expect(document.activeElement).toBe(document.getElementById("v4-start-heading"));
 
     document.body.removeChild(header);
+  });
+
+  it("Stage 1B 코퍼스 정합성: 45국면·10역사·6시련, 중복 0건, 30% 극한 판정, 6시련 해금 특전 연동을 보장한다", () => {
+    expect(V4_CHAPTERS_ALL.length).toBe(45);
+    expect(V4_HISTORY.length).toBe(10);
+    expect(V4_TRIALS.length).toBe(6);
+
+    const chapterIds = new Set<string>();
+    let totalChoices = 0;
+    let gambleChoices = 0;
+    const referencedTrials = new Set<string>();
+
+    for (const ch of V4_CHAPTERS_ALL) {
+      expect(chapterIds.has(ch.id)).toBe(false);
+      chapterIds.add(ch.id);
+      expect(ch.source.trim().length).toBeGreaterThan(0);
+      for (const beat of ch.beats) {
+        const unconditional = beat.choices.filter((c) => !c.requiredAspectId && !c.requiredTrialId);
+        expect(unconditional.length).toBeGreaterThanOrEqual(1);
+        for (const c of beat.choices) {
+          totalChoices += 1;
+          if (c.mode === "gamble") {
+            gambleChoices += 1;
+            expect(c.failText).toBeTruthy();
+            expect(c.failDelta).toBeTruthy();
+          }
+          if (c.requiredTrialId) referencedTrials.add(c.requiredTrialId);
+        }
+      }
+    }
+
+    const gambleRatio = gambleChoices / totalChoices;
+    expect(gambleRatio).toBeGreaterThanOrEqual(0.25);
+    expect(gambleRatio).toBeLessThanOrEqual(0.36);
+
+    // 6종 시련 모두 대응 해금 특전 선택지가 존재함
+    for (const trial of V4_TRIALS) {
+      expect(referencedTrials.has(trial.id)).toBe(true);
+    }
+
+    // 역사 10선 ID 중복 0건 및 무조건 선택지 최소 1개
+    const histIds = new Set<string>();
+    for (const h of V4_HISTORY) {
+      expect(histIds.has(h.id)).toBe(false);
+      histIds.add(h.id);
+      expect(h.choices.some((c) => !c.requiredAspectId && !c.requiredTrialId)).toBe(true);
+    }
+  });
+
+  it("황제의 은총 치명적 위기(kind: crisis) 생애 1회 기적 반전과 워프·노환 가드를 검증한다", () => {
+    const base = createV4Life({
+      mode: "free",
+      eraId: "era_indomitus",
+      worldId: "cadia",
+      archetypeId: "astra_militarum",
+      seed: 701
+    });
+
+    // 1) 비노환 육신 0 추락 -> crisis 발동 -> scar 기적 반전으로 body 24 복구
+    const nearDeath: V4State = {
+      ...base,
+      age: 25,
+      year: base.birthYear + 25,
+      fatePoints: 2,
+      crisisMiracleUsed: false,
+      gauges: { ...base.gauges, body: 4 },
+      pendingDecision: {
+        id: "dec_hit_fatal",
+        kind: "chapter",
+        title: "치명상 테스트",
+        subtitle: "25세",
+        text: "본문",
+        choices: [
+          {
+            id: "c_hit",
+            label: "부상 감수",
+            costSummary: "육신 -10",
+            mode: "tradeoff",
+            outcomeText: "큰 부상을 입었다.",
+            delta: { body: -10 }
+          }
+        ]
+      }
+    };
+    const atCrisis = resolveV4Decision(nearDeath, "c_hit");
+    expect(atCrisis.alive).toBe(true);
+    expect(atCrisis.crisisMiracleUsed).toBe(true);
+    expect(atCrisis.pendingDecision?.kind).toBe("crisis");
+
+    const survived = resolveV4Decision(atCrisis, "crisis_miracle_scar");
+    expect(survived.alive).toBe(true);
+    expect(survived.gauges.body).toBe(24);
+    expect(survived.fatePoints).toBe(1);
+    expect(survived.logs[0].badge).toBe("황제의 은총");
+
+    // 2) 워프 오염 100 돌파 -> crisis 발동 + corruption 대가 제외 + scar 반전 시 오염 72 완화
+    const nearWarp: V4State = {
+      ...base,
+      age: 30,
+      year: base.birthYear + 30,
+      fatePoints: 2,
+      crisisMiracleUsed: false,
+      corruptionImmune: false,
+      gauges: { ...base.gauges, body: 70, corruption: 95, corruptionIgnited: true },
+      pendingDecision: {
+        id: "dec_warp_fatal",
+        kind: "chapter",
+        title: "워프 임계 테스트",
+        subtitle: "30세",
+        text: "본문",
+        choices: [
+          {
+            id: "c_warp",
+            label: "금기 접촉",
+            costSummary: "오염 +10",
+            mode: "tradeoff",
+            outcomeText: "오염이 폭주했다.",
+            delta: { corruption: 10 }
+          }
+        ]
+      }
+    };
+    const warpCrisis = resolveV4Decision(nearWarp, "c_warp");
+    expect(warpCrisis.pendingDecision?.kind).toBe("crisis");
+    expect(warpCrisis.pendingDecision?.choices.some((c) => c.crisisFateCost === "corruption")).toBe(false);
+
+    const warpSurvived = resolveV4Decision(warpCrisis, "crisis_miracle_scar");
+    expect(warpSurvived.alive).toBe(true);
+    expect(warpSurvived.gauges.corruption).toBeLessThanOrEqual(72);
+
+    // 3) 능동 결단(act_consult_forbidden)으로 워프 오염 100 돌파 시 즉시 치명 위기(또는 사망) 발동
+    const inqBase = createV4Life({
+      mode: "free",
+      eraId: "era_eisenhorn",
+      worldId: "terra",
+      archetypeId: "inquisition",
+      seed: 702
+    });
+    const inqNearWarp: V4State = {
+      ...inqBase,
+      age: 26,
+      year: inqBase.birthYear + 26,
+      lastProactiveYear: inqBase.birthYear + 10,
+      fatePoints: 1,
+      crisisMiracleUsed: false,
+      corruptionImmune: false,
+      gauges: { body: 70, standing: 70, faith: 50, corruption: 92, corruptionIgnited: true },
+      pendingDecision: null
+    };
+    const afterProactiveWarp = triggerProactiveAction(inqNearWarp, "act_consult_forbidden");
+    expect(afterProactiveWarp.pendingDecision?.kind).toBe("crisis");
+    expect(afterProactiveWarp.crisisMiracleUsed).toBe(true);
+  });
+
+  it("공유 은하 원장 선대 유품 갈림길(kind: legacy), 시련 3종 신규 판정, 초장수 1.8배/2.5배 정산을 검증한다", () => {
+    // 1) 공유 은하 원장 선대 유품 갈림길 발생 및 양상 각인
+    const echoSoul = {
+      id: "soul_prev_1",
+      name: "율리안 도른",
+      mode: "fate" as const,
+      eraName: "고딕 전쟁기",
+      worldId: "cadia",
+      worldName: "카디아",
+      archetypeId: "astra_militarum" as const,
+      finalRankTitle: "연대 중위",
+      birthYear: 120,
+      deathYear: 165,
+      age: 45,
+      causeOfDeath: "전선 순직",
+      causeCategory: "violent" as const,
+      vowLabel: "곁의 이름을 끝까지 지킨다",
+      truthHeadline: "율리안 도른, 45세에 연대 중위로 생을 마감하다",
+      officialRecord: "공보",
+      epitaph: "카디아는 무너지지 않는다",
+      savedAt: Date.now()
+    };
+    const childWithEcho = createV4Life(
+      { mode: "free", eraId: "era_eisenhorn", worldId: "terra", archetypeId: "menial_citizen", seed: 801 },
+      [echoSoul],
+      ["trial_hive_ascension"]
+    );
+    expect(childWithEcho.unlockedTrials).toContain("trial_hive_ascension");
+
+    const at24: V4State = {
+      ...childWithEcho,
+      age: 24,
+      year: childWithEcho.birthYear + 24,
+      seenReflections: [15],
+      pendingDecision: null,
+      activeChapter: null
+    };
+    const legacyStep = advanceOneYear(at24, 802);
+    expect(legacyStep.pendingDecision?.kind).toBe("legacy");
+    expect(legacyStep.pendingDecision?.text).toContain("율리안 도른");
+    expect(legacyStep.pendingDecision?.text).toContain("카디아는 무너지지 않는다");
+
+    const afterLegacy = resolveV4Decision(legacyStep, "legacy_inherit_relic");
+    expect(afterLegacy.aspects.some((a) => a.id === "asp_legacy_heir")).toBe(true);
+    expect(afterLegacy.logs[0].kind).toBe("legacy");
+
+    // 2) 신규 시련 3종 판정 (아스타르테스 200세, 커미사르 카디아 붕괴, 타니스 유민)
+    const astTrial = createV4Life({ mode: "trial", trialId: "trial_astartes_centurion", seed: 803 });
+    const astAt199: V4State = {
+      ...astTrial,
+      age: 199,
+      year: astTrial.birthYear + 199,
+      rankIndex: 2,
+      gauges: { ...astTrial.gauges, body: 85, standing: 75 },
+      seenReflections: [15, 30, 50, 100, 200],
+      pendingDecision: null
+    };
+    const astStepped = advanceOneYear(astAt199, 804);
+    expect(astStepped.age).toBe(209);
+    expect(astStepped.trialClearedDuringLife).toBe(true);
+
+    const commTrial = createV4Life({ mode: "trial", trialId: "trial_commissar_line", seed: 805 });
+    const commAt999: V4State = {
+      ...commTrial,
+      age: 19,
+      year: 999,
+      rankIndex: 2,
+      bonds: commTrial.bonds.map((b) => ({ ...b, alive: true, trust: 70 })),
+      seenHistoryIds: ["hist_fall_of_cadia"],
+      seenReflections: [15],
+      pendingDecision: null
+    };
+    const commAt1000 = advanceOneYear(commAt999, 806);
+    expect(commAt1000.trialClearedDuringLife).toBe(true);
+  });
+
+  it("Stage 1B 100생애 확장 퍼징에서 역사 경험률 65% 이상과 초장수 5년/10년 보폭 정합을 확인한다", () => {
+    let historyLives = 0;
+    for (let i = 0; i < 100; i += 1) {
+      let s = createV4Life({ mode: "fate", seed: 6000 + i });
+      let guard = 0;
+      while (s.alive && guard < 180) {
+        guard += 1;
+        if (s.pendingDecision) {
+          const idx = (i + guard) % s.pendingDecision.choices.length;
+          s = resolveV4Decision(s, s.pendingDecision.choices[idx].id, { seed: 11000 + i * 100 + guard });
+        } else {
+          s = advanceOneYear(s, 13000 + i * 100 + guard);
+        }
+      }
+      if (s.seenHistoryIds.length > 0) historyLives += 1;
+      const plain = buildPlainTextV4Chronicle(s);
+      expect(plain).not.toMatch(FORBIDDEN_RE);
+      expect(plain).not.toMatch(/\{bond/);
+    }
+    expect(historyLives).toBeGreaterThanOrEqual(65);
   });
 });

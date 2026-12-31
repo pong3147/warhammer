@@ -116,6 +116,8 @@ export interface DecisionChoice {
   aptitude?: AptitudeKey;
   baseChance?: number;
   requiredAspectId?: string;
+  requiredTrialId?: string;
+  crisisFateCost?: FateCostKind;
   discountedByAspectId?: string;
   discountedByAptitude?: { key: AptitudeKey; minRank: AptitudeRank };
   outcomeText: string;
@@ -128,10 +130,12 @@ export interface DecisionChoice {
 
 export interface PendingDecision {
   id: string;
-  kind: "chapter" | "history" | "reflection" | "will" | "crisis" | "promotion_offer";
+  kind: "chapter" | "history" | "reflection" | "will" | "crisis" | "legacy" | "promotion_offer";
   chapterId?: string;
   beatIndex?: number;
   bondActorId?: string;
+  legacyEchoSoulId?: string;
+  crisisCategory?: V4Obituary["causeCategory"];
   title: string;
   subtitle: string;
   text: string;
@@ -159,6 +163,7 @@ export interface ChapterScenario {
   maxStanding?: number;
   requiresCorruptionIgnited?: boolean;
   requiredAspectId?: string;
+  requiredTrialId?: string;
   preferredBondRelations?: BondActor["relation"][];
   source: string;
   beats: ChapterBeat[];
@@ -250,6 +255,9 @@ export interface V4State {
   mode: PlayMode;
   trialId: string | null;
   trialClearedDuringLife?: boolean;
+  unlockedTrials?: string[];
+  crisisMiracleUsed?: boolean;
+  legacyEncounterDone?: boolean;
   name: string;
   gender: "male" | "female";
   eraId: string;

@@ -8,7 +8,7 @@ import { withBase } from "../lib/links";
 export interface Props {
   title: string;
   description?: string;
-  activeNav: "game" | "glossary" | "codex" | "hall";
+  activeNav: "game" | "v4" | "glossary" | "codex" | "hall";
   showGameStatusPills?: boolean;
 }
 
@@ -21,6 +21,7 @@ const {
 
 const navItems = [
   { key: "game", label: "생애 시뮬레이션", href: withBase("/") },
+  { key: "v4", label: "v4.0 프로토타입", href: withBase("/v4/") },
   { key: "glossary", label: "워해머 개념 사전", href: withBase("/glossary/") },
   { key: "codex", label: "제국 코덱스", href: withBase("/codex/") },
   { key: "hall", label: "영혼의 전당", href: withBase("/hall/") }
@@ -90,6 +91,7 @@ const navItems = [
     </div>
     <div>
       <a href={withBase("/")}>생애 시뮬레이션</a> ·
+      <a href={withBase("/v4/")}>v4.0 프로토타입</a> ·
       <a href={withBase("/glossary/")}>워해머 개념 사전</a> ·
       <a href={withBase("/codex/")}>제국 코덱스</a> ·
       <a href={withBase("/hall/")}>영혼의 전당</a>

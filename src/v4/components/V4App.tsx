@@ -64,6 +64,7 @@ export default function V4App() {
 
   const activeEventHeadingRef = useRef<HTMLHeadingElement>(null);
   const recentHeadingRef = useRef<HTMLHeadingElement>(null);
+  const obitTriggerRef = useRef<HTMLElement | null>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const seqRef = useRef<number>(0);
   const announceTimerRef = useRef<number | null>(null);
@@ -480,7 +481,15 @@ export default function V4App() {
                   전체 전기 완독
                 </button>
                 {!state.alive && (
-                  <button type="button" className="v4-btn v4-btn-primary" onClick={() => setObitOpen(true)}>
+                  <button
+                    type="button"
+                    className="v4-btn v4-btn-primary"
+                    onClick={() => {
+                      const active = document.activeElement;
+                      obitTriggerRef.current = active instanceof HTMLElement ? active : null;
+                      setObitOpen(true);
+                    }}
+                  >
                     이중 부고 다시 보기
                   </button>
                 )}
@@ -567,6 +576,7 @@ export default function V4App() {
                           : matchedAptitude
                             ? `역량 감면 적용: ${matchedAptitude} · `
                             : "";
+                        const trialBadge = c.requiredTrialId ? "시련 해금 특전 · " : "";
                         return (
                           <button
                             key={c.id}
@@ -576,6 +586,7 @@ export default function V4App() {
                           >
                             <span>{c.label}</span>
                             <span className="v4-choice-cost">
+                              {trialBadge}
                               {chance !== null ? `극한 판정 성공률 ${chance}% · ` : ""}
                               {discountBadge}
                               {c.costSummary}
@@ -825,7 +836,23 @@ export default function V4App() {
           onClose={() => {
             setObitOpen(false);
             scheduleFocus(() => {
-              recentHeadingRef.current?.focus();
+              const trigger = obitTriggerRef.current;
+              obitTriggerRef.current = null;
+              if (trigger && document.contains(trigger)) {
+                trigger.focus();
+                return;
+              }
+              if (recentHeadingRef.current) {
+                recentHeadingRef.current.focus();
+                return;
+              }
+              const fallbackHeading = shellRef.current?.querySelector<HTMLElement>("h2");
+              if (fallbackHeading) {
+                if (!fallbackHeading.hasAttribute("tabindex")) {
+                  fallbackHeading.setAttribute("tabindex", "-1");
+                }
+                fallbackHeading.focus();
+              }
             });
           }}
         />

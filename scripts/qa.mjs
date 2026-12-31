@@ -67,6 +67,8 @@ console.log(
 const runtime = await loadNodeImperiumRuntime();
 const { DATA, Engine, coreFiles, eventFiles, chronFiles, eventSourceByIndex, chronSourceByIndex } = runtime;
 const engineFiles = collectDirFiles("src/engine", [".js"]);
+const v4SourceFiles = collectDirFiles("src/v4", [".ts", ".tsx"]);
+const v4StyleFiles = collectDirFiles("src/v4/styles", [".css"]);
 const qaScriptFiles = collectDirFiles("scripts", [".mjs"]);
 const testSuiteFiles = collectDirFiles("tests", [".ts", ".tsx"]);
 const styleFiles = collectDirFiles("src/styles", [".css"]);
@@ -99,7 +101,7 @@ let maxEngineKB = 0;
 let maxQaTestKB = 0;
 let maxCssKB = 0;
 
-for (const s of [...coreFiles, "src/data/glossary.js", ...eventFiles, ...chronFiles, ...engineFiles, ...qaScriptFiles, ...testSuiteFiles]) {
+for (const s of [...coreFiles, "src/data/glossary.js", ...eventFiles, ...chronFiles, ...engineFiles, ...v4SourceFiles, ...qaScriptFiles, ...testSuiteFiles]) {
   if (!fs.existsSync(path.join(ROOT, s))) continue;
   const rawSrc = readRel(s);
   const kb = Buffer.byteLength(rawSrc, "utf8") / 1024;
@@ -134,7 +136,7 @@ for (const s of [...coreFiles, "src/data/glossary.js", ...eventFiles, ...chronFi
   }
 }
 
-for (const cssRel of styleFiles) {
+for (const cssRel of [...styleFiles, ...v4StyleFiles]) {
   const cssSrc = readRel(cssRel);
   const kb = Buffer.byteLength(cssSrc, "utf8") / 1024;
   const lineCount = cssSrc.split("\n").length;
@@ -292,6 +294,7 @@ const scanFiles = [
   ...eventFiles,
   ...chronFiles,
   ...engineFiles,
+  ...v4SourceFiles,
   "src/lib/contextualGlossary.js",
   "src/lib/storage.ts",
   "src/lib/chronicleText.ts",

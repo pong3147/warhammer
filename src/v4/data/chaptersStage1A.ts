@@ -63,6 +63,69 @@ export const V4_TRIALS: TrialSpec[] = [
     entropyMultiplier: 1.2,
     rewardTitle: "그림자 심문관",
     rewardNote: "후속 회차에서 오르도 봉인 서고 비밀 분기 해금"
+  },
+  {
+    id: "trial_commissar_line",
+    title: "무너지지 않는 방어선",
+    summary: "카디아 붕괴 전야의 스콜라 생도로 출발해 결속 신뢰를 지켜 내며 정식 커미사르 이상 계급으로 대균열 이후까지 살아남는다.",
+    goalText: "정식 커미사르 이상 계급과 생존 결속 신뢰 60 이상으로 000.M42 돌파",
+    fixedWorldId: "cadia",
+    fixedEraId: "era_indomitus",
+    fixedArchetypeId: "schola_commissariat",
+    startingAspects: [
+      {
+        id: "asp_cadia_discipline",
+        label: "카스르 강철 기강",
+        kind: "origin",
+        effectSummary: "전선 공황과 지휘 갈림길에서 권위·규율 유지에 유리",
+        permanent: true
+      }
+    ],
+    entropyMultiplier: 1.15,
+    rewardTitle: "카디아의 철혈 감찰관",
+    rewardNote: "후속 회차에서 카디아 카스르 지휘부 기밀 명령 선택지 해금"
+  },
+  {
+    id: "trial_astartes_centurion",
+    title: "두 세기의 맹세",
+    summary: "마크라그에서 아스타르테스 신병으로 출발해 두 세기의 전란을 돌파하고 베테랑 서전트 이상으로 챕터 명예선을 지켜 낸다.",
+    goalText: "아스타르테스 베테랑 서전트 이상과 챕터 명예선 60 이상으로 200세 돌파",
+    fixedWorldId: "macragge",
+    fixedEraId: "era_sabbat_vraks",
+    fixedArchetypeId: "astartes",
+    startingAspects: [
+      {
+        id: "asp_ultramar_oath",
+        label: "울트라마의 전술 서약",
+        kind: "origin",
+        effectSummary: "아스타르테스 장기전 및 지휘 국면에서 명예선 손실 경감",
+        permanent: true
+      }
+    ],
+    entropyMultiplier: 1.1,
+    rewardTitle: "두 세기의 백전노장",
+    rewardNote: "후속 회차에서 고대 챕터 무기고 유물 선택지 해금"
+  },
+  {
+    id: "trial_tanith_ghost",
+    title: "유령 연대의 생존자",
+    summary: "타니스 멸망 직전 방위군으로 출발해 모성 소멸 이후에도 워프 오염 0을 지키며 성인 전선 국면 2개 이상을 넘어 45세까지 살아남는다.",
+    goalText: "타니스 소멸 후 워프 오염 0과 성인 국면 2개 이상 달성하며 45세 돌파",
+    fixedWorldId: "tanith",
+    fixedEraId: "era_sabbat_vraks",
+    fixedArchetypeId: "astra_militarum",
+    startingAspects: [
+      {
+        id: "asp_tanith_cloak",
+        label: "타니스 카멜레온 망토",
+        kind: "origin",
+        effectSummary: "정찰·매복 전선 국면에서 부상 위험 경감",
+        permanent: true
+      }
+    ],
+    entropyMultiplier: 1.15,
+    rewardTitle: "타니스의 마지막 그림자",
+    rewardNote: "후속 회차에서 타니스 정찰대 유품 선택지 해금"
   }
 ];
 
